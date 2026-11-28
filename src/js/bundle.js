@@ -6660,13 +6660,12 @@ async function getBeatmapDecoder() {
 
         // ===== osu! 官方 Wiki 规范：字体与数字贴图读取辅助体系 =====
         // 根据 osu! wiki: 若前缀末尾不是 '-' 且不是 '/'，则游戏会自动追加 '-'
-        ui.osk.addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
+        // 文件选择与 Agent 桥接共用同一皮肤导入入口
+        async function importSkinFile(file) {
+            if (!file) return false;
             if (!/\.(osk|zip)$/i.test(file.name)) {
                 showToast('文件类型不支持', '请选择 .osk 或 .zip 文件。');
-                e.target.value = '';
-                return;
+                return false;
             }
 
             // 互斥锁定：开始加载皮肤时禁止操作谱面与进度条，并直接暂停播放
@@ -7063,6 +7062,16 @@ async function getBeatmapDecoder() {
                     hideProgress();
                     drawFrame();
                 }, 300);
+            }
+            return skinImportSucceeded;
+        }
+
+        ui.osk.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            try {
+                await importSkinFile(file);
+            } finally {
+                e.target.value = '';
             }
         });
 // --- END parser/skin-import.js ---
@@ -12921,7 +12930,7 @@ async function getBeatmapDecoder() {
 // 应用元信息，供“关于”弹窗与版本展示使用；与 package.json 保持同步。
 window.APP_INFO = Object.freeze({
     name: 'osu!mania 皮肤编辑器',
-    version: '0.4.7-preview.1',
+    version: '0.4.7beta',
     author: 'BJZM',
     year: 2026,
     license: 'MIT'
@@ -40201,6 +40210,97 @@ void primeDefaultSkin();
                 return getDescription();
             }
 
+            async function importSkinPackage(params = {}) {
+                if (typeof importSkinFile !== 'function') {
+                    throw createSessionError('FEATURE_UNAVAILABLE', '皮肤导入功能不可用。');
+                }
+                const rawName = String(params.fileName || 'imported_skin.osk').trim() || 'imported_skin.osk';
+                const safeFileName = /\.(osk|zip)$/i.test(rawName) ? rawName : `${rawName}.osk`;
+                const bytes = decodeBase64Bytes(params.archiveBase64, {
+                    maxBase64Length: 64 * 1024 * 1024,
+                    rejectEmptyBytes: true,
+                    emptyCode: 'INVALID_ARCHIVE',
+                    emptyMessage: '皮肤压缩包 Base64 数据不能为空。',
+                    invalidCode: 'INVALID_ARCHIVE',
+                    invalidMessage: '皮肤压缩包 Base64 数据无效。'
+                });
+                const file = new File([bytes], safeFileName, { type: 'application/octet-stream' });
+                const imported = await importSkinFile(file);
+                if (!imported) {
+                    throw createSessionError('SKIN_IMPORT_FAILED', `导入皮肤失败：${safeFileName}`);
+                }
+                const requestedKeyCount = Number(params.keyCount);
+                if (Number.isFinite(requestedKeyCount) &&
+                    requestedKeyCount >= 1 &&
+                    requestedKeyCount <= 18 &&
+                    typeof maniaSkinConfigurations !== 'undefined' &&
+                    maniaSkinConfigurations.has(Math.round(requestedKeyCount))) {
+                    const targetKeyCount = Math.round(requestedKeyCount);
+                    if (typeof selectEditorKeyCount === 'function') {
+                        selectEditorKeyCount(targetKeyCount);
+                    } else {
+                        activeEditorKeyCount = targetKeyCount;
+                    }
+                    refreshEditorUi();
+                }
+                notifyExternalMutation(`导入皮肤：${safeFileName}`);
+                return getDescription();
+            }
+
+            async function importBeatmapPackage(params = {}) {
+                if (typeof importBeatmapFile !== 'function') {
+                    throw createSessionError('FEATURE_UNAVAILABLE', '谱面导入功能不可用。');
+                }
+                const rawName = String(params.fileName || 'imported_beatmap.osz').trim() || 'imported_beatmap.osz';
+                const safeFileName = /\.(osz|zip|osu)$/i.test(rawName) ? rawName : `${rawName}.osz`;
+                const bytes = decodeBase64Bytes(params.archiveBase64, {
+                    maxBase64Length: 64 * 1024 * 1024,
+                    rejectEmptyBytes: true,
+                    emptyCode: 'INVALID_ARCHIVE',
+                    emptyMessage: '谱面文件 Base64 数据不能为空。',
+                    invalidCode: 'INVALID_ARCHIVE',
+                    invalidMessage: '谱面文件 Base64 数据无效。'
+                });
+                const file = new File([bytes], safeFileName, { type: 'application/octet-stream' });
+                const imported = await importBeatmapFile(file);
+                if (!imported || !Array.isArray(beatmaps) || beatmaps.length === 0) {
+                    throw createSessionError('BEATMAP_IMPORT_FAILED', `导入谱面失败：${safeFileName}`);
+                }
+                let selectedDifficultyIndex = 0;
+                if (params.difficultyIndex != null) {
+                    const reqIdx = Math.round(Number(params.difficultyIndex));
+                    if (!Number.isFinite(reqIdx) || reqIdx < 0 || reqIdx >= beatmaps.length) {
+                        throw createSessionError(
+                            'INVALID_DIFFICULTY_INDEX',
+                            `difficultyIndex 越界：${params.difficultyIndex}（共 ${beatmaps.length} 个难度）`,
+                            { difficultyCount: beatmaps.length }
+                        );
+                    }
+                    if (reqIdx !== 0 && typeof loadBeatmapDifficulty === 'function') {
+                        ui.diff.value = String(reqIdx);
+                        await loadBeatmapDifficulty(reqIdx);
+                    }
+                    selectedDifficultyIndex = reqIdx;
+                }
+                return {
+                    ok: true,
+                    fileName: safeFileName,
+                    difficultyCount: beatmaps.length,
+                    selectedDifficultyIndex,
+                    difficulties: beatmaps.map((bm, index) => ({
+                        index,
+                        path: bm.path || '',
+                        title: (bm.data && bm.data.metadata && bm.data.metadata.title) || '',
+                        artist: (bm.data && bm.data.metadata && bm.data.metadata.artist) || '',
+                        version: (bm.data && bm.data.metadata && bm.data.metadata.version) || '',
+                        keys: bm.stats ? bm.stats.keys : null,
+                        notes: bm.stats ? bm.stats.notes : 0,
+                        holds: bm.stats ? bm.stats.holds : 0,
+                        lengthMs: bm.stats ? bm.stats.lengthMs : 0
+                    }))
+                };
+            }
+
             function getDebugState() {
                 return {
                     revision,
@@ -40295,6 +40395,10 @@ void primeDefaultSkin();
                 switch (method) {
                     case 'skin_open':
                         return openSkin(params);
+                    case 'skin_import':
+                        return importSkinPackage(params);
+                    case 'beatmap_import':
+                        return importBeatmapPackage(params);
                     case 'skin_describe':
                         return getDescription();
                     case 'texture_apply':

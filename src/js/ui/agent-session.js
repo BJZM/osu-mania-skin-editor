@@ -346,6 +346,97 @@
                 return getDescription();
             }
 
+            async function importSkinPackage(params = {}) {
+                if (typeof importSkinFile !== 'function') {
+                    throw createSessionError('FEATURE_UNAVAILABLE', '皮肤导入功能不可用。');
+                }
+                const rawName = String(params.fileName || 'imported_skin.osk').trim() || 'imported_skin.osk';
+                const safeFileName = /\.(osk|zip)$/i.test(rawName) ? rawName : `${rawName}.osk`;
+                const bytes = decodeBase64Bytes(params.archiveBase64, {
+                    maxBase64Length: 64 * 1024 * 1024,
+                    rejectEmptyBytes: true,
+                    emptyCode: 'INVALID_ARCHIVE',
+                    emptyMessage: '皮肤压缩包 Base64 数据不能为空。',
+                    invalidCode: 'INVALID_ARCHIVE',
+                    invalidMessage: '皮肤压缩包 Base64 数据无效。'
+                });
+                const file = new File([bytes], safeFileName, { type: 'application/octet-stream' });
+                const imported = await importSkinFile(file);
+                if (!imported) {
+                    throw createSessionError('SKIN_IMPORT_FAILED', `导入皮肤失败：${safeFileName}`);
+                }
+                const requestedKeyCount = Number(params.keyCount);
+                if (Number.isFinite(requestedKeyCount) &&
+                    requestedKeyCount >= 1 &&
+                    requestedKeyCount <= 18 &&
+                    typeof maniaSkinConfigurations !== 'undefined' &&
+                    maniaSkinConfigurations.has(Math.round(requestedKeyCount))) {
+                    const targetKeyCount = Math.round(requestedKeyCount);
+                    if (typeof selectEditorKeyCount === 'function') {
+                        selectEditorKeyCount(targetKeyCount);
+                    } else {
+                        activeEditorKeyCount = targetKeyCount;
+                    }
+                    refreshEditorUi();
+                }
+                notifyExternalMutation(`导入皮肤：${safeFileName}`);
+                return getDescription();
+            }
+
+            async function importBeatmapPackage(params = {}) {
+                if (typeof importBeatmapFile !== 'function') {
+                    throw createSessionError('FEATURE_UNAVAILABLE', '谱面导入功能不可用。');
+                }
+                const rawName = String(params.fileName || 'imported_beatmap.osz').trim() || 'imported_beatmap.osz';
+                const safeFileName = /\.(osz|zip|osu)$/i.test(rawName) ? rawName : `${rawName}.osz`;
+                const bytes = decodeBase64Bytes(params.archiveBase64, {
+                    maxBase64Length: 64 * 1024 * 1024,
+                    rejectEmptyBytes: true,
+                    emptyCode: 'INVALID_ARCHIVE',
+                    emptyMessage: '谱面文件 Base64 数据不能为空。',
+                    invalidCode: 'INVALID_ARCHIVE',
+                    invalidMessage: '谱面文件 Base64 数据无效。'
+                });
+                const file = new File([bytes], safeFileName, { type: 'application/octet-stream' });
+                const imported = await importBeatmapFile(file);
+                if (!imported || !Array.isArray(beatmaps) || beatmaps.length === 0) {
+                    throw createSessionError('BEATMAP_IMPORT_FAILED', `导入谱面失败：${safeFileName}`);
+                }
+                let selectedDifficultyIndex = 0;
+                if (params.difficultyIndex != null) {
+                    const reqIdx = Math.round(Number(params.difficultyIndex));
+                    if (!Number.isFinite(reqIdx) || reqIdx < 0 || reqIdx >= beatmaps.length) {
+                        throw createSessionError(
+                            'INVALID_DIFFICULTY_INDEX',
+                            `difficultyIndex 越界：${params.difficultyIndex}（共 ${beatmaps.length} 个难度）`,
+                            { difficultyCount: beatmaps.length }
+                        );
+                    }
+                    if (reqIdx !== 0 && typeof loadBeatmapDifficulty === 'function') {
+                        ui.diff.value = String(reqIdx);
+                        await loadBeatmapDifficulty(reqIdx);
+                    }
+                    selectedDifficultyIndex = reqIdx;
+                }
+                return {
+                    ok: true,
+                    fileName: safeFileName,
+                    difficultyCount: beatmaps.length,
+                    selectedDifficultyIndex,
+                    difficulties: beatmaps.map((bm, index) => ({
+                        index,
+                        path: bm.path || '',
+                        title: (bm.data && bm.data.metadata && bm.data.metadata.title) || '',
+                        artist: (bm.data && bm.data.metadata && bm.data.metadata.artist) || '',
+                        version: (bm.data && bm.data.metadata && bm.data.metadata.version) || '',
+                        keys: bm.stats ? bm.stats.keys : null,
+                        notes: bm.stats ? bm.stats.notes : 0,
+                        holds: bm.stats ? bm.stats.holds : 0,
+                        lengthMs: bm.stats ? bm.stats.lengthMs : 0
+                    }))
+                };
+            }
+
             function getDebugState() {
                 return {
                     revision,
@@ -440,6 +531,10 @@
                 switch (method) {
                     case 'skin_open':
                         return openSkin(params);
+                    case 'skin_import':
+                        return importSkinPackage(params);
+                    case 'beatmap_import':
+                        return importBeatmapPackage(params);
                     case 'skin_describe':
                         return getDescription();
                     case 'texture_apply':

@@ -5,13 +5,12 @@
 
         // ===== osu! 官方 Wiki 规范：字体与数字贴图读取辅助体系 =====
         // 根据 osu! wiki: 若前缀末尾不是 '-' 且不是 '/'，则游戏会自动追加 '-'
-        ui.osk.addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
+        // 文件选择与 Agent 桥接共用同一皮肤导入入口
+        async function importSkinFile(file) {
+            if (!file) return false;
             if (!/\.(osk|zip)$/i.test(file.name)) {
                 showToast('文件类型不支持', '请选择 .osk 或 .zip 文件。');
-                e.target.value = '';
-                return;
+                return false;
             }
 
             // 互斥锁定：开始加载皮肤时禁止操作谱面与进度条，并直接暂停播放
@@ -408,5 +407,15 @@
                     hideProgress();
                     drawFrame();
                 }, 300);
+            }
+            return skinImportSucceeded;
+        }
+
+        ui.osk.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            try {
+                await importSkinFile(file);
+            } finally {
+                e.target.value = '';
             }
         });

@@ -77,7 +77,7 @@ async function stampExecutableResources(targetExe, iconPath, packageJson) {
     return;
   }
 
-  const numericFileVersion = String(packageJson.version || '0.0.0').split('-')[0];
+  const numericFileVersion = (String(packageJson.version || '0.0.0').match(/^\d+(?:\.\d+){0,3}/) || ['0.0.0'])[0];
   const args = [
     path.relative(root, targetExe),
     '--set-icon', path.relative(root, iconPath),
@@ -188,6 +188,7 @@ async function main() {
     'portable',
     'zip',
     '--x64',
+    `--config.win.artifactName=${packageJson.build.productName}-${packageJson.version}-\${arch}.\${ext}`,
     '--prepackaged',
     unpackedDir
   ]);
