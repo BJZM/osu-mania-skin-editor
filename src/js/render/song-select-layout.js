@@ -9,27 +9,31 @@
         const s = height / 768;
         const panelH = ((panelSd && panelSd.h) || 85) * s;
         const panelW = ((panelSd && panelSd.w) || 690) * s;
+        const panelOpaqueW = ((panelSd && panelSd.opaqueW) || (panelSd && panelSd.w) || 690) * s;
         // 外层阴影导致的透明留白不撑开行距，保持稳定约 85~90 SD 的紧凑轮盘节距
         const rowH = Math.min(panelH, 90 * s);
         const footerH = 90 * s;
         const curvePad = 50 * s;
         return {
             s: s,
+            width: width,
             panelH: panelH,
             rowH: rowH,
             panelW: panelW,
+            panelOpaqueW: panelOpaqueW,
             footerH: footerH,
             headerH: 78 * s,
             circleR: 700 * s,
             curvePad: curvePad,
-            hoverShift: 30 * s,
-            expandShift: panelW * 0.12,
-            selectShift: 18 * s,
+            hoverShift: 26 * s,
+            expandShift: 60 * s,
+            selectShift: 22 * s,
             gap: 4 * s,
             groupH: 34 * s,
             carouselTop: 0,
             carouselBottom: height - footerH,
-            anchorX: width - panelW * 0.88 + curvePad,
+            // osu!stable 卡片原点为左下角，从屏幕右缘向左固定锚定（与贴图额外右延伸宽度解耦），确保最右端始终位于屏幕外
+            anchorX: width - 550 * s + curvePad,
             wedgeW: Math.min(480 * s, width * 0.4),
             wedgeH: 132 * s,
             thumbInset: 9 * s,
@@ -47,13 +51,18 @@
         if (flags && flags.expandedMember) left -= m.expandShift;
         if (flags && flags.selected) left -= m.selectShift;
         if (flags && flags.hover && !flags.selected) left -= m.hoverShift;
+        const opaqueRight = m.panelOpaqueW || m.panelW;
+        if (m.width && opaqueRight > 0) {
+            const minLeft = m.width - opaqueRight + 2 * m.s;
+            if (left < minLeft) left = minLeft;
+        }
         return left;
     }
 
     function placeRows(rows, scrollIndex, m) {
         const cardH = m.rowH || m.panelH;
         const heights = rows.map(function (row) {
-            return (row.kind === 'group' || row.kind === 'empty') ? m.groupH : cardH;
+            return row.kind === 'empty' ? m.groupH : cardH;
         });
         const prefix = [];
         let acc = 0;

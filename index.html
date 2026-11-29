@@ -304,7 +304,8 @@
         <div class="canvas-wrapper" id="canvasWrapper">
             <canvas id="gameCanvas" width="1280" height="720"></canvas>
             <canvas id="songSelectCanvas" width="1280" height="720" style="display: none;"></canvas>
-            <canvas id="mainMenuCanvas" width="1280" height="720" style="display: none;"></canvas>
+            <canvas id="pauseCanvas" width="1280" height="720" style="display: none;"></canvas>
+            <canvas id="failCanvas" width="1280" height="720" style="display: none;"></canvas>
 
             <!-- 全屏悬浮按钮 -->
             <button class="fullscreen-btn" id="fullscreenBtn" title="全屏 (F)">
@@ -1468,7 +1469,7 @@
                 </div>
             </div>
         </div>
-            <!-- 右侧场景切换选项卡 (游戏内 / 选歌页面 / 主页面) -->
+            <!-- 右侧场景切换选项卡 (游戏内 / 选歌页面 / 暂停页面 / 失败页面) -->
             <aside class="stage-nav-rail" id="stageNavRail" aria-label="场景预览切换">
                 <button type="button" class="stage-nav-tab-btn active" id="tabViewGameplay" data-tab="gameplay" title="游戏内 (Mania 实时预览)">
                     <span class="stage-nav-tab-icon" aria-hidden="true">
@@ -1492,15 +1493,24 @@
                     </span>
                     <span class="stage-nav-tab-label">选歌页面</span>
                 </button>
-                <button type="button" class="stage-nav-tab-btn" id="tabViewMainMenu" data-tab="main-menu" title="主页面 (osu! 菜单与大图标)">
+                <button type="button" class="stage-nav-tab-btn" id="tabViewPause" data-tab="pause" title="暂停页面 (暂停遮罩与按钮)">
                     <span class="stage-nav-tab-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <circle cx="12" cy="12" r="4"></circle>
-                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                            <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+                            <rect x="14" y="5" width="4" height="14" rx="1"></rect>
                         </svg>
                     </span>
-                    <span class="stage-nav-tab-label">主页面</span>
+                    <span class="stage-nav-tab-label">暂停页面</span>
+                </button>
+                <button type="button" class="stage-nav-tab-btn" id="tabViewFail" data-tab="fail" title="失败页面 (失败遮罩与按钮)">
+                    <span class="stage-nav-tab-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <line x1="15" y1="9" x2="9" y2="15"></line>
+                            <line x1="9" y1="9" x2="15" y2="15"></line>
+                        </svg>
+                    </span>
+                    <span class="stage-nav-tab-label">失败页面</span>
                 </button>
             </aside>
         </div>
@@ -2420,11 +2430,14 @@
     <script defer src="src/js/render/judgements.js?v=20261009_2"></script>
     <script defer src="src/js/render/hud.js?v=20261013_2"></script>
     <script defer src="src/js/render/diagnostics.js?v=20261031_1"></script>
-    <script defer src="src/js/render/main-menu-preview.js?v=20261111_1"></script>
     <script defer src="src/js/render/song-select-layout.js?v=20261111_6"></script>
     <script defer src="src/js/render/song-select-catalog.js?v=20261111_3"></script>
     <script defer src="src/js/render/song-select-paint.js?v=20261111_7"></script>
-    <script defer src="src/js/render/song-select-preview.js?v=20261111_6"></script>
+    <script defer src="src/js/render/song-select-mods.js?v=20261129_1"></script>
+    <script defer src="src/js/render/song-select-mode.js?v=20261129_1"></script>
+    <script defer src="src/js/render/song-select-preview.js?v=20261129_2"></script>
+    <script defer src="src/js/render/pause-paint.js?v=20261129_1"></script>
+    <script defer src="src/js/render/pause-preview.js?v=20261129_1"></script>
     <!-- 在后续 UI 脚本解析时并行加载默认皮肤图片 -->
     <script defer src="src/js/core/bootstrap.js?v=20261103_1"></script>
     <!-- 4) 皮肤光标覆盖层 -->
@@ -2494,7 +2507,7 @@
     <script defer src="src/js/ui/app-shell.js?v=20261012_2"></script>
     <script defer src="src/js/ui/unsaved-exit-prompt.js?v=20261108_1"></script>
     <script defer src="src/js/ui/agent-session.js?v=20261108_1"></script>
-    <script defer src="src/js/ui/stage-view-tabs.js?v=20261111_1"></script>
+    <script defer src="src/js/ui/stage-view-tabs.js?v=20261129_1"></script>
 </body>
 
 </html>

@@ -5,6 +5,8 @@
 
     const Catalog = function () { return window.SongSelectCatalog; };
     const Layout = function () { return window.SongSelectLayout; };
+    const Mods = function () { return window.SongSelectMods; };
+    const ModeMenu = function () { return window.SongSelectMode; };
 
     let canvas = null;
     let ctx = null;
@@ -20,6 +22,13 @@
     let dragLastY = 0;
     let dragMoved = false;
     let mouse = { x: -1000, y: -1000 };
+    let modsOpen = false;
+    let modState = null;
+    let modHoverId = null;
+    let modHits = null;
+    let modeMenuOpen = false;
+    let modeHoverId = null;
+    let modeHits = null;
     const images = new Map();
 
     const SOURCES = {
@@ -52,9 +61,13 @@
     function pickAnimFrame(frames, timeMs) {
         if (!frames || !frames.length) return null;
         if (frames.length === 1) return frames[0];
-        const fps = (typeof getSkinAnimationFramerate === 'function')
-            ? getSkinAnimationFramerate()
-            : 60;
+        const general = (typeof currentSkinMetadata !== 'undefined' && currentSkinMetadata && currentSkinMetadata.general)
+            ? currentSkinMetadata.general
+            : null;
+        const rawFps = general ? parseFloat(general.AnimationFramerate) : NaN;
+        const fps = (Number.isFinite(rawFps) && rawFps < 0)
+            ? frames.length
+            : ((typeof getSkinAnimationFramerate === 'function') ? getSkinAnimationFramerate() : 60);
         const idx = Math.floor(Math.max(0, timeMs || 0) / 1000 * Math.max(1, fps)) % frames.length;
         return frames[idx] || frames[0];
     }
@@ -87,6 +100,15 @@
         return null;
     }
 
+    function hasUserTextureEntry(name) {
+        if (typeof skinImageStore === 'undefined' || !skinImageStore) return false;
+        if (typeof getSkinAnimationFramesFromStore === 'function') {
+            const frames = getSkinAnimationFramesFromStore(skinImageStore, name, true);
+            return !!(frames && frames.length > 0 && frames[0] && frames[0].complete && frames[0].width > 0);
+        }
+        return false;
+    }
+
     function hasCustomTexture(name) {
         if (typeof skinImageStore === 'undefined' || !skinImageStore) return false;
         if (typeof getSkinAnimationFramesFromStore === 'function') {
@@ -96,9 +118,57 @@
         return false;
     }
 
+    function currentSkinVersion() {
+        if (typeof globalSkinVersion === 'number' && isFinite(globalSkinVersion)) return globalSkinVersion;
+        const raw = (typeof currentSkinMetadata !== 'undefined' && currentSkinMetadata && currentSkinMetadata.general)
+            ? currentSkinMetadata.general.Version
+            : null;
+        if (raw == null || String(raw).trim().toLowerCase() === 'latest') return 2.7;
+        const num = parseFloat(raw);
+        return isFinite(num) ? num : 2.7;
+    }
+
     function ensureSession() {
         if (!session) session = Catalog().createSession();
         return session;
+    }
+
+    function ensureModState() {
+        if (!modState && Mods()) modState = Mods().createState();
+        return modState;
+    }
+
+    function openMods() {
+        if (!Mods()) return;
+        closeModeMenu();
+        ensureModState();
+        modsOpen = true;
+        dragging = false;
+        hoverIndex = -1;
+        hoverFooter = null;
+    }
+
+    function closeMods() {
+        modsOpen = false;
+        modHoverId = null;
+        modHits = null;
+        if (canvas) canvas.style.cursor = 'default';
+    }
+
+    function openModeMenu() {
+        if (!ModeMenu()) return;
+        closeMods();
+        modeMenuOpen = true;
+        dragging = false;
+        hoverIndex = -1;
+        hoverFooter = null;
+    }
+
+    function closeModeMenu() {
+        modeMenuOpen = false;
+        modeHoverId = null;
+        modeHits = null;
+        if (canvas) canvas.style.cursor = 'default';
     }
 
     function importedBeatmaps() {
@@ -140,7 +210,7 @@
     function onMouseMove(event) {
         if (!canvas) return;
         mouse = localPoint(event);
-        if (!dragging || !hits) return;
+        if (modsOpen || modeMenuOpen || !dragging || !hits) return;
         const metrics = Layout().metrics(canvas.width, canvas.height);
         const dy = mouse.y - dragLastY;
         if (Math.abs(dy) > 2) dragMoved = true;
@@ -151,12 +221,16 @@
     function onMouseLeave() {
         mouse = { x: -1000, y: -1000 };
         hoverIndex = -1;
+        modHoverId = null;
+        modeHoverId = null;
         dragging = false;
+        if (canvas) canvas.style.cursor = 'default';
     }
 
     function onWheel(event) {
         if (!running) return;
         event.preventDefault();
+        if (modsOpen || modeMenuOpen) return;
         const current = ensureSession();
         target = clampScroll(target + Math.sign(event.deltaY));
         const row = current.rows[Math.round(target)];
@@ -164,7 +238,7 @@
     }
 
     function onMouseDown(event) {
-        if (event.button !== 0) return;
+        if (event.button !== 0 || modsOpen || modeMenuOpen) return;
         dragging = true;
         dragMoved = false;
         dragLastY = localPoint(event).y;
@@ -179,12 +253,60 @@
         return point.x >= rect.x && point.x <= rect.x + rect.w && point.y >= rect.y && point.y <= rect.y + rect.h;
     }
 
+    function handleModsClick(point) {
+        if (!modHits || !Mods()) return;
+        if (hitContains(modHits.resetBtn, point)) {
+            Mods().reset(ensureModState());
+            return;
+        }
+        if (hitContains(modHits.closeBtn, point)) {
+            closeMods();
+            return;
+        }
+        for (let i = 0; i < modHits.slots.length; i++) {
+            const slotRect = modHits.slots[i];
+            if (hitContains(slotRect, point)) {
+                Mods().toggleSlot(ensureModState(), slotRect.slotId);
+                return;
+            }
+        }
+    }
+
+    function handleModeClick(point) {
+        if (modeHits && Array.isArray(modeHits.items)) {
+            for (let i = 0; i < modeHits.items.length; i++) {
+                const item = modeHits.items[i];
+                if (!hitContains(item, point)) continue;
+                if (item.selectable) closeModeMenu();
+                return;
+            }
+        }
+        closeModeMenu();
+    }
+
     function onClick() {
-        if (!running || !hits || dragMoved) return;
+        if (!running || dragMoved) return;
         const point = mouse;
+        if (modsOpen) {
+            handleModsClick(point);
+            return;
+        }
+        if (modeMenuOpen) {
+            handleModeClick(point);
+            return;
+        }
+        if (!hits) return;
         const current = ensureSession();
         if (hitContains(hits.footer.back, point)) {
-            if (typeof window.setStageView === 'function') window.setStageView('main-menu');
+            if (typeof window.setStageView === 'function') window.setStageView('gameplay');
+            return;
+        }
+        if (hitContains(hits.footer.mode, point)) {
+            openModeMenu();
+            return;
+        }
+        if (hitContains(hits.footer.mods, point)) {
+            openMods();
             return;
         }
         if (hitContains(hits.footer.random, point)) {
@@ -199,6 +321,7 @@
         if (hitContains(hits.groupBox, point)) {
             current.group = Catalog().cycle(Catalog().GROUPS, current.group, 1);
             current.collapsed = {};
+            current.expandedGroupKey = null;
             Catalog().project(current);
             target = Catalog().selectedRowIndex(current);
             return;
@@ -213,6 +336,7 @@
             if (hitContains(hits.tabs[i], point)) {
                 current.group = hits.tabs[i].id;
                 current.collapsed = {};
+                current.expandedGroupKey = null;
                 Catalog().project(current);
                 target = Catalog().selectedRowIndex(current);
                 return;
@@ -231,11 +355,14 @@
                 return;
             }
             if (row.kind === 'set') {
-                current.expandedSetId = current.expandedSetId === row.key ? null : row.key;
+                const targetSetId = row.setId || row.key;
+                const sameExpanded = current.expandedSetId === targetSetId && (!row.groupKey || current.expandedGroupKey === row.groupKey);
+                current.expandedSetId = sameExpanded ? null : targetSetId;
+                current.expandedGroupKey = sameExpanded ? null : (row.groupKey || null);
                 if (current.expandedSetId) {
-                    const found = current.sets.filter(function (set) { return set.id === row.key; })[0];
+                    const found = current.sets.filter(function (set) { return set.id === targetSetId; })[0];
                     if (found && found.diffs[0]) {
-                        applySelection({ key: Catalog().diffKey(found, 0) });
+                        applySelection({ key: row.firstDiffKey || Catalog().diffKey(found, 0), groupKey: row.groupKey || null });
                         return;
                     }
                 }
@@ -248,7 +375,7 @@
     }
 
     function onDblClick() {
-        if (!running) return;
+        if (!running || modsOpen || modeMenuOpen) return;
         const current = ensureSession();
         const row = current.rows[hoverIndex];
         if (row && row.kind === 'diff' && row.key === current.selectedKey) enterGameplay();
@@ -257,6 +384,7 @@
     function onContextMenu(event) {
         if (!running || !canvas) return;
         event.preventDefault();
+        if (modsOpen || modeMenuOpen) return;
         const point = localPoint(event);
         const metrics = Layout().metrics(canvas.width, canvas.height);
         const span = metrics.carouselBottom - metrics.carouselTop;
@@ -277,6 +405,31 @@
     function onKey(event) {
         if (!running || typingTarget(event) || modalOpen()) return;
         if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === 'F1') {
+            event.preventDefault();
+            event.stopPropagation();
+            if (modsOpen) closeMods();
+            else openMods();
+            return;
+        }
+        if (modsOpen) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.key === 'Escape' || event.key === 'Enter' || event.key === '2') {
+                closeMods();
+            } else if (event.key === '1' && Mods()) {
+                Mods().reset(ensureModState());
+            }
+            return;
+        }
+        if (modeMenuOpen) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.key === 'Escape') {
+                closeModeMenu();
+            }
+            return;
+        }
         const current = ensureSession();
         if (event.key === 'Escape') {
             event.preventDefault();
@@ -286,7 +439,7 @@
                 Catalog().project(current);
                 target = Catalog().selectedRowIndex(current);
             } else if (typeof window.setStageView === 'function') {
-                window.setStageView('main-menu');
+                window.setStageView('gameplay');
             }
             return;
         }
@@ -340,7 +493,7 @@
     }
 
     function applySelection(row) {
-        const found = Catalog().selectKey(ensureSession(), row.key);
+        const found = Catalog().selectKey(ensureSession(), row.key, row.groupKey || null);
         target = Catalog().selectedRowIndex(ensureSession());
         if (!found || found.diff.beatmapIndex == null) return;
         if (typeof loadBeatmapDifficulty !== 'function') return;
@@ -372,7 +525,11 @@
     }
 
     function visibleResultCount(current) {
-        return current.rows.filter(function (row) { return row.kind === 'set'; }).length;
+        const seen = new Set();
+        current.rows.forEach(function (row) {
+            if (row.kind === 'set' || row.kind === 'diff') seen.add(row.setId || row.key);
+        });
+        return seen.size;
     }
 
     function draw(now) {
@@ -401,7 +558,7 @@
         const width = canvas.width;
         const height = canvas.height;
         const buttonArt = getTexture('menu-button-background', now);
-        const metrics = Layout().metrics(width, height, window.SongSelectPaint.sdBox(buttonArt));
+        const metrics = Layout().metrics(width, height, window.SongSelectPaint.panelBox(buttonArt));
         const placements = Layout().placeRows(current.rows, scroll, metrics);
         const text = Catalog().copy();
         const sortLabels = {
@@ -430,8 +587,8 @@
             rows: current.rows,
             selectedKey: current.selectedKey,
             expandedSetId: current.expandedSetId,
-            hoverIndex: hoverIndex,
-            hoverFooter: hoverFooter,
+            hoverIndex: (modsOpen || modeMenuOpen) ? -1 : hoverIndex,
+            hoverFooter: (modsOpen || modeMenuOpen) ? null : hoverFooter,
             beat: beat,
             scrollSpeed: speed,
             activeText: skinColour('SongSelectActiveText', null),
@@ -440,7 +597,11 @@
             query: current.query,
             info: info,
             background: bg,
+            skinVersion: currentSkinVersion(),
             customButton: hasCustomTexture('menu-button-background'),
+            customTop: hasUserTextureEntry('songselect-top'),
+            customBottom: hasUserTextureEntry('songselect-bottom'),
+            customStar2: hasCustomTexture('star2'),
             getTexture: function (name) { return getTexture(name, now); },
             chrome: {
                 group: text.group,
@@ -464,13 +625,69 @@
         });
         hoverIndex = -1;
         hoverFooter = null;
-        if (hits) {
-            for (let i = 0; i < hits.rows.length; i++) {
-                if (hitContains(hits.rows[i], mouse)) hoverIndex = hits.rows[i].index;
-            }
-            ['back', 'mode', 'mods', 'random', 'options'].forEach(function (id) {
-                if (hits.footer && hitContains(hits.footer[id], mouse)) hoverFooter = id;
+        if (modsOpen && Mods()) {
+            modHits = Mods().draw(ctx, {
+                width: width,
+                height: height,
+                now: now,
+                mouse: mouse,
+                state: ensureModState(),
+                hoverId: modHoverId,
+                getTexture: function (name) { return getTexture(name, now); },
+                hasUserTexture: hasUserTextureEntry
             });
+            modHoverId = null;
+            if (modHits) {
+                if (hitContains(modHits.resetBtn, mouse)) modHoverId = 'reset';
+                else if (hitContains(modHits.closeBtn, mouse)) modHoverId = 'close';
+                else {
+                    for (let i = 0; i < modHits.slots.length; i++) {
+                        if (hitContains(modHits.slots[i], mouse)) {
+                            modHoverId = modHits.slots[i].id;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (canvas) canvas.style.cursor = modHoverId ? 'pointer' : 'default';
+            modeHits = null;
+            modeHoverId = null;
+        } else if (modeMenuOpen && ModeMenu()) {
+            modHits = null;
+            modHoverId = null;
+            modeHits = ModeMenu().draw(ctx, {
+                width: width,
+                height: height,
+                now: now,
+                mouse: mouse,
+                hoverId: modeHoverId,
+                getTexture: function (name) { return getTexture(name, now); },
+                hasUserTexture: hasUserTextureEntry
+            });
+            modeHoverId = null;
+            if (modeHits && Array.isArray(modeHits.items)) {
+                for (let i = 0; i < modeHits.items.length; i++) {
+                    if (hitContains(modeHits.items[i], mouse)) {
+                        modeHoverId = modeHits.items[i].id;
+                        break;
+                    }
+                }
+            }
+            if (canvas) canvas.style.cursor = modeHoverId === 'mania' ? 'pointer' : 'default';
+        } else {
+            modHits = null;
+            modHoverId = null;
+            modeHits = null;
+            modeHoverId = null;
+            if (hits) {
+                for (let i = 0; i < hits.rows.length; i++) {
+                    if (hitContains(hits.rows[i], mouse)) hoverIndex = hits.rows[i].index;
+                }
+                ['back', 'mode', 'mods', 'random', 'options'].forEach(function (id) {
+                    if (hits.footer && hitContains(hits.footer[id], mouse)) hoverFooter = id;
+                });
+            }
+            if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode') ? 'pointer' : 'default';
         }
     }
 
@@ -502,6 +719,8 @@
 
     function stop() {
         running = false;
+        closeMods();
+        closeModeMenu();
         if (frame) cancelAnimationFrame(frame);
         frame = 0;
     }
@@ -511,6 +730,13 @@
         start: start,
         stop: stop,
         draw: draw,
-        updateCarouselData: updateCarouselData
+        updateCarouselData: updateCarouselData,
+        openMods: openMods,
+        closeMods: closeMods,
+        isModsOpen: function () { return modsOpen; },
+        getModState: ensureModState,
+        openModeMenu: openModeMenu,
+        closeModeMenu: closeModeMenu,
+        isModeMenuOpen: function () { return modeMenuOpen; }
     };
 })(window);

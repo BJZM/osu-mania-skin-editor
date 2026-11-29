@@ -31,6 +31,9 @@
             never: '从来没有',
             emptyCollections: '没有收藏',
             selectSong: '请选择一首歌曲！',
+            below1Star: '1星以下',
+            starUnit: '{0}星',
+            over10Stars: '10星以上',
             guest: 'Guest'
         },
         en: {
@@ -57,6 +60,10 @@
             never: 'Never',
             emptyCollections: 'No collections',
             selectSong: 'Select a song!',
+            below1Star: 'Below 1 Star',
+            starUnit: '{0} Star',
+            starsUnit: '{0} Stars',
+            over10Stars: 'Over 10 Stars',
             guest: 'Guest'
         }
     };
@@ -143,6 +150,7 @@
             sort: 'artist',
             query: '',
             expandedSetId: 'lantern',
+            expandedGroupKey: null,
             selectedKey: 'lantern:0',
             collapsed: {},
             previousKey: null,
@@ -150,6 +158,102 @@
             rows: [],
             selected: null
         };
+    }
+
+    // osu!stable 经典 osu!mania Strain 星级算法（Individual=0.125, Overall=0.30, Scale=0.018）
+    function calculateManiaStarRating(bm) {
+        const stats = (bm && bm.stats) || null;
+        if (stats && Number.isFinite(stats.stars)) return stats.stars;
+        const difficulty = (bm && bm.data && bm.data.difficulty) || {};
+        const rawObjects = (bm && bm.data && Array.isArray(bm.data.hitObjects)) ? bm.data.hitObjects : [];
+        const keys = Math.max(1, Math.min(18, Math.round(difficulty.circleSize) || (stats && stats.keys) || 4));
+        if (rawObjects.length < 2) {
+            if (stats) stats.stars = 0;
+            return 0;
+        }
+        const objs = rawObjects.map(function (obj, index) {
+            const x = Number.isFinite(obj.startX) ? obj.startX : (Number.isFinite(obj.x) ? obj.x : 256);
+            const col = Math.min(keys - 1, Math.max(0, Math.floor(x * keys / 512)));
+            const startTime = Number(obj.startTime) || 0;
+            const rawEnd = obj.endTime != null ? Number(obj.endTime) : startTime;
+            const endTime = Number.isFinite(rawEnd) && rawEnd > startTime ? rawEnd : startTime;
+            return { startTime: startTime, endTime: endTime, col: col, index: index };
+        });
+        objs.sort(function (a, b) {
+            return (a.startTime - b.startTime) || (a.index - b.index);
+        });
+
+        const INDIVIDUAL_DECAY_BASE = 0.125;
+        const OVERALL_DECAY_BASE = 0.30;
+        const STAR_SCALING_FACTOR = 0.018;
+        const SECTION_LENGTH = 400;
+        const DECAY_WEIGHT = 0.9;
+
+        const individualStrains = new Float64Array(keys);
+        const holdEndTimes = new Float64Array(keys);
+        const prevColStart = new Array(keys).fill(null);
+
+        const first = objs[0];
+        holdEndTimes[first.col] = first.endTime;
+        prevColStart[first.col] = first.startTime;
+        let overallStrain = 1;
+        let highestIndividual = 0;
+
+        let currentSectionEnd = Math.ceil(first.startTime / SECTION_LENGTH) * SECTION_LENGTH;
+        let currentSectionPeak = 0;
+        const peaks = [];
+
+        for (let i = 1; i < objs.length; i++) {
+            const cur = objs[i];
+            const prevTime = objs[i - 1].startTime;
+            const delta = Math.max(0, cur.startTime - prevTime);
+
+            while (cur.startTime > currentSectionEnd) {
+                peaks.push(currentSectionPeak);
+                const toSectionSec = Math.max(0, currentSectionEnd - prevTime) / 1000;
+                const indDecay = highestIndividual * Math.pow(INDIVIDUAL_DECAY_BASE, toSectionSec);
+                const ovDecay = overallStrain * Math.pow(OVERALL_DECAY_BASE, toSectionSec);
+                currentSectionPeak = indDecay + ovDecay;
+                currentSectionEnd += SECTION_LENGTH;
+            }
+
+            const prevStart = prevColStart[cur.col];
+            const colDelta = prevStart == null ? 0 : Math.max(0, cur.startTime - prevStart);
+            prevColStart[cur.col] = cur.startTime;
+
+            let holdFactor = 1;
+            let holdAddition = 0;
+            for (let c = 0; c < keys; c++) {
+                const he = holdEndTimes[c];
+                if (he > cur.endTime + 1) holdFactor = 1.25;
+                if (he > cur.startTime + 1 && cur.endTime > he + 1) {
+                    holdAddition = Math.max(holdAddition, 1 / Math.max(1, (he - cur.startTime) * 0.01 + 1));
+                }
+            }
+            if (cur.endTime > holdEndTimes[cur.col]) holdEndTimes[cur.col] = cur.endTime;
+
+            individualStrains[cur.col] = individualStrains[cur.col] * Math.pow(INDIVIDUAL_DECAY_BASE, colDelta / 1000) + 2 * holdFactor;
+            highestIndividual = delta <= 1
+                ? Math.max(highestIndividual, individualStrains[cur.col])
+                : individualStrains[cur.col];
+
+            overallStrain = overallStrain * Math.pow(OVERALL_DECAY_BASE, delta / 1000) + (1 + holdAddition) * holdFactor;
+
+            const strain = highestIndividual + overallStrain;
+            if (strain > currentSectionPeak) currentSectionPeak = strain;
+        }
+
+        peaks.push(currentSectionPeak);
+        peaks.sort(function (a, b) { return b - a; });
+        let total = 0;
+        let weight = 1;
+        for (let i = 0; i < peaks.length; i++) {
+            total += peaks[i] * weight;
+            weight *= DECAY_WEIGHT;
+        }
+        const sr = Math.round(total * STAR_SCALING_FACTOR * 100) / 100;
+        if (stats) stats.stars = sr;
+        return sr;
     }
 
     function setsFromBeatmaps(list) {
@@ -172,10 +276,11 @@
             const difficulty = (bm.data && bm.data.difficulty) || {};
             const stats = bm.stats || {};
             const bpm = bpmOf(bm.timingPoints, null);
+            const stars = calculateManiaStarRating(bm);
             grouped.get(id).diffs.push({
                 version: meta.version || ((stats.keys || 4) + 'K'),
                 keys: stats.keys || Math.round(difficulty.circleSize) || 4,
-                stars: null,
+                stars: stars,
                 od: Number.isFinite(difficulty.overallDifficulty) ? difficulty.overallDifficulty : null,
                 hp: Number.isFinite(difficulty.hpDrainRate) ? difficulty.hpDrainRate : null,
                 ar: Number.isFinite(difficulty.approachRate) ? difficulty.approachRate : null,
@@ -189,6 +294,9 @@
         });
         grouped.forEach(function (set) {
             set.diffs.sort(function (a, b) {
+                if (a.stars != null && b.stars != null && Math.abs(a.stars - b.stars) > 1e-6) {
+                    return a.stars - b.stars;
+                }
                 return (a.keys - b.keys) || String(a.version).localeCompare(String(b.version));
             });
         });
@@ -233,14 +341,26 @@
         return sets;
     }
 
+    function difficultyTier(stars) {
+        if (stars == null || !Number.isFinite(stars) || stars < 1) return 0;
+        if (stars >= 11) return 11;
+        return Math.floor(stars);
+    }
+
+    function difficultyGroupLabel(tier) {
+        const text = copy();
+        if (tier <= 0) return text.below1Star;
+        if (tier >= 11) return text.over10Stars;
+        if (tier === 1 && text.starUnit) return fmt(text.starUnit, [tier]);
+        return fmt(text.starsUnit || text.starUnit, [tier]);
+    }
+
     function groupName(set, mode) {
         const text = copy();
         if (mode === 'artist') return (set.artist || '?').charAt(0).toUpperCase();
         if (mode === 'difficulty') {
             const stars = set.diffs.map(function (diff) { return diff.stars; }).filter(function (n) { return n != null; });
-            if (stars.length) return '★ ' + Math.floor(Math.max.apply(null, stars));
-            const keys = Math.min.apply(null, set.diffs.map(function (diff) { return diff.keys || 0; }));
-            return keys + 'K';
+            return difficultyGroupLabel(difficultyTier(stars.length ? Math.max.apply(null, stars) : 0));
         }
         if (mode === 'recent') return text.never;
         if (mode === 'collections') return text.collections;
@@ -256,7 +376,28 @@
         const sets = visibleSets(session);
         const rows = [];
         if (session.group === 'none') {
-            pushSets(rows, sets, session);
+            pushSets(rows, sets, session, null);
+        } else if (session.group === 'difficulty') {
+            const buckets = new Map();
+            sets.forEach(function (set) {
+                const byTier = new Map();
+                set.diffs.forEach(function (diff) {
+                    const tier = difficultyTier(diff.stars);
+                    if (!byTier.has(tier)) byTier.set(tier, []);
+                    byTier.get(tier).push(diff);
+                });
+                byTier.forEach(function (diffs, tier) {
+                    if (!buckets.has(tier)) buckets.set(tier, []);
+                    buckets.get(tier).push(Object.assign({}, set, { diffs: diffs }));
+                });
+            });
+            Array.from(buckets.keys()).sort(function (a, b) { return a - b; }).forEach(function (tier) {
+                const name = difficultyGroupLabel(tier);
+                const groupKey = 'tier:' + tier;
+                const collapsed = !!session.collapsed[name];
+                rows.push({ kind: 'group', key: 'group:' + name, title: name, expanded: !collapsed });
+                if (!collapsed) pushSets(rows, buckets.get(tier), session, groupKey);
+            });
         } else {
             const buckets = new Map();
             sets.forEach(function (set) {
@@ -265,33 +406,50 @@
                 buckets.get(name).push(set);
             });
             Array.from(buckets.keys()).sort(function (a, b) { return String(a).localeCompare(String(b)); }).forEach(function (name) {
-                rows.push({ kind: 'group', key: 'group:' + name, title: name });
-                if (!session.collapsed[name]) pushSets(rows, buckets.get(name), session);
+                const collapsed = !!session.collapsed[name];
+                rows.push({ kind: 'group', key: 'group:' + name, title: name, expanded: !collapsed });
+                if (!collapsed) pushSets(rows, buckets.get(name), session, null);
             });
         }
         session.rows = rows;
     }
 
-    function pushSets(rows, sets, session) {
+    function pushSets(rows, sets, session, groupKey) {
         sets.forEach(function (set) {
-            rows.push({
-                kind: 'set',
-                key: set.id,
-                setId: set.id,
-                title: set.title,
-                artist: set.artist,
-                creator: set.creator,
-                played: set.played,
-                hue: set.hue,
-                beatmapBacked: set.beatmapBacked
-            });
-            if (session.expandedSetId !== set.id) return;
+            let expanded = session.expandedSetId === set.id;
+            if (expanded && groupKey) {
+                expanded = session.expandedGroupKey
+                    ? session.expandedGroupKey === groupKey
+                    : set.diffs.some(function (diff) {
+                        const idx = diff.sourceIndex != null ? diff.sourceIndex : 0;
+                        return diffKey(set, idx) === session.selectedKey;
+                    });
+            }
+            if (!expanded) {
+                const firstDiff = set.diffs[0];
+                const firstIdx = firstDiff && firstDiff.sourceIndex != null ? firstDiff.sourceIndex : 0;
+                rows.push({
+                    kind: 'set',
+                    key: groupKey ? (set.id + ':' + groupKey) : set.id,
+                    setId: set.id,
+                    groupKey: groupKey,
+                    firstDiffKey: diffKey(set, firstIdx),
+                    title: set.title,
+                    artist: set.artist,
+                    creator: set.creator,
+                    played: set.played,
+                    hue: set.hue,
+                    beatmapBacked: set.beatmapBacked
+                });
+                return;
+            }
             set.diffs.forEach(function (diff) {
                 const index = diff.sourceIndex != null ? diff.sourceIndex : 0;
                 rows.push({
                     kind: 'diff',
                     key: diffKey(set, index),
                     setId: set.id,
+                    groupKey: groupKey,
                     diffIndex: index,
                     title: set.title,
                     artist: set.artist,
@@ -362,7 +520,7 @@
         project(session);
     }
 
-    function selectKey(session, key) {
+    function selectKey(session, key, groupKey) {
         const previous = session.selectedKey;
         session.selectedKey = key;
         const found = findSelection(session);
@@ -372,6 +530,7 @@
         }
         session.previousKey = previous;
         session.expandedSetId = found.set.id;
+        session.expandedGroupKey = groupKey || null;
         session.selected = found;
         project(session);
         return found;
@@ -404,6 +563,7 @@
         project: project,
         selectKey: selectKey,
         selectedRowIndex: selectedRowIndex,
+        calculateManiaStarRating: calculateManiaStarRating,
         infoFor: infoFor,
         cycle: cycle,
         diffKey: diffKey

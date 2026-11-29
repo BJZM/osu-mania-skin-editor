@@ -1,6 +1,6 @@
 // ============================================================================
 // stage-view-tabs.js - 右侧场景切换选项卡交互与生命周期协调模块
-// 管理 "游戏内 (gameplay)"、"选歌页面 (song-select)"、"主页面 (main-menu)" 的状态流转与画布切换
+// 管理 "游戏内 (gameplay)"、"选歌页面 (song-select)"、"暂停页面 (pause)" 与 "失败页面 (fail)" 的状态流转与画布切换
 // ============================================================================
 
 (function (window) {
@@ -11,13 +11,15 @@
     const TAB_IDS = {
         'gameplay': 'tabViewGameplay',
         'song-select': 'tabViewSongSelect',
-        'main-menu': 'tabViewMainMenu'
+        'pause': 'tabViewPause',
+        'fail': 'tabViewFail'
     };
 
     const CANVAS_IDS = {
         'gameplay': 'gameCanvas',
         'song-select': 'songSelectCanvas',
-        'main-menu': 'mainMenuCanvas'
+        'pause': 'pauseCanvas',
+        'fail': 'failCanvas'
     };
 
     function initStageViewTabs() {
@@ -36,7 +38,7 @@
         // 窗口尺寸变化同步
         window.addEventListener('resize', onWindowResize);
 
-        // 快捷键支持：Alt+1 (游戏内), Alt+2 (选歌), Alt+3 (主页面)
+        // 快捷键支持：Alt+1 (游戏内), Alt+2 (选歌), Alt+3 (暂停), Alt+4 (失败)
         window.addEventListener('keydown', (e) => {
             if (e.altKey && !e.ctrlKey && !e.metaKey) {
                 if (e.key === '1') {
@@ -44,7 +46,9 @@
                 } else if (e.key === '2') {
                     setStageView('song-select');
                 } else if (e.key === '3') {
-                    setStageView('main-menu');
+                    setStageView('pause');
+                } else if (e.key === '4') {
+                    setStageView('fail');
                 }
             }
         });
@@ -61,8 +65,10 @@
         // 停止上一个视图的动画循环
         if (prevView === 'song-select' && window.SongSelectPreview) {
             window.SongSelectPreview.stop();
-        } else if (prevView === 'main-menu' && window.MainMenuPreview) {
-            window.MainMenuPreview.stop();
+        } else if (prevView === 'pause' && window.PausePreview) {
+            window.PausePreview.stop();
+        } else if (prevView === 'fail' && window.FailPreview) {
+            window.FailPreview.stop();
         }
 
         applyViewUI(viewKey);
@@ -76,9 +82,13 @@
             if (window.SongSelectPreview) {
                 window.SongSelectPreview.start();
             }
-        } else if (viewKey === 'main-menu') {
-            if (window.MainMenuPreview) {
-                window.MainMenuPreview.start();
+        } else if (viewKey === 'pause') {
+            if (window.PausePreview) {
+                window.PausePreview.start();
+            }
+        } else if (viewKey === 'fail') {
+            if (window.FailPreview) {
+                window.FailPreview.start();
             }
         }
 
@@ -132,7 +142,7 @@
                 }
             }
         } else {
-            // 在选歌或主页面下，隐藏游戏内专属的吸附编辑卡与启动引导
+            // 在选歌页面下，隐藏游戏内专属的吸附编辑卡与启动引导
             if (startupActions) startupActions.style.display = 'none';
             if (selectedCard) selectedCard.style.display = 'none';
         }

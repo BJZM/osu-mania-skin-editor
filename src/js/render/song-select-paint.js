@@ -5,28 +5,29 @@
 //   selection-mode 平时只是 Mode 按钮；皮肤可以把它做成从左下角长出去的整页外框。
 //   selection-mods / random / options 是独立按钮。悬停时 -over 叠在原按钮上，不替换整页外框。
 //   mode-mania-small 是 Mode 按钮上的键位图标（加法）。皮肤会把这张图撑满，用来盖住顶栏。
-//   menu-snow 作为飘落粒子（雪花/花瓣）替代 star2 飘星，不覆盖 mode-mania-small。
 //   mode-mania 是画面中央随 BPM 闪的加法层，在卡片后面。
-//   star2 是向左飘的星星，star 只用于难度星。
+//   star2 是向左飘的星星，star 只用于难度星；menu-snow 仅属主界面效果，选歌界面不绘制。
 // 从后往前：背景、模式闪光、飘星、轮盘、楔形或 songselect-top、底条或 songselect-bottom、
 // menu-back、四个 selection 按钮、模式图标、信息文字和页眉。文字最后画，避免被外框盖住。
 (function (window) {
     'use strict';
 
     const TINT = {
-        pink: 'rgb(235, 73, 153)',
         orange: 'rgb(233, 104, 0)',
         blue: 'rgb(0, 150, 236)',
         white: 'rgb(255, 255, 255)',
-        group: 'rgb(88, 108, 138)'
+        groupCollapsed: 'rgb(38, 78, 178)',
+        groupExpanded: 'rgb(154, 205, 50)'
     };
 
+    const TAB_INACTIVE_TINT = 'rgb(235, 35, 90)';
+
     const TABS = [
-        { id: 'none', fill: '#ffffff', text: '#222222' },
-        { id: 'difficulty', fill: '#f2c14b', text: '#222222' },
-        { id: 'artist', fill: '#ef7d1a', text: '#ffffff' },
-        { id: 'recent', fill: '#d0123a', text: '#ffffff' },
-        { id: 'collections', fill: '#e35696', text: '#ffffff' }
+        { id: 'none' },
+        { id: 'difficulty' },
+        { id: 'artist' },
+        { id: 'recent' },
+        { id: 'collections' }
     ];
 
     const FOOTER = [
@@ -39,6 +40,8 @@
     const tintCache = new Map();
     const blankCache = new WeakMap();
     const darkTexCache = new WeakMap();
+    const alphaGridCache = new WeakMap();
+    const opaqueRightCache = new WeakMap();
     const texIds = new WeakMap();
     let nextTexId = 1;
     let flyers = [];
@@ -54,8 +57,13 @@
         return 'tex#' + id;
     }
 
+    function isImageReady(image) {
+        if (!image || !(image.width > 0) || !(image.height > 0)) return false;
+        return image.complete === undefined ? true : !!image.complete;
+    }
+
     function probePixels(image, maxDim) {
-        if (!image || !image.complete || !(image.width > 0) || !(image.height > 0)) return null;
+        if (!isImageReady(image)) return null;
         try {
             const scale = Math.min(1, maxDim / Math.max(image.width, image.height));
             const cw = Math.max(1, Math.round(image.width * scale));
@@ -75,7 +83,7 @@
     function isBlankImage(image) {
         if (!image) return false;
         if (image._isTransparent1x1 || image._isBlankPlaceholder) return true;
-        if (!image.complete || !(image.width > 0) || !(image.height > 0)) return false;
+        if (!isImageReady(image)) return false;
         if (blankCache.has(image)) return blankCache.get(image);
         const data = probePixels(image, 512);
         let blank = false;
@@ -95,7 +103,42 @@
     function isSuppressedBlank(image) {
         if (!image) return false;
         if (image._isTransparent1x1 || image._isBlankPlaceholder) return true;
-        return !!(image.complete && image.width > 0 && image.height > 0 && isBlankImage(image));
+        if (isImageReady(image) && image.width <= 1 && image.height <= 1) return true;
+        return !!(isImageReady(image) && isBlankImage(image));
+    }
+
+    function getAlphaGrid(image) {
+        if (!isImageReady(image)) return null;
+        if (alphaGridCache.has(image)) return alphaGridCache.get(image);
+        const gw = 64;
+        const gh = 64;
+        let grid = null;
+        try {
+            const c = document.createElement('canvas');
+            c.width = gw;
+            c.height = gh;
+            const g = c.getContext('2d');
+            g.drawImage(image, 0, 0, gw, gh);
+            const data = g.getImageData(0, 0, gw, gh).data;
+            grid = new Uint8Array(gw * gh);
+            for (let i = 0; i < gw * gh; i++) grid[i] = data[i * 4 + 3];
+        } catch (err) {
+            grid = null;
+        }
+        alphaGridCache.set(image, grid);
+        return grid;
+    }
+
+    function isOpaqueCoverAt(image, drawX, drawY, drawW, drawH, targetX, targetY) {
+        if (!image || !(drawW > 0) || !(drawH > 0)) return false;
+        const u = (targetX - drawX) / drawW;
+        const v = (targetY - drawY) / drawH;
+        if (u < 0 || u > 1 || v < 0 || v > 1) return false;
+        const grid = getAlphaGrid(image);
+        if (!grid) return false;
+        const gx = Math.min(63, Math.max(0, Math.floor(u * 64)));
+        const gy = Math.min(63, Math.max(0, Math.floor(v * 64)));
+        return grid[gy * 64 + gx] > 40;
     }
 
     function sdBox(image) {
@@ -103,6 +146,43 @@
         if (isBlankImage(image)) return null;
         const div = image._is2x ? 2 : 1;
         return { w: image.width / div, h: image.height / div };
+    }
+
+    function opaqueRightSd(image) {
+        const box = sdBox(image);
+        if (!box) return null;
+        if (opaqueRightCache.has(image)) return opaqueRightCache.get(image);
+        let rightSd = box.w;
+        try {
+            const cw = Math.min(512, Math.max(1, image.width));
+            const ch = Math.min(128, Math.max(1, image.height));
+            const probe = document.createElement('canvas');
+            probe.width = cw;
+            probe.height = ch;
+            const g = probe.getContext('2d');
+            g.drawImage(image, 0, 0, cw, ch);
+            const data = g.getImageData(0, 0, cw, ch).data;
+            let found = -1;
+            for (let x = cw - 1; x >= 0 && found < 0; x--) {
+                for (let y = 0; y < ch; y++) {
+                    if (data[(y * cw + x) * 4 + 3] > 12) {
+                        found = x;
+                        break;
+                    }
+                }
+            }
+            if (found >= 0) rightSd = box.w * ((found + 1) / cw);
+        } catch (err) {
+            rightSd = box.w;
+        }
+        opaqueRightCache.set(image, rightSd);
+        return rightSd;
+    }
+
+    function panelBox(image) {
+        const box = sdBox(image);
+        if (!box) return null;
+        return { w: box.w, h: box.h, opaqueW: opaqueRightSd(image) };
     }
 
     function usable(image) {
@@ -115,11 +195,11 @@
         return box.w > slotW * 2.5 || box.h > slotH * 2.5;
     }
 
-    function isDarkTexture(image) {
-        if (!usable(image)) return false;
+    function textureLuminance(image) {
+        if (!usable(image)) return 1;
         if (darkTexCache.has(image)) return darkTexCache.get(image);
         const data = probePixels(image, 96);
-        let dark = false;
+        let avg = 1;
         if (data) {
             let lumSum = 0;
             let weightSum = 0;
@@ -130,10 +210,14 @@
                 lumSum += lum * a;
                 weightSum += a;
             }
-            dark = weightSum > 0 && (lumSum / weightSum) < 0.42;
+            if (weightSum > 0) avg = lumSum / weightSum;
         }
-        darkTexCache.set(image, dark);
-        return dark;
+        darkTexCache.set(image, avg);
+        return avg;
+    }
+
+    function isDarkTexture(image) {
+        return usable(image) && textureLuminance(image) < 0.42;
     }
 
     function isLightColor(css) {
@@ -212,12 +296,11 @@
         const width = view.width;
         const height = view.height;
         const bg = view.background;
-        const dx = (view.mouse.x / Math.max(1, width) - 0.5) * -18;
-        const dy = (view.mouse.y / Math.max(1, height) - 0.5) * -12;
         ctx.fillStyle = '#120e16';
         ctx.fillRect(0, 0, width, height);
         if (bg && bg.complete && bg.width > 0) {
-            drawCover(ctx, bg, dx - 12, dy - 12, width + 24, height + 24);
+            // osu!stable 选歌界面的背景图静止铺满画面，不跟随鼠标视差移动
+            drawCover(ctx, bg, 0, 0, width, height);
         }
         ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
         ctx.fillRect(0, 0, width, height);
@@ -237,46 +320,39 @@
         ctx.restore();
     }
 
-    function drawFlyers(ctx, view) {
-        const menuSnow = view.getTexture('menu-snow');
-        const useSnow = usable(menuSnow);
-        const particle = useSnow ? menuSnow : view.getTexture('star2');
-        const box = sdBox(particle);
-        if (!box) return;
-        if (flyers.length !== 16) {
-            flyers = [];
-            for (let i = 0; i < 16; i++) {
-                flyers.push({
-                    x: Math.random(),
-                    y: Math.random(),
-                    speed: 0.00003 + Math.random() * 0.00006,
-                    size: 10 + Math.random() * 14,
-                    alpha: 0.28 + Math.random() * 0.45,
-                    phase: Math.random() * Math.PI * 2
-                });
-            }
+    function ensureParticles(list, count) {
+        if (list.length === count) return list;
+        list.length = 0;
+        for (let i = 0; i < count; i++) {
+            list.push({
+                x: Math.random(),
+                y: Math.random(),
+                speed: 0.00003 + Math.random() * 0.00006,
+                size: 10 + Math.random() * 14,
+                alpha: 0.28 + Math.random() * 0.45,
+                phase: Math.random() * Math.PI * 2
+            });
         }
+        return list;
+    }
+
+    function drawFlyers(ctx, view) {
+        const star2 = view.getTexture('star2');
+        const starBox = sdBox(star2);
+        if (!starBox) return;
         const now = view.now || 0;
         const s = view.metrics.s;
-        const aspect = box.w / Math.max(1, box.h);
+        const aspect = starBox.w / Math.max(1, starBox.h);
+        ensureParticles(flyers, 16);
         ctx.save();
-        ctx.globalCompositeOperation = useSnow ? 'source-over' : 'lighter';
+        ctx.globalCompositeOperation = 'lighter';
         flyers.forEach(function (item) {
             ctx.globalAlpha = item.alpha;
-            if (useSnow) {
-                const py = ((item.y + now * item.speed) % 1.12 - 0.06) * view.height;
-                const sway = Math.sin(now * 0.0008 + item.phase) * 0.025;
-                const px = (((item.x + sway - now * item.speed * 0.22) % 1) + 1) % 1 * view.width;
-                const dh = Math.min(34 * s, Math.max(12 * s, box.h * s * 0.7)) * (0.75 + (item.size - 10) / 28);
-                const dw = dh * aspect;
-                ctx.drawImage(particle, px - dw / 2, py - dh / 2, dw, dh);
-            } else {
-                const px = (((item.x - now * item.speed) % 1) + 1) % 1 * view.width;
-                const py = (0.12 + item.y * 0.72) * view.height;
-                const dh = item.size * s;
-                const dw = dh * aspect;
-                ctx.drawImage(particle, px, py, dw, dh);
-            }
+            const px = (((item.x - now * item.speed) % 1) + 1) % 1 * view.width;
+            const py = (0.12 + item.y * 0.72) * view.height;
+            const dh = item.size * s;
+            const dw = dh * aspect;
+            ctx.drawImage(star2, px, py, dw, dh);
         });
         ctx.restore();
     }
@@ -301,7 +377,7 @@
         ctx.restore();
     }
 
-    function drawStarRow(ctx, x, y, starsValue, size, starImage, color) {
+    function drawStarRow(ctx, x, y, starsValue, size, starImage, color, skinVersion) {
         const box = sdBox(starImage);
         if (starsValue == null || !box) return;
         const aspect = box.w / Math.max(1, box.h);
@@ -311,7 +387,23 @@
         const step = Math.max(size * 0.9, slotW) * 1.05;
         const full = Math.floor(starsValue);
         const frac = starsValue - full;
+        const cropLegacy = skinVersion != null && skinVersion < 2.2;
+        const lightStar = !color || isLightColor(color);
         for (let i = 0; i < 10; i++) {
+            if (cropLegacy && i === full && frac > 0) {
+                const sw = Math.max(1, sprite.width * frac);
+                const dw = slotW * frac;
+                ctx.save();
+                ctx.globalAlpha = 0.9;
+                if (lightStar) {
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+                    ctx.shadowBlur = Math.max(1, size * 0.14);
+                    ctx.shadowOffsetY = Math.max(1, size * 0.06);
+                }
+                ctx.drawImage(sprite, 0, 0, sw, sprite.height, x + i * step, y, dw, size);
+                ctx.restore();
+                continue;
+            }
             let scale = 0.42;
             let alpha = 0.4;
             if (i < full) {
@@ -325,16 +417,21 @@
             const dw = dh * aspect;
             ctx.save();
             ctx.globalAlpha = alpha;
+            if (lightStar) {
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+                ctx.shadowBlur = Math.max(1, size * 0.14);
+                ctx.shadowOffsetY = Math.max(1, size * 0.06);
+            }
             ctx.drawImage(sprite, x + i * step + (slotW - dw) / 2, y + (size - dh) / 2, dw, dh);
             ctx.restore();
         }
     }
 
     function panelTint(row, selected) {
-        if (row.kind === 'group') return TINT.group;
+        if (row.kind === 'group') return row.expanded ? TINT.groupExpanded : TINT.groupCollapsed;
         if (selected) return TINT.white;
         if (row.kind === 'diff') return TINT.blue;
-        return row.played ? TINT.orange : TINT.pink;
+        return TINT.orange;
     }
 
     function drawCarousel(ctx, view) {
@@ -365,29 +462,36 @@
                 selected: selected,
                 hover: hover
             });
-            const spriteH = row.kind === 'group' ? place.h : m.panelH;
+            const spriteH = m.panelH;
             const drawY = place.y + (place.h - spriteH) / 2;
             const sprite = isSuppressedBlank(button)
                 ? null
                 : tinted(usable(button) ? button : null, panelTint(row, selected), m.panelW, spriteH);
             if (sprite) {
                 ctx.save();
-                ctx.globalAlpha = row.kind === 'group' ? 1 : (selected ? 220 / 255 : 240 / 255);
+                ctx.globalAlpha = selected ? 220 / 255 : 240 / 255;
                 ctx.drawImage(sprite, x, drawY, m.panelW, spriteH);
                 ctx.restore();
             }
             hits.push({ kind: 'row', index: place.index, x: x, y: place.y, w: m.panelW, h: place.h });
 
-            const titleColor = selected ? (view.activeText || '#10283c') : (view.inactiveText || '#ffffff');
-            const darkCard = usable(button) && isDarkTexture(button);
-            const lightInk = darkCard || isLightColor(titleColor);
-            const subColor = lightInk ? 'rgba(255, 255, 255, 0.9)' : 'rgba(16, 40, 60, 0.82)';
-            const starColor = lightInk ? '#ffffff' : '#16324a';
-            const versionColor = selected ? (lightInk ? titleColor : '#eb4999') : titleColor;
+            const suppressedCard = isSuppressedBlank(button);
+            const darkCard = !suppressedCard && usable(button) && isDarkTexture(button);
+            const explicitColor = selected ? view.activeText : view.inactiveText;
+            const titleColor = explicitColor || ((darkCard || suppressedCard) ? '#ffffff' : (selected ? '#10283c' : '#ffffff'));
+            const lightInk = darkCard || suppressedCard || isLightColor(titleColor);
+            const subColor = explicitColor
+                ? titleColor
+                : (lightInk ? 'rgba(255, 255, 255, 0.9)' : 'rgba(16, 40, 60, 0.82)');
+            const starColor = explicitColor ? titleColor : (lightInk ? '#ffffff' : '#16324a');
+            const versionColor = explicitColor
+                ? titleColor
+                : (selected ? (lightInk ? titleColor : '#eb4999') : titleColor);
             const thumbH = Math.min(m.thumbH, place.h - 2 * m.s);
             const thumbW = Math.min(m.thumbW, thumbH * (115 / 85));
             const textX = x + m.thumbInset + (row.kind === 'group' ? 8 * m.s : thumbW + 10 * m.s);
-            const textMax = Math.max(20, m.panelW - (textX - x) - 16 * m.s);
+            const visibleRight = Math.min(x + m.panelW, view.width);
+            const textMax = Math.max(20, visibleRight - textX - 16 * m.s);
             if (row.kind !== 'group') {
                 const thumbY = place.y + (place.h - thumbH) / 2;
                 drawThumb(ctx, x + m.thumbInset, thumbY, thumbW, thumbH, row, view);
@@ -397,10 +501,16 @@
             ctx.shadowColor = lightInk ? 'rgba(0, 0, 0, 0.5)' : 'transparent';
             ctx.shadowOffsetY = lightInk ? Math.max(1, m.s) : 0;
             if (row.kind === 'group') {
-                font(ctx, '700', 15 * m.s);
+                font(ctx, '500', 22 * m.s);
                 ctx.fillStyle = '#ffffff';
-                ctx.fillText(ellipsis(ctx, row.title, m.panelW - 28 * m.s), x + 16 * m.s, place.y + (place.h - 18 * m.s) / 2);
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+                ctx.shadowBlur = Math.max(2, 3 * m.s);
+                ctx.shadowOffsetY = Math.max(1, m.s);
+                ctx.textBaseline = 'middle';
+                ctx.fillText(ellipsis(ctx, row.title, Math.max(20, visibleRight - (x + 22 * m.s) - 16 * m.s)), x + 22 * m.s, place.y + place.h / 2);
+                ctx.shadowBlur = 0;
                 ctx.shadowOffsetY = 0;
+                ctx.textBaseline = 'top';
                 return;
             }
             const grade = row.grade ? view.getTexture('ranking-' + row.grade + '-small') : null;
@@ -428,7 +538,7 @@
                     : row.version;
                 ctx.fillText(ellipsis(ctx, version, textMax), textX, place.y + 46 * m.s);
                 ctx.shadowOffsetY = 0;
-                drawStarRow(ctx, textX, place.y + place.h - 24 * m.s, row.stars, 16 * m.s, star, starColor);
+                drawStarRow(ctx, textX, place.y + place.h - 24 * m.s, row.stars, 16 * m.s, star, starColor, view.skinVersion);
             }
             ctx.shadowOffsetY = 0;
         });
@@ -478,11 +588,12 @@
         ctx.drawImage(image, srcX, 0, Math.min(2, image.width), image.height, nativeW, 0, view.width - nativeW, h);
     }
 
-    function drawInfoText(ctx, view, strongShadow) {
+    function drawInfoText(ctx, view, strongShadow, framedTop, footerSlots) {
         const m = view.metrics;
         const lines = view.info.lines || [];
-        const sizes = [17, 13, 13, 13, 13];
-        let y = 10 * m.s;
+        const sizes = [17, 13, 13, 13, 12];
+        const steps = [21, 17, 17, 16, 16];
+        let y = 7 * m.s;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.save();
@@ -493,47 +604,141 @@
             font(ctx, index === 0 ? '700' : '500', sizes[index] * m.s);
             ctx.fillStyle = '#ffffff';
             ctx.fillText(ellipsis(ctx, line, m.wedgeW - 28 * m.s), 14 * m.s, y);
-            y += (index === 0 ? 24 : 18) * m.s;
+            y += (steps[index] || 16) * m.s;
         });
         ctx.restore();
 
         const topTex = view.getTexture('songselect-top');
         const topBox = sdBox(topTex);
-        const topBottom = topBox ? Math.min(200, topBox.h) * m.s + 2 * m.s : m.wedgeH + 14 * m.s;
-        const boxY = Math.max(m.wedgeH + 14 * m.s, topBottom);
-        font(ctx, '700', 13 * m.s);
+        // osu!stable 中“本地排行”下拉框与右侧谱面讨论图标同处于左上楔形底边线 (y≈145*s) 紧贴上方
+        const wedgeLineY = topBox
+            ? Math.min(145, Math.max(120, topBox.h - 10)) * m.s
+            : (framedTop ? 145 * m.s : m.wedgeH);
+        const rankH = 23 * m.s;
+        const rankY = Math.max(96 * m.s, wedgeLineY - rankH - 5 * m.s);
+        const rankX = 12 * m.s;
+        const rankW = Math.min(302 * m.s, Math.max(150 * m.s, m.wedgeW - 110 * m.s));
+        const chatSize = 24 * m.s;
+        const chatX = rankX + rankW + 15 * m.s;
+        const chatY = rankY + (rankH - chatSize) / 2;
         ctx.save();
+        roundRect(ctx, rankX, rankY, rankW, rankH, 4 * m.s);
+        ctx.fillStyle = strongShadow ? 'rgba(6, 16, 36, 0.44)' : 'rgba(8, 22, 48, 0.52)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(130, 198, 255, 0.62)';
+        ctx.lineWidth = Math.max(1, 1.1 * m.s);
+        ctx.stroke();
+        ctx.textBaseline = 'middle';
         if (strongShadow) {
             ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
             ctx.shadowBlur = Math.max(2, 3 * m.s);
             ctx.shadowOffsetY = Math.max(1, m.s);
         }
-        ctx.fillStyle = '#d7ecff';
-        ctx.fillText(view.chrome.local + '   ▾', 14 * m.s, boxY);
+        font(ctx, '500', 14 * m.s);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(ellipsis(ctx, view.chrome.local, rankW - 34 * m.s), rankX + 10 * m.s, rankY + rankH / 2);
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = '#6ce8d6';
+        ctx.lineWidth = Math.max(1.5, 2.2 * m.s);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const chevX = rankX + rankW - 14 * m.s;
+        const chevY = rankY + rankH / 2;
+        ctx.beginPath();
+        ctx.moveTo(chevX - 5 * m.s, chevY - 2.5 * m.s);
+        ctx.lineTo(chevX, chevY + 2.5 * m.s);
+        ctx.lineTo(chevX + 5 * m.s, chevY - 2.5 * m.s);
+        ctx.stroke();
         ctx.restore();
-        const boxX = 12 * m.s;
-        const boxW = Math.min(250 * m.s, m.wedgeW - 8 * m.s);
-        const boxH = 36 * m.s;
-        const cardY = boxY + 20 * m.s;
-        ctx.fillStyle = strongShadow ? 'rgba(4, 8, 16, 0.72)' : 'rgba(4, 8, 16, 0.88)';
+        const slots = footerSlots || resolveFooterSlots(view).slots;
+        const chatCx = chatX + chatSize / 2;
+        const chatCy = chatY + chatSize / 2;
+        if (!isCoveredByFooterFrame(slots, chatCx, chatCy)) {
+            drawCommentsButton(ctx, chatX, chatY, chatSize, m.s);
+        }
+
+        const topBottom = topBox
+            ? Math.min(200, topBox.h) * m.s + 2 * m.s
+            : (framedTop ? 158 * m.s : m.wedgeH + 14 * m.s);
+        // osu!stable 无记录提示卡片位于左侧排行榜区纵向居中位置 (768p 基准 x=21..356, y=301..339)
+        const boxX = 21 * m.s;
+        const boxW = Math.min(335 * m.s, Math.max(200 * m.s, m.wedgeW - 20 * m.s));
+        const boxH = 38 * m.s;
+        const minCardY = Math.max(m.wedgeH + 14 * m.s, topBottom);
+        const maxCardY = Math.max(minCardY, view.height - m.footerH - boxH - 16 * m.s);
+        const cardY = Math.min(maxCardY, Math.max(minCardY, 301 * m.s));
+        ctx.save();
+        ctx.fillStyle = strongShadow ? 'rgba(10, 14, 22, 0.78)' : 'rgba(12, 16, 24, 0.82)';
         ctx.fillRect(boxX, cardY, boxW, boxH);
-        ctx.strokeStyle = strongShadow ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.92)';
-        ctx.lineWidth = Math.max(1, 1.25 * m.s);
+        ctx.strokeStyle = strongShadow ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = Math.max(1, 1.4 * m.s);
         ctx.strokeRect(boxX + 0.5, cardY + 0.5, boxW - 1, boxH - 1);
-        drawTrophy(ctx, boxX + 10 * m.s, cardY + boxH / 2 - 9 * m.s, m.s);
-        font(ctx, '600', 15 * m.s);
-        ctx.fillStyle = '#c8f4ff';
+        drawTrophy(ctx, boxX + 14 * m.s, cardY + boxH / 2 - 9 * m.s, m.s);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = Math.max(1, 2 * m.s);
+        ctx.shadowOffsetY = Math.max(1, m.s);
+        font(ctx, '400', 19 * m.s);
+        ctx.fillStyle = '#55b5cd';
+        ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(view.chrome.noRecord, boxX + 32 * m.s, cardY + boxH / 2);
-        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(ellipsis(ctx, view.chrome.noRecord, boxW - 52 * m.s), boxX + (boxW + 24 * m.s) / 2, cardY + boxH / 2);
+        ctx.restore();
+    }
+
+    function drawCommentsButton(ctx, x, y, size, s) {
+        ctx.save();
+        roundRect(ctx, x, y, size, size, 4 * s);
+        ctx.fillStyle = 'rgba(8, 16, 34, 0.24)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+        ctx.lineWidth = Math.max(1, 1.05 * s);
+        ctx.stroke();
+
+        ctx.translate(x, y);
+        ctx.scale(size / 24, size / 24);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+        ctx.shadowBlur = 2;
+        ctx.shadowOffsetY = 1;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.beginPath();
+        ctx.ellipse(14.3, 13.7, 5.4, 4.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(16.7, 16.9);
+        ctx.lineTo(18.7, 19.3);
+        ctx.lineTo(14.3, 17.5);
+        ctx.closePath();
+        ctx.fill();
+
+        const drawFrontBubblePath = function () {
+            ctx.beginPath();
+            ctx.ellipse(10.2, 10.6, 6.3, 4.8, 0, 0, Math.PI * 2);
+            ctx.moveTo(6.5, 13.7);
+            ctx.lineTo(5.3, 17.2);
+            ctx.lineTo(9.4, 15.0);
+            ctx.closePath();
+        };
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.34)';
+        ctx.lineWidth = 1.6;
+        ctx.lineJoin = 'round';
+        drawFrontBubblePath();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        drawFrontBubblePath();
+        ctx.fill();
+        ctx.restore();
     }
 
     function drawTrophy(ctx, x, y, s) {
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(s, s);
-        ctx.fillStyle = '#8adfff';
-        ctx.strokeStyle = '#e7f8ff';
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(4, 1);
@@ -552,18 +757,79 @@
         ctx.restore();
     }
 
-    function drawTop(ctx, view, skinnedHeader) {
+    function resolveFooterSlots(view) {
+        const s = view.metrics.s;
+        const bottom = view.height;
+        const legacyV1 = view.skinVersion != null && view.skinVersion < 2;
+        const cookieCx = view.width - 71 * s;
+        const cookieCy = view.height - 53 * s;
+        let x = 224 * s;
+        let frameOverflow = false;
+        let cookieCovered = false;
+        const slots = FOOTER.map(function (spec) {
+            const image = view.getTexture(spec.name);
+            const over = view.getTexture(spec.name + '-over');
+            const box = sdBox(image);
+            const blank = isSuppressedBlank(image);
+            const overflow = oversized(image, spec.w, 90);
+            const slotW = (box && !overflow ? box.w : spec.w) * s;
+            const slotX = x;
+            let frameRect = null;
+            if (overflow) frameOverflow = true;
+            if (box) {
+                const dw = box.w * s;
+                const dh = box.h * s;
+                const dy = legacyV1 ? (bottom - 87 * s) : (bottom - dh);
+                frameRect = { x: slotX, y: dy, w: dw, h: dh };
+                if (overflow && isOpaqueCoverAt(image, slotX, dy, dw, dh, cookieCx, cookieCy)) {
+                    cookieCovered = true;
+                }
+            }
+            x += overflow ? spec.w * s : slotW;
+            return {
+                spec: spec,
+                image: image,
+                over: over,
+                box: box,
+                blank: blank,
+                overflow: overflow,
+                frameRect: frameRect,
+                x: slotX,
+                w: slotW
+            };
+        });
+        return { slots: slots, frameOverflow: frameOverflow, cookieCovered: cookieCovered, endX: x };
+    }
+
+    function isCoveredByFooterFrame(slots, px, py) {
+        for (let i = 0; i < slots.length; i++) {
+            const item = slots[i];
+            if (!item.overflow || !item.frameRect) continue;
+            const r = item.frameRect;
+            if (isOpaqueCoverAt(item.image, r.x, r.y, r.w, r.h, px, py)) return true;
+        }
+        return false;
+    }
+
+    function drawTop(ctx, view, skinnedHeader, footerSlots) {
         const m = view.metrics;
         const s = m.s;
         const hits = { tabs: [], groupBox: null, sortBox: null };
-        const right = view.width - 8 * s;
+        const rightMargin = 14 * s;
         font(ctx, '700', 13 * s);
         ctx.textBaseline = 'middle';
-        const boxW = 132 * s;
-        const boxH = 22 * s;
-        const boxY = skinnedHeader ? 12 * s : 20 * s;
-        const sortX = right - boxW;
-        const groupX = sortX - boxW - 70 * s;
+        // 对齐 osu!stable 1366x768 基准下顶部控件真实坐标（与 Gyoo / Scattered / layin' 等整框皮肤槽位一致）
+        const boxW = 198 * s;
+        const boxH = 24 * s;
+        const boxY = 30 * s;
+        const sortX = view.width - rightMargin - boxW;
+        const groupX = sortX - 71 * s - boxW;
+        const labelCy = boxY + boxH / 2;
+        const slots = footerSlots || resolveFooterSlots(view).slots;
+        const groupLabelCovered = isCoveredByFooterFrame(slots, groupX - 15 * s, labelCy)
+            || isCoveredByFooterFrame(slots, groupX - 38 * s, labelCy);
+        const sortLabelCovered = isCoveredByFooterFrame(slots, sortX - 15 * s, labelCy)
+            || isCoveredByFooterFrame(slots, sortX - 32 * s, labelCy);
         ctx.save();
         if (skinnedHeader) {
             ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
@@ -572,8 +838,8 @@
         }
         ctx.fillStyle = '#8fd0ff';
         ctx.textAlign = 'right';
-        ctx.fillText(view.chrome.group, groupX - 8 * s, boxY + boxH / 2);
-        ctx.fillText(view.chrome.sort, sortX - 8 * s, boxY + boxH / 2);
+        if (!groupLabelCovered) ctx.fillText(view.chrome.group, groupX - 8 * s, labelCy);
+        if (!sortLabelCovered) ctx.fillText(view.chrome.sort, sortX - 8 * s, labelCy);
         ctx.restore();
         [{ id: 'group', x: groupX, label: view.chrome.groupValue }, { id: 'sort', x: sortX, label: view.chrome.sortValue }].forEach(function (box) {
             ctx.fillStyle = skinnedHeader ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.82)';
@@ -586,52 +852,68 @@
             ctx.fillStyle = '#ffffff';
             font(ctx, '500', 12 * s);
             ctx.textAlign = 'left';
-            ctx.fillText(ellipsis(ctx, box.label, boxW - 22 * s), box.x + 8 * s, boxY + boxH / 2);
+            ctx.fillText(ellipsis(ctx, box.label, boxW - 22 * s), box.x + 8 * s, labelCy);
             ctx.textAlign = 'right';
-            ctx.fillText('▾', box.x + boxW - 6 * s, boxY + boxH / 2);
+            ctx.fillText('▾', box.x + boxW - 6 * s, labelCy);
             hits[box.id === 'group' ? 'groupBox' : 'sortBox'] = { x: box.x, y: boxY, w: boxW, h: boxH };
         });
 
         const tabImage = view.getTexture('selection-tab');
         const tabBox = sdBox(tabImage);
         const tabBlank = isSuppressedBlank(tabImage);
-        const darkTab = !!(tabBox && isDarkTexture(tabImage));
-        let cursor = view.width;
-        const tabH = tabBox ? Math.max(22 * s, Math.min(34 * s, tabBox.h * s)) : 22 * s;
+        const darkTab = !!(tabBox && textureLuminance(tabImage) < 0.55);
         const tabY = boxY + boxH + 4 * s;
         const tabCap = Math.max(96 * s, (view.width * 0.62) / TABS.length);
+        const tabH = tabBox ? Math.min(38 * s, Math.max(20 * s, tabBox.h * s)) : 22 * s;
         font(ctx, '700', 12 * s);
-        TABS.forEach(function (tab) {
+        let cursor = view.width - (skinnedHeader ? rightMargin : 4 * s);
+        const tabItems = TABS.map(function (tab) {
             const name = view.chrome.tabs[tab.id];
             const minW = Math.max(96 * s, ctx.measureText(name).width + 22 * s);
-            const tabW = tabBox ? Math.min(tabCap, Math.max(minW, tabBox.w * s)) : minW;
-            cursor -= tabW;
-            const active = view.group === tab.id;
+            const drawW = tabBox ? Math.min(tabCap, Math.max(minW, tabBox.w * s)) : minW;
+            // osu!stable 分类标签以原生贴图宽高绘制并按约 118*s 步距紧密衔接（含透明阴影边距时不留缝隙），激活项最后绘制居于最前
+            const stepW = tabBox ? Math.min(drawW, Math.max(minW, 118 * s)) : drawW;
+            const tabX = cursor - drawW;
+            cursor -= stepW;
+            return {
+                tab: tab,
+                name: name,
+                x: tabX,
+                w: drawW,
+                stepW: stepW,
+                active: view.group === tab.id
+            };
+        });
+        tabItems.slice().sort(function (a, b) { return (a.active ? 1 : 0) - (b.active ? 1 : 0); }).forEach(function (item) {
+            const fill = item.active ? TINT.white : TAB_INACTIVE_TINT;
             ctx.save();
-            ctx.globalAlpha = active ? 1 : 0.78;
+            ctx.globalAlpha = item.active ? 1 : 0.88;
             if (tabBox) {
-                ctx.drawImage(tinted(tabImage, tab.fill, tabW - 2 * s, tabH), cursor, tabY, tabW - 2 * s, tabH);
+                ctx.drawImage(tinted(tabImage, fill, item.w, tabH), item.x, tabY, item.w, tabH);
             } else if (!tabBlank) {
-                ctx.fillStyle = tab.fill;
-                ctx.fillRect(cursor, tabY, tabW - 2 * s, tabH);
+                ctx.fillStyle = fill;
+                ctx.fillRect(item.x, tabY, item.w, tabH);
             }
-            if (tabBlank || darkTab) {
+            if (tabBlank || !item.active) {
                 ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
                 ctx.shadowBlur = Math.max(2, 2 * s);
                 ctx.shadowOffsetY = Math.max(1, s);
                 ctx.fillStyle = '#ffffff';
             } else {
-                ctx.fillStyle = tab.text;
+                ctx.fillStyle = '#111118';
             }
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(name, cursor + (tabW - 2 * s) / 2, tabY + tabH / 2);
+            ctx.fillText(item.name, item.x + item.w / 2, tabY + tabH / 2);
             ctx.restore();
-            hits.tabs.push({ id: tab.id, x: cursor, y: tabY, w: tabW - 2 * s, h: tabH });
+        });
+        tabItems.forEach(function (item) {
+            const pad = (item.w - item.stepW) / 2;
+            hits.tabs.push({ id: item.tab.id, x: item.x + pad, y: tabY, w: item.stepW, h: tabH });
         });
 
         const searchX = Math.max(m.wedgeW + 12 * s, view.width - 370 * s);
-        const searchY = skinnedHeader ? Math.max(tabY + tabH + 8 * s, 86 * s) : (tabY + tabH + 4 * s);
+        const searchY = Math.max(boxY + boxH + 34 * s, 88 * s);
         const searchH = view.query ? 36 * s : 24 * s;
         ctx.fillStyle = skinnedHeader ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.42)';
         ctx.fillRect(searchX, searchY, view.width - searchX, searchH);
@@ -656,24 +938,31 @@
             ctx.fillText(view.chrome.result, searchX + 12 * s, searchY + 28 * s);
         }
         ctx.restore();
-        drawScrollSpeed(ctx, view);
+        drawScrollSpeed(ctx, view, skinnedHeader);
         return hits;
     }
 
-    function drawScrollSpeed(ctx, view) {
+    function drawScrollSpeed(ctx, view, strongShadow) {
         const s = view.metrics.s;
+        ctx.save();
+        if (strongShadow) {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+            ctx.shadowBlur = Math.max(2, 2 * s);
+            ctx.shadowOffsetY = Math.max(1, s);
+        }
         font(ctx, '700', 13 * s);
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'top';
         ctx.fillText(String(view.scrollSpeed || 1) + ' (fixed)', view.width - 10 * s, 2 * s);
+        ctx.restore();
     }
 
-    function drawBottomBand(ctx, view) {
+    function drawBottomBand(ctx, view, skipDefaultBottom) {
         const image = view.getTexture('songselect-bottom');
         const box = sdBox(image);
         if (!box) {
-            if (isSuppressedBlank(image)) return false;
+            if (isSuppressedBlank(image) || skipDefaultBottom) return false;
             const s = view.metrics.s;
             const barTop = view.height - 58 * s;
             ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
@@ -688,16 +977,17 @@
         }
         const h = box.h * view.metrics.s;
         ctx.drawImage(image, 0, view.height - h, view.width, h);
-        return oversized(image, 400, 120);
+        return !!(view.customBottom && oversized(image, 400, 120));
     }
 
-    function drawNative(ctx, image, x, bottom, scale) {
+    function drawNative(ctx, image, x, bottom, scale, topAnchored) {
         const box = sdBox(image);
         if (!box) return null;
         const w = box.w * scale;
         const h = box.h * scale;
-        ctx.drawImage(image, x, bottom - h, w, h);
-        return { w: w, h: h };
+        const y = topAnchored ? (bottom - 87 * scale) : (bottom - h);
+        ctx.drawImage(image, x, y, w, h);
+        return { x: x, y: y, w: w, h: h };
     }
 
     function drawNativeBackButton(ctx, bottom, s, hover) {
@@ -783,75 +1073,74 @@
         return { x: 0, y: topY - 4 * s, w: Math.max(topW, 100 * s), h: btnH + 17 * s };
     }
 
-    function drawFooter(ctx, view) {
+    function drawFooter(ctx, view, framedBottom) {
         const m = view.metrics;
+        const s = m.s;
         const bottom = view.height;
-        const skinnedBar = drawBottomBand(ctx, view);
+        const legacyV1 = view.skinVersion != null && view.skinVersion < 2;
+        const resolved = resolveFooterSlots(view);
+        const slots = resolved.slots;
+        const frameOverflow = resolved.frameOverflow;
+        const cookieCovered = resolved.cookieCovered;
+        const x = resolved.endX;
+
+        const skinnedBar = drawBottomBand(ctx, view, framedBottom || frameOverflow);
         const hits = {};
+        drawGuest(ctx, view, Math.max(x + 12 * s, 631 * s));
+        if (!cookieCovered && !skinnedBar) hits.cookie = drawCookie(ctx, view);
+        else hits.cookie = { x: view.width - 80 * s, y: view.height - 80 * s, w: 80 * s, h: 80 * s };
+
         const back = view.getTexture('menu-back');
         const backOver = view.getTexture('menu-back-over');
         const backBox = sdBox(back);
         const backOverflow = backBox && (backBox.w > 420 || backBox.h > 280);
-        const backW = (backBox && !backOverflow ? backBox.w : 140) * m.s;
-        const backH = (backBox && !backOverflow ? backBox.h : 90) * m.s;
+        const backW = (backBox && !backOverflow ? backBox.w : 140) * s;
+        const backH = (backBox && !backOverflow ? backBox.h : 90) * s;
         if (backBox) {
-            drawNative(ctx, back, 0, bottom, m.s);
+            drawNative(ctx, back, 0, bottom, s, false);
             if (view.hoverFooter === 'back') {
                 if (usable(backOver)) {
-                    drawNative(ctx, backOver, 0, bottom, m.s);
+                    drawNative(ctx, backOver, 0, bottom, s, false);
                 } else if (!backOverflow) {
                     ctx.save();
                     ctx.globalCompositeOperation = 'lighter';
                     ctx.globalAlpha = 0.22;
-                    drawNative(ctx, back, 0, bottom, m.s);
+                    drawNative(ctx, back, 0, bottom, s, false);
                     ctx.restore();
                 }
             }
-            hits.back = { x: 0, y: bottom - Math.min(backH, m.footerH), w: Math.min(backW, 220 * m.s), h: Math.min(backH, m.footerH) };
+            hits.back = { x: 0, y: bottom - Math.min(backH, m.footerH), w: Math.min(backW, 220 * s), h: Math.min(backH, m.footerH) };
         } else if (!isSuppressedBlank(back)) {
-            hits.back = drawNativeBackButton(ctx, bottom, m.s, view.hoverFooter === 'back');
+            hits.back = drawNativeBackButton(ctx, bottom, s, view.hoverFooter === 'back');
         } else {
-            hits.back = { x: 0, y: bottom - Math.min(backH, m.footerH), w: Math.min(backW, 220 * m.s), h: Math.min(backH, m.footerH) };
+            hits.back = { x: 0, y: bottom - Math.min(backH, m.footerH), w: Math.min(backW, 220 * s), h: Math.min(backH, m.footerH) };
         }
 
         // osu!stable 中 selection-mode 固定从 x=224 (768p 基准) 起排，不随 menu-back 宽度挤压右侧控件
-        let x = 224 * m.s;
         let modeSlot = null;
-        let frameOverflow = false;
-        FOOTER.forEach(function (spec) {
-            const image = view.getTexture(spec.name);
-            const over = view.getTexture(spec.name + '-over');
-            const box = sdBox(image);
-            const blank = isSuppressedBlank(image);
-            const overflow = oversized(image, spec.w, 90);
-            const slotW = (box && !overflow ? box.w : spec.w) * m.s;
+        slots.forEach(function (item) {
             const slotH = m.footerH;
-            if (box) drawNative(ctx, image, x, bottom, m.s);
-            else if (!frameOverflow && !blank) {
+            if (item.box) drawNative(ctx, item.image, item.x, bottom, s, legacyV1);
+            else if (!frameOverflow && !item.blank) {
                 ctx.fillStyle = 'rgba(16, 14, 22, 0.92)';
-                ctx.fillRect(x, bottom - slotH, slotW, slotH);
+                ctx.fillRect(item.x, bottom - slotH, item.w, slotH);
             }
-            if (view.hoverFooter === spec.id) {
-                if (usable(over)) {
-                    drawNative(ctx, over, x, bottom, m.s);
-                } else if (box && !overflow) {
+            if (view.hoverFooter === item.spec.id) {
+                if (usable(item.over)) {
+                    drawNative(ctx, item.over, item.x, bottom, s, legacyV1);
+                } else if (item.box && !item.overflow) {
                     ctx.save();
                     ctx.globalCompositeOperation = 'lighter';
                     ctx.globalAlpha = 0.16;
-                    drawNative(ctx, image, x, bottom, m.s);
+                    drawNative(ctx, item.image, item.x, bottom, s, legacyV1);
                     ctx.restore();
                 }
             }
-            hits[spec.id] = { x: x, y: bottom - slotH, w: slotW, h: slotH };
-            if (spec.id === 'mode') modeSlot = hits.mode;
-            if (overflow) frameOverflow = true;
-            x += overflow ? spec.w * m.s : slotW;
+            hits[item.spec.id] = { x: item.x, y: bottom - slotH, w: item.w, h: slotH };
+            if (item.spec.id === 'mode') modeSlot = hits.mode;
         });
         drawModeIcon(ctx, view, modeSlot);
-        drawGuest(ctx, view, Math.max(x + 12 * m.s, 634 * m.s));
-        if (!frameOverflow && !skinnedBar) hits.cookie = drawCookie(ctx, view);
-        else hits.cookie = { x: view.width - 80 * m.s, y: view.height - 80 * m.s, w: 80 * m.s, h: 80 * m.s };
-        return { hits: hits, framed: frameOverflow };
+        return { hits: hits, framed: frameOverflow, slots: slots };
     }
 
     function drawModeIcon(ctx, view, slot) {
@@ -866,47 +1155,61 @@
         ctx.globalCompositeOperation = 'lighter';
         if (big) {
             const cx = slot.x + slot.w / 2;
-            const cy = view.height - 34 * s;
+            const cy = view.height - 55.5 * s;
             ctx.drawImage(icon, cx - box.w * s / 2, cy - box.h * s / 2, box.w * s, box.h * s);
         } else {
             const dw = box.w * s;
             const dh = box.h * s;
-            ctx.drawImage(icon, slot.x + (slot.w - dw) / 2, slot.y + slot.h * 0.34 - dh / 2, dw, dh);
+            ctx.drawImage(icon, slot.x + (slot.w - dw) / 2, slot.y + slot.h * 0.38 - dh / 2, dw, dh);
         }
         ctx.restore();
     }
 
     function drawGuest(ctx, view, x) {
         const s = view.metrics.s;
-        const size = 58 * s;
-        const y = view.height - 66 * s;
+        // osu!stable 768p 基准下玩家头像位于 x≈631..702, y≈695..766 (71x71)，文字与经验条位于 x≈708..946
+        const size = 71 * s;
+        const y = view.height - 73 * s;
+        ctx.save();
         ctx.fillStyle = '#ff66aa';
-        roundRect(ctx, x, y, size, size, 4 * s);
+        roundRect(ctx, x, y, size, size, 2 * s);
         ctx.fill();
         ctx.fillStyle = '#ffffff';
-        font(ctx, '700', 22 * s);
+        font(ctx, '700', 26 * s);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('♪', x + size / 2, y + size / 2);
-        const textX = x + size + 10 * s;
-        ctx.save();
+
+        const textX = x + size + 6 * s;
         ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
         ctx.shadowBlur = Math.max(2, 3 * s);
         ctx.shadowOffsetY = Math.max(1, s);
         ctx.textAlign = 'left';
-        font(ctx, '700', 16 * s);
+        font(ctx, '700', 18 * s);
         ctx.fillStyle = '#ffffff';
-        ctx.fillText(view.chrome.guest, textX, y + 12 * s);
-        font(ctx, '500', 12 * s);
-        ctx.fillText('Performance: 0pp', textX, y + 30 * s);
-        ctx.fillText('Accuracy: 0.00%', textX, y + 45 * s);
+        ctx.fillText(view.chrome.guest, textX, y + 10 * s);
+        font(ctx, '500', 13 * s);
+        ctx.fillText('Performance: 0pp', textX, y + 29.5 * s);
+        ctx.fillText('Accuracy: 0.00%', textX, y + 44 * s);
+        ctx.fillText('Lv1', textX + 1 * s, y + 58.5 * s);
         ctx.restore();
-        const barY = view.height - 8 * s;
-        const barW = 92 * s;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
-        ctx.fillRect(textX, barY, barW, 4 * s);
+
+        const barX = textX + 44 * s;
+        const barY = view.height - 8.5 * s;
+        const barW = Math.min(194 * s, Math.max(80 * s, view.width - barX - 150 * s));
+        const barH = 6 * s;
+        ctx.save();
+        roundRect(ctx, barX, barY, barW, barH, barH / 2);
+        ctx.fillStyle = 'rgba(34, 34, 42, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = Math.max(0.8, 0.8 * s);
+        ctx.stroke();
+        const fillW = Math.max(barH, barW * 0.22);
+        roundRect(ctx, barX, barY, fillW, barH, barH / 2);
         ctx.fillStyle = '#e0b13a';
-        ctx.fillRect(textX, barY, barW * 0.18, 4 * s);
+        ctx.fill();
+        ctx.restore();
         ctx.textBaseline = 'alphabetic';
     }
 
@@ -998,6 +1301,14 @@
         return { x: cx - radius, y: cy - radius, w: radius * 2, h: radius * 2 };
     }
 
+    function hasFullScreenTop(view) {
+        if (oversized(view.getTexture('mode-mania-small'), 64, 64)) return true;
+        return FOOTER.some(function (spec) {
+            const box = sdBox(view.getTexture(spec.name));
+            return !!(box && box.h > 650);
+        });
+    }
+
     function hasFullScreenFrame(view) {
         if (oversized(view.getTexture('mode-mania-small'), 64, 64)) return true;
         return FOOTER.some(function (spec) {
@@ -1007,15 +1318,16 @@
 
     function draw(ctx, view) {
         const framedScreen = hasFullScreenFrame(view);
-        const skinnedHeader = framedScreen || oversized(view.getTexture('songselect-top'), 400, 80);
+        const framedTop = hasFullScreenTop(view);
+        const skinnedHeader = framedTop || framedScreen || (view.customTop && oversized(view.getTexture('songselect-top'), 400, 80)) || oversized(view.getTexture('songselect-top'), 400, 80);
         drawBackground(ctx, view);
         drawModeFlash(ctx, view);
         drawFlyers(ctx, view);
         const rows = drawCarousel(ctx, view);
         const wedge = drawWedge(ctx, view, framedScreen);
-        const footer = drawFooter(ctx, view);
-        const top = drawTop(ctx, view, skinnedHeader || footer.framed);
-        drawInfoText(ctx, view, skinnedHeader || footer.framed);
+        const footer = drawFooter(ctx, view, framedScreen);
+        const top = drawTop(ctx, view, skinnedHeader || footer.framed, footer.slots);
+        drawInfoText(ctx, view, skinnedHeader || footer.framed, framedTop, footer.slots);
         return {
             rows: rows,
             tabs: top.tabs,
@@ -1028,6 +1340,7 @@
 
     window.SongSelectPaint = {
         draw: draw,
-        sdBox: sdBox
+        sdBox: sdBox,
+        panelBox: panelBox
     };
 })(window);

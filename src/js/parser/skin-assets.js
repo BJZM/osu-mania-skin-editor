@@ -44,7 +44,7 @@
                 /^(?:mania)?(?:leftstageimage|rightstageimage)$/.test(baseName);
         }
 
-        // Menu/song-select/ranking UI art and JPEGs do not use black-key transparency in osu!stable.
+        // Menu/song-select/ranking/pause/fail UI art and JPEGs do not use black-key transparency in osu!stable.
         function isOpaqueUiAssetPath(relativePath) {
             const normalized = String(relativePath || '').replace(/\\/g, '/');
             if (/\.jpe?g$/i.test(normalized)) return true;
@@ -54,7 +54,7 @@
                 .replace(/@2x(?=\.[^.]+$)/i, '')
                 .replace(/\.[^.]+$/, '')
                 .toLowerCase();
-            return /^(?:menu-|selection-|songselect-|mode-|ranking-)/.test(baseName);
+            return /^(?:menu-|selection-|songselect-|mode-|ranking-|pause-|arrow-pause|fail-|button-(?:left|middle|right))/.test(baseName);
         }
 
         function processSkinImage(img, relativePath = '', preserveBlack = false) {

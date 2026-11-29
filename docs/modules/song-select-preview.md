@@ -7,17 +7,19 @@
 - `SongSelectPreview.start()` / `stop()` 启动或停止动画循环，并在启动时刷新曲库。
 - `SongSelectPreview.draw(time)` 绘制一帧。
 - `SongSelectPreview.updateCarouselData()` 按当前 `beatmaps` 重建曲库。
-- **不变量**：只有选歌视图在运行时才吞掉键盘；输入框和已打开的编辑弹窗优先。按 `AnimationFramerate` 从多帧动画贴图按时间取帧，并将自定义 `menu-button-background` 标记传给绘制层；拖拽滚动按 `(rowH || panelH) + gap` 换算。双击当前难度、回车或右下角 Cookie 进入游戏内预览。Esc 先清空搜索，再回到主界面。
+- `SongSelectPreview.openMods()` / `closeMods()` / `isModsOpen()` / `getModState()` 控制选歌 Mod 浮层开关并读取当前激活 Mod 状态。
+- `SongSelectPreview.openModeMenu()` / `closeModeMenu()` / `isModeMenuOpen()` 控制选歌模式选择浮层开关。
+- **不变量**：只有选歌视图在运行时才吞掉键盘；输入框和已打开的编辑弹窗优先。点击底栏 `Mode`（`selection-mode`）打开模式选择浮层（当前仅 `osu!mania` 可点击确认关闭，点其余模式不切换，点空白背景或按 `Esc` 关闭）；点击底栏 `Mods`（`selection-mods`）或按 `F1` 打开/关闭 mania Mod 选择浮层；Mod 或模式浮层打开时阻塞底层轮盘的滚轮、拖拽、双击、右键与搜索输入，按 `Esc` 仅关闭当前浮层。按 `AnimationFramerate`（显式 `< 0` 时按总帧数 1 秒一循环）从多帧动画贴图按时间取帧，并将 `skinVersion` 及用户皮肤对 `menu-button-background`、`songselect-top`、`songselect-bottom`、`star2` 的显式定义/屏蔽标记传给绘制层；拖拽滚动按 `(rowH || panelH) + gap` 换算。双击当前难度、回车或右下角 Cookie 进入游戏内预览。Esc 先清空搜索，再返回游戏内视图；点左下 Back 按钮同样返回游戏内视图。
 
 ## 输入
 - 画布、鼠标、滚轮、键盘、`beatmaps`、`currentBeatmap`。
-- **前置条件**：`SongSelectLayout`、`SongSelectCatalog`、`SongSelectPaint` 已加载。
+- **前置条件**：`SongSelectLayout`、`SongSelectCatalog`、`SongSelectPaint`、`SongSelectMods`、`SongSelectMode` 已加载。
 
 ## 输出
 - 画布帧与命中区域；选中已导入难度时调用 `loadBeatmapDifficulty`。
 
 ## 依赖模块
-- song-select-layout、song-select-catalog、song-select-paint、stage-view-tabs、beatmap-load。
+- song-select-layout、song-select-catalog、song-select-paint、song-select-mods、song-select-mode、stage-view-tabs、beatmap-load。
 
 ## 副作用 / 外部资源
 - `requestAnimationFrame`、画布监听、文档捕获键盘。

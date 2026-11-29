@@ -8,7 +8,8 @@
 - `SongSelectCatalog.project(session)` 按当前分组、折叠和搜索生成可见行。
 - `SongSelectCatalog.selectKey(session, key)` 选中难度并展开所属谱面集。
 - `SongSelectCatalog.infoFor(session)` 返回左上信息行和 BPM。
-- **不变量**：分组标签与统计句式使用本机 `SongSelection_*` 文案。未玩为粉、玩过为橙由 `played` 标记，不编造成绩。
+- `SongSelectCatalog.calculateManiaStarRating(bm)` 按 osu!stable 经典 mania `Strain` 算法计算并缓存谱面星数。
+- **不变量**：分组标签与统计句式使用本机 `SongSelection_*` 文案，导入谱面自动计算 `stars` 星数并按星数升序排列难度；切换“难度★”分组时按 `<1星 / 1星..10星 / 10星以上` 数值阶梯归类（同一谱面集的不同星级难度分别归入对应星级组并可独立展开），不再退回按键数分类；分组行 `group` 携带 `expanded` 布尔状态供渲染区分展开前后色彩；歌曲集折叠时输出单条 `set` 行，展开后不保留总项而是直接输出全部 `diff` 难度行。未玩/玩过由 `played` 标记，不编造成绩。
 
 ## 输入
 - `beatmaps[]`（含 metadata、difficulty、stats、timingPoints）和当前 `currentBeatmap`。
