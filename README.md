@@ -1,3 +1,5 @@
+[中文](README.md) | [English](README.en.md)
+
 # osu!mania 皮肤编辑器（Skin Editor）
 
 **osu!mania 皮肤编辑器**（osu!mania Skin Editor）是一款面向 osu!mania 皮肤作者与玩家的可视化编辑器。导入皮肤与谱面后，可以在接近 osu!stable 的画面中实时预览、调整 `skin.ini` 参数与贴图，并导出可直接导入游戏的 `.osk` 皮肤包。
