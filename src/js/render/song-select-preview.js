@@ -1,0 +1,519 @@
+// ============================================================================
+// song-select-preview.js - osu!stable 选歌预览的帧循环、默认 UI 资源懒加载与难度切换防抖
+// 输入路由见 render/song-select-input.js
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    const Shared = function () { return window.StageUiShared; };
+    const Catalog = function () { return window.SongSelectCatalog; };
+    const Layout = function () { return window.SongSelectLayout; };
+    const Mods = function () { return window.SongSelectMods; };
+    const ModeMenu = function () { return window.SongSelectMode; };
+
+    let canvas = null;
+    let ctx = null;
+    let running = false;
+    let frame = 0;
+    let session = null;
+    let scroll = 0;
+    let target = 0;
+    let hoverIndex = -1;
+    let hoverFooter = null;
+    let hits = null;
+    let mouse = { x: -1000, y: -1000 };
+    let modsOpen = false;
+    let modState = null;
+    let modHoverId = null;
+    let modHits = null;
+    let modeMenuOpen = false;
+    let modeHoverId = null;
+    let modeHits = null;
+    const images = new Map();
+    let sourcesLoaded = false;
+    let difficultyLoadTimer = 0;
+    let difficultyLoadSeq = 0;
+    let pendingDifficultyIndex = null;
+    let inputController = null;
+
+    const SOURCES = {
+        'menu-background': 'assets/default_skin/menu-background@2x.jpg',
+        'menu-button-background': 'assets/default_skin/menu-button-background@2x.png',
+        'menu-osu': 'assets/default_skin/menu-osu@2x.png',
+        'songselect-top': 'assets/default_skin/songselect-top@2x.png',
+        'songselect-bottom': 'assets/default_skin/songselect-bottom@2x.png',
+        'selection-tab': 'assets/default_skin/selection-tab@2x.png',
+        'selection-mode': 'assets/default_skin/selection-mode@2x.png',
+        'selection-mode-over': 'assets/default_skin/selection-mode-over@2x.png',
+        'selection-mods': 'assets/default_skin/selection-mods@2x.png',
+        'selection-mods-over': 'assets/default_skin/selection-mods-over@2x.png',
+        'selection-random': 'assets/default_skin/selection-random@2x.png',
+        'selection-random-over': 'assets/default_skin/selection-random-over@2x.png',
+        'selection-options': 'assets/default_skin/selection-options@2x.png',
+        'selection-options-over': 'assets/default_skin/selection-options-over@2x.png',
+        'mode-osu-med': 'assets/default_skin/mode-osu-med@2x.png',
+        'mode-taiko-med': 'assets/default_skin/mode-taiko-med@2x.png',
+        'mode-fruits-med': 'assets/default_skin/mode-fruits-med@2x.png',
+        'mode-mania-med': 'assets/default_skin/mode-mania-med@2x.png',
+        'mode-mania-small': 'assets/default_skin/mode-mania-small@2x.png',
+        'button-left': 'assets/default_skin/button-left@2x.png',
+        'button-middle': 'assets/default_skin/button-middle@2x.png',
+        'button-right': 'assets/default_skin/button-right@2x.png',
+        'selection-mod-easy': 'assets/default_skin/selection-mod-easy@2x.png',
+        'selection-mod-nofail': 'assets/default_skin/selection-mod-nofail@2x.png',
+        'selection-mod-halftime': 'assets/default_skin/selection-mod-halftime@2x.png',
+        'selection-mod-hardrock': 'assets/default_skin/selection-mod-hardrock@2x.png',
+        'selection-mod-suddendeath': 'assets/default_skin/selection-mod-suddendeath@2x.png',
+        'selection-mod-perfect': 'assets/default_skin/selection-mod-perfect@2x.png',
+        'selection-mod-doubletime': 'assets/default_skin/selection-mod-doubletime@2x.png',
+        'selection-mod-nightcore': 'assets/default_skin/selection-mod-nightcore@2x.png',
+        'selection-mod-fadein': 'assets/default_skin/selection-mod-fadein@2x.png',
+        'selection-mod-hidden': 'assets/default_skin/selection-mod-hidden@2x.png',
+        'selection-mod-flashlight': 'assets/default_skin/selection-mod-flashlight@2x.png',
+        'selection-mod-key1': 'assets/default_skin/selection-mod-key1@2x.png',
+        'selection-mod-key2': 'assets/default_skin/selection-mod-key2@2x.png',
+        'selection-mod-key3': 'assets/default_skin/selection-mod-key3@2x.png',
+        'selection-mod-key4': 'assets/default_skin/selection-mod-key4@2x.png',
+        'selection-mod-key5': 'assets/default_skin/selection-mod-key5@2x.png',
+        'selection-mod-key6': 'assets/default_skin/selection-mod-key6@2x.png',
+        'selection-mod-key7': 'assets/default_skin/selection-mod-key7@2x.png',
+        'selection-mod-key8': 'assets/default_skin/selection-mod-key8@2x.png',
+        'selection-mod-key9': 'assets/default_skin/selection-mod-key9@2x.png',
+        'selection-mod-keycoop': 'assets/default_skin/selection-mod-keycoop@2x.png',
+        'selection-mod-mirror': 'assets/default_skin/selection-mod-mirror@2x.png',
+        'selection-mod-random': 'assets/default_skin/selection-mod-random@2x.png',
+        'selection-mod-autoplay': 'assets/default_skin/selection-mod-autoplay@2x.png',
+        'selection-mod-cinema': 'assets/default_skin/selection-mod-cinema@2x.png',
+        'selection-mod-scorev2': 'assets/default_skin/selection-mod-scorev2@2x.png',
+        'star': 'assets/default_skin/star@2x.png',
+        'star2': 'assets/default_skin/star2@2x.png'
+    };
+
+    function ensureDefaultSourcesLoaded() {
+        if (sourcesLoaded) return;
+        sourcesLoaded = true;
+        Object.keys(SOURCES).forEach(function (key) {
+            const image = new Image();
+            if (/@2x/.test(SOURCES[key])) image._is2x = true;
+            image.src = SOURCES[key];
+            images.set(key, image);
+        });
+    }
+
+    function getTexture(name, timeMs) {
+        return Shared().getTexture(name, timeMs, images);
+    }
+
+    function currentSkinVersion() {
+        if (typeof globalSkinVersion === 'number' && isFinite(globalSkinVersion)) return globalSkinVersion;
+        const raw = (typeof currentSkinMetadata !== 'undefined' && currentSkinMetadata && currentSkinMetadata.general)
+            ? currentSkinMetadata.general.Version
+            : null;
+        if (raw == null || String(raw).trim().toLowerCase() === 'latest') return 2.7;
+        const num = parseFloat(raw);
+        return isFinite(num) ? num : 2.7;
+    }
+
+    function ensureSession() {
+        if (!session) session = Catalog().createSession();
+        return session;
+    }
+
+    function ensureModState() {
+        if (!modState && Mods()) modState = Mods().createState();
+        return modState;
+    }
+
+    function openMods() {
+        if (!Mods()) return;
+        closeModeMenu();
+        ensureModState();
+        modsOpen = true;
+        if (inputController) inputController.cancelDrag();
+        hoverIndex = -1;
+        hoverFooter = null;
+    }
+
+    function closeMods() {
+        modsOpen = false;
+        modHoverId = null;
+        modHits = null;
+        if (canvas) canvas.style.cursor = 'default';
+    }
+
+    function openModeMenu() {
+        if (!ModeMenu()) return;
+        closeMods();
+        modeMenuOpen = true;
+        if (inputController) inputController.cancelDrag();
+        hoverIndex = -1;
+        hoverFooter = null;
+    }
+
+    function closeModeMenu() {
+        modeMenuOpen = false;
+        modeHoverId = null;
+        modeHits = null;
+        if (canvas) canvas.style.cursor = 'default';
+    }
+
+    function importedBeatmaps() {
+        return (typeof beatmaps !== 'undefined' && Array.isArray(beatmaps)) ? beatmaps : [];
+    }
+
+    function updateCarouselData() {
+        const current = ensureSession();
+        Catalog().rebuild(current, importedBeatmaps(), typeof currentBeatmap !== 'undefined' ? currentBeatmap : null);
+        target = Catalog().selectedRowIndex(current);
+        scroll = target;
+    }
+
+    function clampScroll(value) {
+        const rows = ensureSession().rows;
+        if (!rows.length) return 0;
+        return Math.max(0, Math.min(rows.length - 1, value));
+    }
+
+    function commitDifficultyLoad(beatmapIndex, seq) {
+        if (seq !== difficultyLoadSeq) return;
+        if (typeof loadBeatmapDifficulty !== 'function') return;
+        const source = importedBeatmaps()[beatmapIndex];
+        if (!source || source.data === currentBeatmap) return;
+        Promise.resolve(loadBeatmapDifficulty(beatmapIndex)).catch((err) => {
+            console.warn('[SongSelectPreview] 切换难度加载失败:', err);
+        });
+    }
+
+    function flushPendingDifficultyLoad() {
+        if (difficultyLoadTimer) {
+            clearTimeout(difficultyLoadTimer);
+            difficultyLoadTimer = 0;
+            const idx = pendingDifficultyIndex;
+            pendingDifficultyIndex = null;
+            if (idx != null) commitDifficultyLoad(idx, difficultyLoadSeq);
+        }
+    }
+
+    function applySelection(row, options) {
+        const found = Catalog().selectKey(ensureSession(), row.key, row.groupKey || null);
+        target = Catalog().selectedRowIndex(ensureSession());
+        if (!found || found.diff.beatmapIndex == null) return;
+        if (typeof loadBeatmapDifficulty !== 'function') return;
+        const beatmapIndex = found.diff.beatmapIndex;
+        const source = importedBeatmaps()[beatmapIndex];
+        if (!source || source.data === currentBeatmap) return;
+
+        difficultyLoadSeq += 1;
+        const seq = difficultyLoadSeq;
+        if (difficultyLoadTimer) {
+            clearTimeout(difficultyLoadTimer);
+            difficultyLoadTimer = 0;
+        }
+        if (options && options.debounce) {
+            pendingDifficultyIndex = beatmapIndex;
+            difficultyLoadTimer = setTimeout(() => {
+                difficultyLoadTimer = 0;
+                pendingDifficultyIndex = null;
+                commitDifficultyLoad(beatmapIndex, seq);
+            }, 90);
+        } else {
+            pendingDifficultyIndex = null;
+            commitDifficultyLoad(beatmapIndex, seq);
+        }
+    }
+
+    function pickRandom(restore) {
+        const current = ensureSession();
+        if (restore && current.previousKey) {
+            Catalog().selectKey(current, current.previousKey);
+            target = Catalog().selectedRowIndex(current);
+            return;
+        }
+        const diffs = current.rows.filter(function (row) { return row.kind === 'diff'; });
+        if (!diffs.length) return;
+        const row = diffs[Math.floor(Math.random() * diffs.length)];
+        applySelection(row);
+    }
+
+    function enterGameplay() {
+        flushPendingDifficultyLoad();
+        if (typeof window.setStageView === 'function') window.setStageView('gameplay');
+    }
+
+    function ensureInputController() {
+        if (inputController || !window.SongSelectInput) return inputController;
+        inputController = window.SongSelectInput.createController({
+            getCanvas: function () { return canvas; },
+            isRunning: function () { return running; },
+            ensureSession: ensureSession,
+            ensureModState: ensureModState,
+            isModsOpen: function () { return modsOpen; },
+            openMods: openMods,
+            closeMods: closeMods,
+            getModHits: function () { return modHits; },
+            isModeMenuOpen: function () { return modeMenuOpen; },
+            openModeMenu: openModeMenu,
+            closeModeMenu: closeModeMenu,
+            getModeHits: function () { return modeHits; },
+            getHits: function () { return hits; },
+            getHoverIndex: function () { return hoverIndex; },
+            getTarget: function () { return target; },
+            setTarget: function (val) { target = val; },
+            clampScroll: clampScroll,
+            getMouse: function () { return mouse; },
+            setMouse: function (pt) { mouse = pt; },
+            resetHover: function () {
+                mouse = { x: -1000, y: -1000 };
+                hoverIndex = -1;
+                modHoverId = null;
+                modeHoverId = null;
+            },
+            applySelection: applySelection,
+            pickRandom: pickRandom,
+            enterGameplay: enterGameplay
+        });
+        return inputController;
+    }
+
+    function init(targetCanvas) {
+        canvas = targetCanvas || document.getElementById('songSelectCanvas');
+        if (!canvas) return;
+        ctx = canvas.getContext('2d');
+        const controller = ensureInputController();
+        if (controller) controller.bindCanvas(canvas);
+    }
+
+    function visibleResultCount(current) {
+        const seen = new Set();
+        current.rows.forEach(function (row) {
+            if (row.kind === 'set' || row.kind === 'diff') seen.add(row.setId || row.key);
+        });
+        return seen.size;
+    }
+
+    function skinColour(name, fallback) {
+        const colours = (typeof currentSkinMetadata !== 'undefined' && currentSkinMetadata) ? currentSkinMetadata.colours : null;
+        if (!colours) return fallback;
+        const raw = colours[name] || colours[name.toLowerCase()];
+        if (!raw) return fallback;
+        const parts = String(raw).split(',');
+        if (parts.length < 3) return fallback;
+        const nums = parts.slice(0, 3).map(function (part) { return parseInt(part.trim(), 10); });
+        if (nums.some(function (n) { return !isFinite(n); })) return fallback;
+        return 'rgb(' + nums.join(',') + ')';
+    }
+
+    function updateHoverAfterDraw(width, height, now) {
+        const sh = Shared();
+        hoverIndex = -1;
+        hoverFooter = null;
+        if (modsOpen && Mods()) {
+            modHits = Mods().draw(ctx, {
+                width: width,
+                height: height,
+                now: now,
+                mouse: mouse,
+                state: ensureModState(),
+                hoverId: modHoverId,
+                getTexture: function (name) { return getTexture(name, now); },
+                hasUserTexture: sh.hasUserTextureEntry
+            });
+            modHoverId = null;
+            if (modHits) {
+                if (sh.hitContains(modHits.resetBtn, mouse)) modHoverId = 'reset';
+                else if (sh.hitContains(modHits.closeBtn, mouse)) modHoverId = 'close';
+                else {
+                    for (let i = 0; i < modHits.slots.length; i++) {
+                        if (sh.hitContains(modHits.slots[i], mouse)) {
+                            modHoverId = modHits.slots[i].id;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (canvas) canvas.style.cursor = modHoverId ? 'pointer' : 'default';
+            modeHits = null;
+            modeHoverId = null;
+            return;
+        }
+        if (modeMenuOpen && ModeMenu()) {
+            modHits = null;
+            modHoverId = null;
+            modeHits = ModeMenu().draw(ctx, {
+                width: width,
+                height: height,
+                now: now,
+                mouse: mouse,
+                hoverId: modeHoverId,
+                getTexture: function (name) { return getTexture(name, now); },
+                hasUserTexture: sh.hasUserTextureEntry
+            });
+            modeHoverId = null;
+            if (modeHits && Array.isArray(modeHits.items)) {
+                for (let i = 0; i < modeHits.items.length; i++) {
+                    if (sh.hitContains(modeHits.items[i], mouse)) {
+                        modeHoverId = modeHits.items[i].id;
+                        break;
+                    }
+                }
+            }
+            if (canvas) canvas.style.cursor = modeHoverId === 'mania' ? 'pointer' : 'default';
+            return;
+        }
+        modHits = null;
+        modHoverId = null;
+        modeHits = null;
+        modeHoverId = null;
+        if (hits) {
+            for (let i = 0; i < hits.rows.length; i++) {
+                if (sh.hitContains(hits.rows[i], mouse)) hoverIndex = hits.rows[i].index;
+            }
+            ['back', 'mode', 'mods', 'random', 'options'].forEach(function (id) {
+                if (hits.footer && sh.hitContains(hits.footer[id], mouse)) hoverFooter = id;
+            });
+        }
+        if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode') ? 'pointer' : 'default';
+    }
+
+    function draw(now) {
+        if (!canvas || !ctx) return;
+        const sh = Shared();
+        ensureDefaultSourcesLoaded();
+        if (canvas.clientWidth > 0 && (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight)) {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+        }
+        const current = ensureSession();
+        const list = importedBeatmaps();
+        const stamp = list.length + ':' + (typeof currentBeatmap !== 'undefined' && currentBeatmap && currentBeatmap.metadata ? currentBeatmap.metadata.version : '');
+        if (current.sourceStamp !== stamp) {
+            current.sourceStamp = stamp;
+            Catalog().rebuild(current, list, typeof currentBeatmap !== 'undefined' ? currentBeatmap : null);
+            target = Catalog().selectedRowIndex(current);
+            scroll = target;
+        }
+        const lang = window.I18n ? window.I18n.getLanguage() : 'zh-CN';
+        if (current.lang !== lang) {
+            current.lang = lang;
+            Catalog().project(current);
+        }
+        scroll += (target - scroll) * 0.18;
+        if (Math.abs(target - scroll) < 0.001) scroll = target;
+
+        const width = canvas.width;
+        const height = canvas.height;
+        const buttonArt = getTexture('menu-button-background', now);
+        const metrics = Layout().metrics(width, height, window.SongSelectPaint.panelBox(buttonArt));
+        const placements = Layout().placeRows(current.rows, scroll, metrics);
+        const text = Catalog().copy();
+        const sortLabels = {
+            artist: text.artist,
+            title: text.title,
+            bpm: text.bpm,
+            creator: text.creator,
+            length: text.lengthSort,
+            difficulty: text.difficulty
+        };
+        const info = Catalog().infoFor(current);
+        const bpm = info.bpm > 0 ? info.bpm : 60;
+        const beat = ((now || 0) / (60000 / bpm)) % 1;
+        const speed = (typeof scrollSpeed === 'number' && isFinite(scrollSpeed)) ? scrollSpeed : 24;
+        const bg = (typeof canvasBgImage !== 'undefined' && sh.isImageReady(canvasBgImage))
+            ? canvasBgImage
+            : getTexture('menu-background', now);
+        ctx.clearRect(0, 0, width, height);
+        hits = window.SongSelectPaint.draw(ctx, {
+            width: width,
+            height: height,
+            now: now,
+            mouse: mouse,
+            metrics: metrics,
+            placements: placements,
+            rows: current.rows,
+            selectedKey: current.selectedKey,
+            expandedSetId: current.expandedSetId,
+            hoverIndex: (modsOpen || modeMenuOpen) ? -1 : hoverIndex,
+            hoverFooter: (modsOpen || modeMenuOpen) ? null : hoverFooter,
+            beat: beat,
+            scrollSpeed: speed,
+            activeText: skinColour('SongSelectActiveText', null),
+            inactiveText: skinColour('SongSelectInactiveText', null),
+            group: current.group,
+            query: current.query,
+            info: info,
+            background: bg,
+            skinVersion: currentSkinVersion(),
+            customButton: sh.hasCustomTexture('menu-button-background'),
+            customTop: sh.hasUserTextureEntry('songselect-top'),
+            customBottom: sh.hasUserTextureEntry('songselect-bottom'),
+            customStar2: sh.hasCustomTexture('star2'),
+            getTexture: function (name) { return getTexture(name, now); },
+            chrome: {
+                group: text.group,
+                sort: text.sort,
+                groupValue: text[current.group] || text.none,
+                sortValue: sortLabels[current.sort] || text.artist,
+                tabs: {
+                    none: text.none,
+                    difficulty: text.difficulty,
+                    artist: text.artist,
+                    recent: text.recent,
+                    collections: text.collections
+                },
+                search: text.search,
+                placeholder: text.typeToBegin,
+                result: text.matches.replace('{0}', String(visibleResultCount(current))),
+                local: text.local,
+                noRecord: text.noRecord,
+                guest: text.guest
+            }
+        });
+        updateHoverAfterDraw(width, height, now);
+    }
+
+    function start() {
+        if (running) return;
+        ensureDefaultSourcesLoaded();
+        if (!canvas) init();
+        if (!canvas) return;
+        running = true;
+        const controller = ensureInputController();
+        if (controller) controller.attachKeyboard();
+        updateCarouselData();
+        const loop = function (now) {
+            if (!running) return;
+            draw(now);
+            frame = requestAnimationFrame(loop);
+        };
+        frame = requestAnimationFrame(loop);
+    }
+
+    function stop() {
+        running = false;
+        if (inputController) {
+            inputController.detachKeyboard();
+            inputController.cancelDrag();
+        }
+        flushPendingDifficultyLoad();
+        closeMods();
+        closeModeMenu();
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+    }
+
+    window.SongSelectPreview = {
+        init: init,
+        start: start,
+        stop: stop,
+        draw: draw,
+        updateCarouselData: updateCarouselData,
+        openMods: openMods,
+        closeMods: closeMods,
+        isModsOpen: function () { return modsOpen; },
+        getModState: ensureModState,
+        openModeMenu: openModeMenu,
+        closeModeMenu: closeModeMenu,
+        isModeMenuOpen: function () { return modeMenuOpen; }
+    };
+})(window);

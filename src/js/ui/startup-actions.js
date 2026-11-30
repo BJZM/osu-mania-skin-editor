@@ -150,6 +150,9 @@
             updateStartupPanelState();
             syncSkinEditingAvailabilityUI();
             syncStartupPlayerControls();
+            if (typeof syncStageViewTabsAvailability === 'function') {
+                syncStageViewTabsAvailability();
+            }
             if (isStartupWorkspaceReady() && typeof refreshSkinEditorAfterSkinImport === 'function') {
                 refreshSkinEditorAfterSkinImport();
             }
@@ -165,6 +168,9 @@
                 updateSkinInfoDisplay();
             }
             syncStartupPlayerControls();
+            if (typeof syncStageViewTabsAvailability === 'function') {
+                syncStageViewTabsAvailability();
+            }
             if (currentBeatmap && typeof syncNotesStateWithTime === 'function') {
                 const currentTimeMs = (audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0;
                 syncNotesStateWithTime(currentTimeMs);
@@ -335,4 +341,7 @@
             updateStartupPanelState();
             syncSkinEditingAvailabilityUI();
             syncStartupPlayerControls();
+            if (typeof syncStageViewTabsAvailability === 'function') {
+                syncStageViewTabsAvailability();
+            }
         }

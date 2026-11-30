@@ -8,6 +8,7 @@
 - `partials/topbar.html`: imports, difficulty selector, export actions and view toggles.
 - `partials/info-panel.html`: beatmap, skin and difficulty information sidebar.
 - `partials/canvas-stage.html`: canvas stage, selection toolbar and nested texture modals.
+- `partials/stage-nav-rail.html`: right-hand vertical stage view navigation rail (`gameplay`, `song-select`, `pause`, `fail`).
 - `partials/texture-upload-modal.html`: single texture specification dialog.
 - `partials/animation-editor-modal.html`: multi-frame texture sequence editor.
 - `partials/texture-image-editor-modal.html`: single/multi-frame crop and transparent padding editor.

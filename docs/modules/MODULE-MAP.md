@@ -32,6 +32,16 @@
 | skin-agent-session | 为 Agent 提供描述、贴图与参数事务、预览、校验和归档导出，并保证批次级撤回与 revision 并发保护 | implemented | history, texture-upload, texture-resolve, export-skin, global-skin-state |
 | agent-bridge | 通过鉴权本机 HTTP、Electron IPC 与 preload 将 MCP 请求转发给可信 Renderer | implemented | skin-agent-session, electron-ipc |
 | skin-workspace-revision | 给当前皮肤状态编号，并判断该状态是否已经成功导出 | implemented | 无 |
+| stage-view-tabs | 通过统一视图注册表管理右侧场景切换选项卡，调度游戏内、选歌、暂停与失败页面的显隐与生命周期 | implemented | song-select-preview, pause-preview, frame, startup-actions |
+| stage-ui-shared | 为选歌、暂停、失败预览提供统一的判图、空白屏蔽探测、WeakMap 乘色缓存、取图与几何/文本辅助 | implemented | 无 |
+| song-select-layout | 计算 osu!stable 选歌面板尺寸与圆弧轮盘位置 | implemented | 无 |
+| song-select-catalog | 把谱面整理成 stable 选歌的分组、排序、搜索和信息行 | implemented | i18n |
+| song-select-paint | 绘制选歌背景、轮盘、信息区、分组条和底栏（拆分 carousel / chrome / paint 三层），并返回命中区域 | implemented | stage-ui-shared, song-select-layout |
+| song-select-mods | 管理 mania 选歌 Mod 三行 14 槽位状态机与倍率（mods-model）及浮层绘制（mods） | implemented | stage-ui-shared, i18n |
+| song-select-mode | 绘制选歌模式选择浮层（默认黑底与 mode-*-med 贴图），仅开放 osu!mania 可选 | implemented | stage-ui-shared |
+| song-select-preview | 驱动选歌预览的帧循环、按视图启停的输入路由（song-select-input）与难度切换防抖 | implemented | stage-ui-shared, song-select-layout, song-select-catalog, song-select-paint, song-select-mods, song-select-mode, stage-view-tabs, beatmap-load |
+| pause-paint | 绘制 osu!stable 暂停与失败界面（暗化底图、overlay/fail-background 与按钮），并返回悬停矩形 | implemented | stage-ui-shared |
+| pause-preview | 按需驱动暂停与失败页面的悬停动画、底图快照同步及 `skinWorkspaceRevision` 刷新 | implemented | stage-ui-shared, pause-paint, frame, transport, skin-workspace-revision |
 
 ## 依赖图
 
@@ -107,4 +117,24 @@ graph TD
   agentBridge[agent-bridge] --> agentSession
   agentBridge --> electronIpc[electron-ipc]
   skinRevision[skin-workspace-revision]
+  stageViewTabs[stage-view-tabs] --> songSelectPreview[song-select-preview]
+  stageViewTabs --> pausePreview[pause-preview]
+  stageViewTabs --> startup
+  songSelectPreview --> stageUiShared[stage-ui-shared]
+  songSelectPreview --> songSelectLayout[song-select-layout]
+  songSelectPreview --> songSelectCatalog[song-select-catalog]
+  songSelectPreview --> songSelectPaint[song-select-paint]
+  songSelectPreview --> songSelectMods[song-select-mods]
+  songSelectPreview --> songSelectMode[song-select-mode]
+  songSelectPaint --> stageUiShared
+  songSelectPaint --> songSelectLayout
+  songSelectMods --> stageUiShared
+  songSelectMode --> stageUiShared
+  songSelectPreview --> beatmapLoad[beatmap-load]
+  pausePreview --> stageUiShared
+  pausePreview --> pausePaint[pause-paint]
+  pausePaint --> stageUiShared
+  pausePreview --> frame[render/frame]
+  pausePreview --> transport[ui/transport]
+  pausePreview --> skinRevision
 ```

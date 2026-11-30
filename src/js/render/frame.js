@@ -4,6 +4,9 @@
 //       render/frame-notes.js、core/state.js
 // ============================================================================
 
+        let gameplayRenderVersion = 0;
+        window.getGameplayRenderVersion = () => gameplayRenderVersion;
+
         function drawFrame() {
             // 纯皮肤预览（无谱面）时若渲染了多帧贴图，需要在函数末尾保持 rAF 循环，动画才会真正播放。
             let skinFrameAnimationActive = false;
@@ -602,6 +605,8 @@
                     });
                 }
 
+                gameplayRenderVersion += 1;
+
             } catch (err) {
                 console.error("[drawFrame] 渲染异常（已捕获并跳过）：", err);
                 try {
@@ -620,6 +625,7 @@
             } finally {
                 // 注意：暂停时特效时钟冻结，爆炸不会变化 —— 此时不应再靠它维持 rAF 循环，
                 // 否则会空转（预览模式没有音频，仍需靠它驱动，故用 isPlaying || isPreviewMode 门控）。
+                const currentStageView = (typeof window.getStageView === 'function') ? window.getStageView() : 'gameplay';
                 const hasRunningAnims = ((isPlaying || isPreviewMode) && activeExplosions.length > 0) || (isPlaying && judgements.length > 0) ||
                     (isPreviewMode && skinFrameAnimationActive) ||
                     (performance.now() - comboAnimState.breakStartTime < 400) ||
@@ -631,9 +637,11 @@
                     comboburstAnimationActive ||
                     (isPreviewMode && isPreviewJudgementActive) ||
                     (selectedCanvasElement && (performance.now() - selectionAnimStartTime < 240));
-                if ((isPlaying || hasRunningAnims) && (currentBeatmap || isPreviewMode)) {
+                if (currentStageView === 'gameplay' && (isPlaying || hasRunningAnims) && (currentBeatmap || isPreviewMode)) {
                     cancelAnimationFrame(animationId);
                     animationId = requestAnimationFrame(drawFrame);
+                } else if (currentStageView !== 'gameplay' && typeof window.notifyStageViewGameplayUpdated === 'function') {
+                    window.notifyStageViewGameplayUpdated();
                 }
             }
         }

@@ -3,8 +3,11 @@
 // 依赖：parser/zip-timing.js、core/state.js、renderer/UI 公共函数
 // ============================================================================
 
+        let activeBeatmapLoadToken = 0;
+
         async function loadBeatmapDifficulty(diffIdx) {
             if (!beatmaps || !beatmaps[diffIdx]) return;
+            const loadToken = ++activeBeatmapLoadToken;
 
             // 如果当前正在播放，先暂停播放
             if (isPlaying) {
@@ -40,6 +43,7 @@
                 if (audioFile) {
                     try {
                         const audioBlob = await audioFile.async("blob");
+                        if (loadToken !== activeBeatmapLoadToken) return;
                         if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
                         audioBlobUrl = URL.createObjectURL(audioBlob);
                         audio.src = audioBlobUrl;
@@ -54,6 +58,7 @@
             if (bgFileKey) {
                 try {
                     const bgBlob = await currentOszZip.file(bgFileKey).async("blob");
+                    if (loadToken !== activeBeatmapLoadToken) return;
                     const bgUrl = URL.createObjectURL(bgBlob);
                     // 页面外层背景保持纯净深灰，不展示曲绘
                     if (pageBgUrl) {
@@ -68,6 +73,10 @@
                     try {
                         await new Promise((resolve) => {
                             nextImg.onload = () => {
+                                if (loadToken !== activeBeatmapLoadToken) {
+                                    resolve();
+                                    return;
+                                }
                                 if (canvasBgImage && canvasBgImage.complete && canvasBgImage.src && hasCanvasBg) {
                                     prevCanvasBgImage = canvasBgImage;
                                 } else {
@@ -80,6 +89,10 @@
                                 resolve();
                             };
                             nextImg.onerror = () => {
+                                if (loadToken !== activeBeatmapLoadToken) {
+                                    resolve();
+                                    return;
+                                }
                                 hasCanvasBg = false;
                                 drawFrame();
                                 resolve();
@@ -89,6 +102,7 @@
                     } finally {
                         try { URL.revokeObjectURL(bgUrl); } catch (_) { }
                     }
+                    if (loadToken !== activeBeatmapLoadToken) return;
                 } catch (e) {
                     console.warn("加载难度背景图异常:", e);
                     hasCanvasBg = false;
@@ -101,6 +115,7 @@
 
             // 3. 初始化当前难度的视频与故事板播放状态。资源按需解码，不阻塞音符构建。
             const storyboardState = await loadStoryboardPlayback(currentOszZip, bmInfo.storyboard);
+            if (loadToken !== activeBeatmapLoadToken) return;
             const videoPath = bmInfo.storyboard && bmInfo.storyboard.video
                 ? bmInfo.storyboard.video.path
                 : null;
@@ -171,6 +186,7 @@
 
             if (typeof prepareManiaHitsoundPlayback === 'function') {
                 await prepareManiaHitsoundPlayback();
+                if (loadToken !== activeBeatmapLoadToken) return;
             }
 
             audio.currentTime = 0;

@@ -53,6 +53,19 @@ export const modules = [
   'render/judgements.js',
   'render/hud.js',
   'render/diagnostics.js',
+  'render/stage-ui-shared.js',
+  'render/song-select-layout.js',
+  'render/song-select-catalog.js',
+  'render/song-select-paint-carousel.js',
+  'render/song-select-paint-chrome.js',
+  'render/song-select-paint.js',
+  'render/song-select-mods-model.js',
+  'render/song-select-mods.js',
+  'render/song-select-mode.js',
+  'render/song-select-input.js',
+  'render/song-select-preview.js',
+  'render/pause-paint.js',
+  'render/pause-preview.js',
   'core/bootstrap.js',
   'cursor.js',
   'ui/feedback.js',
@@ -126,7 +139,8 @@ export const modules = [
   'ui/agent-session-config-hitsounds.js',
   'ui/agent-session-textures.js',
   'ui/agent-session-preview-export.js',
-  'ui/agent-session.js'
+  'ui/agent-session.js',
+  'ui/stage-view-tabs.js'
 ];
 
 export async function runBuildJs({ checkOnly = false } = {}) {

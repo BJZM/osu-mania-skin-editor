@@ -23,6 +23,12 @@
             display: none !important;
         }
 
+        .canvas-wrapper[data-stage-view="song-select"] .canvas-selected-card,
+        .canvas-wrapper[data-stage-view="pause"] .canvas-selected-card,
+        .canvas-wrapper[data-stage-view="fail"] .canvas-selected-card {
+            display: none !important;
+        }
+
         .startup-actions-content {
             width: min(500px, 100%);
             display: flex;
@@ -236,13 +242,31 @@
         }
 
         @media (max-width: 720px) {
+            .stage-nav-rail {
+                width: 38px;
+                padding: 10px 4px;
+                gap: 8px;
+            }
+
+            .stage-nav-tab-btn {
+                width: 30px;
+                min-height: 64px;
+                padding: 8px 2px;
+                gap: 6px;
+            }
+
+            .stage-nav-tab-btn .stage-nav-tab-label {
+                font-size: 10px;
+                letter-spacing: 2px;
+            }
+
             .player-main-area:has(.startup-actions:not([hidden])) .left-info-panel {
                 display: none;
             }
 
             .player-main-area:has(.startup-actions:not([hidden])) .canvas-wrapper {
-                width: calc(100vw - 16px);
-                max-width: calc(100vw - 16px);
+                width: calc(100vw - 54px);
+                max-width: calc(100vw - 54px);
                 height: auto;
                 margin: 8px;
             }

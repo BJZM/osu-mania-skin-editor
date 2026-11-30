@@ -300,6 +300,9 @@
         // 3. 将画布选中元素的坐标同步到紧贴矩形框的操作工具栏
         function syncCanvasSize() {
             if (!canvas) return;
+            if (typeof window.getStageView === 'function' && window.getStageView() !== 'gameplay') {
+                return;
+            }
             const parent = canvas.parentElement;
             const w = Math.round(canvas.clientWidth || (parent ? parent.clientWidth : 0));
             const h = Math.round(canvas.clientHeight || (parent ? parent.clientHeight : 0));

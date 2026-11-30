@@ -515,9 +515,10 @@
             position: relative;
             flex: 0 1 auto;
             aspect-ratio: 16 / 9;
-            height: calc(100% - 24px);
+            height: min(calc(100% - 24px), calc(100vh - 128px), calc((100vw - 290px) * 9 / 16));
+            width: auto;
             max-height: calc(100vh - 128px);
-            max-width: calc(100vw - 244px);
+            max-width: calc(100vw - 290px);
             margin: auto;
             display: flex;
             justify-content: center;
@@ -542,4 +543,96 @@
             box-shadow: none;
             background: #000;
             z-index: 99999;
+        }
+
+        /* ===== 右侧场景切换选项卡 (游戏内 / 选歌页面 / 暂停页面 / 失败页面) ===== */
+        .stage-nav-rail {
+            position: relative;
+            width: 46px;
+            height: 100%;
+            flex-shrink: 0;
+            z-index: 10;
+            background: var(--bg-stage) !important;
+            border: none;
+            border-left: 1px solid var(--border-subtle);
+            border-radius: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 16px 5px;
+            gap: 12px;
+            box-shadow: none;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        .stage-nav-tab-btn {
+            width: 36px;
+            min-height: 84px;
+            padding: 10px 4px;
+            background: var(--btn-bg-subtle);
+            color: rgba(255, 255, 255, 0.72);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .stage-nav-tab-btn .stage-nav-tab-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .stage-nav-tab-btn .stage-nav-tab-label {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 11px;
+            letter-spacing: 3px;
+            line-height: 1.2;
+            font-weight: 500;
+        }
+
+        .stage-nav-tab-btn:not(:disabled):hover {
+            background: var(--btn-hover-bg) !important;
+            color: var(--btn-hover-text) !important;
+            border: none;
+            box-shadow: none !important;
+        }
+
+        .stage-nav-tab-btn.active {
+            background: var(--btn-hover-bg) !important;
+            color: var(--btn-hover-text) !important;
+            font-weight: 600;
+            border: none;
+        }
+
+        .stage-nav-tab-btn:not(:disabled):active {
+            transform: scale(0.96);
+            background: var(--btn-active-bg);
+        }
+
+        .stage-nav-tab-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            background: var(--btn-bg-subtle);
+            color: rgba(255, 255, 255, 0.72);
+        }
+
+        .canvas-wrapper:fullscreen ~ .stage-nav-rail,
+        .canvas-wrapper:-webkit-full-screen ~ .stage-nav-rail,
+        :fullscreen .stage-nav-rail,
+        .player-main-area:has(:fullscreen) .stage-nav-rail {
+            display: none !important;
         }

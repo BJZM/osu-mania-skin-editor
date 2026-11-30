@@ -7,6 +7,12 @@
 // --- BEGIN default_skin.js ---
 // osu! 官方默认皮肤资源列表
 window.DEFAULT_SKIN_ASSETS = [
+  "button-left.png",
+  "button-left@2x.png",
+  "button-middle.png",
+  "button-middle@2x.png",
+  "button-right.png",
+  "button-right@2x.png",
   "comboburst-mania.png",
   "comboburst-mania@2x.png",
   "cursortrail@2x.png",
@@ -148,6 +154,44 @@ window.DEFAULT_SKIN_ASSETS = [
   "mania-stage-right@2x.png",
   "mania-warningarrow.png",
   "mania-warningarrow@2x.png",
+  "menu-background.jpg",
+  "menu-background@2x.jpg",
+  "menu-button-background.png",
+  "menu-button-background@2x.png",
+  "menu-osu.png",
+  "menu-osu@2x.png",
+  "mode-fruits-med.png",
+  "mode-fruits-med@2x.png",
+  "mode-mania-med.png",
+  "mode-mania-med@2x.png",
+  "mode-mania-small.png",
+  "mode-mania-small@2x.png",
+  "mode-osu-med.png",
+  "mode-osu-med@2x.png",
+  "mode-taiko-med.png",
+  "mode-taiko-med@2x.png",
+  "pause-back.png",
+  "pause-back@2x.png",
+  "pause-continue.png",
+  "pause-continue@2x.png",
+  "pause-retry.png",
+  "pause-retry@2x.png",
+  "ranking-A-small.png",
+  "ranking-A-small@2x.png",
+  "ranking-B-small.png",
+  "ranking-B-small@2x.png",
+  "ranking-C-small.png",
+  "ranking-C-small@2x.png",
+  "ranking-D-small.png",
+  "ranking-D-small@2x.png",
+  "ranking-S-small.png",
+  "ranking-S-small@2x.png",
+  "ranking-SH-small.png",
+  "ranking-SH-small@2x.png",
+  "ranking-X-small.png",
+  "ranking-X-small@2x.png",
+  "ranking-XH-small.png",
+  "ranking-XH-small@2x.png",
   "score-0.png",
   "score-0@2x.png",
   "score-1.png",
@@ -181,7 +225,85 @@ window.DEFAULT_SKIN_ASSETS = [
   "scorebar-colour.png",
   "scorebar-colour@2x.png",
   "scorebar-marker.png",
-  "scorebar-marker@2x.png"
+  "scorebar-marker@2x.png",
+  "selection-mod-autoplay.png",
+  "selection-mod-autoplay@2x.png",
+  "selection-mod-cinema.png",
+  "selection-mod-cinema@2x.png",
+  "selection-mod-doubletime.png",
+  "selection-mod-doubletime@2x.png",
+  "selection-mod-easy.png",
+  "selection-mod-easy@2x.png",
+  "selection-mod-fadein.png",
+  "selection-mod-fadein@2x.png",
+  "selection-mod-flashlight.png",
+  "selection-mod-flashlight@2x.png",
+  "selection-mod-halftime.png",
+  "selection-mod-halftime@2x.png",
+  "selection-mod-hardrock.png",
+  "selection-mod-hardrock@2x.png",
+  "selection-mod-hidden.png",
+  "selection-mod-hidden@2x.png",
+  "selection-mod-key1.png",
+  "selection-mod-key1@2x.png",
+  "selection-mod-key2.png",
+  "selection-mod-key2@2x.png",
+  "selection-mod-key3.png",
+  "selection-mod-key3@2x.png",
+  "selection-mod-key4.png",
+  "selection-mod-key4@2x.png",
+  "selection-mod-key5.png",
+  "selection-mod-key5@2x.png",
+  "selection-mod-key6.png",
+  "selection-mod-key6@2x.png",
+  "selection-mod-key7.png",
+  "selection-mod-key7@2x.png",
+  "selection-mod-key8.png",
+  "selection-mod-key8@2x.png",
+  "selection-mod-key9.png",
+  "selection-mod-key9@2x.png",
+  "selection-mod-keycoop.png",
+  "selection-mod-keycoop@2x.png",
+  "selection-mod-mirror.png",
+  "selection-mod-mirror@2x.png",
+  "selection-mod-nightcore.png",
+  "selection-mod-nightcore@2x.png",
+  "selection-mod-nofail.png",
+  "selection-mod-nofail@2x.png",
+  "selection-mod-perfect.png",
+  "selection-mod-perfect@2x.png",
+  "selection-mod-random.png",
+  "selection-mod-random@2x.png",
+  "selection-mod-scorev2.png",
+  "selection-mod-scorev2@2x.png",
+  "selection-mod-suddendeath.png",
+  "selection-mod-suddendeath@2x.png",
+  "selection-mode-over.png",
+  "selection-mode-over@2x.png",
+  "selection-mode.png",
+  "selection-mode@2x.png",
+  "selection-mods-over.png",
+  "selection-mods-over@2x.png",
+  "selection-mods.png",
+  "selection-mods@2x.png",
+  "selection-options-over.png",
+  "selection-options-over@2x.png",
+  "selection-options.png",
+  "selection-options@2x.png",
+  "selection-random-over.png",
+  "selection-random-over@2x.png",
+  "selection-random.png",
+  "selection-random@2x.png",
+  "selection-tab.png",
+  "selection-tab@2x.png",
+  "songselect-bottom.png",
+  "songselect-bottom@2x.png",
+  "songselect-top.png",
+  "songselect-top@2x.png",
+  "star.png",
+  "star2.png",
+  "star2@2x.png",
+  "star@2x.png"
 ];
 
 // osu!stable Legacy 默认皮肤的打击音效回退资源。
@@ -308,6 +430,63 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '更多播放设置': 'More playback settings',
                 '展开更多播放设置': 'Expand more playback settings',
                 '收起更多播放设置': 'Collapse more playback settings',
+                '场景预览切换': 'Stage view switch',
+                '游戏内': 'Gameplay',
+                '游戏内 (Mania 实时预览)': 'Gameplay (Mania live preview)',
+                '选歌页面': 'Song select',
+                '选歌页面 (曲目轮盘与详情)': 'Song select (Carousel & details)',
+                '暂停页面': 'Pause',
+                '暂停页面 (暂停遮罩与按钮)': 'Pause screen (Pause overlay & buttons)',
+                '失败页面': 'Fail',
+                '失败页面 (失败遮罩与按钮)': 'Fail screen (Fail overlay & buttons)',
+                '作者：{0}': 'Mapped by {0}',
+                '长度：{0}　BPM：{1}　物件数：{2}': 'Length: {0}  BPM: {1}  Objects: {2}',
+                '圈数：{0}　滑条数：{1}　转盘数：{2}': 'Circles: {0}  Sliders: {1}  Spinners: {2}',
+                '键数：{0}　OD：{1}　HP：{2}　星级：{3}': 'Keys: {0}  OD: {1}  HP: {2}  Stars: {3}',
+                '搜索：': 'Search:',
+                '直接输入搜索内容': 'Type to search!',
+                '找到{0}个结果！': '{0} matches found!',
+                '本地排行': 'Local Ranking',
+                '尚无个人记录': 'No records set!',
+                '分组': 'Group',
+                '排序': 'Sort',
+                '不分组': 'No Grouping',
+                '难度★': 'Difficulty',
+                '最近玩过的': 'Recently Played',
+                '收藏夹': 'Collections',
+                '标题': 'Title',
+                '作图者': 'Creator',
+                '长度': 'Length',
+                '从来没有': 'Never',
+                '没有收藏': 'No collections',
+                '请选择一首歌曲！': 'Select a song!',
+                '1星以下': 'Below 1 Star',
+                '1星': '1 Star',
+                '{0}星': '{0} Stars',
+                '10星以上': 'Over 10 Stars',
+                '降低难度': 'Difficulty Reduction',
+                '增加难度': 'Difficulty Increase',
+                '特殊': 'Special',
+                'Mod 可以让你以不同的方式来进行游戏。有些 Mod 对你的游戏分数会有影响，还有一些仅供娱乐。': 'Mods provide different ways to enjoy gameplay. Some have an effect on the score you can achieve during ranked play. Others are just for fun.',
+                '1. 重置所有 Mod': '1. Reset All Mods',
+                '2. 关闭': '2. Close',
+                '降低难度：血量下降、判定更宽松，分值倍率 0.50x。': 'Reduces overall difficulty - more forgiving HP drain and timing, 0.50x score.',
+                '不会失败：血条归零也不会中断游戏，分值倍率 0.50x。': "You can't fail, no matter what. 0.50x score.",
+                '减速模式：曲速降至 0.75x，分值倍率 0.50x。': 'Less zoom... 0.75x speed, 0.50x score.',
+                '高难模式：判定区间收紧、掉血更明显。': 'Everything just got a bit harder...',
+                '一失足成千古恨：出现 Miss 立即失败。': 'Miss a note and fail.',
+                '完美主义：未能保持满分即重新开始或失败。': 'SS or quit.',
+                '加速模式：曲速提升至 1.50x。': 'Zoooooooooom... 1.50x speed.',
+                '夜核加速：1.50x 曲速并升调，带额外鼓点。': 'uguuuuuuuu (1.50x speed with higher pitch).',
+                '渐显模式：音符从上方遮罩后出现再下落。': 'Keys appear out of nowhere!',
+                '隐藏模式：音符在接近判定线前逐渐隐形。': 'Play with fading notes before they reach the judgement line.',
+                '手电筒模式：限制轨道可见视野范围。': 'Restricted view area.',
+                '双人协作：将轨道拆分为双舞台进行同屏协作。': 'Split playfield into two stages for co-op play.',
+                '镜像模式：左右镜像翻转所有轨道的音符。': 'Notes are flipped horizontally.',
+                '随机模式：重新打乱各轨道之间的音符分布。': 'Shuffle around the notes!',
+                '自动演示：由电脑完美演奏整首谱面。': 'Watch a perfect automated play through the song.',
+                '影院模式：隐藏谱面，仅播放背景视频与故事板。': 'Watch the video/storyboard without notes.',
+                'ScoreV2：启用新版计分方式。': 'Try the future scoring system.',
                 '流速 ': 'Speed ',
                 '暗化 ': 'Dim ',
                 '流速调节 (Scroll Speed 1-40)': 'Scroll speed (1-40)',
@@ -436,6 +615,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '快速搜索参数名、中文名称或说明 (如: 判定线, ColumnWidth, 402)...': 'Search parameter names or descriptions (for example: judgement line, ColumnWidth, 402)...',
                 '清空搜索': 'Clear search',
                 '请导入谱面和皮肤': 'Import a beatmap and skin',
+                '请先导入谱面和皮肤': 'Import a beatmap and skin first',
                 '请导入皮肤': 'Import a skin',
                 '请导入谱面': 'Import a beatmap',
                 '请先导入皮肤或从默认皮肤开始': 'Import a skin or start with the default skin first',
@@ -1353,7 +1533,10 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 [/^([\d,.]+) × ([\d,.]+)px 已等比缩放为 ([\d,.]+) × ([\d,.]+)px$/, '$1 × $2px scaled to $3 × $4px'],
                 [/^按键高度: (.+) \(1x\)(.*)$/, 'Key height: $1 (1x)$2'],
                 [/^总时长: (.+)$/, 'Length: $1'],
-                [/^音符: (\d+) \| 长条: (\d+)$/, 'Notes: $1 | Long notes: $2']
+                [/^音符: (\d+) \| 长条: (\d+)$/, 'Notes: $1 | Long notes: $2'],
+                [/^(\d+)K 模式$/, '$1 Keys'],
+                [/^将标准谱面强制转换为 (\d+) 键 mania 轨道进行游玩。$/, 'Play with $1 keys (converts standard maps).'],
+                [/^(\d+)星$/, (_full, n) => `${n} ${n === '1' ? 'Star' : 'Stars'}`]
             ],
             fragments: [
                 ['暂无可撤回的操作', 'Nothing to undo'],
@@ -4683,6 +4866,9 @@ async function getBeatmapDecoder() {
                         const v = parseFloat(line.slice(idx + 1).trim());
                         if (k === 'circlesize' && !isNaN(v)) difficulty.circleSize = v;
                         if (k === 'slidertickrate' && !isNaN(v)) difficulty.sliderTickRate = v;
+                        if (k === 'overalldifficulty' && !isNaN(v)) difficulty.overallDifficulty = v;
+                        if (k === 'hpdrainrate' && !isNaN(v)) difficulty.hpDrainRate = v;
+                        if (k === 'approachrate' && !isNaN(v)) difficulty.approachRate = v;
                     }
                 } else if (section === 'Events') {
                     if (!bgPath) {
@@ -5490,8 +5676,11 @@ async function getBeatmapDecoder() {
 // 依赖：parser/zip-timing.js、core/state.js、renderer/UI 公共函数
 // ============================================================================
 
+        let activeBeatmapLoadToken = 0;
+
         async function loadBeatmapDifficulty(diffIdx) {
             if (!beatmaps || !beatmaps[diffIdx]) return;
+            const loadToken = ++activeBeatmapLoadToken;
 
             // 如果当前正在播放，先暂停播放
             if (isPlaying) {
@@ -5527,6 +5716,7 @@ async function getBeatmapDecoder() {
                 if (audioFile) {
                     try {
                         const audioBlob = await audioFile.async("blob");
+                        if (loadToken !== activeBeatmapLoadToken) return;
                         if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
                         audioBlobUrl = URL.createObjectURL(audioBlob);
                         audio.src = audioBlobUrl;
@@ -5541,6 +5731,7 @@ async function getBeatmapDecoder() {
             if (bgFileKey) {
                 try {
                     const bgBlob = await currentOszZip.file(bgFileKey).async("blob");
+                    if (loadToken !== activeBeatmapLoadToken) return;
                     const bgUrl = URL.createObjectURL(bgBlob);
                     // 页面外层背景保持纯净深灰，不展示曲绘
                     if (pageBgUrl) {
@@ -5555,6 +5746,10 @@ async function getBeatmapDecoder() {
                     try {
                         await new Promise((resolve) => {
                             nextImg.onload = () => {
+                                if (loadToken !== activeBeatmapLoadToken) {
+                                    resolve();
+                                    return;
+                                }
                                 if (canvasBgImage && canvasBgImage.complete && canvasBgImage.src && hasCanvasBg) {
                                     prevCanvasBgImage = canvasBgImage;
                                 } else {
@@ -5567,6 +5762,10 @@ async function getBeatmapDecoder() {
                                 resolve();
                             };
                             nextImg.onerror = () => {
+                                if (loadToken !== activeBeatmapLoadToken) {
+                                    resolve();
+                                    return;
+                                }
                                 hasCanvasBg = false;
                                 drawFrame();
                                 resolve();
@@ -5576,6 +5775,7 @@ async function getBeatmapDecoder() {
                     } finally {
                         try { URL.revokeObjectURL(bgUrl); } catch (_) { }
                     }
+                    if (loadToken !== activeBeatmapLoadToken) return;
                 } catch (e) {
                     console.warn("加载难度背景图异常:", e);
                     hasCanvasBg = false;
@@ -5588,6 +5788,7 @@ async function getBeatmapDecoder() {
 
             // 3. 初始化当前难度的视频与故事板播放状态。资源按需解码，不阻塞音符构建。
             const storyboardState = await loadStoryboardPlayback(currentOszZip, bmInfo.storyboard);
+            if (loadToken !== activeBeatmapLoadToken) return;
             const videoPath = bmInfo.storyboard && bmInfo.storyboard.video
                 ? bmInfo.storyboard.video.path
                 : null;
@@ -5658,6 +5859,7 @@ async function getBeatmapDecoder() {
 
             if (typeof prepareManiaHitsoundPlayback === 'function') {
                 await prepareManiaHitsoundPlayback();
+                if (loadToken !== activeBeatmapLoadToken) return;
             }
 
             audio.currentTime = 0;
@@ -5958,6 +6160,19 @@ async function getBeatmapDecoder() {
                 /^(?:mania)?(?:leftstageimage|rightstageimage)$/.test(baseName);
         }
 
+        // Menu/song-select/ranking/pause/fail UI art and JPEGs do not use black-key transparency in osu!stable.
+        function isOpaqueUiAssetPath(relativePath) {
+            const normalized = String(relativePath || '').replace(/\\/g, '/');
+            if (/\.jpe?g$/i.test(normalized)) return true;
+            const baseName = normalized
+                .split('/')
+                .pop()
+                .replace(/@2x(?=\.[^.]+$)/i, '')
+                .replace(/\.[^.]+$/, '')
+                .toLowerCase();
+            return /^(?:menu-|selection-|songselect-|mode-|ranking-|pause-|arrow-pause|fail-|button-(?:left|middle|right))/.test(baseName);
+        }
+
         function processSkinImage(img, relativePath = '', preserveBlack = false) {
             if (!img.width || !img.height) return img;
             // osu!mania 长条尾部贴图 (NoteImage*T / mania-note*T / tail / keyT) 依赖其黑色底色作为遮罩 (mask)
@@ -5965,7 +6180,7 @@ async function getBeatmapDecoder() {
             // preserveBlack 用于 skin.ini 把其它文件名别名到尾巴槽位的情况，例如 NoteImage0T: Arrows\noteH。
             // 舞台左右侧图同样必须保留完整不透明像素；它们的黑色服装、描边等不是透明蒙版。
             if (preserveBlack ||
-                isStageSideImagePath(relativePath) ||
+                isStageSideImagePath(relativePath) || isOpaqueUiAssetPath(relativePath) ||
                 (relativePath && /(tail|notet|keyt)/i.test(relativePath))) {
                 return img;
             }
@@ -6191,6 +6406,12 @@ async function getBeatmapDecoder() {
             isDefaultSkinLoaded = true;
             if (typeof updateSkinInfoDisplay === 'function') updateSkinInfoDisplay();
             if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
+            if (window.PausePreview && typeof window.PausePreview.requestRedraw === 'function') {
+                window.PausePreview.requestRedraw(false);
+            }
+            if (window.FailPreview && typeof window.FailPreview.requestRedraw === 'function') {
+                window.FailPreview.requestRedraw(false);
+            }
             drawFrame();
         }
 
@@ -11344,6 +11565,9 @@ async function getBeatmapDecoder() {
 //       render/frame-notes.js、core/state.js
 // ============================================================================
 
+        let gameplayRenderVersion = 0;
+        window.getGameplayRenderVersion = () => gameplayRenderVersion;
+
         function drawFrame() {
             // 纯皮肤预览（无谱面）时若渲染了多帧贴图，需要在函数末尾保持 rAF 循环，动画才会真正播放。
             let skinFrameAnimationActive = false;
@@ -11942,6 +12166,8 @@ async function getBeatmapDecoder() {
                     });
                 }
 
+                gameplayRenderVersion += 1;
+
             } catch (err) {
                 console.error("[drawFrame] 渲染异常（已捕获并跳过）：", err);
                 try {
@@ -11960,6 +12186,7 @@ async function getBeatmapDecoder() {
             } finally {
                 // 注意：暂停时特效时钟冻结，爆炸不会变化 —— 此时不应再靠它维持 rAF 循环，
                 // 否则会空转（预览模式没有音频，仍需靠它驱动，故用 isPlaying || isPreviewMode 门控）。
+                const currentStageView = (typeof window.getStageView === 'function') ? window.getStageView() : 'gameplay';
                 const hasRunningAnims = ((isPlaying || isPreviewMode) && activeExplosions.length > 0) || (isPlaying && judgements.length > 0) ||
                     (isPreviewMode && skinFrameAnimationActive) ||
                     (performance.now() - comboAnimState.breakStartTime < 400) ||
@@ -11971,9 +12198,11 @@ async function getBeatmapDecoder() {
                     comboburstAnimationActive ||
                     (isPreviewMode && isPreviewJudgementActive) ||
                     (selectedCanvasElement && (performance.now() - selectionAnimStartTime < 240));
-                if ((isPlaying || hasRunningAnims) && (currentBeatmap || isPreviewMode)) {
+                if (currentStageView === 'gameplay' && (isPlaying || hasRunningAnims) && (currentBeatmap || isPreviewMode)) {
                     cancelAnimationFrame(animationId);
                     animationId = requestAnimationFrame(drawFrame);
+                } else if (currentStageView !== 'gameplay' && typeof window.notifyStageViewGameplayUpdated === 'function') {
+                    window.notifyStageViewGameplayUpdated();
                 }
             }
         }
@@ -12908,6 +13137,9 @@ async function getBeatmapDecoder() {
         // 3. 将画布选中元素的坐标同步到紧贴矩形框的操作工具栏
         function syncCanvasSize() {
             if (!canvas) return;
+            if (typeof window.getStageView === 'function' && window.getStageView() !== 'gameplay') {
+                return;
+            }
             const parent = canvas.parentElement;
             const w = Math.round(canvas.clientWidth || (parent ? parent.clientWidth : 0));
             const h = Math.round(canvas.clientHeight || (parent ? parent.clientHeight : 0));
@@ -12921,6 +13153,4809 @@ async function getBeatmapDecoder() {
         }
 // --- END render/diagnostics.js ---
 
+// --- BEGIN render/stage-ui-shared.js ---
+// ============================================================================
+// stage-ui-shared.js - 场景预览（选歌 / 暂停 / 失败）共享的贴图、像素探测、乘色缓存与几何辅助模块
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    const blankCache = new WeakMap();
+    const opaqueBoxCache = new WeakMap();
+    const opaqueRightCache = new WeakMap();
+    const darkTexCache = new WeakMap();
+    const alphaGridCache = new WeakMap();
+    const tintBySource = new WeakMap();
+    const flatTintCache = new Map();
+
+    function isImageReady(image) {
+        if (!image || !(image.width > 0) || !(image.height > 0)) return false;
+        return image.complete === undefined ? true : !!image.complete;
+    }
+
+    function probePixels(image, maxDim) {
+        if (!isImageReady(image)) return null;
+        try {
+            const limit = maxDim > 0 ? maxDim : 256;
+            const scale = Math.min(1, limit / Math.max(image.width, image.height));
+            const cw = Math.max(1, Math.round(image.width * scale));
+            const ch = Math.max(1, Math.round(image.height * scale));
+            const probe = document.createElement('canvas');
+            probe.width = cw;
+            probe.height = ch;
+            const g = probe.getContext('2d');
+            if (!g) return null;
+            g.drawImage(image, 0, 0, cw, ch);
+            return { cw: cw, ch: ch, data: g.getImageData(0, 0, cw, ch).data };
+        } catch (err) {
+            return null;
+        }
+    }
+
+    // 皮肤常以多像素全透明 PNG 显式屏蔽默认元件，与“未提供贴图”区分。
+    function isBlankImage(image) {
+        if (!image) return false;
+        if (image._isTransparent1x1 || image._isBlankPlaceholder) return true;
+        if (!isImageReady(image)) return false;
+        if (blankCache.has(image)) return blankCache.get(image);
+        const probed = probePixels(image, 512);
+        let blank = false;
+        if (probed) {
+            const data = probed.data;
+            blank = true;
+            for (let i = 3; i < data.length; i += 4) {
+                if (data[i] > 2) {
+                    blank = false;
+                    break;
+                }
+            }
+        }
+        blankCache.set(image, blank);
+        return blank;
+    }
+
+    function isSuppressedBlank(image) {
+        if (!image) return false;
+        if (image._isTransparent1x1 || image._isBlankPlaceholder) return true;
+        if (isImageReady(image) && image.width <= 1 && image.height <= 1) return true;
+        return !!(isImageReady(image) && isBlankImage(image));
+    }
+
+    function sdBox(image) {
+        if (!image || !(image.width > 1) || !(image.height > 1)) return null;
+        if (isBlankImage(image)) return null;
+        const div = image._is2x ? 2 : 1;
+        return { w: image.width / div, h: image.height / div };
+    }
+
+    function usable(image) {
+        return !!sdBox(image);
+    }
+
+    function oversized(image, slotW, slotH) {
+        const box = sdBox(image);
+        if (!box) return false;
+        return box.w > slotW * 2.5 || box.h > slotH * 2.5;
+    }
+
+    function opaqueBoxSd(image) {
+        const box = sdBox(image);
+        if (!box) return null;
+        if (opaqueBoxCache.has(image)) return opaqueBoxCache.get(image);
+        let result = { x: 0, y: 0, w: box.w, h: box.h };
+        const probed = probePixels(image, 256);
+        if (probed) {
+            const cw = probed.cw;
+            const ch = probed.ch;
+            const data = probed.data;
+            let minX = cw;
+            let minY = ch;
+            let maxX = -1;
+            let maxY = -1;
+            for (let y = 0; y < ch; y++) {
+                for (let x = 0; x < cw; x++) {
+                    if (data[(y * cw + x) * 4 + 3] > 12) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            if (maxX >= minX && maxY >= minY) {
+                result = {
+                    x: box.w * (minX / cw),
+                    y: box.h * (minY / ch),
+                    w: box.w * ((maxX - minX + 1) / cw),
+                    h: box.h * ((maxY - minY + 1) / ch)
+                };
+            }
+        }
+        opaqueBoxCache.set(image, result);
+        return result;
+    }
+
+    function opaqueRightSd(image) {
+        const box = sdBox(image);
+        if (!box) return null;
+        if (opaqueRightCache.has(image)) return opaqueRightCache.get(image);
+        let rightSd = box.w;
+        try {
+            const cw = Math.min(512, Math.max(1, image.width));
+            const ch = Math.min(128, Math.max(1, image.height));
+            const probe = document.createElement('canvas');
+            probe.width = cw;
+            probe.height = ch;
+            const g = probe.getContext('2d');
+            if (g) {
+                g.drawImage(image, 0, 0, cw, ch);
+                const data = g.getImageData(0, 0, cw, ch).data;
+                let found = -1;
+                for (let x = cw - 1; x >= 0 && found < 0; x--) {
+                    for (let y = 0; y < ch; y++) {
+                        if (data[(y * cw + x) * 4 + 3] > 12) {
+                            found = x;
+                            break;
+                        }
+                    }
+                }
+                if (found >= 0) rightSd = box.w * ((found + 1) / cw);
+            }
+        } catch (err) {
+            rightSd = box.w;
+        }
+        opaqueRightCache.set(image, rightSd);
+        return rightSd;
+    }
+
+    function getAlphaGrid(image) {
+        if (!isImageReady(image)) return null;
+        if (alphaGridCache.has(image)) return alphaGridCache.get(image);
+        const gw = 64;
+        const gh = 64;
+        let grid = null;
+        try {
+            const c = document.createElement('canvas');
+            c.width = gw;
+            c.height = gh;
+            const g = c.getContext('2d');
+            if (g) {
+                g.drawImage(image, 0, 0, gw, gh);
+                const data = g.getImageData(0, 0, gw, gh).data;
+                grid = new Uint8Array(gw * gh);
+                for (let i = 0; i < gw * gh; i++) grid[i] = data[i * 4 + 3];
+            }
+        } catch (err) {
+            grid = null;
+        }
+        alphaGridCache.set(image, grid);
+        return grid;
+    }
+
+    function isOpaqueCoverAt(image, drawX, drawY, drawW, drawH, targetX, targetY) {
+        if (!image || !(drawW > 0) || !(drawH > 0)) return false;
+        const u = (targetX - drawX) / drawW;
+        const v = (targetY - drawY) / drawH;
+        if (u < 0 || u > 1 || v < 0 || v > 1) return false;
+        const grid = getAlphaGrid(image);
+        if (!grid) return false;
+        const gx = Math.min(63, Math.max(0, Math.floor(u * 64)));
+        const gy = Math.min(63, Math.max(0, Math.floor(v * 64)));
+        return grid[gy * 64 + gx] > 40;
+    }
+
+    function textureLuminance(image) {
+        if (!usable(image)) return 1;
+        if (darkTexCache.has(image)) return darkTexCache.get(image);
+        const probed = probePixels(image, 96);
+        let avg = 1;
+        if (probed) {
+            const data = probed.data;
+            let lumSum = 0;
+            let weightSum = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                const a = data[i + 3] / 255;
+                if (a <= 0.15) continue;
+                const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+                lumSum += lum * a;
+                weightSum += a;
+            }
+            if (weightSum > 0) avg = lumSum / weightSum;
+        }
+        darkTexCache.set(image, avg);
+        return avg;
+    }
+
+    function isDarkTexture(image) {
+        return usable(image) && textureLuminance(image) < 0.42;
+    }
+
+    function isLightColor(css) {
+        if (!css) return false;
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        const rgb = String(css).match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+        if (rgb) {
+            r = Number(rgb[1]);
+            g = Number(rgb[2]);
+            b = Number(rgb[3]);
+        } else {
+            const hex = String(css).replace('#', '').trim();
+            if (hex.length === 3) {
+                r = parseInt(hex[0] + hex[0], 16);
+                g = parseInt(hex[1] + hex[1], 16);
+                b = parseInt(hex[2] + hex[2], 16);
+            } else if (hex.length >= 6) {
+                r = parseInt(hex.slice(0, 2), 16);
+                g = parseInt(hex.slice(2, 4), 16);
+                b = parseInt(hex.slice(4, 6), 16);
+            } else {
+                return false;
+            }
+        }
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 >= 0.58;
+    }
+
+    // 按贴图对象建立 WeakMap，切换皮肤释放原图时自动回收对应的乘色缓存。
+    function tinted(source, color, w, h) {
+        const cw = Math.max(1, Math.round(w));
+        const ch = Math.max(1, Math.round(h));
+        const key = color + '|' + cw + '|' + ch;
+        let bucket = flatTintCache;
+        if (source && (typeof source === 'object' || typeof source === 'function')) {
+            bucket = tintBySource.get(source);
+            if (!bucket) {
+                bucket = new Map();
+                tintBySource.set(source, bucket);
+            }
+        }
+        const cached = bucket.get(key);
+        if (cached) return cached;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const g = canvas.getContext('2d');
+        if (source) {
+            g.drawImage(source, 0, 0, cw, ch);
+            g.globalCompositeOperation = 'multiply';
+            g.fillStyle = color;
+            g.fillRect(0, 0, cw, ch);
+            g.globalCompositeOperation = 'destination-in';
+            g.drawImage(source, 0, 0, cw, ch);
+        } else {
+            g.fillStyle = color;
+            g.fillRect(0, 0, cw, ch);
+        }
+        if (bucket.size >= 24) {
+            const oldest = bucket.keys().next().value;
+            if (oldest !== undefined) bucket.delete(oldest);
+        }
+        bucket.set(key, canvas);
+        return canvas;
+    }
+
+    function pickAnimFrame(frames, timeMs) {
+        if (!frames || !frames.length) return null;
+        if (frames.length === 1) return frames[0];
+        const general = (typeof currentSkinMetadata !== 'undefined' && currentSkinMetadata && currentSkinMetadata.general)
+            ? currentSkinMetadata.general
+            : null;
+        const rawFps = general ? parseFloat(general.AnimationFramerate) : NaN;
+        const fps = (Number.isFinite(rawFps) && rawFps < 0)
+            ? frames.length
+            : ((typeof getSkinAnimationFramerate === 'function') ? getSkinAnimationFramerate() : 60);
+        const idx = Math.floor(Math.max(0, timeMs || 0) / 1000 * Math.max(1, fps)) % frames.length;
+        return frames[idx] || frames[0];
+    }
+
+    function resolveFromStore(store, name, timeMs) {
+        if (!store) return null;
+        let img = null;
+        if (typeof getSkinAnimationFramesFromStore === 'function') {
+            img = pickAnimFrame(getSkinAnimationFramesFromStore(store, name, true), timeMs);
+        } else if (typeof getSkinAnimationFromStore === 'function') {
+            img = getSkinAnimationFromStore(store, name);
+        } else {
+            img = store.get(name + '.png') || store.get(name);
+        }
+        return isImageReady(img) ? img : null;
+    }
+
+    function getTexture(name, timeMs, fallbackMap) {
+        if (typeof skinImageStore !== 'undefined' && skinImageStore) {
+            const userImg = resolveFromStore(skinImageStore, name, timeMs);
+            if (userImg) return userImg;
+        }
+        if (typeof defaultSkinImageStore !== 'undefined' && defaultSkinImageStore) {
+            const defImg = resolveFromStore(defaultSkinImageStore, name, timeMs);
+            if (defImg) return defImg;
+        }
+        if (fallbackMap) {
+            const cached = fallbackMap.get(name);
+            if (isImageReady(cached)) return cached;
+        }
+        return null;
+    }
+
+    function hasAnimatedTexture(name) {
+        if (typeof getSkinAnimationFramesFromStore !== 'function') return false;
+        if (typeof skinImageStore !== 'undefined' && skinImageStore) {
+            const userFrames = getSkinAnimationFramesFromStore(skinImageStore, name, true);
+            if (userFrames && userFrames.length > 0) return userFrames.length > 1;
+        }
+        if (typeof defaultSkinImageStore !== 'undefined' && defaultSkinImageStore) {
+            const defFrames = getSkinAnimationFramesFromStore(defaultSkinImageStore, name, true);
+            if (defFrames && defFrames.length > 1) return true;
+        }
+        return false;
+    }
+
+    function hasUserTextureEntry(name) {
+        if (typeof skinImageStore === 'undefined' || !skinImageStore) return false;
+        if (typeof getSkinAnimationFramesFromStore === 'function') {
+            const frames = getSkinAnimationFramesFromStore(skinImageStore, name, true);
+            return !!(frames && frames.length > 0 && isImageReady(frames[0]));
+        }
+        return false;
+    }
+
+    function hasCustomTexture(name) {
+        if (typeof skinImageStore === 'undefined' || !skinImageStore) return false;
+        if (typeof getSkinAnimationFramesFromStore === 'function') {
+            const frames = getSkinAnimationFramesFromStore(skinImageStore, name, true);
+            return !!(frames && frames.length > 0 && isImageReady(frames[0]) && frames[0].width > 1);
+        }
+        return false;
+    }
+
+    function hitContains(rect, point) {
+        if (!rect || !point) return false;
+        return point.x >= rect.x && point.x <= rect.x + rect.w && point.y >= rect.y && point.y <= rect.y + rect.h;
+    }
+
+    function localPoint(canvas, event) {
+        if (!canvas) return { x: -1000, y: -1000 };
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return { x: -1000, y: -1000 };
+        return {
+            x: (event.clientX - rect.left) * (canvas.width / rect.width),
+            y: (event.clientY - rect.top) * (canvas.height / rect.height)
+        };
+    }
+
+    function font(ctx, weight, px, minPx, includeYaHei) {
+        const size = Math.max(minPx || 0, Math.round(px));
+        ctx.font = includeYaHei
+            ? (weight + ' ' + size + 'px Torus, "Segoe UI", "Microsoft YaHei", sans-serif')
+            : (weight + ' ' + size + 'px Torus, "Segoe UI", sans-serif');
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+    }
+
+    function ellipsis(ctx, text, maxWidth) {
+        const value = String(text || '');
+        if (ctx.measureText(value).width <= maxWidth) return value;
+        let cut = value;
+        while (cut.length > 1 && ctx.measureText(cut + '…').width > maxWidth) cut = cut.slice(0, -1);
+        return cut + '…';
+    }
+
+    function drawCover(ctx, image, x, y, w, h) {
+        if (!image || !(image.width > 0)) return false;
+        const scale = Math.max(w / image.width, h / image.height);
+        const dw = image.width * scale;
+        const dh = image.height * scale;
+        ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+        return true;
+    }
+
+    function wrapLines(ctx, text, maxWidth) {
+        const lines = [];
+        let line = '';
+        for (let i = 0; i < text.length; i++) {
+            const ch = text[i];
+            const test = line + ch;
+            if (line && ctx.measureText(test).width > maxWidth) {
+                const spaceIdx = line.lastIndexOf(' ');
+                if (spaceIdx > 0 && ch !== ' ' && /[a-zA-Z0-9.]/.test(ch)) {
+                    lines.push(line.slice(0, spaceIdx));
+                    line = line.slice(spaceIdx + 1) + ch;
+                } else {
+                    lines.push(line);
+                    line = ch === ' ' ? '' : ch;
+                }
+            } else {
+                line = test;
+            }
+        }
+        if (line) lines.push(line);
+        return lines;
+    }
+
+    window.StageUiShared = Object.freeze({
+        isImageReady: isImageReady,
+        probePixels: probePixels,
+        isBlankImage: isBlankImage,
+        isSuppressedBlank: isSuppressedBlank,
+        sdBox: sdBox,
+        usable: usable,
+        oversized: oversized,
+        opaqueBoxSd: opaqueBoxSd,
+        opaqueRightSd: opaqueRightSd,
+        getAlphaGrid: getAlphaGrid,
+        isOpaqueCoverAt: isOpaqueCoverAt,
+        textureLuminance: textureLuminance,
+        isDarkTexture: isDarkTexture,
+        isLightColor: isLightColor,
+        tinted: tinted,
+        pickAnimFrame: pickAnimFrame,
+        getTexture: getTexture,
+        hasAnimatedTexture: hasAnimatedTexture,
+        hasUserTextureEntry: hasUserTextureEntry,
+        hasUserTexture: hasUserTextureEntry,
+        hasCustomTexture: hasCustomTexture,
+        hitContains: hitContains,
+        localPoint: localPoint,
+        font: font,
+        roundRect: roundRect,
+        ellipsis: ellipsis,
+        drawCover: drawCover,
+        wrapLines: wrapLines
+    });
+})(window);
+// --- END render/stage-ui-shared.js ---
+
+// --- BEGIN render/song-select-layout.js ---
+// osu!stable 选歌界面的几何。
+// 轮盘水平偏移沿用 stable 的大圆：xpos = sqrt(r^2 - mid^2) - r + 50*scale，r = 700*scale。
+// 卡片尺寸用 menu-button-background 的 SD 像素（@2x 先折半），不再拉到窗口宽度。
+// 缩略图距左边 9px、115x85。底栏按钮槽高 90。轮盘铺到顶栏底下，页眉是后画的覆盖层。
+(function (window) {
+    'use strict';
+
+    function metrics(width, height, panelSd) {
+        const s = height / 768;
+        const panelH = ((panelSd && panelSd.h) || 85) * s;
+        const panelW = ((panelSd && panelSd.w) || 690) * s;
+        const panelOpaqueW = ((panelSd && panelSd.opaqueW) || (panelSd && panelSd.w) || 690) * s;
+        // 外层阴影导致的透明留白不撑开行距，保持稳定约 85~90 SD 的紧凑轮盘节距
+        const rowH = Math.min(panelH, 90 * s);
+        const footerH = 90 * s;
+        const curvePad = 50 * s;
+        return {
+            s: s,
+            width: width,
+            panelH: panelH,
+            rowH: rowH,
+            panelW: panelW,
+            panelOpaqueW: panelOpaqueW,
+            footerH: footerH,
+            headerH: 78 * s,
+            circleR: 700 * s,
+            curvePad: curvePad,
+            hoverShift: 26 * s,
+            expandShift: 60 * s,
+            selectShift: 22 * s,
+            gap: 4 * s,
+            groupH: 34 * s,
+            carouselTop: 0,
+            carouselBottom: height - footerH,
+            // osu!stable 卡片原点为左下角，从屏幕右缘向左固定锚定（与贴图额外右延伸宽度解耦），确保最右端始终位于屏幕外
+            anchorX: width - 550 * s + curvePad,
+            wedgeW: Math.min(480 * s, width * 0.4),
+            wedgeH: 132 * s,
+            thumbInset: 9 * s,
+            thumbW: 115 * s,
+            thumbH: 85 * s
+        };
+    }
+
+    function panelLeft(m, itemCenterY, flags) {
+        const mid = (m.carouselTop + m.carouselBottom) / 2 - itemCenterY;
+        const radius = m.circleR;
+        const inside = radius * radius - mid * mid;
+        const curve = (inside > 0 ? Math.sqrt(inside) : 0) - radius + m.curvePad;
+        let left = m.anchorX - curve;
+        if (flags && flags.expandedMember) left -= m.expandShift;
+        if (flags && flags.selected) left -= m.selectShift;
+        if (flags && flags.hover && !flags.selected) left -= m.hoverShift;
+        const opaqueRight = m.panelOpaqueW || m.panelW;
+        if (m.width && opaqueRight > 0) {
+            const minLeft = m.width - opaqueRight + 2 * m.s;
+            if (left < minLeft) left = minLeft;
+        }
+        return left;
+    }
+
+    function placeRows(rows, scrollIndex, m) {
+        const cardH = m.rowH || m.panelH;
+        const heights = rows.map(function (row) {
+            return row.kind === 'empty' ? m.groupH : cardH;
+        });
+        const prefix = [];
+        let acc = 0;
+        for (let i = 0; i < rows.length; i++) {
+            prefix.push(acc);
+            acc += heights[i] + m.gap;
+        }
+        const last = Math.max(0, rows.length - 1);
+        const index = Math.max(0, Math.min(last, scrollIndex));
+        const i0 = Math.floor(index);
+        const frac = index - i0;
+        const h0 = heights[i0] || 0;
+        const origin = (prefix[i0] || 0) + frac * (h0 + m.gap) + h0 / 2;
+        const center = (m.carouselTop + m.carouselBottom) / 2;
+        return rows.map(function (row, i) {
+            return {
+                row: row,
+                index: i,
+                y: center - origin + prefix[i],
+                h: heights[i]
+            };
+        });
+    }
+
+    window.SongSelectLayout = {
+        metrics: metrics,
+        panelLeft: panelLeft,
+        placeRows: placeRows
+    };
+})(window);
+// --- END render/song-select-layout.js ---
+
+// --- BEGIN render/song-select-catalog.js ---
+// 选歌曲库：把已导入谱面整理成 stable 的分组、排序和搜索结果。
+// 文案对齐本机 osu! Localisation/zh-CHS.txt 的 SongSelection_* / BeatmapTreeManager_*。
+(function (window) {
+    'use strict';
+
+    const GROUPS = ['none', 'difficulty', 'artist', 'recent', 'collections'];
+    const SORTS = ['artist', 'title', 'bpm', 'creator', 'length', 'difficulty'];
+
+    function tr(source) {
+        return (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(source) : source;
+    }
+
+    function copy() {
+        return {
+            by: tr('作者：{0}'),
+            length: tr('长度：{0}　BPM：{1}　物件数：{2}'),
+            objects: tr('圈数：{0}　滑条数：{1}　转盘数：{2}'),
+            diffLine: tr('键数：{0}　OD：{1}　HP：{2}　星级：{3}'),
+            search: tr('搜索：'),
+            typeToBegin: tr('直接输入搜索内容'),
+            matches: tr('找到{0}个结果！'),
+            local: tr('本地排行'),
+            noRecord: tr('尚无个人记录'),
+            group: tr('分组'),
+            sort: tr('排序'),
+            none: tr('不分组'),
+            artist: tr('艺术家'),
+            difficulty: tr('难度★'),
+            recent: tr('最近玩过的'),
+            collections: tr('收藏夹'),
+            title: tr('标题'),
+            creator: tr('作图者'),
+            bpm: 'BPM',
+            lengthSort: tr('长度'),
+            never: tr('从来没有'),
+            emptyCollections: tr('没有收藏'),
+            selectSong: tr('请选择一首歌曲！'),
+            below1Star: tr('1星以下'),
+            starUnit: tr('1星').replace('1', '{0}'),
+            starsUnit: tr('{0}星'),
+            over10Stars: tr('10星以上'),
+            guest: 'Guest'
+        };
+    }
+
+    function label(id) {
+        return copy()[id] || id;
+    }
+
+    function fmt(template, values) {
+        return String(template).replace(/\{(\d+)\}/g, function (_, index) {
+            const value = values[Number(index)];
+            return value == null || value === '' ? '—' : String(value);
+        });
+    }
+
+    function formatCount(value) {
+        const n = Math.round(Number(value) || 0);
+        return n.toLocaleString('en-US');
+    }
+
+    function formatLength(ms) {
+        if (!Number.isFinite(ms) || ms < 0) return '—';
+        const total = Math.round(ms / 1000);
+        const min = Math.floor(total / 60);
+        const sec = total % 60;
+        return String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+    }
+
+    function formatStat(value, digits) {
+        if (!Number.isFinite(value)) return '—';
+        const factor = Math.pow(10, digits);
+        return String(Math.round(value * factor) / factor);
+    }
+
+    function bpmOf(points, fallback) {
+        const red = (points || []).filter(function (tp) {
+            return tp && tp.uninherited !== false && tp.beatLength > 0;
+        });
+        if (!red.length) return Number.isFinite(fallback) ? Math.round(fallback) : null;
+        const values = red.map(function (tp) { return 60000 / tp.beatLength; });
+        return { min: Math.round(Math.min.apply(null, values)), max: Math.round(Math.max.apply(null, values)) };
+    }
+
+    function bpmLabel(bpm) {
+        if (bpm == null) return '—';
+        if (typeof bpm === 'number') return String(bpm);
+        return bpm.min === bpm.max ? String(bpm.min) : (bpm.min + '-' + bpm.max);
+    }
+
+    function createSession() {
+        return {
+            group: 'none',
+            sort: 'artist',
+            query: '',
+            expandedSetId: null,
+            expandedGroupKey: null,
+            selectedKey: null,
+            collapsed: {},
+            previousKey: null,
+            sets: [],
+            rows: [],
+            selected: null
+        };
+    }
+
+    // osu!stable 经典 osu!mania Strain 星级算法（Individual=0.125, Overall=0.30, Scale=0.018）
+    function calculateManiaStarRating(bm) {
+        const stats = (bm && bm.stats) || null;
+        if (stats && Number.isFinite(stats.stars)) return stats.stars;
+        const difficulty = (bm && bm.data && bm.data.difficulty) || {};
+        const rawObjects = (bm && bm.data && Array.isArray(bm.data.hitObjects)) ? bm.data.hitObjects : [];
+        const keys = Math.max(1, Math.min(18, Math.round(difficulty.circleSize) || (stats && stats.keys) || 4));
+        if (rawObjects.length < 2) {
+            if (stats) stats.stars = 0;
+            return 0;
+        }
+        const objs = rawObjects.map(function (obj, index) {
+            const x = Number.isFinite(obj.startX) ? obj.startX : (Number.isFinite(obj.x) ? obj.x : 256);
+            const col = Math.min(keys - 1, Math.max(0, Math.floor(x * keys / 512)));
+            const startTime = Number(obj.startTime) || 0;
+            const rawEnd = obj.endTime != null ? Number(obj.endTime) : startTime;
+            const endTime = Number.isFinite(rawEnd) && rawEnd > startTime ? rawEnd : startTime;
+            return { startTime: startTime, endTime: endTime, col: col, index: index };
+        });
+        objs.sort(function (a, b) {
+            return (a.startTime - b.startTime) || (a.index - b.index);
+        });
+
+        const INDIVIDUAL_DECAY_BASE = 0.125;
+        const OVERALL_DECAY_BASE = 0.30;
+        const STAR_SCALING_FACTOR = 0.018;
+        const SECTION_LENGTH = 400;
+        const DECAY_WEIGHT = 0.9;
+
+        const individualStrains = new Float64Array(keys);
+        const holdEndTimes = new Float64Array(keys);
+        const prevColStart = new Array(keys).fill(null);
+
+        const first = objs[0];
+        holdEndTimes[first.col] = first.endTime;
+        prevColStart[first.col] = first.startTime;
+        let overallStrain = 1;
+        let highestIndividual = 0;
+
+        let currentSectionEnd = Math.ceil(first.startTime / SECTION_LENGTH) * SECTION_LENGTH;
+        let currentSectionPeak = 0;
+        const peaks = [];
+
+        for (let i = 1; i < objs.length; i++) {
+            const cur = objs[i];
+            const prevTime = objs[i - 1].startTime;
+            const delta = Math.max(0, cur.startTime - prevTime);
+
+            while (cur.startTime > currentSectionEnd) {
+                peaks.push(currentSectionPeak);
+                const toSectionSec = Math.max(0, currentSectionEnd - prevTime) / 1000;
+                const indDecay = highestIndividual * Math.pow(INDIVIDUAL_DECAY_BASE, toSectionSec);
+                const ovDecay = overallStrain * Math.pow(OVERALL_DECAY_BASE, toSectionSec);
+                currentSectionPeak = indDecay + ovDecay;
+                currentSectionEnd += SECTION_LENGTH;
+            }
+
+            const prevStart = prevColStart[cur.col];
+            const colDelta = prevStart == null ? 0 : Math.max(0, cur.startTime - prevStart);
+            prevColStart[cur.col] = cur.startTime;
+
+            let holdFactor = 1;
+            let holdAddition = 0;
+            for (let c = 0; c < keys; c++) {
+                const he = holdEndTimes[c];
+                if (he > cur.endTime + 1) holdFactor = 1.25;
+                if (he > cur.startTime + 1 && cur.endTime > he + 1) {
+                    holdAddition = Math.max(holdAddition, 1 / Math.max(1, (he - cur.startTime) * 0.01 + 1));
+                }
+            }
+            if (cur.endTime > holdEndTimes[cur.col]) holdEndTimes[cur.col] = cur.endTime;
+
+            individualStrains[cur.col] = individualStrains[cur.col] * Math.pow(INDIVIDUAL_DECAY_BASE, colDelta / 1000) + 2 * holdFactor;
+            highestIndividual = delta <= 1
+                ? Math.max(highestIndividual, individualStrains[cur.col])
+                : individualStrains[cur.col];
+
+            overallStrain = overallStrain * Math.pow(OVERALL_DECAY_BASE, delta / 1000) + (1 + holdAddition) * holdFactor;
+
+            const strain = highestIndividual + overallStrain;
+            if (strain > currentSectionPeak) currentSectionPeak = strain;
+        }
+
+        peaks.push(currentSectionPeak);
+        peaks.sort(function (a, b) { return b - a; });
+        let total = 0;
+        let weight = 1;
+        for (let i = 0; i < peaks.length; i++) {
+            total += peaks[i] * weight;
+            weight *= DECAY_WEIGHT;
+        }
+        const sr = Math.round(total * STAR_SCALING_FACTOR * 100) / 100;
+        if (stats) stats.stars = sr;
+        return sr;
+    }
+
+    function setsFromBeatmaps(list) {
+        const grouped = new Map();
+        list.forEach(function (bm, index) {
+            const meta = (bm.data && bm.data.metadata) || {};
+            const id = [meta.title || '', meta.artist || '', meta.creator || ''].join('\n');
+            if (!grouped.has(id)) {
+                grouped.set(id, {
+                    id: 'set:' + grouped.size,
+                    title: meta.titleUnicode || meta.title || 'Untitled',
+                    artist: meta.artistUnicode || meta.artist || 'Unknown',
+                    creator: meta.creator || 'Unknown',
+                    played: false,
+                    hue: 196,
+                    beatmapBacked: true,
+                    diffs: []
+                });
+            }
+            const difficulty = (bm.data && bm.data.difficulty) || {};
+            const stats = bm.stats || {};
+            const bpm = bpmOf(bm.timingPoints, null);
+            const stars = calculateManiaStarRating(bm);
+            grouped.get(id).diffs.push({
+                version: meta.version || ((stats.keys || 4) + 'K'),
+                keys: stats.keys || Math.round(difficulty.circleSize) || 4,
+                stars: stars,
+                od: Number.isFinite(difficulty.overallDifficulty) ? difficulty.overallDifficulty : null,
+                hp: Number.isFinite(difficulty.hpDrainRate) ? difficulty.hpDrainRate : null,
+                ar: Number.isFinite(difficulty.approachRate) ? difficulty.approachRate : null,
+                bpm: bpm,
+                lengthMs: stats.lengthMs,
+                notes: stats.notes || 0,
+                holds: stats.holds || 0,
+                spinners: 0,
+                beatmapIndex: index
+            });
+        });
+        grouped.forEach(function (set) {
+            set.diffs.sort(function (a, b) {
+                if (a.stars != null && b.stars != null && Math.abs(a.stars - b.stars) > 1e-6) {
+                    return a.stars - b.stars;
+                }
+                return (a.keys - b.keys) || String(a.version).localeCompare(String(b.version));
+            });
+        });
+        return Array.from(grouped.values());
+    }
+
+    function diffKey(set, index) {
+        return set.id + ':' + index;
+    }
+
+    function sortValue(set, diff, mode) {
+        if (mode === 'title') return set.title.toLowerCase();
+        if (mode === 'creator') return set.creator.toLowerCase();
+        if (mode === 'bpm') return typeof diff.bpm === 'number' ? diff.bpm : (diff.bpm ? diff.bpm.max : 0);
+        if (mode === 'length') return diff.lengthMs || 0;
+        if (mode === 'difficulty') return diff.stars != null ? diff.stars : (diff.keys || 0);
+        return set.artist.toLowerCase();
+    }
+
+    function matches(set, diff, query) {
+        const hay = [set.title, set.artist, set.creator, diff.version].join('\n').toLowerCase();
+        return query.split(/\s+/).every(function (part) { return part && hay.indexOf(part) !== -1; });
+    }
+
+    function visibleSets(session) {
+        const query = session.query.trim().toLowerCase();
+        const sets = session.sets.map(function (set) {
+            const diffs = set.diffs.map(function (diff, index) {
+                return Object.assign({}, diff, { sourceIndex: index });
+            }).filter(function (diff) {
+                return !query || matches(set, diff, query);
+            });
+            return diffs.length ? Object.assign({}, set, { diffs: diffs }) : null;
+        }).filter(Boolean);
+        const mode = session.sort;
+        sets.sort(function (a, b) {
+            const av = sortValue(a, a.diffs[0], mode);
+            const bv = sortValue(b, b.diffs[0], mode);
+            if (typeof av === 'number' && typeof bv === 'number') return av - bv;
+            return String(av).localeCompare(String(bv));
+        });
+        return sets;
+    }
+
+    function difficultyTier(stars) {
+        if (stars == null || !Number.isFinite(stars) || stars < 1) return 0;
+        if (stars >= 11) return 11;
+        return Math.floor(stars);
+    }
+
+    function difficultyGroupLabel(tier) {
+        const text = copy();
+        if (tier <= 0) return text.below1Star;
+        if (tier >= 11) return text.over10Stars;
+        if (tier === 1 && text.starUnit) return fmt(text.starUnit, [tier]);
+        return fmt(text.starsUnit || text.starUnit, [tier]);
+    }
+
+    function groupName(set, mode) {
+        const text = copy();
+        if (mode === 'artist') return (set.artist || '?').charAt(0).toUpperCase();
+        if (mode === 'difficulty') {
+            const stars = set.diffs.map(function (diff) { return diff.stars; }).filter(function (n) { return n != null; });
+            return difficultyGroupLabel(difficultyTier(stars.length ? Math.max.apply(null, stars) : 0));
+        }
+        if (mode === 'recent') return text.never;
+        if (mode === 'collections') return text.collections;
+        return '';
+    }
+
+    function project(session) {
+        const text = copy();
+        if (session.group === 'collections') {
+            session.rows = [{ kind: 'empty', key: 'empty', title: text.emptyCollections }];
+            return;
+        }
+        const sets = visibleSets(session);
+        const rows = [];
+        if (session.group === 'none') {
+            pushSets(rows, sets, session, null);
+        } else if (session.group === 'difficulty') {
+            const buckets = new Map();
+            sets.forEach(function (set) {
+                const byTier = new Map();
+                set.diffs.forEach(function (diff) {
+                    const tier = difficultyTier(diff.stars);
+                    if (!byTier.has(tier)) byTier.set(tier, []);
+                    byTier.get(tier).push(diff);
+                });
+                byTier.forEach(function (diffs, tier) {
+                    if (!buckets.has(tier)) buckets.set(tier, []);
+                    buckets.get(tier).push(Object.assign({}, set, { diffs: diffs }));
+                });
+            });
+            Array.from(buckets.keys()).sort(function (a, b) { return a - b; }).forEach(function (tier) {
+                const name = difficultyGroupLabel(tier);
+                const groupKey = 'tier:' + tier;
+                const collapsed = !!session.collapsed[name];
+                rows.push({ kind: 'group', key: 'group:' + name, title: name, expanded: !collapsed });
+                if (!collapsed) pushSets(rows, buckets.get(tier), session, groupKey);
+            });
+        } else {
+            const buckets = new Map();
+            sets.forEach(function (set) {
+                const name = groupName(set, session.group);
+                if (!buckets.has(name)) buckets.set(name, []);
+                buckets.get(name).push(set);
+            });
+            Array.from(buckets.keys()).sort(function (a, b) { return String(a).localeCompare(String(b)); }).forEach(function (name) {
+                const collapsed = !!session.collapsed[name];
+                rows.push({ kind: 'group', key: 'group:' + name, title: name, expanded: !collapsed });
+                if (!collapsed) pushSets(rows, buckets.get(name), session, null);
+            });
+        }
+        session.rows = rows;
+    }
+
+    function pushSets(rows, sets, session, groupKey) {
+        sets.forEach(function (set) {
+            let expanded = session.expandedSetId === set.id;
+            if (expanded && groupKey) {
+                expanded = session.expandedGroupKey
+                    ? session.expandedGroupKey === groupKey
+                    : set.diffs.some(function (diff) {
+                        const idx = diff.sourceIndex != null ? diff.sourceIndex : 0;
+                        return diffKey(set, idx) === session.selectedKey;
+                    });
+            }
+            if (!expanded) {
+                const firstDiff = set.diffs[0];
+                const firstIdx = firstDiff && firstDiff.sourceIndex != null ? firstDiff.sourceIndex : 0;
+                rows.push({
+                    kind: 'set',
+                    key: groupKey ? (set.id + ':' + groupKey) : set.id,
+                    setId: set.id,
+                    groupKey: groupKey,
+                    firstDiffKey: diffKey(set, firstIdx),
+                    title: set.title,
+                    artist: set.artist,
+                    creator: set.creator,
+                    played: set.played,
+                    hue: set.hue,
+                    beatmapBacked: set.beatmapBacked
+                });
+                return;
+            }
+            set.diffs.forEach(function (diff) {
+                const index = diff.sourceIndex != null ? diff.sourceIndex : 0;
+                rows.push({
+                    kind: 'diff',
+                    key: diffKey(set, index),
+                    setId: set.id,
+                    groupKey: groupKey,
+                    diffIndex: index,
+                    title: set.title,
+                    artist: set.artist,
+                    creator: set.creator,
+                    version: diff.version,
+                    played: set.played,
+                    hue: set.hue,
+                    beatmapBacked: set.beatmapBacked,
+                    beatmapIndex: diff.beatmapIndex,
+                    stars: diff.stars,
+                    keys: diff.keys
+                });
+            });
+        });
+    }
+
+    function findSelection(session) {
+        for (let i = 0; i < session.sets.length; i++) {
+            const set = session.sets[i];
+            for (let d = 0; d < set.diffs.length; d++) {
+                if (diffKey(set, d) === session.selectedKey) return { set: set, diff: set.diffs[d], index: d };
+            }
+        }
+        return null;
+    }
+
+    function infoFor(session) {
+        const text = copy();
+        const found = findSelection(session);
+        if (!found) return { lines: [text.selectSong], bpm: 60 };
+        const diff = found.diff;
+        const set = found.set;
+        const stars = diff.stars == null ? '—' : formatStat(diff.stars, 2);
+        return {
+            bpm: typeof diff.bpm === 'number' ? diff.bpm : (diff.bpm ? diff.bpm.max : 60),
+            lines: [
+                set.artist + ' - ' + set.title + ' [' + diff.version + ']',
+                fmt(text.by, [set.creator]),
+                fmt(text.length, [formatLength(diff.lengthMs), bpmLabel(diff.bpm), formatCount((diff.notes || 0) + (diff.holds || 0))]),
+                fmt(text.objects, [formatCount(diff.notes), formatCount(diff.holds), formatCount(diff.spinners)]),
+                fmt(text.diffLine, [diff.keys, formatStat(diff.od, 1), formatStat(diff.hp, 1), stars])
+            ]
+        };
+    }
+
+    function rebuild(session, beatmaps, currentBeatmap) {
+        const list = Array.isArray(beatmaps) ? beatmaps : [];
+        session.sets = list.length ? setsFromBeatmaps(list) : [];
+        if (list.length && currentBeatmap) {
+            session.sets.forEach(function (set) {
+                set.diffs.forEach(function (diff, index) {
+                    const source = list[diff.beatmapIndex];
+                    if (source && source.data === currentBeatmap) {
+                        session.selectedKey = diffKey(set, index);
+                        session.expandedSetId = set.id;
+                    }
+                });
+            });
+        }
+        if (!findSelection(session)) {
+            const first = session.sets[0];
+            session.expandedSetId = first ? first.id : null;
+            session.selectedKey = first ? diffKey(first, 0) : null;
+        }
+        session.selected = findSelection(session);
+        project(session);
+    }
+
+    function selectKey(session, key, groupKey) {
+        const previous = session.selectedKey;
+        session.selectedKey = key;
+        const found = findSelection(session);
+        if (!found) {
+            session.selectedKey = previous;
+            return null;
+        }
+        session.previousKey = previous;
+        session.expandedSetId = found.set.id;
+        session.expandedGroupKey = groupKey || null;
+        session.selected = found;
+        project(session);
+        return found;
+    }
+
+    function selectedRowIndex(session) {
+        const key = session.selectedKey;
+        for (let i = 0; i < session.rows.length; i++) {
+            if (session.rows[i].key === key) return i;
+        }
+        const setId = session.expandedSetId;
+        for (let i = 0; i < session.rows.length; i++) {
+            if (session.rows[i].key === setId) return i;
+        }
+        return 0;
+    }
+
+    function cycle(list, current, dir) {
+        const index = Math.max(0, list.indexOf(current));
+        return list[(index + dir + list.length) % list.length];
+    }
+
+    window.SongSelectCatalog = {
+        GROUPS: GROUPS,
+        SORTS: SORTS,
+        createSession: createSession,
+        copy: copy,
+        label: label,
+        rebuild: rebuild,
+        project: project,
+        selectKey: selectKey,
+        selectedRowIndex: selectedRowIndex,
+        calculateManiaStarRating: calculateManiaStarRating,
+        infoFor: infoFor,
+        cycle: cycle,
+        diffKey: diffKey
+    };
+})(window);
+// --- END render/song-select-catalog.js ---
+
+// --- BEGIN render/song-select-paint-carousel.js ---
+// ============================================================================
+// song-select-paint-carousel.js - 选歌界面背景、飘星粒子与右侧轮盘卡片绘制
+// 依赖：render/stage-ui-shared.js、render/song-select-layout.js
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    const Shared = function () { return window.StageUiShared; };
+
+    const TINT = {
+        orange: 'rgb(233, 104, 0)',
+        blue: 'rgb(0, 150, 236)',
+        white: 'rgb(255, 255, 255)',
+        groupCollapsed: 'rgb(38, 78, 178)',
+        groupExpanded: 'rgb(154, 205, 50)'
+    };
+
+    let flyers = [];
+
+    function panelBox(image) {
+        const sh = Shared();
+        const box = sh.sdBox(image);
+        if (!box) return null;
+        return { w: box.w, h: box.h, opaqueW: sh.opaqueRightSd(image) };
+    }
+
+    function drawBackground(ctx, view) {
+        const sh = Shared();
+        const width = view.width;
+        const height = view.height;
+        const bg = view.background;
+        ctx.fillStyle = '#120e16';
+        ctx.fillRect(0, 0, width, height);
+        if (sh.isImageReady(bg)) {
+            // osu!stable 选歌界面的背景图静止铺满画面，不跟随鼠标视差移动
+            sh.drawCover(ctx, bg, 0, 0, width, height);
+        }
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+        ctx.fillRect(0, 0, width, height);
+    }
+
+    function drawModeFlash(ctx, view) {
+        const sh = Shared();
+        const image = view.getTexture('mode-mania');
+        const box = sh.sdBox(image);
+        if (!box) return;
+        const beat = view.beat == null ? 0 : view.beat;
+        const pulse = 0.08 + (beat < 0.18 ? (1 - beat / 0.18) * 0.22 : 0);
+        const s = view.metrics.s;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = pulse;
+        ctx.drawImage(image, (view.width - box.w * s) / 2, (view.height - box.h * s) / 2, box.w * s, box.h * s);
+        ctx.restore();
+    }
+
+    function ensureParticles(list, count) {
+        if (list.length === count) return list;
+        list.length = 0;
+        for (let i = 0; i < count; i++) {
+            list.push({
+                x: Math.random(),
+                y: Math.random(),
+                speed: 0.00003 + Math.random() * 0.00006,
+                size: 10 + Math.random() * 14,
+                alpha: 0.28 + Math.random() * 0.45,
+                phase: Math.random() * Math.PI * 2
+            });
+        }
+        return list;
+    }
+
+    function drawFlyers(ctx, view) {
+        const sh = Shared();
+        const star2 = view.getTexture('star2');
+        const starBox = sh.sdBox(star2);
+        if (!starBox) return;
+        const now = view.now || 0;
+        const s = view.metrics.s;
+        const aspect = starBox.w / Math.max(1, starBox.h);
+        ensureParticles(flyers, 16);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        flyers.forEach(function (item) {
+            ctx.globalAlpha = item.alpha;
+            const px = (((item.x - now * item.speed) % 1) + 1) % 1 * view.width;
+            const py = (0.12 + item.y * 0.72) * view.height;
+            const dh = item.size * s;
+            const dw = dh * aspect;
+            ctx.drawImage(star2, px, py, dw, dh);
+        });
+        ctx.restore();
+    }
+
+    function drawThumb(ctx, x, y, w, h, row, view) {
+        const sh = Shared();
+        const image = row.beatmapBacked ? view.background : null;
+        if (!image && view.customButton) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        if (sh.isImageReady(image)) {
+            sh.drawCover(ctx, image, x, y, w, h);
+        } else {
+            const hue = row.hue || 210;
+            const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+            grad.addColorStop(0, 'hsl(' + hue + ', 72%, 64%)');
+            grad.addColorStop(1, 'hsl(' + hue + ', 42%, 28%)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(x, y, w, h);
+        }
+        ctx.restore();
+    }
+
+    function drawStarRow(ctx, x, y, starsValue, size, starImage, color, skinVersion, emptyColor) {
+        const sh = Shared();
+        const box = sh.sdBox(starImage);
+        if (starsValue == null || !box) return;
+        const aspect = box.w / Math.max(1, box.h);
+        const tintW = Math.max(1, Math.round(48 * aspect));
+        const sprite = color ? sh.tinted(starImage, color, tintW, 48) : starImage;
+        const emptySprite = emptyColor
+            ? sh.tinted(starImage, emptyColor, tintW, 48)
+            : sprite;
+        const slotW = size * aspect;
+        // 对齐 osu!stable 768p 基准下星星步距（16*s 星高对应 ~27*s 中心间距，即 1080p 下 ~38px）
+        const step = Math.max(size * 1.6875, slotW * 1.65);
+        const full = Math.floor(starsValue);
+        const frac = starsValue - full;
+        const cropLegacy = skinVersion != null && skinVersion < 2.2;
+        for (let i = 0; i < 10; i++) {
+            if (cropLegacy && i === full && frac > 0) {
+                const sw = Math.max(1, sprite.width * frac);
+                const dw = slotW * frac;
+                ctx.save();
+                ctx.globalAlpha = 0.9;
+                ctx.drawImage(sprite, 0, 0, sw, sprite.height, x + i * step, y, dw, size);
+                ctx.restore();
+                continue;
+            }
+            const isEmpty = i > full || (i === full && frac <= 0);
+            if (!isEmpty && i === full && frac > 0 && emptyColor) {
+                const baseH = size * 0.5;
+                const baseW = baseH * aspect;
+                ctx.save();
+                ctx.globalAlpha = 1;
+                ctx.drawImage(emptySprite, x + i * step + (slotW - baseW) / 2, y + (size - baseH) / 2, baseW, baseH);
+                ctx.restore();
+            }
+            let scale = 0.5;
+            let alpha = emptyColor ? 1 : 0.4;
+            if (i < full) {
+                scale = 1;
+                alpha = 1;
+            } else if (i === full && frac > 0) {
+                scale = emptyColor ? (0.15 + frac * 0.85) : (0.45 + frac * 0.55);
+                alpha = emptyColor ? 1 : 0.95;
+            }
+            const dh = size * scale;
+            const dw = dh * aspect;
+            const drawSprite = isEmpty ? emptySprite : sprite;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(drawSprite, x + i * step + (slotW - dw) / 2, y + (size - dh) / 2, dw, dh);
+            ctx.restore();
+        }
+    }
+
+    function panelTint(row, selected) {
+        if (row.kind === 'group') return row.expanded ? TINT.groupExpanded : TINT.groupCollapsed;
+        if (selected) return TINT.white;
+        if (row.kind === 'diff') return TINT.blue;
+        return TINT.orange;
+    }
+
+    function drawCarousel(ctx, view) {
+        const sh = Shared();
+        const m = view.metrics;
+        const hits = [];
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, m.carouselTop, view.width, Math.max(0, m.carouselBottom - m.carouselTop));
+        ctx.clip();
+        const button = view.getTexture('menu-button-background');
+        const star = view.getTexture('star');
+        view.placements.forEach(function (place) {
+            const row = place.row;
+            if (place.y > m.carouselBottom || place.y + place.h < m.carouselTop) return;
+            if (row.kind === 'empty') {
+                sh.font(ctx, '600', 16 * m.s, 0, false);
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(row.title, view.width - 28 * m.s, place.y + place.h / 2);
+                return;
+            }
+            const selected = row.key === view.selectedKey;
+            const hover = place.index === view.hoverIndex;
+            const expandedMember = row.kind === 'diff' || (row.kind === 'set' && row.key === view.expandedSetId);
+            const x = window.SongSelectLayout.panelLeft(m, place.y + place.h / 2, {
+                expandedMember: expandedMember,
+                selected: selected,
+                hover: hover
+            });
+            const spriteH = m.panelH;
+            const drawY = place.y + (place.h - spriteH) / 2;
+            const sprite = sh.isSuppressedBlank(button)
+                ? null
+                : sh.tinted(sh.usable(button) ? button : null, panelTint(row, selected), m.panelW, spriteH);
+            if (sprite) {
+                ctx.save();
+                ctx.globalAlpha = selected ? 220 / 255 : 240 / 255;
+                ctx.drawImage(sprite, x, drawY, m.panelW, spriteH);
+                ctx.restore();
+            }
+            hits.push({ kind: 'row', index: place.index, x: x, y: place.y, w: m.panelW, h: place.h });
+
+            const suppressedCard = sh.isSuppressedBlank(button);
+            const darkCard = !suppressedCard && sh.usable(button) && sh.isDarkTexture(button);
+            const explicitColor = selected ? view.activeText : view.inactiveText;
+            const titleColor = explicitColor || ((darkCard || suppressedCard) ? '#ffffff' : (selected ? '#10283c' : '#ffffff'));
+            const lightInk = darkCard || suppressedCard || sh.isLightColor(titleColor);
+            const subColor = explicitColor
+                ? titleColor
+                : (lightInk ? 'rgba(255, 255, 255, 0.9)' : 'rgba(16, 40, 60, 0.82)');
+            const starColor = explicitColor ? titleColor : (lightInk ? '#ffffff' : 'rgb(255, 150, 250)');
+            const emptyStarColor = (!explicitColor && !lightInk) ? '#ffffff' : null;
+            const versionColor = explicitColor
+                ? titleColor
+                : (selected ? (lightInk ? titleColor : '#eb4999') : titleColor);
+            const thumbH = Math.min(m.thumbH, place.h - 2 * m.s);
+            const thumbW = Math.min(m.thumbW, thumbH * (115 / 85));
+            const textX = x + m.thumbInset + (row.kind === 'group' ? 8 * m.s : thumbW + 10 * m.s);
+            const visibleRight = Math.min(x + m.panelW, view.width);
+            const textMax = Math.max(20, visibleRight - textX - 16 * m.s);
+            if (row.kind !== 'group') {
+                const thumbY = place.y + (place.h - thumbH) / 2;
+                drawThumb(ctx, x + m.thumbInset, thumbY, thumbW, thumbH, row, view);
+            }
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            if (row.kind === 'group') {
+                sh.font(ctx, '500', 22 * m.s, 0, false);
+                ctx.fillStyle = '#ffffff';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(sh.ellipsis(ctx, row.title, Math.max(20, visibleRight - (x + 22 * m.s) - 16 * m.s)), x + 22 * m.s, place.y + place.h / 2);
+                ctx.textBaseline = 'top';
+                return;
+            }
+            const grade = row.grade ? view.getTexture('ranking-' + row.grade + '-small') : null;
+            let titleOffset = 0;
+            if (sh.usable(grade)) {
+                const gh = Math.min(28 * m.s, place.h * 0.42);
+                const gw = gh * (grade.width / grade.height);
+                ctx.drawImage(grade, textX, place.y + 6 * m.s, gw, gh);
+                titleOffset = gw + 6 * m.s;
+            }
+            sh.font(ctx, '700', 16 * m.s, 0, false);
+            ctx.fillStyle = titleColor;
+            ctx.fillText(sh.ellipsis(ctx, row.title, textMax - titleOffset), textX + titleOffset, place.y + 7 * m.s);
+            sh.font(ctx, '500', 13 * m.s, 0, false);
+            ctx.fillStyle = subColor;
+            ctx.fillText(sh.ellipsis(ctx, row.artist + ' // ' + row.creator, textMax), textX, place.y + 27 * m.s);
+            if (row.kind === 'diff') {
+                sh.font(ctx, '700', 14 * m.s, 0, false);
+                ctx.fillStyle = versionColor;
+                const keyLabel = row.keys ? row.keys + 'K' : '';
+                const version = keyLabel && String(row.version).indexOf(keyLabel) === -1
+                    ? row.version + ' (' + keyLabel + ')'
+                    : row.version;
+                ctx.fillText(sh.ellipsis(ctx, version, textMax), textX, place.y + 46 * m.s);
+                drawStarRow(ctx, textX, place.y + place.h - 24 * m.s, row.stars, 16 * m.s, star, starColor, view.skinVersion, emptyStarColor);
+            }
+        });
+        ctx.restore();
+        return hits;
+    }
+
+    window.SongSelectPaintCarousel = {
+        panelBox: panelBox,
+        drawBackground: drawBackground,
+        drawModeFlash: drawModeFlash,
+        drawFlyers: drawFlyers,
+        drawCarousel: drawCarousel
+    };
+})(window);
+// --- END render/song-select-paint-carousel.js ---
+
+// --- BEGIN render/song-select-paint-chrome.js ---
+// ============================================================================
+// song-select-paint-chrome.js - 选歌界面顶栏楔形、分组/排序/搜索栏与曲目信息绘制
+// 依赖：render/stage-ui-shared.js
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    const Shared = function () { return window.StageUiShared; };
+
+    const TAB_INACTIVE_TINT = 'rgb(235, 35, 90)';
+    const TAB_ACTIVE_TINT = 'rgb(255, 255, 255)';
+
+    const TABS = [
+        { id: 'none' },
+        { id: 'difficulty' },
+        { id: 'artist' },
+        { id: 'recent' },
+        { id: 'collections' }
+    ];
+
+    function isCoveredByFooterFrame(slots, px, py) {
+        if (!slots) return false;
+        const sh = Shared();
+        for (let i = 0; i < slots.length; i++) {
+            const item = slots[i];
+            if (!item.overflow || !item.frameRect) continue;
+            const r = item.frameRect;
+            if (sh.isOpaqueCoverAt(item.image, r.x, r.y, r.w, r.h, px, py)) return true;
+        }
+        return false;
+    }
+
+    function drawTopBand(ctx, view, image) {
+        const sh = Shared();
+        const box = sh.sdBox(image);
+        const s = view.metrics.s;
+        const h = box.h * s;
+        const nativeW = box.w * s;
+        if (nativeW >= view.width) {
+            const srcW = Math.min(image.width, Math.max(1, Math.round(image.width * (view.width / nativeW))));
+            ctx.drawImage(image, 0, 0, srcW, image.height, 0, 0, view.width, h);
+            return;
+        }
+        ctx.drawImage(image, 0, 0, nativeW, h);
+        const srcX = Math.max(0, image.width - 2);
+        ctx.drawImage(image, srcX, 0, Math.min(2, image.width), image.height, nativeW, 0, view.width - nativeW, h);
+    }
+
+    function drawWedge(ctx, view, skipVectorFallback) {
+        const sh = Shared();
+        const top = view.getTexture('songselect-top');
+        if (sh.usable(top)) {
+            drawTopBand(ctx, view, top);
+            return null;
+        }
+        if (sh.isSuppressedBlank(top) || skipVectorFallback) return null;
+        const m = view.metrics;
+        const w = m.wedgeW;
+        const h = m.wedgeH;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(w * 0.86, 0);
+        ctx.bezierCurveTo(w * 1.05, h * 0.08, w * 0.98, h * 0.42, w * 0.7, h * 0.78);
+        ctx.bezierCurveTo(w * 0.58, h * 0.96, w * 0.42, h, w * 0.28, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(7, 22, 58, 0.78)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(198, 230, 255, 0.92)';
+        ctx.lineWidth = Math.max(1, 1.5 * m.s);
+        ctx.stroke();
+        ctx.restore();
+        return { x: 0, y: 0, w: w, h: h };
+    }
+
+    function drawCommentsButton(ctx, x, y, size, s) {
+        const sh = Shared();
+        ctx.save();
+        sh.roundRect(ctx, x, y, size, size, 4 * s);
+        ctx.fillStyle = 'rgba(8, 16, 34, 0.24)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+        ctx.lineWidth = Math.max(1, 1.05 * s);
+        ctx.stroke();
+
+        ctx.translate(x, y);
+        ctx.scale(size / 24, size / 24);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+        ctx.shadowBlur = 2;
+        ctx.shadowOffsetY = 1;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.beginPath();
+        ctx.ellipse(14.3, 13.7, 5.4, 4.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(16.7, 16.9);
+        ctx.lineTo(18.7, 19.3);
+        ctx.lineTo(14.3, 17.5);
+        ctx.closePath();
+        ctx.fill();
+
+        const drawFrontBubblePath = function () {
+            ctx.beginPath();
+            ctx.ellipse(10.2, 10.6, 6.3, 4.8, 0, 0, Math.PI * 2);
+            ctx.moveTo(6.5, 13.7);
+            ctx.lineTo(5.3, 17.2);
+            ctx.lineTo(9.4, 15.0);
+            ctx.closePath();
+        };
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.34)';
+        ctx.lineWidth = 1.6;
+        ctx.lineJoin = 'round';
+        drawFrontBubblePath();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        drawFrontBubblePath();
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function drawTrophy(ctx, x, y, s) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(s, s);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(4, 1);
+        ctx.lineTo(14, 1);
+        ctx.quadraticCurveTo(13.2, 9, 9, 12);
+        ctx.quadraticCurveTo(4.8, 9, 4, 1);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(3.2, 5.2, 2.6, Math.PI * 0.55, Math.PI * 1.45);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(14.8, 5.2, 2.6, Math.PI * 1.55, Math.PI * 0.45);
+        ctx.stroke();
+        ctx.fillRect(8, 12, 2, 3.5);
+        ctx.fillRect(5.5, 15.2, 7, 1.8);
+        ctx.restore();
+    }
+
+    function drawInfoText(ctx, view, strongShadow, framedTop, footerSlots) {
+        const sh = Shared();
+        const m = view.metrics;
+        const lines = view.info.lines || [];
+        const sizes = [17, 13, 13, 13, 12];
+        const steps = [21, 17, 17, 16, 16];
+        let y = 7 * m.s;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.save();
+        ctx.shadowColor = strongShadow ? 'rgba(0, 0, 0, 0.85)' : 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = strongShadow ? Math.max(2, 4 * m.s) : 0;
+        ctx.shadowOffsetY = Math.max(1, m.s);
+        lines.forEach(function (line, index) {
+            sh.font(ctx, index === 0 ? '700' : '500', sizes[index] * m.s, 0, false);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(sh.ellipsis(ctx, line, m.wedgeW - 28 * m.s), 14 * m.s, y);
+            y += (steps[index] || 16) * m.s;
+        });
+        ctx.restore();
+
+        const topTex = view.getTexture('songselect-top');
+        const topBox = sh.sdBox(topTex);
+        // osu!stable 中“本地排行”下拉框与右侧谱面讨论图标同处于左上楔形底边线 (y≈145*s) 紧贴上方
+        const wedgeLineY = topBox
+            ? Math.min(145, Math.max(120, topBox.h - 10)) * m.s
+            : (framedTop ? 145 * m.s : m.wedgeH);
+        const rankH = 23 * m.s;
+        const rankY = Math.max(96 * m.s, wedgeLineY - rankH - 5 * m.s);
+        const rankX = 12 * m.s;
+        const rankW = Math.min(302 * m.s, Math.max(150 * m.s, m.wedgeW - 110 * m.s));
+        const chatSize = 24 * m.s;
+        const chatX = rankX + rankW + 15 * m.s;
+        const chatY = rankY + (rankH - chatSize) / 2;
+        ctx.save();
+        sh.roundRect(ctx, rankX, rankY, rankW, rankH, 4 * m.s);
+        ctx.fillStyle = strongShadow ? 'rgba(6, 16, 36, 0.44)' : 'rgba(8, 22, 48, 0.52)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(130, 198, 255, 0.62)';
+        ctx.lineWidth = Math.max(1, 1.1 * m.s);
+        ctx.stroke();
+        ctx.textBaseline = 'middle';
+        if (strongShadow) {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+            ctx.shadowBlur = Math.max(2, 3 * m.s);
+            ctx.shadowOffsetY = Math.max(1, m.s);
+        }
+        sh.font(ctx, '500', 14 * m.s, 0, false);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(sh.ellipsis(ctx, view.chrome.local, rankW - 34 * m.s), rankX + 10 * m.s, rankY + rankH / 2);
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = '#6ce8d6';
+        ctx.lineWidth = Math.max(1.5, 2.2 * m.s);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const chevX = rankX + rankW - 14 * m.s;
+        const chevY = rankY + rankH / 2;
+        ctx.beginPath();
+        ctx.moveTo(chevX - 5 * m.s, chevY - 2.5 * m.s);
+        ctx.lineTo(chevX, chevY + 2.5 * m.s);
+        ctx.lineTo(chevX + 5 * m.s, chevY - 2.5 * m.s);
+        ctx.stroke();
+        ctx.restore();
+        const chatCx = chatX + chatSize / 2;
+        const chatCy = chatY + chatSize / 2;
+        if (!isCoveredByFooterFrame(footerSlots, chatCx, chatCy)) {
+            drawCommentsButton(ctx, chatX, chatY, chatSize, m.s);
+        }
+
+        const topBottom = topBox
+            ? Math.min(200, topBox.h) * m.s + 2 * m.s
+            : (framedTop ? 158 * m.s : m.wedgeH + 14 * m.s);
+        // osu!stable 无记录提示卡片位于左侧排行榜区纵向居中位置 (768p 基准 x=21..356, y=301..339)
+        const boxX = 21 * m.s;
+        const boxW = Math.min(335 * m.s, Math.max(200 * m.s, m.wedgeW - 20 * m.s));
+        const boxH = 38 * m.s;
+        const minCardY = Math.max(m.wedgeH + 14 * m.s, topBottom);
+        const maxCardY = Math.max(minCardY, view.height - m.footerH - boxH - 16 * m.s);
+        const cardY = Math.min(maxCardY, Math.max(minCardY, 301 * m.s));
+        ctx.save();
+        ctx.fillStyle = strongShadow ? 'rgba(10, 14, 22, 0.78)' : 'rgba(12, 16, 24, 0.82)';
+        ctx.fillRect(boxX, cardY, boxW, boxH);
+        ctx.strokeStyle = strongShadow ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = Math.max(1, 1.4 * m.s);
+        ctx.strokeRect(boxX + 0.5, cardY + 0.5, boxW - 1, boxH - 1);
+        drawTrophy(ctx, boxX + 14 * m.s, cardY + boxH / 2 - 9 * m.s, m.s);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = Math.max(1, 2 * m.s);
+        ctx.shadowOffsetY = Math.max(1, m.s);
+        sh.font(ctx, '400', 19 * m.s, 0, false);
+        ctx.fillStyle = '#55b5cd';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sh.ellipsis(ctx, view.chrome.noRecord, boxW - 52 * m.s), boxX + (boxW + 24 * m.s) / 2, cardY + boxH / 2);
+        ctx.restore();
+    }
+
+    function drawScrollSpeed(ctx, view, strongShadow) {
+        const sh = Shared();
+        const s = view.metrics.s;
+        ctx.save();
+        if (strongShadow) {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+            ctx.shadowBlur = Math.max(2, 2 * s);
+            ctx.shadowOffsetY = Math.max(1, s);
+        }
+        sh.font(ctx, '700', 13 * s, 0, false);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.fillText(String(view.scrollSpeed || 1) + ' (fixed)', view.width - 10 * s, 2 * s);
+        ctx.restore();
+    }
+
+    function drawTop(ctx, view, skinnedHeader, footerSlots) {
+        const sh = Shared();
+        const m = view.metrics;
+        const s = m.s;
+        const hits = { tabs: [], groupBox: null, sortBox: null };
+        const rightMargin = 14 * s;
+        sh.font(ctx, '700', 13 * s, 0, false);
+        ctx.textBaseline = 'middle';
+        // 对齐 osu!stable 1366x768 基准下顶部控件真实坐标（与 Gyoo / Scattered / layin' 等整框皮肤槽位一致）
+        const boxW = 198 * s;
+        const boxH = 24 * s;
+        const boxY = 30 * s;
+        const sortX = view.width - rightMargin - boxW;
+        const groupX = sortX - 71 * s - boxW;
+        const labelCy = boxY + boxH / 2;
+        const groupLabelCovered = isCoveredByFooterFrame(footerSlots, groupX - 15 * s, labelCy)
+            || isCoveredByFooterFrame(footerSlots, groupX - 38 * s, labelCy);
+        const sortLabelCovered = isCoveredByFooterFrame(footerSlots, sortX - 15 * s, labelCy)
+            || isCoveredByFooterFrame(footerSlots, sortX - 32 * s, labelCy);
+        ctx.save();
+        if (skinnedHeader) {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+            ctx.shadowBlur = Math.max(2, 3 * s);
+            ctx.shadowOffsetY = Math.max(1, s);
+        }
+        ctx.fillStyle = '#8fd0ff';
+        ctx.textAlign = 'right';
+        if (!groupLabelCovered) ctx.fillText(view.chrome.group, groupX - 8 * s, labelCy);
+        if (!sortLabelCovered) ctx.fillText(view.chrome.sort, sortX - 8 * s, labelCy);
+        ctx.restore();
+        [{ id: 'group', x: groupX, label: view.chrome.groupValue }, { id: 'sort', x: sortX, label: view.chrome.sortValue }].forEach(function (box) {
+            ctx.fillStyle = skinnedHeader ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.82)';
+            ctx.fillRect(box.x, boxY, boxW, boxH);
+            if (!skinnedHeader) {
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(box.x + 0.5, boxY + 0.5, boxW - 1, boxH - 1);
+            }
+            ctx.fillStyle = '#ffffff';
+            sh.font(ctx, '500', 12 * s, 0, false);
+            ctx.textAlign = 'left';
+            ctx.fillText(sh.ellipsis(ctx, box.label, boxW - 22 * s), box.x + 8 * s, labelCy);
+            ctx.textAlign = 'right';
+            ctx.fillText('▾', box.x + boxW - 6 * s, labelCy);
+            hits[box.id === 'group' ? 'groupBox' : 'sortBox'] = { x: box.x, y: boxY, w: boxW, h: boxH };
+        });
+
+        const tabImage = view.getTexture('selection-tab');
+        const tabBox = sh.sdBox(tabImage);
+        const tabBlank = sh.isSuppressedBlank(tabImage);
+        const tabY = boxY + boxH + 4 * s;
+        const tabCap = Math.max(96 * s, (view.width * 0.62) / TABS.length);
+        const tabH = tabBox ? Math.min(38 * s, Math.max(20 * s, tabBox.h * s)) : 22 * s;
+        sh.font(ctx, '700', 12 * s, 0, false);
+        let cursor = view.width - (skinnedHeader ? rightMargin : 4 * s);
+        const tabItems = TABS.map(function (tab) {
+            const name = view.chrome.tabs[tab.id];
+            const minW = Math.max(96 * s, ctx.measureText(name).width + 22 * s);
+            const drawW = tabBox ? Math.min(tabCap, Math.max(minW, tabBox.w * s)) : minW;
+            // osu!stable 分类标签以原生贴图宽高绘制并按约 118*s 步距紧密衔接（含透明阴影边距时不留缝隙），激活项最后绘制居于最前
+            const stepW = tabBox ? Math.min(drawW, Math.max(minW, 118 * s)) : drawW;
+            const tabX = cursor - drawW;
+            cursor -= stepW;
+            return {
+                tab: tab,
+                name: name,
+                x: tabX,
+                w: drawW,
+                stepW: stepW,
+                active: view.group === tab.id
+            };
+        });
+        tabItems.slice().sort(function (a, b) { return (a.active ? 1 : 0) - (b.active ? 1 : 0); }).forEach(function (item) {
+            const fill = item.active ? TAB_ACTIVE_TINT : TAB_INACTIVE_TINT;
+            ctx.save();
+            ctx.globalAlpha = item.active ? 1 : 0.88;
+            if (tabBox) {
+                ctx.drawImage(sh.tinted(tabImage, fill, item.w, tabH), item.x, tabY, item.w, tabH);
+            } else if (!tabBlank) {
+                ctx.fillStyle = fill;
+                ctx.fillRect(item.x, tabY, item.w, tabH);
+            }
+            if (tabBlank || !item.active) {
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+                ctx.shadowBlur = Math.max(2, 2 * s);
+                ctx.shadowOffsetY = Math.max(1, s);
+                ctx.fillStyle = '#ffffff';
+            } else {
+                ctx.fillStyle = '#111118';
+            }
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.name, item.x + item.w / 2, tabY + tabH / 2);
+            ctx.restore();
+        });
+        tabItems.forEach(function (item) {
+            const pad = (item.w - item.stepW) / 2;
+            hits.tabs.push({ id: item.tab.id, x: item.x + pad, y: tabY, w: item.stepW, h: tabH });
+        });
+
+        const searchX = Math.max(m.wedgeW + 12 * s, view.width - 370 * s);
+        const searchY = Math.max(boxY + boxH + 34 * s, 88 * s);
+        const searchH = view.query ? 36 * s : 24 * s;
+        ctx.fillStyle = skinnedHeader ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.42)';
+        ctx.fillRect(searchX, searchY, view.width - searchX, searchH);
+        ctx.save();
+        if (skinnedHeader) {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+            ctx.shadowBlur = Math.max(2, 2 * s);
+            ctx.shadowOffsetY = Math.max(1, s);
+        }
+        sh.font(ctx, '700', 14 * s, 0, false);
+        ctx.fillStyle = '#b6ff3b';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(view.chrome.search, searchX + 12 * s, searchY + 12 * s);
+        ctx.fillStyle = view.query ? '#ffffff' : 'rgba(255, 255, 255, 0.92)';
+        const queryText = view.query || view.chrome.placeholder;
+        const labelW = ctx.measureText(view.chrome.search).width;
+        ctx.fillText(sh.ellipsis(ctx, queryText, view.width - searchX - labelW - 36 * s), searchX + 16 * s + labelW, searchY + 12 * s);
+        if (view.query) {
+            sh.font(ctx, '500', 12 * s, 0, false);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(view.chrome.result, searchX + 12 * s, searchY + 28 * s);
+        }
+        ctx.restore();
+        drawScrollSpeed(ctx, view, skinnedHeader);
+        return hits;
+    }
+
+    window.SongSelectPaintChrome = {
+        drawWedge: drawWedge,
+        drawTop: drawTop,
+        drawInfoText: drawInfoText
+    };
+})(window);
+// --- END render/song-select-paint-chrome.js ---
+
+// --- BEGIN render/song-select-paint.js ---
+// ============================================================================
+// song-select-paint.js - 选歌界面底栏、外框合成与主绘制调度
+// 轮盘与背景见 render/song-select-paint-carousel.js，顶栏与信息区见 render/song-select-paint-chrome.js
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    const Shared = function () { return window.StageUiShared; };
+    const Carousel = function () { return window.SongSelectPaintCarousel; };
+    const Chrome = function () { return window.SongSelectPaintChrome; };
+
+    const FOOTER = [
+        { id: 'mode', name: 'selection-mode', w: 92 },
+        { id: 'mods', name: 'selection-mods', w: 77 },
+        { id: 'random', name: 'selection-random', w: 77 },
+        { id: 'options', name: 'selection-options', w: 77 }
+    ];
+
+    const COOKIE_TRIANGLES = [
+        [-0.45, -0.35, 0.34, 0, 'rgba(255, 255, 255, 0.14)'],
+        [0.12, -0.58, 0.26, 0, 'rgba(255, 255, 255, 0.16)'],
+        [0.44, -0.28, 0.42, 0, 'rgba(255, 255, 255, 0.12)'],
+        [-0.64, 0.08, 0.28, 0, 'rgba(255, 255, 255, 0.11)'],
+        [-0.18, 0.02, 0.48, Math.PI, 'rgba(180, 20, 90, 0.12)'],
+        [0.24, 0.14, 0.36, 0, 'rgba(255, 255, 255, 0.13)'],
+        [-0.36, 0.46, 0.30, 0, 'rgba(255, 255, 255, 0.12)'],
+        [0.08, 0.44, 0.38, Math.PI, 'rgba(180, 20, 90, 0.10)'],
+        [0.52, 0.36, 0.26, 0, 'rgba(255, 255, 255, 0.15)'],
+        [-0.08, -0.44, 0.20, 0, 'rgba(255, 255, 255, 0.18)'],
+        [-0.56, -0.14, 0.18, 0, 'rgba(255, 255, 255, 0.16)']
+    ];
+
+    function resolveFooterSlots(view) {
+        const sh = Shared();
+        const s = view.metrics.s;
+        const bottom = view.height;
+        const legacyV1 = view.skinVersion != null && view.skinVersion < 2;
+        let x = 224 * s;
+        let frameOverflow = false;
+        const slots = FOOTER.map(function (spec) {
+            const image = view.getTexture(spec.name);
+            const over = view.getTexture(spec.name + '-over');
+            const box = sh.sdBox(image);
+            const blank = sh.isSuppressedBlank(image);
+            const overflow = sh.oversized(image, spec.w, 90);
+            const slotW = (box && !overflow ? box.w : spec.w) * s;
+            const slotX = x;
+            let frameRect = null;
+            if (overflow) frameOverflow = true;
+            if (box) {
+                const dw = box.w * s;
+                const dh = box.h * s;
+                const dy = legacyV1 ? (bottom - 87 * s) : (bottom - dh);
+                frameRect = { x: slotX, y: dy, w: dw, h: dh };
+            }
+            x += overflow ? spec.w * s : slotW;
+            return {
+                spec: spec,
+                image: image,
+                over: over,
+                box: box,
+                blank: blank,
+                overflow: overflow,
+                frameRect: frameRect,
+                x: slotX,
+                w: slotW
+            };
+        });
+        return { slots: slots, frameOverflow: frameOverflow, endX: x };
+    }
+
+    function drawBottomBand(ctx, view, skipDefaultBottom) {
+        const sh = Shared();
+        const image = view.getTexture('songselect-bottom');
+        const box = sh.sdBox(image);
+        if (!box) {
+            if (sh.isSuppressedBlank(image) || skipDefaultBottom) return false;
+            const s = view.metrics.s;
+            const barTop = view.height - 58 * s;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+            ctx.fillRect(0, barTop, view.width, view.height - barTop);
+            ctx.strokeStyle = 'rgb(49, 94, 237)';
+            ctx.lineWidth = Math.max(1, 1.5 * s);
+            ctx.beginPath();
+            ctx.moveTo(0, barTop);
+            ctx.lineTo(view.width, barTop);
+            ctx.stroke();
+            return false;
+        }
+        const h = box.h * view.metrics.s;
+        ctx.drawImage(image, 0, view.height - h, view.width, h);
+        return !!(view.customBottom && sh.oversized(image, 400, 120));
+    }
+
+    function drawNative(ctx, image, x, bottom, scale, topAnchored) {
+        const box = Shared().sdBox(image);
+        if (!box) return null;
+        const w = box.w * scale;
+        const h = box.h * scale;
+        const y = topAnchored ? (bottom - 87 * scale) : (bottom - h);
+        ctx.drawImage(image, x, y, w, h);
+        return { x: x, y: y, w: w, h: h };
+    }
+
+    function drawNativeBackButton(ctx, bottom, s, hover) {
+        const sh = Shared();
+        const btnH = 45 * s;
+        const bottomY = bottom - 13 * s;
+        const topY = bottomY - btnH;
+        const slant = 9.5 * s;
+        const topW = (hover ? 104 : 94) * s;
+        const tabTopW = (hover ? 36 : 33) * s;
+        const botW = topW - slant;
+        const tabBotW = tabTopW - slant;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+        ctx.shadowBlur = Math.max(3, 6 * s);
+        ctx.shadowOffsetX = 1.5 * s;
+        ctx.shadowOffsetY = 2 * s;
+        const bodyGrad = ctx.createLinearGradient(0, topY, 0, bottomY);
+        bodyGrad.addColorStop(0, hover ? '#ff59a7' : '#ff3d95');
+        bodyGrad.addColorStop(1, hover ? '#ec2f84' : '#da2276');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, topY);
+        ctx.lineTo(topW, topY);
+        ctx.lineTo(botW, bottomY);
+        ctx.lineTo(0, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = Math.max(2, 4 * s);
+        ctx.shadowOffsetX = 1.5 * s;
+        const tabGrad = ctx.createLinearGradient(0, topY, 0, bottomY);
+        tabGrad.addColorStop(0, hover ? '#ff6fb4' : '#ff55a3');
+        tabGrad.addColorStop(1, hover ? '#f03e90' : '#e62d81');
+        ctx.fillStyle = tabGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, topY);
+        ctx.lineTo(tabTopW, topY);
+        ctx.lineTo(tabBotW, bottomY);
+        ctx.lineTo(0, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        const cy = (topY + bottomY) / 2;
+        const cx = (tabTopW + tabBotW) * 0.25;
+        const iconR = 10.5 * s;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+        ctx.shadowBlur = Math.max(1, 2 * s);
+        ctx.shadowOffsetY = s;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx, cy, iconR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = hover ? '#f03e90' : '#e62d81';
+        ctx.lineWidth = Math.max(1.5, 2.5 * s);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + 2.2 * s, cy - 4.4 * s);
+        ctx.lineTo(cx - 2.6 * s, cy);
+        ctx.lineTo(cx + 2.2 * s, cy + 4.4 * s);
+        ctx.stroke();
+
+        const textX = (tabTopW + tabBotW) / 2 + (topW - tabTopW) * 0.44;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
+        ctx.shadowBlur = Math.max(1, 2 * s);
+        ctx.shadowOffsetY = s;
+        ctx.fillStyle = '#ffffff';
+        sh.font(ctx, '500', 19 * s, 0, false);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('back', textX, cy + 0.5 * s);
+        ctx.restore();
+
+        return { x: 0, y: topY - 4 * s, w: Math.max(topW, 100 * s), h: btnH + 17 * s };
+    }
+
+    function drawModeIcon(ctx, view, slot) {
+        if (!slot) return;
+        const sh = Shared();
+        const icon = view.getTexture('mode-mania-small');
+        const box = sh.sdBox(icon);
+        if (!box) return;
+        const big = sh.oversized(icon, 64, 64);
+        if (!big && sh.isSuppressedBlank(view.getTexture('selection-mode'))) return;
+        const s = view.metrics.s;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        if (big) {
+            const cx = slot.x + slot.w / 2;
+            const cy = view.height - 55.5 * s;
+            ctx.drawImage(icon, cx - box.w * s / 2, cy - box.h * s / 2, box.w * s, box.h * s);
+        } else {
+            const dw = box.w * s;
+            const dh = box.h * s;
+            ctx.drawImage(icon, slot.x + (slot.w - dw) / 2, slot.y + slot.h * 0.38 - dh / 2, dw, dh);
+        }
+        ctx.restore();
+    }
+
+    function drawGuest(ctx, view, x) {
+        const sh = Shared();
+        const s = view.metrics.s;
+        // osu!stable 768p 基准下玩家头像位于 x≈631..702, y≈695..766 (71x71)，文字与经验条位于 x≈708..946
+        const size = 71 * s;
+        const y = view.height - 73 * s;
+        ctx.save();
+        ctx.fillStyle = '#ff66aa';
+        sh.roundRect(ctx, x, y, size, size, 2 * s);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        sh.font(ctx, '700', 26 * s, 0, false);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♪', x + size / 2, y + size / 2);
+
+        const textX = x + size + 6 * s;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+        ctx.shadowBlur = Math.max(2, 3 * s);
+        ctx.shadowOffsetY = Math.max(1, s);
+        ctx.textAlign = 'left';
+        sh.font(ctx, '700', 18 * s, 0, false);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(view.chrome.guest, textX, y + 10 * s);
+        sh.font(ctx, '500', 13 * s, 0, false);
+        ctx.fillText('Performance: 0pp', textX, y + 29.5 * s);
+        ctx.fillText('Accuracy: 0.00%', textX, y + 44 * s);
+        ctx.fillText('Lv1', textX + 1 * s, y + 58.5 * s);
+        ctx.restore();
+
+        const barX = textX + 44 * s;
+        const barY = view.height - 8.5 * s;
+        const barW = Math.min(194 * s, Math.max(80 * s, view.width - barX - 150 * s));
+        const barH = 6 * s;
+        ctx.save();
+        sh.roundRect(ctx, barX, barY, barW, barH, barH / 2);
+        ctx.fillStyle = 'rgba(34, 34, 42, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = Math.max(0.8, 0.8 * s);
+        ctx.stroke();
+        const fillW = Math.max(barH, barW * 0.22);
+        sh.roundRect(ctx, barX, barY, fillW, barH, barH / 2);
+        ctx.fillStyle = '#e0b13a';
+        ctx.fill();
+        ctx.restore();
+        ctx.textBaseline = 'alphabetic';
+    }
+
+    function drawCookie(ctx, view) {
+        const sh = Shared();
+        const s = view.metrics.s;
+        const beat = view.beat == null ? 0 : view.beat;
+        const scale = 1 + (beat < 0.2 ? (1 - beat / 0.2) * 0.06 : 0);
+        // 对齐 osu!stable 768p 基准右下角 Cookie 坐标与尺寸：
+        // menu-osu.png (540x540 SD) 外白环位于 0.8444..0.9389*logoR，跳动峰值 1.06x 时外白环恰好填满 110..118*s 的外圈留白（如 Eliminate294）
+        const logoR = 119 * s * scale;
+        const cx = view.width - 66 * s;
+        const cy = view.height - 51 * s;
+        const logo = view.getTexture('menu-osu');
+        if (sh.isSuppressedBlank(logo)) {
+            return { x: cx - logoR, y: cy - logoR, w: logoR * 2, h: logoR * 2 };
+        }
+        if (sh.usable(logo)) {
+            ctx.drawImage(logo, cx - logoR, cy - logoR, logoR * 2, logoR * 2);
+            return { x: cx - logoR, y: cy - logoR, w: logoR * 2, h: logoR * 2 };
+        }
+
+        const radius = logoR * 0.9389;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.clip();
+        const grad = ctx.createRadialGradient(cx - radius * 0.22, cy - radius * 0.28, radius * 0.08, cx, cy, radius);
+        grad.addColorStop(0, '#ff6fb4');
+        grad.addColorStop(0.65, '#ee4b98');
+        grad.addColorStop(1, '#d82b7d');
+        ctx.fillStyle = grad;
+        ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+
+        for (let i = 0; i < COOKIE_TRIANGLES.length; i++) {
+            const tri = COOKIE_TRIANGLES[i];
+            const tx = cx + tri[0] * radius;
+            const ty = cy + tri[1] * radius;
+            const ts = tri[2] * radius;
+            ctx.save();
+            ctx.translate(tx, ty);
+            ctx.rotate(tri[3]);
+            ctx.fillStyle = tri[4];
+            ctx.beginPath();
+            ctx.moveTo(0, -ts * 0.65);
+            ctx.lineTo(ts * 0.58, ts * 0.45);
+            ctx.lineTo(-ts * 0.58, ts * 0.45);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(2, radius * 0.08);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 0.94, 0, Math.PI * 2);
+        ctx.stroke();
+        sh.font(ctx, '900', radius * 0.6, 0, false);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('osu!', cx, cy - radius * 0.02);
+        ctx.restore();
+        return { x: cx - radius, y: cy - radius, w: radius * 2, h: radius * 2 };
+    }
+
+    function drawFooter(ctx, view, framedBottom) {
+        const sh = Shared();
+        const m = view.metrics;
+        const s = m.s;
+        const bottom = view.height;
+        const legacyV1 = view.skinVersion != null && view.skinVersion < 2;
+        const resolved = resolveFooterSlots(view);
+        const slots = resolved.slots;
+        const frameOverflow = resolved.frameOverflow;
+        const x = resolved.endX;
+
+        drawBottomBand(ctx, view, framedBottom || frameOverflow);
+        const hits = {};
+        drawGuest(ctx, view, Math.max(x + 12 * s, 631 * s));
+        hits.cookie = drawCookie(ctx, view);
+
+        const back = view.getTexture('menu-back');
+        const backOver = view.getTexture('menu-back-over');
+        const backBox = sh.sdBox(back);
+        const backOverflow = backBox && (backBox.w > 420 || backBox.h > 280);
+        const backW = (backBox && !backOverflow ? backBox.w : 140) * s;
+        const backH = (backBox && !backOverflow ? backBox.h : 90) * s;
+        if (backBox) {
+            drawNative(ctx, back, 0, bottom, s, false);
+            if (view.hoverFooter === 'back') {
+                if (sh.usable(backOver)) {
+                    drawNative(ctx, backOver, 0, bottom, s, false);
+                } else if (!backOverflow) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    ctx.globalAlpha = 0.22;
+                    drawNative(ctx, back, 0, bottom, s, false);
+                    ctx.restore();
+                }
+            }
+            hits.back = { x: 0, y: bottom - Math.min(backH, m.footerH), w: Math.min(backW, 220 * s), h: Math.min(backH, m.footerH) };
+        } else if (!sh.isSuppressedBlank(back)) {
+            hits.back = drawNativeBackButton(ctx, bottom, s, view.hoverFooter === 'back');
+        } else {
+            hits.back = { x: 0, y: bottom - Math.min(backH, m.footerH), w: Math.min(backW, 220 * s), h: Math.min(backH, m.footerH) };
+        }
+
+        // osu!stable 中 selection-mode 固定从 x=224 (768p 基准) 起排，不随 menu-back 宽度挤压右侧控件
+        let modeSlot = null;
+        slots.forEach(function (item) {
+            const slotH = m.footerH;
+            if (item.box) drawNative(ctx, item.image, item.x, bottom, s, legacyV1);
+            else if (!frameOverflow && !item.blank) {
+                ctx.fillStyle = 'rgba(16, 14, 22, 0.92)';
+                ctx.fillRect(item.x, bottom - slotH, item.w, slotH);
+            }
+            if (view.hoverFooter === item.spec.id) {
+                if (sh.usable(item.over)) {
+                    drawNative(ctx, item.over, item.x, bottom, s, legacyV1);
+                } else if (item.box && !item.overflow) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    ctx.globalAlpha = 0.16;
+                    drawNative(ctx, item.image, item.x, bottom, s, legacyV1);
+                    ctx.restore();
+                }
+            }
+            hits[item.spec.id] = { x: item.x, y: bottom - slotH, w: item.w, h: slotH };
+            if (item.spec.id === 'mode') modeSlot = hits.mode;
+        });
+        drawModeIcon(ctx, view, modeSlot);
+        return { hits: hits, framed: frameOverflow, slots: slots };
+    }
+
+    function hasFullScreenTop(view) {
+        const sh = Shared();
+        if (sh.oversized(view.getTexture('mode-mania-small'), 64, 64)) return true;
+        return FOOTER.some(function (spec) {
+            const box = sh.sdBox(view.getTexture(spec.name));
+            return !!(box && box.h > 650);
+        });
+    }
+
+    function hasFullScreenFrame(view) {
+        const sh = Shared();
+        if (sh.oversized(view.getTexture('mode-mania-small'), 64, 64)) return true;
+        return FOOTER.some(function (spec) {
+            return sh.oversized(view.getTexture(spec.name), spec.w, 90);
+        });
+    }
+
+    function draw(ctx, view) {
+        const sh = Shared();
+        const carousel = Carousel();
+        const chrome = Chrome();
+        const framedScreen = hasFullScreenFrame(view);
+        const framedTop = hasFullScreenTop(view);
+        const skinnedHeader = framedTop || framedScreen || sh.oversized(view.getTexture('songselect-top'), 400, 80);
+        carousel.drawBackground(ctx, view);
+        carousel.drawModeFlash(ctx, view);
+        carousel.drawFlyers(ctx, view);
+        const rows = carousel.drawCarousel(ctx, view);
+        const wedge = chrome.drawWedge(ctx, view, framedScreen);
+        const footer = drawFooter(ctx, view, framedScreen);
+        const top = chrome.drawTop(ctx, view, skinnedHeader || footer.framed, footer.slots);
+        chrome.drawInfoText(ctx, view, skinnedHeader || footer.framed, framedTop, footer.slots);
+        return {
+            rows: rows,
+            tabs: top.tabs,
+            groupBox: top.groupBox,
+            sortBox: top.sortBox,
+            footer: footer.hits,
+            wedge: wedge
+        };
+    }
+
+    window.SongSelectPaint = {
+        draw: draw,
+        sdBox: function (image) { return Shared().sdBox(image); },
+        panelBox: function (image) { return Carousel().panelBox(image); }
+    };
+})(window);
+// --- END render/song-select-paint.js ---
+
+// --- BEGIN render/song-select-mods-model.js ---
+// ============================================================================
+// song-select-mods-model.js - osu!stable mania 选歌 Mod 数据表、互斥状态机与倍率计算
+// 严格对照 osu!stable mania 的三行 14 槽位布局：
+//   降低难度：Easy(EZ), No-Fail(NF), Half Time(HT)
+//   增加难度：Hard Rock(HR), Sudden Death(SD)/Perfect(PF), Double Time(DT)/Nightcore(NC), Fade-In(FI)/Hidden(HD), Flashlight(FL)
+//   特殊：KeyMod(4K..9K..3K), Co-op(CO), Mirror(MR), Random(RD), Autoplay(AT)/Cinema(CN), ScoreV2(V2)
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    const MOD_DEFS = {
+        ez: {
+            id: 'ez',
+            texture: 'selection-mod-easy',
+            multiplier: 0.5,
+            conflicts: ['hr'],
+            label: 'Easy',
+            nameZh: 'Easy (EZ)',
+            nameEn: 'Easy',
+            descZh: '降低难度：血量下降、判定更宽松，分值倍率 0.50x。',
+            badge: { top: '#4da61d', bot: '#2e6e0b', glyph: 'note1' }
+        },
+        nf: {
+            id: 'nf',
+            texture: 'selection-mod-nofail',
+            multiplier: 0.5,
+            conflicts: ['sd', 'pf', 'at', 'cn'],
+            label: 'No-Fail',
+            nameZh: 'No-Fail (NF)',
+            nameEn: 'No-Fail',
+            descZh: '不会失败：血条归零也不会中断游戏，分值倍率 0.50x。',
+            badge: { top: '#2c489c', bot: '#182963', glyph: 'nofail' }
+        },
+        ht: {
+            id: 'ht',
+            texture: 'selection-mod-halftime',
+            multiplier: 0.5,
+            conflicts: ['dt', 'nc'],
+            label: 'Half',
+            nameZh: 'Half Time (HT)',
+            nameEn: 'Half Time',
+            descZh: '减速模式：曲速降至 0.75x，分值倍率 0.50x。',
+            badge: { top: '#585862', bot: '#2f2f37', glyph: 'hourglass' }
+        },
+        hr: {
+            id: 'hr',
+            texture: 'selection-mod-hardrock',
+            multiplier: 1.0,
+            conflicts: ['ez'],
+            label: 'Hard Rock',
+            nameZh: 'Hard Rock (HR)',
+            nameEn: 'Hard Rock',
+            descZh: '高难模式：判定区间收紧、掉血更明显。',
+            badge: { top: '#ae113c', bot: '#6c0824', glyph: 'note2' }
+        },
+        sd: {
+            id: 'sd',
+            texture: 'selection-mod-suddendeath',
+            multiplier: 1.0,
+            conflicts: ['nf', 'at', 'cn'],
+            label: 'Sudden Death',
+            nameZh: 'Sudden Death (SD)',
+            nameEn: 'Sudden Death',
+            descZh: '一失足成千古恨：出现 Miss 立即失败。',
+            badge: { top: '#732612', bot: '#411207', glyph: 'bomb' }
+        },
+        pf: {
+            id: 'pf',
+            texture: 'selection-mod-perfect',
+            multiplier: 1.0,
+            conflicts: ['nf', 'at', 'cn'],
+            label: 'Perfect',
+            nameZh: 'Perfect (PF)',
+            nameEn: 'Perfect',
+            descZh: '完美主义：未能保持满分即重新开始或失败。',
+            badge: { top: '#c4900e', bot: '#7a5704', glyph: 'crown' }
+        },
+        dt: {
+            id: 'dt',
+            texture: 'selection-mod-doubletime',
+            multiplier: 1.0,
+            conflicts: ['ht'],
+            label: 'Double',
+            nameZh: 'Double Time (DT)',
+            nameEn: 'Double Time',
+            descZh: '加速模式：曲速提升至 1.50x。',
+            badge: { top: '#6828a8', bot: '#3e136b', glyph: 'clock' }
+        },
+        nc: {
+            id: 'nc',
+            texture: 'selection-mod-nightcore',
+            multiplier: 1.0,
+            conflicts: ['ht'],
+            label: 'Nightcore',
+            nameZh: 'Nightcore (NC)',
+            nameEn: 'Nightcore',
+            descZh: '夜核加速：1.50x 曲速并升调，带额外鼓点。',
+            badge: { top: '#a62a98', bot: '#5d1258', glyph: 'headphones' }
+        },
+        fi: {
+            id: 'fi',
+            texture: 'selection-mod-fadein',
+            multiplier: 1.0,
+            conflicts: [],
+            label: 'Fade-in',
+            nameZh: 'Fade-In (FI)',
+            nameEn: 'Fade-In',
+            descZh: '渐显模式：音符从上方遮罩后出现再下落。',
+            badge: { top: '#a66408', bot: '#5d3602', glyph: 'fadein' }
+        },
+        hd: {
+            id: 'hd',
+            texture: 'selection-mod-hidden',
+            multiplier: 1.0,
+            conflicts: [],
+            label: 'Hidden',
+            nameZh: 'Hidden (HD)',
+            nameEn: 'Hidden',
+            descZh: '隐藏模式：音符在接近判定线前逐渐隐形。',
+            badge: { top: '#ba6c0e', bot: '#6e3d04', glyph: 'hidden' }
+        },
+        fl: {
+            id: 'fl',
+            texture: 'selection-mod-flashlight',
+            multiplier: 1.0,
+            conflicts: [],
+            label: 'Flashlight',
+            nameZh: 'Flashlight (FL)',
+            nameEn: 'Flashlight',
+            descZh: '手电筒模式：限制轨道可见视野范围。',
+            badge: { top: '#2b2b32', bot: '#121216', glyph: 'flashlight' }
+        },
+        co: {
+            id: 'co',
+            texture: 'selection-mod-keycoop',
+            multiplier: 1.0,
+            conflicts: [],
+            label: 'Co-op',
+            nameZh: 'Co-op (2P)',
+            nameEn: 'Co-op',
+            descZh: '双人协作：将轨道拆分为双舞台进行同屏协作。',
+            badge: { top: '#26262c', bot: '#0f0f13', glyph: 'coop' }
+        },
+        mr: {
+            id: 'mr',
+            texture: 'selection-mod-mirror',
+            multiplier: 1.0,
+            conflicts: [],
+            label: 'Mirror',
+            nameZh: 'Mirror (MR)',
+            nameEn: 'Mirror',
+            descZh: '镜像模式：左右镜像翻转所有轨道的音符。',
+            badge: { top: '#237025', bot: '#0f3e11', glyph: 'mirror' }
+        },
+        rd: {
+            id: 'rd',
+            texture: 'selection-mod-random',
+            multiplier: 1.0,
+            conflicts: [],
+            label: 'Random',
+            nameZh: 'Random (RD)',
+            nameEn: 'Random',
+            descZh: '随机模式：重新打乱各轨道之间的音符分布。',
+            badge: { top: '#1b8531', bot: '#0c4a18', glyph: 'dice' }
+        },
+        at: {
+            id: 'at',
+            texture: 'selection-mod-autoplay',
+            multiplier: 1.0,
+            conflicts: ['nf', 'sd', 'pf'],
+            label: 'Auto',
+            nameZh: 'Autoplay (AT)',
+            nameEn: 'Auto',
+            descZh: '自动演示：由电脑完美演奏整首谱面。',
+            badge: { top: '#176fd4', bot: '#0a3f82', glyph: 'gear' }
+        },
+        cn: {
+            id: 'cn',
+            texture: 'selection-mod-cinema',
+            multiplier: 1.0,
+            conflicts: ['nf', 'sd', 'pf'],
+            label: 'Cinema',
+            nameZh: 'Cinema (CN)',
+            nameEn: 'Cinema',
+            descZh: '影院模式：隐藏谱面，仅播放背景视频与故事板。',
+            badge: { top: '#1b7a9c', bot: '#0a4358', glyph: 'film' }
+        },
+        v2: {
+            id: 'v2',
+            texture: 'selection-mod-scorev2',
+            multiplier: 1.0,
+            conflicts: [],
+            label: 'Score v2',
+            nameZh: 'ScoreV2 (V2)',
+            nameEn: 'ScoreV2',
+            descZh: 'ScoreV2：启用新版计分方式。',
+            badge: { top: '#444954', bot: '#21242b', glyph: 'gauge' }
+        }
+    };
+
+    for (let k = 1; k <= 9; k++) {
+        const keyId = k + 'k';
+        MOD_DEFS[keyId] = {
+            id: keyId,
+            texture: 'selection-mod-key' + k,
+            multiplier: 1.0,
+            conflicts: [],
+            label: k + 'K',
+            nameZh: k + 'K 模式',
+            descZh: '将标准谱面强制转换为 ' + k + ' 键 mania 轨道进行游玩。',
+            badge: { top: '#26262c', bot: '#0f0f13', glyph: 'keys', keyNum: k }
+        };
+    }
+
+    const ROWS = [
+        {
+            id: 'reduction',
+            color: '#7bf26b',
+            titleZh: '降低难度',
+            slots: [
+                { id: 'easy', defaultMod: 'ez', cycle: ['ez'] },
+                { id: 'nofail', defaultMod: 'nf', cycle: ['nf'] },
+                { id: 'halftime', defaultMod: 'ht', cycle: ['ht'] }
+            ]
+        },
+        {
+            id: 'increase',
+            color: '#ff6633',
+            titleZh: '增加难度',
+            slots: [
+                { id: 'hardrock', defaultMod: 'hr', cycle: ['hr'] },
+                { id: 'suddendeath', defaultMod: 'sd', cycle: ['sd', 'pf'] },
+                { id: 'doubletime', defaultMod: 'dt', cycle: ['dt', 'nc'] },
+                { id: 'fadein', defaultMod: 'fi', cycle: ['fi', 'hd'] },
+                { id: 'flashlight', defaultMod: 'fl', cycle: ['fl'] }
+            ]
+        },
+        {
+            id: 'special',
+            color: '#ffffff',
+            titleZh: '特殊',
+            slots: [
+                { id: 'keys', defaultMod: '4k', cycle: ['4k', '5k', '6k', '7k', '8k', '9k', '1k', '2k', '3k'] },
+                { id: 'keycoop', defaultMod: 'co', cycle: ['co'] },
+                { id: 'mirror', defaultMod: 'mr', cycle: ['mr'] },
+                { id: 'random', defaultMod: 'rd', cycle: ['rd'] },
+                { id: 'autoplay', defaultMod: 'at', cycle: ['at', 'cn'] },
+                { id: 'scorev2', defaultMod: 'v2', cycle: ['v2'] }
+            ]
+        }
+    ];
+
+    const SLOT_MAP = {};
+    ROWS.forEach(function (row) {
+        row.slots.forEach(function (slot) {
+            SLOT_MAP[slot.id] = slot;
+        });
+    });
+
+    function tr(source) {
+        return (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(source) : source;
+    }
+
+    function isEnglish() {
+        return !!(window.I18n && window.I18n.getLanguage() === 'en');
+    }
+
+    function copy() {
+        return {
+            banner: tr('Mod 可以让你以不同的方式来进行游戏。有些 Mod 对你的游戏分数会有影响，还有一些仅供娱乐。'),
+            multiplier: 'Score Multiplier: {0}x',
+            reset: tr('1. 重置所有 Mod'),
+            close: tr('2. 关闭')
+        };
+    }
+
+    function modTitle(def) {
+        if (!def) return '';
+        if (isEnglish() && def.nameEn) return def.nameEn;
+        return tr(def.nameZh);
+    }
+
+    function modDesc(def) {
+        return def ? tr(def.descZh) : '';
+    }
+
+    function rowTitle(row) {
+        return row ? tr(row.titleZh) : '';
+    }
+
+    function createState() {
+        const selected = {};
+        const anim = {};
+        Object.keys(SLOT_MAP).forEach(function (slotId) {
+            selected[slotId] = null;
+            anim[slotId] = { scale: 1, rot: 0, alpha: 0.78 };
+        });
+        return { selected: selected, anim: anim };
+    }
+
+    function clearConflicts(state, modId) {
+        const def = MOD_DEFS[modId];
+        if (!def || !def.conflicts || !def.conflicts.length) return;
+        Object.keys(state.selected).forEach(function (otherSlotId) {
+            const active = state.selected[otherSlotId];
+            if (active && def.conflicts.indexOf(active) !== -1) {
+                state.selected[otherSlotId] = null;
+            }
+        });
+    }
+
+    function toggleSlot(state, slotId) {
+        if (!state || !state.selected) return null;
+        const slot = SLOT_MAP[slotId];
+        if (!slot) return null;
+        const current = state.selected[slotId] || null;
+        const idx = current ? slot.cycle.indexOf(current) : -1;
+        const next = (idx + 1 < slot.cycle.length) ? slot.cycle[idx + 1] : null;
+        state.selected[slotId] = next;
+        if (next) clearConflicts(state, next);
+        return next;
+    }
+
+    function reset(state) {
+        if (!state || !state.selected) return;
+        Object.keys(state.selected).forEach(function (slotId) {
+            state.selected[slotId] = null;
+        });
+    }
+
+    function activeMods(state) {
+        if (!state || !state.selected) return [];
+        const list = [];
+        ROWS.forEach(function (row) {
+            row.slots.forEach(function (slot) {
+                const modId = state.selected[slot.id];
+                if (modId) list.push(modId);
+            });
+        });
+        return list;
+    }
+
+    function scoreMultiplier(state) {
+        const mods = activeMods(state);
+        let mul = 1.0;
+        for (let i = 0; i < mods.length; i++) {
+            const def = MOD_DEFS[mods[i]];
+            if (def && Number.isFinite(def.multiplier)) mul *= def.multiplier;
+        }
+        return mul;
+    }
+
+    window.SongSelectModsModel = {
+        ROWS: ROWS,
+        MOD_DEFS: MOD_DEFS,
+        copy: copy,
+        modTitle: modTitle,
+        modDesc: modDesc,
+        rowTitle: rowTitle,
+        createState: createState,
+        toggleSlot: toggleSlot,
+        reset: reset,
+        activeMods: activeMods,
+        scoreMultiplier: scoreMultiplier
+    };
+})(window);
+// --- END render/song-select-mods-model.js ---
+
+// --- BEGIN render/song-select-mods.js ---
+// ============================================================================
+// song-select-mods.js - osu!stable 选歌界面 Mod 选择面板 Canvas 绘制
+// 数据模型与状态机见 render/song-select-mods-model.js
+// 优先使用皮肤的 selection-mod-* 与 button-left/middle/right 贴图；缺失时回退到 classic osu!stable 风格矢量徽章。
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    const Shared = function () { return window.StageUiShared; };
+    const Model = function () { return window.SongSelectModsModel; };
+
+    function drawFallbackGlyph(ctx, glyph, cx, cy, sz, def) {
+        const sh = Shared();
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.fillStyle = '#ffffff';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = Math.max(1.5, sz * 0.06);
+
+        if (glyph === 'note1') {
+            ctx.beginPath();
+            ctx.ellipse(cx - sz * 0.08, cy + sz * 0.22, sz * 0.14, sz * 0.10, -0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(cx + sz * 0.04, cy + sz * 0.20);
+            ctx.lineTo(cx + sz * 0.04, cy - sz * 0.28);
+            ctx.quadraticCurveTo(cx + sz * 0.24, cy - sz * 0.18, cx + sz * 0.18, cy - sz * 0.02);
+            ctx.stroke();
+        } else if (glyph === 'note2') {
+            [-0.18, 0.10].forEach(function (ox) {
+                ctx.beginPath();
+                ctx.ellipse(cx + sz * ox, cy + sz * 0.20, sz * 0.11, sz * 0.08, -0.35, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.beginPath();
+            ctx.moveTo(cx - sz * 0.09, cy + sz * 0.18);
+            ctx.lineTo(cx - sz * 0.09, cy - sz * 0.24);
+            ctx.lineTo(cx + sz * 0.19, cy - sz * 0.28);
+            ctx.lineTo(cx + sz * 0.19, cy + sz * 0.18);
+            ctx.stroke();
+        } else if (glyph === 'nofail') {
+            ctx.strokeRect(cx - sz * 0.30, cy - sz * 0.20, sz * 0.60, sz * 0.34);
+            for (let x = -0.15; x <= 0.151; x += 0.15) {
+                ctx.beginPath();
+                ctx.moveTo(cx + sz * x, cy - sz * 0.20);
+                ctx.lineTo(cx + sz * x, cy + sz * 0.14);
+                ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.moveTo(cx - sz * 0.30, cy - sz * 0.03);
+            ctx.lineTo(cx + sz * 0.30, cy - sz * 0.03);
+            ctx.stroke();
+        } else if (glyph === 'hourglass') {
+            ctx.beginPath();
+            ctx.moveTo(cx - sz * 0.22, cy - sz * 0.26);
+            ctx.lineTo(cx + sz * 0.22, cy - sz * 0.26);
+            ctx.lineTo(cx - sz * 0.22, cy + sz * 0.22);
+            ctx.lineTo(cx + sz * 0.22, cy + sz * 0.22);
+            ctx.closePath();
+            ctx.stroke();
+        } else if (glyph === 'bomb') {
+            ctx.beginPath();
+            ctx.arc(cx - sz * 0.03, cy + sz * 0.08, sz * 0.20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(cx + sz * 0.10, cy - sz * 0.06);
+            ctx.quadraticCurveTo(cx + sz * 0.22, cy - sz * 0.26, cx + sz * 0.30, cy - sz * 0.22);
+            ctx.stroke();
+        } else if (glyph === 'crown') {
+            ctx.beginPath();
+            ctx.moveTo(cx - sz * 0.26, cy + sz * 0.18);
+            ctx.lineTo(cx - sz * 0.28, cy - sz * 0.14);
+            ctx.lineTo(cx - sz * 0.10, cy + sz * 0.02);
+            ctx.lineTo(cx, cy - sz * 0.22);
+            ctx.lineTo(cx + sz * 0.10, cy + sz * 0.02);
+            ctx.lineTo(cx + sz * 0.28, cy - sz * 0.14);
+            ctx.lineTo(cx + sz * 0.26, cy + sz * 0.18);
+            ctx.closePath();
+            ctx.fill();
+        } else if (glyph === 'clock' || glyph === 'gauge') {
+            ctx.beginPath();
+            ctx.arc(cx, cy, sz * 0.25, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx, cy - sz * 0.16);
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + sz * 0.13, cy + sz * 0.08);
+            ctx.stroke();
+        } else if (glyph === 'headphones') {
+            ctx.beginPath();
+            ctx.arc(cx, cy + sz * 0.04, sz * 0.22, Math.PI, 0);
+            ctx.stroke();
+            ctx.fillRect(cx - sz * 0.26, cy + sz * 0.02, sz * 0.09, sz * 0.18);
+            ctx.fillRect(cx + sz * 0.17, cy + sz * 0.02, sz * 0.09, sz * 0.18);
+        } else if (glyph === 'fadein' || glyph === 'hidden') {
+            for (let i = 0; i < 4; i++) {
+                ctx.globalAlpha = glyph === 'fadein' ? (0.28 + i * 0.24) : (1 - i * 0.22);
+                ctx.fillRect(cx - sz * 0.28 + i * sz * 0.15, cy - sz * 0.22, sz * 0.11, sz * 0.42);
+            }
+            ctx.globalAlpha = 1;
+        } else if (glyph === 'flashlight') {
+            ctx.beginPath();
+            ctx.arc(cx - sz * 0.04, cy + sz * 0.02, sz * 0.18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 0.35;
+            ctx.beginPath();
+            ctx.moveTo(cx + sz * 0.08, cy - sz * 0.14);
+            ctx.lineTo(cx + sz * 0.32, cy - sz * 0.26);
+            ctx.lineTo(cx + sz * 0.32, cy + sz * 0.22);
+            ctx.lineTo(cx + sz * 0.08, cy + sz * 0.12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        } else if (glyph === 'keys' || glyph === 'coop' || glyph === 'mirror') {
+            const count = 4;
+            const barW = sz * 0.09;
+            const gap = sz * 0.04;
+            const totalW = count * barW + (count - 1) * gap;
+            const startX = cx - totalW / 2;
+            const baseY = glyph === 'keys' ? (cy + sz * 0.36) : (cy + sz * 0.20);
+            for (let i = 0; i < count; i++) {
+                const bh = (i === 1 || i === 2) ? sz * 0.32 : sz * 0.22;
+                ctx.fillRect(startX + i * (barW + gap), baseY - bh, barW, bh);
+            }
+            if (glyph === 'mirror') {
+                ctx.beginPath();
+                ctx.moveTo(cx - sz * 0.22, cy - sz * 0.18);
+                ctx.lineTo(cx + sz * 0.22, cy - sz * 0.18);
+                ctx.moveTo(cx + sz * 0.14, cy - sz * 0.25);
+                ctx.lineTo(cx + sz * 0.22, cy - sz * 0.18);
+                ctx.lineTo(cx + sz * 0.14, cy - sz * 0.11);
+                ctx.stroke();
+            } else if (glyph === 'coop') {
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - sz * 0.26);
+                ctx.lineTo(cx, cy + sz * 0.22);
+                ctx.stroke();
+            } else if (def.badge.keyNum) {
+                sh.font(ctx, '800', sz * 0.28, 10, true);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(def.badge.keyNum + 'K', cx, cy - sz * 0.14);
+            }
+        } else if (glyph === 'dice') {
+            sh.roundRect(ctx, cx - sz * 0.22, cy - sz * 0.22, sz * 0.44, sz * 0.44, sz * 0.08);
+            ctx.stroke();
+            [[-0.10, -0.10], [0, 0], [0.10, 0.10], [-0.10, 0.10], [0.10, -0.10]].forEach(function (pt) {
+                ctx.beginPath();
+                ctx.arc(cx + sz * pt[0], cy + sz * pt[1], sz * 0.035, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        } else if (glyph === 'gear') {
+            for (let i = 0; i < 8; i++) {
+                const a = i * Math.PI / 4;
+                ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(a) * sz * 0.14, cy + Math.sin(a) * sz * 0.14);
+                ctx.lineTo(cx + Math.cos(a) * sz * 0.26, cy + Math.sin(a) * sz * 0.26);
+                ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(cx, cy, sz * 0.16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = def.badge.top;
+            ctx.beginPath();
+            ctx.arc(cx, cy, sz * 0.07, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (glyph === 'film') {
+            ctx.strokeRect(cx - sz * 0.26, cy - sz * 0.20, sz * 0.52, sz * 0.40);
+            ctx.beginPath();
+            ctx.moveTo(cx - sz * 0.06, cy - sz * 0.09);
+            ctx.lineTo(cx + sz * 0.12, cy);
+            ctx.lineTo(cx - sz * 0.06, cy + sz * 0.09);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        ctx.restore();
+    }
+
+    function drawFallbackBadge(ctx, def, cx, cy, size) {
+        const sh = Shared();
+        const half = size / 2;
+        const x = cx - half;
+        const y = cy - half;
+        const r = Math.max(4, size * 0.11);
+
+        ctx.save();
+        sh.roundRect(ctx, x, y, size, size, r);
+        const grad = ctx.createLinearGradient(x, y, x, y + size);
+        grad.addColorStop(0, def.badge.top);
+        grad.addColorStop(1, def.badge.bot);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.save();
+        sh.roundRect(ctx, x, y, size, size, r);
+        ctx.clip();
+        const sheen = ctx.createLinearGradient(x, y, x, y + size * 0.48);
+        sheen.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
+        sheen.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(x, y, size, size * 0.48);
+        ctx.restore();
+
+        drawFallbackGlyph(ctx, def.badge.glyph, cx, cy - size * 0.09, size * 0.72, def);
+
+        if (def.badge.glyph !== 'keys') {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            sh.font(ctx, '600', size * 0.185, 10, true);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(def.label, cx, y + size - size * 0.06 + 1);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(def.label, cx, y + size - size * 0.06);
+        }
+        ctx.restore();
+    }
+
+    function drawBarButton(ctx, rect, s, baseColor, hoverColor, label, hovered, getTexture, hasUserTexture) {
+        const sh = Shared();
+        const midTex = getTexture ? getTexture('button-middle') : null;
+        const leftTex = getTexture ? getTexture('button-left') : null;
+        const rightTex = getTexture ? getTexture('button-right') : null;
+        const suppressed = hasUserTexture && hasUserTexture('button-middle') && sh.isSuppressedBlank(midTex);
+        const color = hovered ? hoverColor : baseColor;
+
+        if (!suppressed && sh.sdBox(midTex)) {
+            const leftBox = sh.sdBox(leftTex);
+            const rightBox = sh.sdBox(rightTex);
+            const leftW = leftBox ? Math.min(rect.w * 0.25, leftBox.w * (rect.h / leftBox.h)) : 0;
+            const rightW = rightBox ? Math.min(rect.w * 0.25, rightBox.w * (rect.h / rightBox.h)) : 0;
+            const midW = Math.max(1, rect.w - leftW - rightW);
+
+            if (leftW > 0) {
+                ctx.drawImage(sh.tinted(leftTex, color, leftW, rect.h), rect.x, rect.y, leftW, rect.h);
+            }
+            ctx.drawImage(sh.tinted(midTex, color, midW, rect.h), rect.x + leftW, rect.y, midW, rect.h);
+            if (rightW > 0) {
+                ctx.drawImage(sh.tinted(rightTex, color, rightW, rect.h), rect.x + leftW + midW, rect.y, rightW, rect.h);
+            }
+            if (hovered) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = 0.12;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+                ctx.restore();
+            }
+        } else if (!suppressed) {
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = Math.max(2, 6 * s);
+            ctx.shadowOffsetY = 2 * s;
+            ctx.fillStyle = color;
+            ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+            ctx.restore();
+
+            ctx.save();
+            const sheen = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h * 0.5);
+            sheen.addColorStop(0, hovered ? 'rgba(255, 255, 255, 0.20)' : 'rgba(255, 255, 255, 0.10)');
+            sheen.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+            ctx.fillStyle = sheen;
+            ctx.fillRect(rect.x, rect.y, rect.w, rect.h * 0.5);
+            ctx.restore();
+        }
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = Math.max(2, 3 * s);
+        ctx.shadowOffsetY = s;
+        sh.font(ctx, '600', 27 * s, 10, true);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, rect.x + rect.w / 2, rect.y + rect.h / 2 + 0.5 * s);
+        ctx.restore();
+    }
+
+    function drawTooltip(ctx, view, s, def, slotRect, btnTopY) {
+        const sh = Shared();
+        const model = Model();
+        const title = model.modTitle(def);
+        const desc = model.modDesc(def);
+        ctx.save();
+        sh.font(ctx, '700', 14 * s, 10, true);
+        const titleW = ctx.measureText(title).width;
+        sh.font(ctx, '400', 13 * s, 10, true);
+        const descW = ctx.measureText(desc).width;
+        const padX = 14 * s;
+        const padY = 8 * s;
+        const tipW = Math.min(view.width - 32 * s, Math.max(titleW, descW) + padX * 2);
+        const tipH = 44 * s;
+        let tipX = slotRect.x + slotRect.w / 2 - tipW / 2;
+        tipX = Math.max(16 * s, Math.min(view.width - tipW - 16 * s, tipX));
+        const tipY = Math.min(btnTopY - tipH - 8 * s, slotRect.y + slotRect.h + 10 * s);
+
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 10 * s;
+        ctx.shadowOffsetY = 3 * s;
+        sh.roundRect(ctx, tipX, tipY, tipW, tipH, 6 * s);
+        ctx.fillStyle = 'rgba(14, 14, 22, 0.92)';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        sh.font(ctx, '700', 14 * s, 10, true);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(title, tipX + padX, tipY + padY - 1 * s);
+        sh.font(ctx, '400', 12.5 * s, 10, true);
+        ctx.fillStyle = 'rgba(232, 236, 245, 0.88)';
+        ctx.fillText(desc, tipX + padX, tipY + padY + 17 * s, tipW - padX * 2);
+        ctx.restore();
+    }
+
+    function draw(ctx, view) {
+        const sh = Shared();
+        const model = Model();
+        const width = view.width;
+        const height = view.height;
+        const s = height / 768;
+        const state = view.state || model.createState();
+        const text = model.copy();
+
+        // 1. 暗化底层选歌画面
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.80)';
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. 顶部黑色说明条
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+        ctx.fillRect(0, 0, width, 96 * s);
+        ctx.save();
+        sh.font(ctx, '500', 26 * s, 10, true);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const bannerLines = sh.wrapLines(ctx, text.banner, Math.max(200 * s, width - 16 * s));
+        for (let i = 0; i < Math.min(2, bannerLines.length); i++) {
+            ctx.fillText(bannerLines[i], 8 * s, (6 + i * 36) * s);
+        }
+        ctx.restore();
+
+        // 3. 分数倍率
+        const mul = model.scoreMultiplier(state);
+        const mulColor = mul < 0.999 ? '#ff8e8e' : (mul > 1.001 ? '#9cff8e' : '#ffffff');
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+        ctx.shadowBlur = Math.max(2, 4 * s);
+        ctx.shadowOffsetY = s;
+        sh.font(ctx, '600', 37 * s, 10, true);
+        ctx.fillStyle = mulColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text.multiplier.replace('{0}', mul.toFixed(2)), width / 2, 132 * s);
+        ctx.restore();
+
+        // 4. 三行 mania Mod 网格
+        const centerX = width / 2;
+        const maxGridW = Math.min(width - 240 * s, 560 * s);
+        const colStep = Math.min(100 * s, Math.max(66 * s, maxGridW / 5));
+        const iconStartX = Math.max(220 * s, centerX - 303 * s);
+        const labelX = Math.max(24 * s, iconStartX - 342 * s);
+        const rowYs = [232 * s, 336 * s, 440 * s];
+        const slotsHits = [];
+        let hoveredDef = null;
+        let hoveredRect = null;
+
+        model.ROWS.forEach(function (row, rowIdx) {
+            const ry = rowYs[rowIdx];
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+            ctx.shadowBlur = Math.max(2, 3 * s);
+            ctx.shadowOffsetY = s;
+            sh.font(ctx, '600', 29 * s, 10, true);
+            ctx.fillStyle = row.color;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(model.rowTitle(row), labelX, ry);
+            ctx.restore();
+
+            row.slots.forEach(function (slot, colIdx) {
+                const cx = iconStartX + colIdx * colStep;
+                const cy = ry;
+                const activeMod = state.selected[slot.id] || null;
+                const displayModId = activeMod || slot.defaultMod;
+                const def = model.MOD_DEFS[displayModId];
+                const isSelected = !!activeMod;
+                const isHovered = view.hoverId === ('slot:' + slot.id);
+
+                const anim = state.anim[slot.id] || (state.anim[slot.id] = { scale: 1, rot: 0, alpha: 0.78 });
+                const targetScale = isSelected ? (isHovered ? 1.16 : 1.12) : (isHovered ? 1.08 : 1.0);
+                const targetRot = isSelected ? -0.075 : 0;
+                const targetAlpha = isSelected ? 1.0 : (isHovered ? 0.98 : 0.80);
+                anim.scale += (targetScale - anim.scale) * 0.25;
+                anim.rot += (targetRot - anim.rot) * 0.25;
+                anim.alpha += (targetAlpha - anim.alpha) * 0.25;
+
+                const tex = view.getTexture ? view.getTexture(def.texture) : null;
+                const suppressed = view.hasUserTexture && view.hasUserTexture(def.texture) && sh.isSuppressedBlank(tex);
+                const box = (!suppressed && tex) ? sh.sdBox(tex) : null;
+                let baseW = 66 * s;
+                let baseH = 66 * s;
+                if (box) {
+                    const maxCap = 140 * s;
+                    const rawW = box.w * s;
+                    const rawH = box.h * s;
+                    const clampScale = Math.max(rawW, rawH) > maxCap ? (maxCap / Math.max(rawW, rawH)) : 1;
+                    baseW = rawW * clampScale;
+                    baseH = rawH * clampScale;
+                }
+
+                const hitSize = Math.max(66 * s, Math.min(88 * s, colStep * 0.86));
+                const rect = {
+                    id: 'slot:' + slot.id,
+                    slotId: slot.id,
+                    x: cx - hitSize / 2,
+                    y: cy - hitSize / 2,
+                    w: hitSize,
+                    h: hitSize
+                };
+                slotsHits.push(rect);
+
+                if (isHovered) {
+                    hoveredDef = def;
+                    hoveredRect = rect;
+                }
+
+                if (!suppressed) {
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(anim.rot);
+                    ctx.scale(anim.scale, anim.scale);
+                    ctx.globalAlpha = anim.alpha;
+                    if (isSelected) {
+                        ctx.shadowColor = 'rgba(255, 255, 255, 0.55)';
+                        ctx.shadowBlur = Math.max(4, 12 * s);
+                    }
+                    if (box) {
+                        ctx.drawImage(tex, -baseW / 2, -baseH / 2, baseW, baseH);
+                    } else {
+                        drawFallbackBadge(ctx, def, 0, 0, baseW);
+                    }
+                    ctx.restore();
+                }
+            });
+        });
+
+        // 5. 底部两个操作按钮：1. 重置所有 Mod / 2. 关闭
+        const btnW = Math.min(width - 48 * s, 720 * s);
+        const btnH = 50 * s;
+        const btnX = centerX - btnW / 2;
+        const resetRect = { id: 'reset', x: btnX, y: 546 * s - btnH / 2, w: btnW, h: btnH };
+        const closeRect = { id: 'close', x: btnX, y: 617 * s - btnH / 2, w: btnW, h: btnH };
+
+        drawBarButton(
+            ctx, resetRect, s,
+            'rgb(222, 46, 8)', 'rgb(245, 68, 22)',
+            text.reset, view.hoverId === 'reset',
+            view.getTexture, view.hasUserTexture
+        );
+        drawBarButton(
+            ctx, closeRect, s,
+            'rgb(122, 122, 122)', 'rgb(148, 148, 148)',
+            text.close, view.hoverId === 'close',
+            view.getTexture, view.hasUserTexture
+        );
+
+        if (hoveredDef && hoveredRect) {
+            drawTooltip(ctx, view, s, hoveredDef, hoveredRect, resetRect.y);
+        }
+
+        return {
+            slots: slotsHits,
+            resetBtn: resetRect,
+            closeBtn: closeRect
+        };
+    }
+
+    window.SongSelectMods = {
+        ROWS: Model().ROWS,
+        MOD_DEFS: Model().MOD_DEFS,
+        createState: Model().createState,
+        toggleSlot: Model().toggleSlot,
+        reset: Model().reset,
+        activeMods: Model().activeMods,
+        scoreMultiplier: Model().scoreMultiplier,
+        draw: draw
+    };
+})(window);
+// --- END render/song-select-mods.js ---
+
+// --- BEGIN render/song-select-mode.js ---
+// osu!stable 选歌界面模式选择浮层（当前仅开放 osu!mania 可选，其余模式仅作展示）。
+// 布局与坐标严格对齐 osu!stable：
+//   - 默认仅在模式面板区域绘制半透明黑色底板（不暗化整屏）
+//   - 自下而上（osu -> taiko -> fruits -> mania）绘制四项 mode-*-med 贴图，以 (288*s, cy) 为中心（768p 基准，步距 130*s）
+//   - 若皮肤提供整屏级 mode-*-med（如 Eliminate294、layin'），按原图中心排版且不再重复叠字
+//   - 若为分条贴图（如 #MuTong233）或默认皮肤矢量图标，则在图标右侧绘制模式名称
+(function (window) {
+    'use strict';
+
+    const Shared = function () { return window.StageUiShared; };
+
+    const MODES = [
+        { id: 'osu', tex: 'mode-osu-med', label: 'osu!', cy768: 618, selectable: false },
+        { id: 'taiko', tex: 'mode-taiko-med', label: 'osu!taiko', cy768: 488, selectable: false },
+        { id: 'fruits', tex: 'mode-fruits-med', label: 'osu!catch', cy768: 358, selectable: false },
+        { id: 'mania', tex: 'mode-mania-med', label: 'osu!mania', cy768: 228, selectable: true }
+    ];
+
+    function drawFallbackIcon(ctx, id, cx, cy, sz) {
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (id === 'mania') {
+            const w = sz * 0.84;
+            const h = sz * 0.82;
+            const x = cx - w / 2;
+            const y = cy - h / 2;
+            const gap = sz * 0.03;
+            const colW = (w - gap * 2) / 3;
+            const topH = h * 0.62;
+            const botY = y + topH + sz * 0.04;
+            const botH = h - topH - sz * 0.04;
+            // 顶部三个交错琴键条
+            for (let i = 0; i < 3; i++) {
+                const kx = x + i * (colW + gap);
+                if (i === 1) {
+                    ctx.fillRect(kx, y, colW, topH);
+                } else {
+                    const notch = colW * 0.34;
+                    ctx.beginPath();
+                    ctx.moveTo(kx, y);
+                    ctx.lineTo(kx + (i === 0 ? colW - notch : notch), y);
+                    ctx.lineTo(kx + (i === 0 ? colW - notch : notch), y + topH * 0.66);
+                    ctx.lineTo(kx + (i === 0 ? colW : 0), y + topH * 0.66);
+                    ctx.lineTo(kx + (i === 0 ? colW : 0), y + topH);
+                    ctx.lineTo(kx + (i === 0 ? 0 : colW), y + topH);
+                    if (i === 2) {
+                        ctx.lineTo(kx + colW, y);
+                        ctx.lineTo(kx + notch, y);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.fillRect(kx, botY, colW, botH);
+            }
+        } else if (id === 'fruits') {
+            const r = sz * 0.34;
+            ctx.beginPath();
+            ctx.arc(cx, cy + sz * 0.06, r, 0, Math.PI * 2);
+            ctx.fill();
+            // 顶部凹口与叶柄
+            ctx.beginPath();
+            ctx.ellipse(cx - sz * 0.07, cy - sz * 0.25, sz * 0.14, sz * 0.06, -0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.lineWidth = Math.max(2, sz * 0.06);
+            ctx.beginPath();
+            ctx.moveTo(cx + sz * 0.02, cy - sz * 0.24);
+            ctx.quadraticCurveTo(cx + sz * 0.04, cy - sz * 0.38, cx + sz * 0.12, cy - sz * 0.42);
+            ctx.stroke();
+        } else if (id === 'taiko') {
+            const rx = sz * 0.36;
+            const ry = sz * 0.16;
+            const bodyH = sz * 0.26;
+            const topY = cy - sz * 0.04;
+            ctx.lineWidth = Math.max(2, sz * 0.045);
+            ctx.beginPath();
+            ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx - rx, topY);
+            ctx.lineTo(cx - rx, topY + bodyH);
+            ctx.ellipse(cx, topY + bodyH, rx, ry, 0, Math.PI, 0, true);
+            ctx.lineTo(cx + rx, topY);
+            ctx.closePath();
+            ctx.fill();
+            // 鼓棒
+            ctx.lineWidth = Math.max(2.5, sz * 0.065);
+            ctx.beginPath();
+            ctx.moveTo(cx - sz * 0.36, cy - sz * 0.34);
+            ctx.lineTo(cx - sz * 0.06, topY - sz * 0.02);
+            ctx.moveTo(cx + sz * 0.36, cy - sz * 0.34);
+            ctx.lineTo(cx + sz * 0.06, topY - sz * 0.02);
+            ctx.stroke();
+        } else {
+            const outerR = sz * 0.42;
+            const innerR = sz * 0.31;
+            ctx.lineWidth = Math.max(2.5, sz * 0.06);
+            ctx.beginPath();
+            ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(20, 20, 26, 0.92)';
+            Shared().font(ctx, '800', sz * 0.40, 12, true);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('1', cx, cy + sz * 0.02);
+        }
+
+        ctx.restore();
+    }
+
+    function draw(ctx, view) {
+        const sh = Shared();
+        const height = view.height;
+        const s = height / 768;
+        const cx = 288 * s;
+        const panelX = 205 * s;
+        const panelW = 465 * s;
+        const rowH = 130 * s;
+
+        const entries = MODES.map(function (mode) {
+            const tex = view.getTexture ? view.getTexture(mode.tex) : null;
+            const suppressed = !!(view.hasUserTexture && view.hasUserTexture(mode.tex) && sh.isSuppressedBlank(tex));
+            const box = (!suppressed && tex) ? sh.sdBox(tex) : null;
+            const fullScreen = !!(box && (box.w > 900 || box.h > 300));
+            return {
+                mode: mode,
+                tex: tex,
+                suppressed: suppressed,
+                box: box,
+                fullScreen: fullScreen,
+                cy: mode.cy768 * s
+            };
+        });
+
+        const hasFullScreenSkin = entries.some(function (item) { return item.fullScreen; });
+        const itemHits = [];
+
+        entries.forEach(function (item) {
+            const mode = item.mode;
+            const isHovered = mode.selectable && view.hoverId === mode.id;
+            const isActive = mode.selectable;
+            const shiftX = isHovered ? 8 * s : 0;
+            const itemCx = cx + (item.fullScreen ? 0 : shiftX);
+            const itemCy = item.cy;
+
+            if (!hasFullScreenSkin && !(item.box && item.box.w > 220)) {
+                // 仅在模式面板区域绘制半透明黑色底板，不对整屏背景做暗化
+                ctx.save();
+                ctx.fillStyle = isHovered ? 'rgba(24, 24, 32, 0.82)' : 'rgba(0, 0, 0, 0.76)';
+                ctx.fillRect(panelX, itemCy - rowH / 2, panelW, rowH);
+                ctx.restore();
+            }
+
+            if (!item.suppressed) {
+                ctx.save();
+                if (item.box) {
+                    const dw = item.box.w * s;
+                    const dh = item.box.h * s;
+                    if (!item.fullScreen) {
+                        ctx.globalAlpha = isActive ? 1.0 : 0.78;
+                    }
+                    ctx.drawImage(item.tex, itemCx - dw / 2, itemCy - dh / 2, dw, dh);
+                    if (isHovered && !item.fullScreen) {
+                        ctx.globalCompositeOperation = 'lighter';
+                        ctx.globalAlpha = 0.18;
+                        ctx.drawImage(item.tex, itemCx - dw / 2, itemCy - dh / 2, dw, dh);
+                    }
+                } else if (!hasFullScreenSkin) {
+                    ctx.globalAlpha = isActive ? 1.0 : 0.78;
+                    drawFallbackIcon(ctx, mode.id, itemCx, itemCy, 102 * s);
+                }
+                ctx.restore();
+            }
+
+            if (!hasFullScreenSkin) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+                ctx.shadowBlur = Math.max(2, 5 * s);
+                ctx.shadowOffsetY = Math.max(1, 1.5 * s);
+                sh.font(ctx, '700', 32 * s, 12, true);
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = isHovered ? '#ffffff' : (isActive ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0.78)');
+                ctx.fillText(mode.label, 368 * s + shiftX, itemCy);
+                ctx.restore();
+            }
+
+            if (isHovered && hasFullScreenSkin && !item.box) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+                ctx.fillRect(panelX, itemCy - rowH / 2, panelW, rowH);
+                ctx.restore();
+            }
+
+            itemHits.push({
+                id: mode.id,
+                selectable: mode.selectable,
+                x: panelX,
+                y: itemCy - rowH / 2,
+                w: panelW,
+                h: rowH
+            });
+        });
+
+        return {
+            items: itemHits
+        };
+    }
+
+    window.SongSelectMode = {
+        MODES: MODES,
+        draw: draw
+    };
+})(window);
+// --- END render/song-select-mode.js ---
+
+// --- BEGIN render/song-select-input.js ---
+// ============================================================================
+// song-select-input.js - 选歌预览的鼠标、滚轮、拖拽与键盘输入路由
+// 键盘捕获监听仅在进入选歌视图时挂载，离开选歌视图时卸载，避免常驻全局副作用。
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    const Shared = function () { return window.StageUiShared; };
+    const Catalog = function () { return window.SongSelectCatalog; };
+    const Layout = function () { return window.SongSelectLayout; };
+    const Mods = function () { return window.SongSelectMods; };
+
+    const OVERLAY_MODAL_IDS = [
+        'textureUploadModal',
+        'textureExistingPickerModal',
+        'animTextureModal',
+        'comboburstGroupModal',
+        'aboutModal',
+        'helpModal',
+        'textureExportModeModal',
+        'unsavedExitModal',
+        'textureImageUnsavedModal',
+        'textureImageApplyScopeModal',
+        'textureImageLibraryActionModal'
+    ];
+
+    function typingTarget(event) {
+        const tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : '';
+        return tag === 'input' || tag === 'textarea' || tag === 'select' || (event.target && event.target.isContentEditable);
+    }
+
+    function isElementVisible(el) {
+        if (!el) return false;
+        if (el.style && el.style.display === 'none') return false;
+        return window.getComputedStyle ? window.getComputedStyle(el).display !== 'none' : true;
+    }
+
+    function modalOpen() {
+        const skinModal = document.getElementById('skinEditorModal');
+        if (skinModal && skinModal.classList.contains('active') && !skinModal.classList.contains('is-closing')) {
+            return true;
+        }
+        const texModal = document.getElementById('textureImageEditorModal');
+        if (texModal && texModal.classList.contains('active') && !texModal.classList.contains('is-closing') && isElementVisible(texModal)) {
+            return true;
+        }
+        for (let i = 0; i < OVERLAY_MODAL_IDS.length; i++) {
+            if (isElementVisible(document.getElementById(OVERLAY_MODAL_IDS[i]))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function createController(host) {
+        let boundCanvas = null;
+        let dragging = false;
+        let dragLastY = 0;
+        let dragMoved = false;
+        let keyBound = false;
+
+        function onMouseMove(event) {
+            const canvas = host.getCanvas();
+            if (!canvas) return;
+            const mouse = Shared().localPoint(canvas, event);
+            host.setMouse(mouse);
+            if (host.isModsOpen() || host.isModeMenuOpen() || !dragging || !host.getHits()) return;
+            const metrics = Layout().metrics(canvas.width, canvas.height);
+            const dy = mouse.y - dragLastY;
+            if (Math.abs(dy) > 2) dragMoved = true;
+            dragLastY = mouse.y;
+            host.setTarget(host.clampScroll(host.getTarget() - dy / ((metrics.rowH || metrics.panelH) + metrics.gap)));
+        }
+
+        function onMouseLeave() {
+            dragging = false;
+            host.resetHover();
+            const canvas = host.getCanvas();
+            if (canvas) canvas.style.cursor = 'default';
+        }
+
+        function onWheel(event) {
+            if (!host.isRunning()) return;
+            event.preventDefault();
+            if (host.isModsOpen() || host.isModeMenuOpen()) return;
+            const current = host.ensureSession();
+            const nextTarget = host.clampScroll(host.getTarget() + Math.sign(event.deltaY));
+            host.setTarget(nextTarget);
+            const row = current.rows[Math.round(nextTarget)];
+            if (row && row.kind === 'diff') host.applySelection(row, { debounce: true });
+        }
+
+        function onMouseDown(event) {
+            if (event.button !== 0 || host.isModsOpen() || host.isModeMenuOpen()) return;
+            dragging = true;
+            dragMoved = false;
+            dragLastY = Shared().localPoint(host.getCanvas(), event).y;
+        }
+
+        function onMouseUp() {
+            dragging = false;
+        }
+
+        function handleModsClick(point) {
+            const modHits = host.getModHits();
+            const sh = Shared();
+            if (!modHits || !Mods()) return;
+            if (sh.hitContains(modHits.resetBtn, point)) {
+                Mods().reset(host.ensureModState());
+                return;
+            }
+            if (sh.hitContains(modHits.closeBtn, point)) {
+                host.closeMods();
+                return;
+            }
+            for (let i = 0; i < modHits.slots.length; i++) {
+                const slotRect = modHits.slots[i];
+                if (sh.hitContains(slotRect, point)) {
+                    Mods().toggleSlot(host.ensureModState(), slotRect.slotId);
+                    return;
+                }
+            }
+        }
+
+        function handleModeClick(point) {
+            const modeHits = host.getModeHits();
+            const sh = Shared();
+            if (modeHits && Array.isArray(modeHits.items)) {
+                for (let i = 0; i < modeHits.items.length; i++) {
+                    const item = modeHits.items[i];
+                    if (!sh.hitContains(item, point)) continue;
+                    if (item.selectable) host.closeModeMenu();
+                    return;
+                }
+            }
+            host.closeModeMenu();
+        }
+
+        function onClick() {
+            if (!host.isRunning() || dragMoved) return;
+            const point = host.getMouse();
+            if (host.isModsOpen()) {
+                handleModsClick(point);
+                return;
+            }
+            if (host.isModeMenuOpen()) {
+                handleModeClick(point);
+                return;
+            }
+            const hits = host.getHits();
+            if (!hits) return;
+            const sh = Shared();
+            const current = host.ensureSession();
+            if (sh.hitContains(hits.footer.back, point)) {
+                if (typeof window.setStageView === 'function') window.setStageView('gameplay');
+                return;
+            }
+            if (sh.hitContains(hits.footer.mode, point)) {
+                host.openModeMenu();
+                return;
+            }
+            if (sh.hitContains(hits.footer.mods, point)) {
+                host.openMods();
+                return;
+            }
+            if (sh.hitContains(hits.footer.random, point)) {
+                host.pickRandom(false);
+                return;
+            }
+            if (sh.hitContains(hits.footer.cookie, point)) {
+                host.enterGameplay();
+                return;
+            }
+            if (sh.hitContains(hits.wedge, point)) return;
+            if (sh.hitContains(hits.groupBox, point)) {
+                current.group = Catalog().cycle(Catalog().GROUPS, current.group, 1);
+                current.collapsed = {};
+                current.expandedGroupKey = null;
+                Catalog().project(current);
+                host.setTarget(Catalog().selectedRowIndex(current));
+                return;
+            }
+            if (sh.hitContains(hits.sortBox, point)) {
+                current.sort = Catalog().cycle(Catalog().SORTS, current.sort, 1);
+                Catalog().project(current);
+                host.setTarget(Catalog().selectedRowIndex(current));
+                return;
+            }
+            for (let i = 0; i < hits.tabs.length; i++) {
+                if (sh.hitContains(hits.tabs[i], point)) {
+                    current.group = hits.tabs[i].id;
+                    current.collapsed = {};
+                    current.expandedGroupKey = null;
+                    Catalog().project(current);
+                    host.setTarget(Catalog().selectedRowIndex(current));
+                    return;
+                }
+            }
+            for (let i = 0; i < hits.rows.length; i++) {
+                const rect = hits.rows[i];
+                if (!sh.hitContains(rect, point)) continue;
+                const row = current.rows[rect.index];
+                if (!row) return;
+                if (row.kind === 'group') {
+                    const name = row.title;
+                    current.collapsed[name] = !current.collapsed[name];
+                    Catalog().project(current);
+                    host.setTarget(Catalog().selectedRowIndex(current));
+                    return;
+                }
+                if (row.kind === 'set') {
+                    const targetSetId = row.setId || row.key;
+                    const sameExpanded = current.expandedSetId === targetSetId && (!row.groupKey || current.expandedGroupKey === row.groupKey);
+                    current.expandedSetId = sameExpanded ? null : targetSetId;
+                    current.expandedGroupKey = sameExpanded ? null : (row.groupKey || null);
+                    if (current.expandedSetId) {
+                        const found = current.sets.filter(function (set) { return set.id === targetSetId; })[0];
+                        if (found && found.diffs[0]) {
+                            host.applySelection({ key: row.firstDiffKey || Catalog().diffKey(found, 0), groupKey: row.groupKey || null });
+                            return;
+                        }
+                    }
+                    Catalog().project(current);
+                    host.setTarget(Catalog().selectedRowIndex(current));
+                    return;
+                }
+                if (row.kind === 'diff') host.applySelection(row);
+            }
+        }
+
+        function onDblClick() {
+            if (!host.isRunning() || host.isModsOpen() || host.isModeMenuOpen()) return;
+            const current = host.ensureSession();
+            const row = current.rows[host.getHoverIndex()];
+            if (row && row.kind === 'diff' && row.key === current.selectedKey) host.enterGameplay();
+        }
+
+        function onContextMenu(event) {
+            const canvas = host.getCanvas();
+            if (!host.isRunning() || !canvas) return;
+            event.preventDefault();
+            if (host.isModsOpen() || host.isModeMenuOpen()) return;
+            const point = Shared().localPoint(canvas, event);
+            const metrics = Layout().metrics(canvas.width, canvas.height);
+            const span = metrics.carouselBottom - metrics.carouselTop;
+            const ratio = span > 0 ? (point.y - metrics.carouselTop) / span : 0;
+            const current = host.ensureSession();
+            host.setTarget(host.clampScroll(ratio * Math.max(0, current.rows.length - 1)));
+        }
+
+        function moveSelection(dir) {
+            const current = host.ensureSession();
+            let index = Catalog().selectedRowIndex(current);
+            for (let step = 0; step < current.rows.length; step++) {
+                index = host.clampScroll(index + dir);
+                const row = current.rows[index];
+                if (row && row.kind === 'diff') {
+                    host.applySelection(row);
+                    host.setTarget(index);
+                    return;
+                }
+            }
+        }
+
+        function onKey(event) {
+            if (!host.isRunning() || typingTarget(event) || modalOpen()) return;
+            if (event.key === 'F5' || event.code === 'F5' || event.key === 'F11' || event.key === 'F12') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.key === 'F1') {
+                event.preventDefault();
+                event.stopPropagation();
+                if (host.isModsOpen()) host.closeMods();
+                else host.openMods();
+                return;
+            }
+            if (host.isModsOpen()) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (event.key === 'Escape' || event.key === 'Enter' || event.key === '2') {
+                    host.closeMods();
+                } else if (event.key === '1' && Mods()) {
+                    Mods().reset(host.ensureModState());
+                }
+                return;
+            }
+            if (host.isModeMenuOpen()) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (event.key === 'Escape') {
+                    host.closeModeMenu();
+                }
+                return;
+            }
+            const current = host.ensureSession();
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                if (current.query) {
+                    current.query = '';
+                    Catalog().project(current);
+                    host.setTarget(Catalog().selectedRowIndex(current));
+                } else if (typeof window.setStageView === 'function') {
+                    window.setStageView('gameplay');
+                }
+                return;
+            }
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                event.stopPropagation();
+                moveSelection(event.key === 'ArrowDown' ? 1 : -1);
+                return;
+            }
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                event.stopPropagation();
+                host.enterGameplay();
+                return;
+            }
+            if (event.key === 'F2') {
+                event.preventDefault();
+                event.stopPropagation();
+                host.pickRandom(event.shiftKey);
+                return;
+            }
+            if (event.key === 'Backspace') {
+                event.preventDefault();
+                event.stopPropagation();
+                current.query = current.query.slice(0, -1);
+                Catalog().project(current);
+                host.setTarget(Catalog().selectedRowIndex(current));
+                return;
+            }
+            if (event.key.length === 1) {
+                event.preventDefault();
+                event.stopPropagation();
+                current.query = (current.query + event.key).slice(0, 60);
+                Catalog().project(current);
+                host.setTarget(Catalog().selectedRowIndex(current));
+            }
+        }
+
+        function bindCanvas(canvas) {
+            if (!canvas || boundCanvas === canvas) return;
+            boundCanvas = canvas;
+            canvas.addEventListener('mousemove', onMouseMove);
+            canvas.addEventListener('mouseleave', onMouseLeave);
+            canvas.addEventListener('wheel', onWheel, { passive: false });
+            canvas.addEventListener('mousedown', onMouseDown);
+            canvas.addEventListener('mouseup', onMouseUp);
+            canvas.addEventListener('click', onClick);
+            canvas.addEventListener('dblclick', onDblClick);
+            canvas.addEventListener('contextmenu', onContextMenu);
+        }
+
+        function attachKeyboard() {
+            if (keyBound) return;
+            document.addEventListener('keydown', onKey, true);
+            keyBound = true;
+        }
+
+        function detachKeyboard() {
+            if (!keyBound) return;
+            document.removeEventListener('keydown', onKey, true);
+            keyBound = false;
+        }
+
+        function cancelDrag() {
+            dragging = false;
+        }
+
+        return {
+            bindCanvas: bindCanvas,
+            attachKeyboard: attachKeyboard,
+            detachKeyboard: detachKeyboard,
+            cancelDrag: cancelDrag
+        };
+    }
+
+    window.SongSelectInput = {
+        createController: createController,
+        modalOpen: modalOpen
+    };
+})(window);
+// --- END render/song-select-input.js ---
+
+// --- BEGIN render/song-select-preview.js ---
+// ============================================================================
+// song-select-preview.js - osu!stable 选歌预览的帧循环、默认 UI 资源懒加载与难度切换防抖
+// 输入路由见 render/song-select-input.js
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    const Shared = function () { return window.StageUiShared; };
+    const Catalog = function () { return window.SongSelectCatalog; };
+    const Layout = function () { return window.SongSelectLayout; };
+    const Mods = function () { return window.SongSelectMods; };
+    const ModeMenu = function () { return window.SongSelectMode; };
+
+    let canvas = null;
+    let ctx = null;
+    let running = false;
+    let frame = 0;
+    let session = null;
+    let scroll = 0;
+    let target = 0;
+    let hoverIndex = -1;
+    let hoverFooter = null;
+    let hits = null;
+    let mouse = { x: -1000, y: -1000 };
+    let modsOpen = false;
+    let modState = null;
+    let modHoverId = null;
+    let modHits = null;
+    let modeMenuOpen = false;
+    let modeHoverId = null;
+    let modeHits = null;
+    const images = new Map();
+    let sourcesLoaded = false;
+    let difficultyLoadTimer = 0;
+    let difficultyLoadSeq = 0;
+    let pendingDifficultyIndex = null;
+    let inputController = null;
+
+    const SOURCES = {
+        'menu-background': 'assets/default_skin/menu-background@2x.jpg',
+        'menu-button-background': 'assets/default_skin/menu-button-background@2x.png',
+        'menu-osu': 'assets/default_skin/menu-osu@2x.png',
+        'songselect-top': 'assets/default_skin/songselect-top@2x.png',
+        'songselect-bottom': 'assets/default_skin/songselect-bottom@2x.png',
+        'selection-tab': 'assets/default_skin/selection-tab@2x.png',
+        'selection-mode': 'assets/default_skin/selection-mode@2x.png',
+        'selection-mode-over': 'assets/default_skin/selection-mode-over@2x.png',
+        'selection-mods': 'assets/default_skin/selection-mods@2x.png',
+        'selection-mods-over': 'assets/default_skin/selection-mods-over@2x.png',
+        'selection-random': 'assets/default_skin/selection-random@2x.png',
+        'selection-random-over': 'assets/default_skin/selection-random-over@2x.png',
+        'selection-options': 'assets/default_skin/selection-options@2x.png',
+        'selection-options-over': 'assets/default_skin/selection-options-over@2x.png',
+        'mode-osu-med': 'assets/default_skin/mode-osu-med@2x.png',
+        'mode-taiko-med': 'assets/default_skin/mode-taiko-med@2x.png',
+        'mode-fruits-med': 'assets/default_skin/mode-fruits-med@2x.png',
+        'mode-mania-med': 'assets/default_skin/mode-mania-med@2x.png',
+        'mode-mania-small': 'assets/default_skin/mode-mania-small@2x.png',
+        'button-left': 'assets/default_skin/button-left@2x.png',
+        'button-middle': 'assets/default_skin/button-middle@2x.png',
+        'button-right': 'assets/default_skin/button-right@2x.png',
+        'selection-mod-easy': 'assets/default_skin/selection-mod-easy@2x.png',
+        'selection-mod-nofail': 'assets/default_skin/selection-mod-nofail@2x.png',
+        'selection-mod-halftime': 'assets/default_skin/selection-mod-halftime@2x.png',
+        'selection-mod-hardrock': 'assets/default_skin/selection-mod-hardrock@2x.png',
+        'selection-mod-suddendeath': 'assets/default_skin/selection-mod-suddendeath@2x.png',
+        'selection-mod-perfect': 'assets/default_skin/selection-mod-perfect@2x.png',
+        'selection-mod-doubletime': 'assets/default_skin/selection-mod-doubletime@2x.png',
+        'selection-mod-nightcore': 'assets/default_skin/selection-mod-nightcore@2x.png',
+        'selection-mod-fadein': 'assets/default_skin/selection-mod-fadein@2x.png',
+        'selection-mod-hidden': 'assets/default_skin/selection-mod-hidden@2x.png',
+        'selection-mod-flashlight': 'assets/default_skin/selection-mod-flashlight@2x.png',
+        'selection-mod-key1': 'assets/default_skin/selection-mod-key1@2x.png',
+        'selection-mod-key2': 'assets/default_skin/selection-mod-key2@2x.png',
+        'selection-mod-key3': 'assets/default_skin/selection-mod-key3@2x.png',
+        'selection-mod-key4': 'assets/default_skin/selection-mod-key4@2x.png',
+        'selection-mod-key5': 'assets/default_skin/selection-mod-key5@2x.png',
+        'selection-mod-key6': 'assets/default_skin/selection-mod-key6@2x.png',
+        'selection-mod-key7': 'assets/default_skin/selection-mod-key7@2x.png',
+        'selection-mod-key8': 'assets/default_skin/selection-mod-key8@2x.png',
+        'selection-mod-key9': 'assets/default_skin/selection-mod-key9@2x.png',
+        'selection-mod-keycoop': 'assets/default_skin/selection-mod-keycoop@2x.png',
+        'selection-mod-mirror': 'assets/default_skin/selection-mod-mirror@2x.png',
+        'selection-mod-random': 'assets/default_skin/selection-mod-random@2x.png',
+        'selection-mod-autoplay': 'assets/default_skin/selection-mod-autoplay@2x.png',
+        'selection-mod-cinema': 'assets/default_skin/selection-mod-cinema@2x.png',
+        'selection-mod-scorev2': 'assets/default_skin/selection-mod-scorev2@2x.png',
+        'star': 'assets/default_skin/star@2x.png',
+        'star2': 'assets/default_skin/star2@2x.png'
+    };
+
+    function ensureDefaultSourcesLoaded() {
+        if (sourcesLoaded) return;
+        sourcesLoaded = true;
+        Object.keys(SOURCES).forEach(function (key) {
+            const image = new Image();
+            if (/@2x/.test(SOURCES[key])) image._is2x = true;
+            image.src = SOURCES[key];
+            images.set(key, image);
+        });
+    }
+
+    function getTexture(name, timeMs) {
+        return Shared().getTexture(name, timeMs, images);
+    }
+
+    function currentSkinVersion() {
+        if (typeof globalSkinVersion === 'number' && isFinite(globalSkinVersion)) return globalSkinVersion;
+        const raw = (typeof currentSkinMetadata !== 'undefined' && currentSkinMetadata && currentSkinMetadata.general)
+            ? currentSkinMetadata.general.Version
+            : null;
+        if (raw == null || String(raw).trim().toLowerCase() === 'latest') return 2.7;
+        const num = parseFloat(raw);
+        return isFinite(num) ? num : 2.7;
+    }
+
+    function ensureSession() {
+        if (!session) session = Catalog().createSession();
+        return session;
+    }
+
+    function ensureModState() {
+        if (!modState && Mods()) modState = Mods().createState();
+        return modState;
+    }
+
+    function openMods() {
+        if (!Mods()) return;
+        closeModeMenu();
+        ensureModState();
+        modsOpen = true;
+        if (inputController) inputController.cancelDrag();
+        hoverIndex = -1;
+        hoverFooter = null;
+    }
+
+    function closeMods() {
+        modsOpen = false;
+        modHoverId = null;
+        modHits = null;
+        if (canvas) canvas.style.cursor = 'default';
+    }
+
+    function openModeMenu() {
+        if (!ModeMenu()) return;
+        closeMods();
+        modeMenuOpen = true;
+        if (inputController) inputController.cancelDrag();
+        hoverIndex = -1;
+        hoverFooter = null;
+    }
+
+    function closeModeMenu() {
+        modeMenuOpen = false;
+        modeHoverId = null;
+        modeHits = null;
+        if (canvas) canvas.style.cursor = 'default';
+    }
+
+    function importedBeatmaps() {
+        return (typeof beatmaps !== 'undefined' && Array.isArray(beatmaps)) ? beatmaps : [];
+    }
+
+    function updateCarouselData() {
+        const current = ensureSession();
+        Catalog().rebuild(current, importedBeatmaps(), typeof currentBeatmap !== 'undefined' ? currentBeatmap : null);
+        target = Catalog().selectedRowIndex(current);
+        scroll = target;
+    }
+
+    function clampScroll(value) {
+        const rows = ensureSession().rows;
+        if (!rows.length) return 0;
+        return Math.max(0, Math.min(rows.length - 1, value));
+    }
+
+    function commitDifficultyLoad(beatmapIndex, seq) {
+        if (seq !== difficultyLoadSeq) return;
+        if (typeof loadBeatmapDifficulty !== 'function') return;
+        const source = importedBeatmaps()[beatmapIndex];
+        if (!source || source.data === currentBeatmap) return;
+        Promise.resolve(loadBeatmapDifficulty(beatmapIndex)).catch((err) => {
+            console.warn('[SongSelectPreview] 切换难度加载失败:', err);
+        });
+    }
+
+    function flushPendingDifficultyLoad() {
+        if (difficultyLoadTimer) {
+            clearTimeout(difficultyLoadTimer);
+            difficultyLoadTimer = 0;
+            const idx = pendingDifficultyIndex;
+            pendingDifficultyIndex = null;
+            if (idx != null) commitDifficultyLoad(idx, difficultyLoadSeq);
+        }
+    }
+
+    function applySelection(row, options) {
+        const found = Catalog().selectKey(ensureSession(), row.key, row.groupKey || null);
+        target = Catalog().selectedRowIndex(ensureSession());
+        if (!found || found.diff.beatmapIndex == null) return;
+        if (typeof loadBeatmapDifficulty !== 'function') return;
+        const beatmapIndex = found.diff.beatmapIndex;
+        const source = importedBeatmaps()[beatmapIndex];
+        if (!source || source.data === currentBeatmap) return;
+
+        difficultyLoadSeq += 1;
+        const seq = difficultyLoadSeq;
+        if (difficultyLoadTimer) {
+            clearTimeout(difficultyLoadTimer);
+            difficultyLoadTimer = 0;
+        }
+        if (options && options.debounce) {
+            pendingDifficultyIndex = beatmapIndex;
+            difficultyLoadTimer = setTimeout(() => {
+                difficultyLoadTimer = 0;
+                pendingDifficultyIndex = null;
+                commitDifficultyLoad(beatmapIndex, seq);
+            }, 90);
+        } else {
+            pendingDifficultyIndex = null;
+            commitDifficultyLoad(beatmapIndex, seq);
+        }
+    }
+
+    function pickRandom(restore) {
+        const current = ensureSession();
+        if (restore && current.previousKey) {
+            Catalog().selectKey(current, current.previousKey);
+            target = Catalog().selectedRowIndex(current);
+            return;
+        }
+        const diffs = current.rows.filter(function (row) { return row.kind === 'diff'; });
+        if (!diffs.length) return;
+        const row = diffs[Math.floor(Math.random() * diffs.length)];
+        applySelection(row);
+    }
+
+    function enterGameplay() {
+        flushPendingDifficultyLoad();
+        if (typeof window.setStageView === 'function') window.setStageView('gameplay');
+    }
+
+    function ensureInputController() {
+        if (inputController || !window.SongSelectInput) return inputController;
+        inputController = window.SongSelectInput.createController({
+            getCanvas: function () { return canvas; },
+            isRunning: function () { return running; },
+            ensureSession: ensureSession,
+            ensureModState: ensureModState,
+            isModsOpen: function () { return modsOpen; },
+            openMods: openMods,
+            closeMods: closeMods,
+            getModHits: function () { return modHits; },
+            isModeMenuOpen: function () { return modeMenuOpen; },
+            openModeMenu: openModeMenu,
+            closeModeMenu: closeModeMenu,
+            getModeHits: function () { return modeHits; },
+            getHits: function () { return hits; },
+            getHoverIndex: function () { return hoverIndex; },
+            getTarget: function () { return target; },
+            setTarget: function (val) { target = val; },
+            clampScroll: clampScroll,
+            getMouse: function () { return mouse; },
+            setMouse: function (pt) { mouse = pt; },
+            resetHover: function () {
+                mouse = { x: -1000, y: -1000 };
+                hoverIndex = -1;
+                modHoverId = null;
+                modeHoverId = null;
+            },
+            applySelection: applySelection,
+            pickRandom: pickRandom,
+            enterGameplay: enterGameplay
+        });
+        return inputController;
+    }
+
+    function init(targetCanvas) {
+        canvas = targetCanvas || document.getElementById('songSelectCanvas');
+        if (!canvas) return;
+        ctx = canvas.getContext('2d');
+        const controller = ensureInputController();
+        if (controller) controller.bindCanvas(canvas);
+    }
+
+    function visibleResultCount(current) {
+        const seen = new Set();
+        current.rows.forEach(function (row) {
+            if (row.kind === 'set' || row.kind === 'diff') seen.add(row.setId || row.key);
+        });
+        return seen.size;
+    }
+
+    function skinColour(name, fallback) {
+        const colours = (typeof currentSkinMetadata !== 'undefined' && currentSkinMetadata) ? currentSkinMetadata.colours : null;
+        if (!colours) return fallback;
+        const raw = colours[name] || colours[name.toLowerCase()];
+        if (!raw) return fallback;
+        const parts = String(raw).split(',');
+        if (parts.length < 3) return fallback;
+        const nums = parts.slice(0, 3).map(function (part) { return parseInt(part.trim(), 10); });
+        if (nums.some(function (n) { return !isFinite(n); })) return fallback;
+        return 'rgb(' + nums.join(',') + ')';
+    }
+
+    function updateHoverAfterDraw(width, height, now) {
+        const sh = Shared();
+        hoverIndex = -1;
+        hoverFooter = null;
+        if (modsOpen && Mods()) {
+            modHits = Mods().draw(ctx, {
+                width: width,
+                height: height,
+                now: now,
+                mouse: mouse,
+                state: ensureModState(),
+                hoverId: modHoverId,
+                getTexture: function (name) { return getTexture(name, now); },
+                hasUserTexture: sh.hasUserTextureEntry
+            });
+            modHoverId = null;
+            if (modHits) {
+                if (sh.hitContains(modHits.resetBtn, mouse)) modHoverId = 'reset';
+                else if (sh.hitContains(modHits.closeBtn, mouse)) modHoverId = 'close';
+                else {
+                    for (let i = 0; i < modHits.slots.length; i++) {
+                        if (sh.hitContains(modHits.slots[i], mouse)) {
+                            modHoverId = modHits.slots[i].id;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (canvas) canvas.style.cursor = modHoverId ? 'pointer' : 'default';
+            modeHits = null;
+            modeHoverId = null;
+            return;
+        }
+        if (modeMenuOpen && ModeMenu()) {
+            modHits = null;
+            modHoverId = null;
+            modeHits = ModeMenu().draw(ctx, {
+                width: width,
+                height: height,
+                now: now,
+                mouse: mouse,
+                hoverId: modeHoverId,
+                getTexture: function (name) { return getTexture(name, now); },
+                hasUserTexture: sh.hasUserTextureEntry
+            });
+            modeHoverId = null;
+            if (modeHits && Array.isArray(modeHits.items)) {
+                for (let i = 0; i < modeHits.items.length; i++) {
+                    if (sh.hitContains(modeHits.items[i], mouse)) {
+                        modeHoverId = modeHits.items[i].id;
+                        break;
+                    }
+                }
+            }
+            if (canvas) canvas.style.cursor = modeHoverId === 'mania' ? 'pointer' : 'default';
+            return;
+        }
+        modHits = null;
+        modHoverId = null;
+        modeHits = null;
+        modeHoverId = null;
+        if (hits) {
+            for (let i = 0; i < hits.rows.length; i++) {
+                if (sh.hitContains(hits.rows[i], mouse)) hoverIndex = hits.rows[i].index;
+            }
+            ['back', 'mode', 'mods', 'random', 'options'].forEach(function (id) {
+                if (hits.footer && sh.hitContains(hits.footer[id], mouse)) hoverFooter = id;
+            });
+        }
+        if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode') ? 'pointer' : 'default';
+    }
+
+    function draw(now) {
+        if (!canvas || !ctx) return;
+        const sh = Shared();
+        ensureDefaultSourcesLoaded();
+        if (canvas.clientWidth > 0 && (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight)) {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+        }
+        const current = ensureSession();
+        const list = importedBeatmaps();
+        const stamp = list.length + ':' + (typeof currentBeatmap !== 'undefined' && currentBeatmap && currentBeatmap.metadata ? currentBeatmap.metadata.version : '');
+        if (current.sourceStamp !== stamp) {
+            current.sourceStamp = stamp;
+            Catalog().rebuild(current, list, typeof currentBeatmap !== 'undefined' ? currentBeatmap : null);
+            target = Catalog().selectedRowIndex(current);
+            scroll = target;
+        }
+        const lang = window.I18n ? window.I18n.getLanguage() : 'zh-CN';
+        if (current.lang !== lang) {
+            current.lang = lang;
+            Catalog().project(current);
+        }
+        scroll += (target - scroll) * 0.18;
+        if (Math.abs(target - scroll) < 0.001) scroll = target;
+
+        const width = canvas.width;
+        const height = canvas.height;
+        const buttonArt = getTexture('menu-button-background', now);
+        const metrics = Layout().metrics(width, height, window.SongSelectPaint.panelBox(buttonArt));
+        const placements = Layout().placeRows(current.rows, scroll, metrics);
+        const text = Catalog().copy();
+        const sortLabels = {
+            artist: text.artist,
+            title: text.title,
+            bpm: text.bpm,
+            creator: text.creator,
+            length: text.lengthSort,
+            difficulty: text.difficulty
+        };
+        const info = Catalog().infoFor(current);
+        const bpm = info.bpm > 0 ? info.bpm : 60;
+        const beat = ((now || 0) / (60000 / bpm)) % 1;
+        const speed = (typeof scrollSpeed === 'number' && isFinite(scrollSpeed)) ? scrollSpeed : 24;
+        const bg = (typeof canvasBgImage !== 'undefined' && sh.isImageReady(canvasBgImage))
+            ? canvasBgImage
+            : getTexture('menu-background', now);
+        ctx.clearRect(0, 0, width, height);
+        hits = window.SongSelectPaint.draw(ctx, {
+            width: width,
+            height: height,
+            now: now,
+            mouse: mouse,
+            metrics: metrics,
+            placements: placements,
+            rows: current.rows,
+            selectedKey: current.selectedKey,
+            expandedSetId: current.expandedSetId,
+            hoverIndex: (modsOpen || modeMenuOpen) ? -1 : hoverIndex,
+            hoverFooter: (modsOpen || modeMenuOpen) ? null : hoverFooter,
+            beat: beat,
+            scrollSpeed: speed,
+            activeText: skinColour('SongSelectActiveText', null),
+            inactiveText: skinColour('SongSelectInactiveText', null),
+            group: current.group,
+            query: current.query,
+            info: info,
+            background: bg,
+            skinVersion: currentSkinVersion(),
+            customButton: sh.hasCustomTexture('menu-button-background'),
+            customTop: sh.hasUserTextureEntry('songselect-top'),
+            customBottom: sh.hasUserTextureEntry('songselect-bottom'),
+            customStar2: sh.hasCustomTexture('star2'),
+            getTexture: function (name) { return getTexture(name, now); },
+            chrome: {
+                group: text.group,
+                sort: text.sort,
+                groupValue: text[current.group] || text.none,
+                sortValue: sortLabels[current.sort] || text.artist,
+                tabs: {
+                    none: text.none,
+                    difficulty: text.difficulty,
+                    artist: text.artist,
+                    recent: text.recent,
+                    collections: text.collections
+                },
+                search: text.search,
+                placeholder: text.typeToBegin,
+                result: text.matches.replace('{0}', String(visibleResultCount(current))),
+                local: text.local,
+                noRecord: text.noRecord,
+                guest: text.guest
+            }
+        });
+        updateHoverAfterDraw(width, height, now);
+    }
+
+    function start() {
+        if (running) return;
+        ensureDefaultSourcesLoaded();
+        if (!canvas) init();
+        if (!canvas) return;
+        running = true;
+        const controller = ensureInputController();
+        if (controller) controller.attachKeyboard();
+        updateCarouselData();
+        const loop = function (now) {
+            if (!running) return;
+            draw(now);
+            frame = requestAnimationFrame(loop);
+        };
+        frame = requestAnimationFrame(loop);
+    }
+
+    function stop() {
+        running = false;
+        if (inputController) {
+            inputController.detachKeyboard();
+            inputController.cancelDrag();
+        }
+        flushPendingDifficultyLoad();
+        closeMods();
+        closeModeMenu();
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+    }
+
+    window.SongSelectPreview = {
+        init: init,
+        start: start,
+        stop: stop,
+        draw: draw,
+        updateCarouselData: updateCarouselData,
+        openMods: openMods,
+        closeMods: closeMods,
+        isModsOpen: function () { return modsOpen; },
+        getModState: ensureModState,
+        openModeMenu: openModeMenu,
+        closeModeMenu: closeModeMenu,
+        isModeMenuOpen: function () { return modeMenuOpen; }
+    };
+})(window);
+// --- END render/song-select-preview.js ---
+
+// --- BEGIN render/pause-paint.js ---
+// 绘制 osu!stable 暂停界面（Pause）与失败界面（Fail）。
+// 层次从后往前：
+//   1. 冻结的游玩画面底图（#gameCanvas）
+//   2. 全局暗化遮罩（rgba(0, 0, 0, 0.78)）
+//   3. 叠加层：
+//      - Pause 模式：pause-overlay 按 768p 高度等比居中绘制，不拉伸；@2x 先折半
+//      - Fail 模式：fail-background 拉伸铺满画布，并绘制左上角回放快捷键提示
+//   4. 居中垂直排列的按钮（cy = 224 / 400 / 576 @ 768p，即 140 / 250 / 360 @ 480p）：
+//      - Pause：pause-continue、pause-retry、pause-back
+//      - Fail：pause-retry、pause-back
+//      - 仅用于展示与鼠标悬停动画（支持 -hover 贴图与悬停缩放）
+(function (window) {
+    'use strict';
+
+    const Shared = function () { return window.StageUiShared; };
+
+    const BUTTON_DEFS = {
+        continue: {
+            id: 'continue',
+            texName: 'pause-continue',
+            y768: 224,
+            topColor: '#96c91c',
+            bottomColor: '#6fa10c',
+            defaultLabel: 'Continue'
+        },
+        retry: {
+            id: 'retry',
+            texName: 'pause-retry',
+            y768: 400,
+            topColor: '#f5981d',
+            bottomColor: '#d17108',
+            defaultLabel: 'Retry'
+        },
+        back: {
+            id: 'back',
+            texName: 'pause-back',
+            y768: 576,
+            topColor: '#e83e54',
+            bottomColor: '#bc1d33',
+            defaultLabel: 'Back to Menu'
+        }
+    };
+
+    const MODE_BUTTONS = {
+        pause: ['continue', 'retry', 'back'],
+        fail: ['retry', 'back']
+    };
+
+    function drawChamferRect(ctx, x, y, w, h, cut) {
+        const c = Math.min(cut, w * 0.25, h * 0.45);
+        ctx.beginPath();
+        ctx.moveTo(x + c, y);
+        ctx.lineTo(x + w, y);
+        ctx.lineTo(x + w, y + h - c);
+        ctx.lineTo(x + w - c, y + h);
+        ctx.lineTo(x, y + h);
+        ctx.lineTo(x, y + c);
+        ctx.closePath();
+    }
+
+    function drawFallbackButton(ctx, cx, cy, scale768, scaleMul, def, isHovered) {
+        const w = 330 * scale768 * scaleMul;
+        const h = 80 * scale768 * scaleMul;
+        const x = cx - w / 2;
+        const y = cy - h / 2;
+        const cut = 12 * scale768 * scaleMul;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 14 * scale768;
+        ctx.shadowOffsetY = 4 * scale768;
+
+        drawChamferRect(ctx, x, y, w, h, cut);
+        const grad = ctx.createLinearGradient(x, y, x, y + h);
+        grad.addColorStop(0, def.topColor);
+        grad.addColorStop(1, def.bottomColor);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        drawChamferRect(ctx, x, y, w, h, cut);
+        ctx.clip();
+
+        // 上半部高光光泽
+        const sheen = ctx.createLinearGradient(x, y, x, y + h * 0.52);
+        sheen.addColorStop(0, isHovered ? 'rgba(255, 255, 255, 0.30)' : 'rgba(255, 255, 255, 0.20)');
+        sheen.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(x, y, w, h * 0.52);
+
+        if (isHovered) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+            ctx.fillRect(x, y, w, h);
+        }
+        ctx.restore();
+
+        ctx.save();
+        Shared().font(ctx, '600', 30 * scale768 * scaleMul, 12, false);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.fillText(def.defaultLabel, cx, cy + 2 * scale768);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(def.defaultLabel, cx, cy);
+        ctx.restore();
+
+        return {
+            id: def.id,
+            x: x,
+            y: y,
+            w: w,
+            h: h,
+            cx: cx,
+            cy: cy
+        };
+    }
+
+    function drawFailReplayHint(ctx, scale768) {
+        const fontSize = Math.max(11, Math.round(20 * scale768));
+        const x = 14 * scale768;
+        const y = 10 * scale768;
+        ctx.save();
+        Shared().font(ctx, '600', fontSize, 11, false);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+        ctx.shadowBlur = 4 * scale768;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fillText('Press F1 to view replay', x, y);
+        ctx.fillText('Press F2 to save replay', x, y + fontSize * 1.28);
+        ctx.restore();
+    }
+
+    function computeButtonHitRect(cx, cy, tex, box, scale768) {
+        const fullW = box.w * scale768;
+        const fullH = box.h * scale768;
+        const ob = Shared().opaqueBoxSd(tex);
+        const minW = 96 * scale768;
+        const minH = 52 * scale768;
+        const maxH = 166 * scale768;
+
+        let x = cx - fullW / 2;
+        let y = cy - fullH / 2;
+        let w = fullW;
+        let h = fullH;
+
+        if (ob) {
+            x = cx - fullW / 2 + ob.x * scale768;
+            y = cy - fullH / 2 + ob.y * scale768;
+            w = ob.w * scale768;
+            h = ob.h * scale768;
+        }
+
+        if (w < minW) {
+            x -= (minW - w) / 2;
+            w = minW;
+        }
+        if (h < minH) {
+            y -= (minH - h) / 2;
+            h = minH;
+        }
+        if (h > maxH) {
+            y = cy - maxH / 2;
+            h = maxH;
+        }
+        return { x: x, y: y, w: w, h: h };
+    }
+
+    function draw(ctx, view) {
+        const sh = Shared();
+        const mode = view.mode === 'fail' ? 'fail' : 'pause';
+        const width = view.width;
+        const height = view.height;
+        const scale768 = height / 768;
+        const hoverScales = view.hoverScales || {};
+        const hits = { buttons: [] };
+
+        // 1. 底层冻结游玩画面
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, width, height);
+        if (view.gameplayCanvas && view.gameplayCanvas.width > 0 && view.gameplayCanvas.height > 0) {
+            ctx.drawImage(view.gameplayCanvas, 0, 0, width, height);
+        }
+
+        // 2. osu!stable 暂停 / 失败暗化遮罩
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+        ctx.fillRect(0, 0, width, height);
+
+        // 3. 叠加层：pause-overlay（768p 等比居中）或 fail-background（拉伸铺满）
+        const bgTexName = mode === 'fail' ? 'fail-background' : 'pause-overlay';
+        const overlayTex = view.getTexture ? view.getTexture(bgTexName) : null;
+        if (overlayTex && !sh.isSuppressedBlank(overlayTex)) {
+            if (mode === 'fail') {
+                ctx.drawImage(overlayTex, 0, 0, width, height);
+            } else {
+                const box = sh.sdBox(overlayTex);
+                if (box) {
+                    const drawW = box.w * scale768;
+                    const drawH = box.h * scale768;
+                    ctx.drawImage(
+                        overlayTex,
+                        (width - drawW) / 2,
+                        (height - drawH) / 2,
+                        drawW,
+                        drawH
+                    );
+                }
+            }
+        }
+
+        // 失败页面左上角回放提示
+        if (mode === 'fail') {
+            drawFailReplayHint(ctx, scale768);
+        }
+
+        // 4. 按钮展示：Pause (Continue / Retry / Back)，Fail (Retry / Back)
+        const buttonIds = MODE_BUTTONS[mode] || MODE_BUTTONS.pause;
+        const cx = width / 2;
+
+        for (let i = 0; i < buttonIds.length; i++) {
+            const def = BUTTON_DEFS[buttonIds[i]];
+            if (!def) continue;
+            const cy = def.y768 * scale768;
+            const isHovered = view.hoverId === def.id;
+            const scaleMul = hoverScales[def.id] || 1;
+
+            const baseTex = view.getTexture ? view.getTexture(def.texName) : null;
+            const hoverTex = (isHovered && view.getTexture) ? view.getTexture(def.texName + '-hover') : null;
+            const activeTex = (hoverTex && !sh.isSuppressedBlank(hoverTex)) ? hoverTex : baseTex;
+            const hasUserEntry = view.hasUserTexture ? view.hasUserTexture(def.texName) : false;
+
+            let hitRect;
+            if (hasUserEntry && sh.isSuppressedBlank(baseTex)) {
+                // 皮肤将按钮图像画进 overlay，并用 1x1 / 全透明 PNG 隐藏按钮精灵：保留居中悬停区
+                const fbW = 320 * scale768;
+                const fbH = 84 * scale768;
+                hitRect = {
+                    id: def.id,
+                    x: cx - fbW / 2,
+                    y: cy - fbH / 2,
+                    w: fbW,
+                    h: fbH,
+                    cx: cx,
+                    cy: cy
+                };
+            } else if (activeTex && !sh.isSuppressedBlank(activeTex)) {
+                const box = sh.sdBox(activeTex);
+                if (box) {
+                    const drawW = box.w * scale768 * scaleMul;
+                    const drawH = box.h * scale768 * scaleMul;
+                    ctx.drawImage(
+                        activeTex,
+                        cx - drawW / 2,
+                        cy - drawH / 2,
+                        drawW,
+                        drawH
+                    );
+                    const bounds = computeButtonHitRect(cx, cy, activeTex, box, scale768);
+                    hitRect = {
+                        id: def.id,
+                        x: bounds.x,
+                        y: bounds.y,
+                        w: bounds.w,
+                        h: bounds.h,
+                        cx: cx,
+                        cy: cy
+                    };
+                }
+            }
+
+            if (!hitRect) {
+                hitRect = drawFallbackButton(
+                    ctx,
+                    cx,
+                    cy,
+                    scale768,
+                    scaleMul,
+                    def,
+                    isHovered
+                );
+            }
+
+            hits.buttons.push(hitRect);
+        }
+
+        return hits;
+    }
+
+    window.PausePaint = {
+        draw: draw,
+        isSuppressedBlank: function (image) {
+            return Shared().isSuppressedBlank(image);
+        }
+    };
+})(window);
+// --- END render/pause-paint.js ---
+
+// --- BEGIN render/pause-preview.js ---
+// osu!stable 暂停页面（PausePreview）与失败页面（FailPreview）的预览展示与按需重绘。
+// 同步冻结 #gameCanvas 游玩画面作为底图；仅在悬停缩放未收敛、尺寸变化、多帧贴图动画或皮肤/底图修订变更时调度 rAF，静止时零开销。
+(function (window) {
+    'use strict';
+
+    const Shared = function () { return window.StageUiShared; };
+
+    const PAUSE_DEFAULT_SOURCES = {
+        'pause-continue': 'assets/default_skin/pause-continue@2x.png',
+        'pause-retry': 'assets/default_skin/pause-retry@2x.png',
+        'pause-back': 'assets/default_skin/pause-back@2x.png'
+    };
+    const fallbackImages = new Map();
+    let fallbackSourcesLoaded = false;
+    const fallbackListeners = new Set();
+
+    function ensureFallbackSourcesLoaded() {
+        if (fallbackSourcesLoaded) return;
+        fallbackSourcesLoaded = true;
+        Object.keys(PAUSE_DEFAULT_SOURCES).forEach(function (key) {
+            const img = new Image();
+            img._is2x = /@2x/.test(PAUSE_DEFAULT_SOURCES[key]);
+            img.onload = function () {
+                fallbackListeners.forEach(function (notify) { notify(); });
+            };
+            img.src = PAUSE_DEFAULT_SOURCES[key];
+            fallbackImages.set(key, img);
+        });
+    }
+
+    function computeGameplayStamp(width, height) {
+        const rev = (window.skinWorkspaceRevision && typeof window.skinWorkspaceRevision.currentId === 'function')
+            ? window.skinWorkspaceRevision.currentId()
+            : 0;
+        const renderVer = (typeof window.getGameplayRenderVersion === 'function')
+            ? window.getGameplayRenderVersion()
+            : 0;
+        const skinName = (typeof currentSkinFileName !== 'undefined') ? currentSkinFileName : '';
+        const skinCount = (typeof skinImageStore !== 'undefined' && skinImageStore) ? skinImageStore.size : 0;
+        const defReady = (typeof isDefaultSkinLoaded !== 'undefined') ? !!isDefaultSkinLoaded : false;
+        const mapVer = (typeof currentBeatmap !== 'undefined' && currentBeatmap && currentBeatmap.metadata)
+            ? (currentBeatmap.metadata.version || currentBeatmap.metadata.title || '')
+            : '';
+        const curTime = (typeof audio !== 'undefined' && audio && Number.isFinite(audio.currentTime))
+            ? Math.round(audio.currentTime * 1000)
+            : 0;
+        return [width, height, rev, renderVer, skinName, skinCount, defReady, mapVer, curTime].join('|');
+    }
+
+    function createOverlayPreview(options) {
+        const mode = options.mode;
+        const canvasId = options.canvasId;
+        const buttonOrder = options.buttonOrder;
+        const overlayTexName = mode === 'fail' ? 'fail-background' : 'pause-overlay';
+
+        let canvas = null;
+        let ctx = null;
+        let running = false;
+        let frame = 0;
+        let hoverId = null;
+        let hits = null;
+        let lastGameplayStamp = '';
+        let syncingSnapshot = false;
+        const hoverScales = {
+            continue: 1,
+            retry: 1,
+            back: 1
+        };
+
+        function syncGameplaySnapshot(force) {
+            if (!canvas) return null;
+            const gameCanvas = document.getElementById('gameCanvas');
+            if (!gameCanvas) return null;
+
+            const width = canvas.width || 1280;
+            const height = canvas.height || 720;
+            const stamp = computeGameplayStamp(width, height);
+            if (!force && stamp === lastGameplayStamp) {
+                return gameCanvas;
+            }
+            lastGameplayStamp = stamp;
+
+            if (gameCanvas.width !== width || gameCanvas.height !== height) {
+                gameCanvas.width = width;
+                gameCanvas.height = height;
+            }
+            if (typeof drawFrame === 'function') {
+                syncingSnapshot = true;
+                try {
+                    drawFrame();
+                } finally {
+                    syncingSnapshot = false;
+                }
+                lastGameplayStamp = computeGameplayStamp(width, height);
+            }
+            return gameCanvas;
+        }
+
+        function findHitAt(point) {
+            if (!hits || !Array.isArray(hits.buttons)) return null;
+            const sh = Shared();
+            for (let i = 0; i < hits.buttons.length; i++) {
+                if (sh.hitContains(hits.buttons[i], point)) {
+                    return hits.buttons[i].id;
+                }
+            }
+            return null;
+        }
+
+        function hasAnimatedTextures() {
+            const sh = Shared();
+            if (sh.hasAnimatedTexture(overlayTexName)) return true;
+            for (let i = 0; i < buttonOrder.length; i++) {
+                const texBase = 'pause-' + buttonOrder[i];
+                if (sh.hasAnimatedTexture(texBase)) return true;
+                if (hoverId === buttonOrder[i] && sh.hasAnimatedTexture(texBase + '-hover')) return true;
+            }
+            return false;
+        }
+
+        function stepHoverScales() {
+            let animating = false;
+            for (let i = 0; i < buttonOrder.length; i++) {
+                const id = buttonOrder[i];
+                const targetScale = hoverId === id ? 1.07 : 1.0;
+                const next = hoverScales[id] + (targetScale - hoverScales[id]) * 0.22;
+                if (Math.abs(targetScale - next) < 0.001) {
+                    hoverScales[id] = targetScale;
+                } else {
+                    hoverScales[id] = next;
+                    animating = true;
+                }
+            }
+            return animating;
+        }
+
+        function syncCanvasDimensions() {
+            if (!canvas) return false;
+            if (canvas.clientWidth > 0 && canvas.clientHeight > 0) {
+                if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+                    canvas.width = canvas.clientWidth;
+                    canvas.height = canvas.clientHeight;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function draw(now) {
+            if (!canvas || !ctx || !window.PausePaint) return false;
+            const sh = Shared();
+            syncCanvasDimensions();
+            const gameplayCanvas = syncGameplaySnapshot(false);
+            const animatingHover = stepHoverScales();
+
+            hits = window.PausePaint.draw(ctx, {
+                mode: mode,
+                width: canvas.width,
+                height: canvas.height,
+                gameplayCanvas: gameplayCanvas,
+                getTexture: function (name) { return sh.getTexture(name, now, fallbackImages); },
+                hasUserTexture: sh.hasUserTextureEntry,
+                hoverId: hoverId,
+                hoverScales: hoverScales
+            });
+
+            return animatingHover || hasAnimatedTextures();
+        }
+
+        function tick(now) {
+            frame = 0;
+            if (!running) return;
+            const needsMore = draw(now);
+            if (needsMore && running) {
+                frame = requestAnimationFrame(tick);
+            }
+        }
+
+        function scheduleDraw() {
+            if (!running || frame) return;
+            frame = requestAnimationFrame(tick);
+        }
+
+        function requestRedraw(forceSnapshot) {
+            if (!running) return;
+            if (forceSnapshot) lastGameplayStamp = '';
+            scheduleDraw();
+        }
+
+        function onGameplayUpdated() {
+            if (!running || syncingSnapshot) return;
+            lastGameplayStamp = '';
+            scheduleDraw();
+        }
+
+        function onMouseMove(event) {
+            if (!running || !canvas) return;
+            const point = Shared().localPoint(canvas, event);
+            const nextHover = findHitAt(point);
+            if (nextHover !== hoverId) {
+                hoverId = nextHover;
+                canvas.style.cursor = hoverId ? 'pointer' : 'default';
+                scheduleDraw();
+            }
+        }
+
+        function onMouseLeave() {
+            if (hoverId !== null) {
+                hoverId = null;
+                if (canvas) canvas.style.cursor = 'default';
+                scheduleDraw();
+            } else if (canvas) {
+                canvas.style.cursor = 'default';
+            }
+        }
+
+        function init(targetCanvas) {
+            if (canvas) return;
+            canvas = targetCanvas || document.getElementById(canvasId);
+            if (!canvas) return;
+            ctx = canvas.getContext('2d');
+            canvas.addEventListener('mousemove', onMouseMove);
+            canvas.addEventListener('mouseleave', onMouseLeave);
+        }
+
+        function start() {
+            if (running) return;
+            ensureFallbackSourcesLoaded();
+            if (!canvas) init();
+            if (!canvas) return;
+
+            if (typeof isPlaying !== 'undefined' && isPlaying && typeof pauseAudioAndBeatmap === 'function') {
+                pauseAudioAndBeatmap();
+            }
+
+            hoverId = null;
+            hoverScales.continue = 1;
+            hoverScales.retry = 1;
+            hoverScales.back = 1;
+            lastGameplayStamp = '';
+
+            syncCanvasDimensions();
+            running = true;
+            const needsMore = draw(performance.now());
+            if (needsMore && running && !frame) {
+                frame = requestAnimationFrame(tick);
+            }
+        }
+
+        function stop() {
+            running = false;
+            if (frame) {
+                cancelAnimationFrame(frame);
+                frame = 0;
+            }
+            hoverId = null;
+            if (canvas) canvas.style.cursor = 'default';
+        }
+
+        fallbackListeners.add(function () {
+            if (running) scheduleDraw();
+        });
+
+        return {
+            init: init,
+            start: start,
+            stop: stop,
+            draw: draw,
+            requestRedraw: requestRedraw,
+            onGameplayUpdated: onGameplayUpdated
+        };
+    }
+
+    window.PausePreview = createOverlayPreview({
+        mode: 'pause',
+        canvasId: 'pauseCanvas',
+        buttonOrder: ['continue', 'retry', 'back']
+    });
+
+    window.FailPreview = createOverlayPreview({
+        mode: 'fail',
+        canvasId: 'failCanvas',
+        buttonOrder: ['retry', 'back']
+    });
+})(window);
+// --- END render/pause-preview.js ---
+
 // --- BEGIN core/bootstrap.js ---
 // ============================================================================
 // bootstrap.js - 应用元信息与默认皮肤核心资源预加载
@@ -12930,7 +17965,7 @@ async function getBeatmapDecoder() {
 // 应用元信息，供“关于”弹窗与版本展示使用；与 package.json 保持同步。
 window.APP_INFO = Object.freeze({
     name: 'osu!mania 皮肤编辑器',
-    version: '0.4.7beta',
+    version: '0.5.0-preview',
     author: 'BJZM',
     year: 2026,
     license: 'MIT'
@@ -13675,6 +18710,9 @@ void primeDefaultSkin();
             updateStartupPanelState();
             syncSkinEditingAvailabilityUI();
             syncStartupPlayerControls();
+            if (typeof syncStageViewTabsAvailability === 'function') {
+                syncStageViewTabsAvailability();
+            }
             if (isStartupWorkspaceReady() && typeof refreshSkinEditorAfterSkinImport === 'function') {
                 refreshSkinEditorAfterSkinImport();
             }
@@ -13690,6 +18728,9 @@ void primeDefaultSkin();
                 updateSkinInfoDisplay();
             }
             syncStartupPlayerControls();
+            if (typeof syncStageViewTabsAvailability === 'function') {
+                syncStageViewTabsAvailability();
+            }
             if (currentBeatmap && typeof syncNotesStateWithTime === 'function') {
                 const currentTimeMs = (audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0;
                 syncNotesStateWithTime(currentTimeMs);
@@ -13860,6 +18901,9 @@ void primeDefaultSkin();
             updateStartupPanelState();
             syncSkinEditingAvailabilityUI();
             syncStartupPlayerControls();
+            if (typeof syncStageViewTabsAvailability === 'function') {
+                syncStageViewTabsAvailability();
+            }
         }
 // --- END ui/startup-actions.js ---
 
@@ -40512,3 +45556,279 @@ void primeDefaultSkin();
 
         window.skinAgentSession = skinAgentSession;
 // --- END ui/agent-session.js ---
+
+// --- BEGIN ui/stage-view-tabs.js ---
+// ============================================================================
+// stage-view-tabs.js - 右侧场景切换选项卡交互与视图注册协调模块
+// 通过统一视图注册表管理 "游戏内 (gameplay)"、"选歌页面 (song-select)"、"暂停页面 (pause)" 与 "失败页面 (fail)"
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    let currentView = 'gameplay';
+
+    function syncOverlayCanvasSize(canvasId) {
+        const cvs = document.getElementById(canvasId);
+        if (cvs && cvs.clientWidth > 0 && cvs.clientHeight > 0) {
+            if (cvs.width !== cvs.clientWidth || cvs.height !== cvs.clientHeight) {
+                cvs.width = cvs.clientWidth;
+                cvs.height = cvs.clientHeight;
+            }
+        }
+    }
+
+    const VIEW_REGISTRY = [
+        {
+            id: 'gameplay',
+            tabId: 'tabViewGameplay',
+            canvasId: 'gameCanvas',
+            shortcutKey: '1',
+            requiresWorkspace: false,
+            title: '游戏内 (Mania 实时预览)',
+            start: function () {
+                if (typeof syncCanvasSize === 'function') syncCanvasSize();
+                if (typeof drawFrame === 'function') drawFrame();
+            },
+            stop: function () {},
+            resize: function () {
+                if (typeof syncCanvasSize === 'function') syncCanvasSize();
+            },
+            onGameplayUpdated: null
+        },
+        {
+            id: 'song-select',
+            tabId: 'tabViewSongSelect',
+            canvasId: 'songSelectCanvas',
+            shortcutKey: '2',
+            requiresWorkspace: true,
+            title: '选歌页面 (曲目轮盘与详情)',
+            start: function () {
+                if (window.SongSelectPreview) window.SongSelectPreview.start();
+            },
+            stop: function () {
+                if (window.SongSelectPreview) window.SongSelectPreview.stop();
+            },
+            resize: function () {
+                syncOverlayCanvasSize('songSelectCanvas');
+            },
+            onGameplayUpdated: null
+        },
+        {
+            id: 'pause',
+            tabId: 'tabViewPause',
+            canvasId: 'pauseCanvas',
+            shortcutKey: '3',
+            requiresWorkspace: true,
+            title: '暂停页面 (暂停遮罩与按钮)',
+            start: function () {
+                if (window.PausePreview) window.PausePreview.start();
+            },
+            stop: function () {
+                if (window.PausePreview) window.PausePreview.stop();
+            },
+            resize: function () {
+                syncOverlayCanvasSize('pauseCanvas');
+                if (window.PausePreview && typeof window.PausePreview.requestRedraw === 'function') {
+                    window.PausePreview.requestRedraw(true);
+                }
+            },
+            onGameplayUpdated: function () {
+                if (window.PausePreview && typeof window.PausePreview.onGameplayUpdated === 'function') {
+                    window.PausePreview.onGameplayUpdated();
+                }
+            }
+        },
+        {
+            id: 'fail',
+            tabId: 'tabViewFail',
+            canvasId: 'failCanvas',
+            shortcutKey: '4',
+            requiresWorkspace: true,
+            title: '失败页面 (失败遮罩与按钮)',
+            start: function () {
+                if (window.FailPreview) window.FailPreview.start();
+            },
+            stop: function () {
+                if (window.FailPreview) window.FailPreview.stop();
+            },
+            resize: function () {
+                syncOverlayCanvasSize('failCanvas');
+                if (window.FailPreview && typeof window.FailPreview.requestRedraw === 'function') {
+                    window.FailPreview.requestRedraw(true);
+                }
+            },
+            onGameplayUpdated: function () {
+                if (window.FailPreview && typeof window.FailPreview.onGameplayUpdated === 'function') {
+                    window.FailPreview.onGameplayUpdated();
+                }
+            }
+        }
+    ];
+
+    const VIEW_MAP = new Map();
+    const SHORTCUT_MAP = new Map();
+
+    function registerViewEntry(entry) {
+        if (!entry || !entry.id) return;
+        VIEW_MAP.set(entry.id, entry);
+        if (entry.shortcutKey) SHORTCUT_MAP.set(String(entry.shortcutKey), entry.id);
+    }
+
+    VIEW_REGISTRY.forEach(registerViewEntry);
+
+    function getViewEntry(viewKey) {
+        return VIEW_MAP.get(viewKey) || null;
+    }
+
+    function isViewSelectable(viewKey) {
+        const entry = getViewEntry(viewKey);
+        if (!entry) return false;
+        if (!entry.requiresWorkspace) return true;
+        return typeof isStartupWorkspaceReady === 'function' ? isStartupWorkspaceReady() : false;
+    }
+
+    function syncStageViewTabsAvailability() {
+        const t = window.I18n && typeof window.I18n.t === 'function'
+            ? window.I18n.t.bind(window.I18n)
+            : function (value) { return value; };
+        VIEW_MAP.forEach(function (entry) {
+            const btn = document.getElementById(entry.tabId);
+            if (!btn) return;
+            const selectable = isViewSelectable(entry.id);
+            btn.disabled = !selectable;
+            btn.setAttribute('aria-disabled', String(!selectable));
+            btn.title = t(selectable ? (entry.title || '') : '请先导入谱面和皮肤');
+        });
+        if (!isViewSelectable(currentView)) {
+            setStageView('gameplay');
+        }
+    }
+
+    function initStageViewTabs() {
+        const rail = document.getElementById('stageNavRail');
+        if (!rail) return;
+
+        VIEW_MAP.forEach(function (entry) {
+            const btn = document.getElementById(entry.tabId);
+            if (btn) {
+                btn.addEventListener('click', function () {
+                    if (!isViewSelectable(entry.id)) return;
+                    setStageView(entry.id);
+                });
+            }
+        });
+
+        // 窗口尺寸变化同步
+        window.addEventListener('resize', onWindowResize);
+        window.addEventListener('app-language-changed', syncStageViewTabsAvailability);
+
+        // 快捷键支持：Alt+1 (游戏内), Alt+2 (选歌), Alt+3 (暂停), Alt+4 (失败)
+        window.addEventListener('keydown', function (e) {
+            if (e.altKey && !e.ctrlKey && !e.metaKey) {
+                const targetView = SHORTCUT_MAP.get(e.key);
+                if (targetView && isViewSelectable(targetView)) setStageView(targetView);
+            }
+        });
+
+        // 默认处于游戏内视图，并同步导入前置锁定态
+        applyViewUI('gameplay');
+        syncStageViewTabsAvailability();
+    }
+
+    function setStageView(viewKey) {
+        const nextEntry = getViewEntry(viewKey);
+        if (!nextEntry || currentView === viewKey || !isViewSelectable(viewKey)) return false;
+        const prevView = currentView;
+        const prevEntry = getViewEntry(prevView);
+        currentView = viewKey;
+
+        if (prevEntry && typeof prevEntry.stop === 'function') {
+            prevEntry.stop();
+        }
+
+        applyViewUI(viewKey);
+
+        if (typeof nextEntry.start === 'function') {
+            nextEntry.start();
+        }
+
+        // 触发全局视图切换事件
+        window.dispatchEvent(new CustomEvent('stageviewchange', { detail: { view: viewKey, prevView: prevView } }));
+        return true;
+    }
+
+    function applyViewUI(viewKey) {
+        VIEW_MAP.forEach(function (entry) {
+            const isActive = entry.id === viewKey;
+            const btn = document.getElementById(entry.tabId);
+            if (btn) {
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            }
+            const cvs = document.getElementById(entry.canvasId);
+            if (cvs) {
+                if (isActive) {
+                    cvs.style.display = 'block';
+                    if (cvs.clientWidth > 0 && cvs.clientHeight > 0) {
+                        cvs.width = cvs.clientWidth;
+                        cvs.height = cvs.clientHeight;
+                    }
+                } else {
+                    cvs.style.display = 'none';
+                }
+            }
+        });
+
+        // 使用 data-stage-view 属性交由 CSS 隐藏非 gameplay 视图下的辅助面板，
+        // 避免直接改写 startupActions.hidden 或内联 style.display 破坏原生状态机。
+        const canvasWrapper = document.getElementById('canvasWrapper');
+        if (canvasWrapper) {
+            canvasWrapper.setAttribute('data-stage-view', viewKey);
+        }
+        if (viewKey === 'gameplay' && typeof updateStartupPanelState === 'function') {
+            updateStartupPanelState();
+        }
+    }
+
+    function onWindowResize() {
+        const activeEntry = getViewEntry(currentView);
+        if (activeEntry && typeof activeEntry.resize === 'function') {
+            activeEntry.resize();
+        }
+    }
+
+    function notifyStageViewGameplayUpdated() {
+        const activeEntry = getViewEntry(currentView);
+        if (activeEntry && typeof activeEntry.onGameplayUpdated === 'function') {
+            activeEntry.onGameplayUpdated();
+        }
+    }
+
+    function getStageView() {
+        return currentView;
+    }
+
+    function registerStageView(entry) {
+        if (!entry || !entry.id) return;
+        if (!VIEW_MAP.has(entry.id)) {
+            VIEW_REGISTRY.push(entry);
+        }
+        registerViewEntry(entry);
+    }
+
+    // 暴露全局 API
+    window.setStageView = setStageView;
+    window.getStageView = getStageView;
+    window.registerStageView = registerStageView;
+    window.notifyStageViewGameplayUpdated = notifyStageViewGameplayUpdated;
+    window.syncStageViewTabsAvailability = syncStageViewTabsAvailability;
+
+    // 页面就绪后自动绑定
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initStageViewTabs);
+    } else {
+        initStageViewTabs();
+    }
+})(window);
+// --- END ui/stage-view-tabs.js ---

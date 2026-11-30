@@ -55,6 +55,19 @@ ordered according to the groups below.
 - `render/judgements.js`: judgement preview and animations.
 - `render/hud.js`: score, accuracy and health display.
 - `render/diagnostics.js`: debug rendering, state sync and canvas sizing.
+- `render/stage-ui-shared.js`: shared image readiness, blank/alpha probing, WeakMap tint cache, store texture lookup and geometry helpers for stage preview screens.
+- `render/song-select-layout.js`: osu!stable song-select carousel geometry and layout metrics.
+- `render/song-select-catalog.js`: beatmap grouping, sorting, search filtering and metadata rows for song select.
+- `render/song-select-paint-carousel.js`: Canvas drawing for song-select background, mode flash, flyer stars, thumbnails, difficulty stars and carousel cards.
+- `render/song-select-paint-chrome.js`: Canvas drawing for song-select top wedge, beatmap info, group/sort dropdowns, tabs and search bar.
+- `render/song-select-paint.js`: Canvas drawing for song-select footer, full-screen skin frame composition and top-level paint orchestration.
+- `render/song-select-mods-model.js`: mania 3-row 14-slot Mod definitions, conflict state machine and score multiplier calculation.
+- `render/song-select-mods.js`: Canvas drawing for mania Mod selection overlay and tooltips.
+- `render/song-select-mode.js`: osu!stable mode selection overlay drawing.
+- `render/song-select-input.js`: mouse, wheel, drag and scoped capture-phase keyboard input routing for song select.
+- `render/song-select-preview.js`: song-select lazy default UI textures, debounced difficulty loading and animation loop.
+- `render/pause-paint.js`: pause/fail overlay and button Canvas drawing.
+- `render/pause-preview.js`: on-demand pause/fail hover animation loop and gameplay snapshot synchronization.
 
 ## UI
 
@@ -103,3 +116,4 @@ ordered according to the groups below.
 - `ui/agent-session-textures.js`: Agent session texture inspect, upload, edit, stretch-fix, create and long-body automation.
 - `ui/agent-session-preview-export.js`: Agent session preview capture, validation and package export.
 - `ui/agent-session.js`: semantic Agent session core, revision checks, transaction undo and local Agent Bridge dispatch.
+- `ui/stage-view-tabs.js`: right-hand vertical stage view rail (`gameplay`, `song-select`, `pause`, `fail`) and view lifecycle coordination.
