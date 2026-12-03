@@ -95,7 +95,7 @@
                     Name: '默认皮肤',
                     Author: 'osu! / ppy',
                     Version: 'latest',
-                    AnimationFramerate: 60,
+                    AnimationFramerate: -1,
                     CursorRotate: 0,
                     CursorExpand: 1,
                     CursorCentre: 1,

@@ -230,7 +230,10 @@
                     ? SKIN_INI_PARAM_SCHEMA.find((item) => item.key === paramKey)
                     : null);
             if (!p || typeof assignTextureParamLookup !== 'function') return false;
-            if (isFontGlyphTextureParam(p)) return false;
+            if (isFontGlyphTextureParam(p) ||
+                (typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(p))) {
+                return false;
+            }
             const keys = typeof getActiveKeyCount === 'function' ? getActiveKeyCount() : 4;
             if (typeof preserveHoldHeadsBeforeNoteEdit === 'function') {
                 preserveHoldHeadsBeforeNoteEdit(

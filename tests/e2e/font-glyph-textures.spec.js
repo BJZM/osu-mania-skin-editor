@@ -73,7 +73,7 @@ test('详细设置和贴图页同时显示数字与连击数字，且路径由�
   expect(errors).toEqual([]);
 });
 
-test('贴图编辑菜单按贴图映射、数字贴图、连击数字贴图排列', async ({ page }) => {
+test('贴图编辑菜单按贴图映射、数字贴图、连击数字贴图及各场景页面排列', async ({ page }) => {
   const errors = await boot(page);
 
   await page.click('#openTextureImageEditorBtn');
@@ -88,7 +88,11 @@ test('贴图编辑菜单按贴图映射、数字贴图、连击数字贴图排�
   expect(categoryNames).toEqual([
     '贴图映射',
     '数字贴图',
-    '连击数字贴图'
+    '连击数字贴图',
+    '选歌页面',
+    '暂停页面',
+    '失败页面',
+    '结算页面'
   ]);
   expect(errors).toEqual([]);
 });

@@ -50,7 +50,8 @@
         }
 
         function buildSkinParamNumberControl(p, val) {
-            const numVal = (typeof val === 'number') ? val : (parseFloat(val) || p.default);
+            const parsedVal = (typeof val === 'number') ? val : parseFloat(val);
+            const numVal = Number.isFinite(parsedVal) ? parsedVal : p.default;
             const combo = document.createElement('div');
             combo.className = 'slider-input-combo';
 

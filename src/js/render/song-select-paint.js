@@ -44,7 +44,7 @@
             const box = sh.sdBox(image);
             const blank = sh.isSuppressedBlank(image);
             const overflow = sh.oversized(image, spec.w, 90);
-            const slotW = (box && !overflow ? box.w : spec.w) * s;
+            const slotW = spec.w * s;
             const slotX = x;
             let frameRect = null;
             if (overflow) frameOverflow = true;
@@ -54,7 +54,9 @@
                 const dy = legacyV1 ? (bottom - 87 * s) : (bottom - dh);
                 frameRect = { x: slotX, y: dy, w: dw, h: dh };
             }
-            x += overflow ? spec.w * s : slotW;
+            // osu!stable 中底栏四键固定按 768p 槽位坐标 (224, 316, 393, 470) 排布，
+            // 即使贴图本身比槽位更宽（如带边缘阴影或异形轮廓），也不推挤后续按钮位置
+            x += slotW;
             return {
                 spec: spec,
                 image: image,
@@ -421,17 +423,22 @@
         carousel.drawModeFlash(ctx, view);
         carousel.drawFlyers(ctx, view);
         const rows = carousel.drawCarousel(ctx, view);
+        chrome.drawNoRecordCard(ctx, view, skinnedHeader, framedTop);
+        const modeMenu = typeof view.drawModeOverlay === 'function' ? view.drawModeOverlay() : null;
         const wedge = chrome.drawWedge(ctx, view, framedScreen);
+        const tabs = chrome.drawTabs(ctx, view);
+        chrome.drawSearchBase(ctx, view, skinnedHeader || framedScreen);
         const footer = drawFooter(ctx, view, framedScreen);
         const top = chrome.drawTop(ctx, view, skinnedHeader || footer.framed, footer.slots);
-        chrome.drawInfoText(ctx, view, skinnedHeader || footer.framed, framedTop, footer.slots);
+        chrome.drawInfoText(ctx, view, skinnedHeader || footer.framed, framedTop, footer.slots, true);
         return {
             rows: rows,
-            tabs: top.tabs,
+            tabs: tabs,
             groupBox: top.groupBox,
             sortBox: top.sortBox,
             footer: footer.hits,
-            wedge: wedge
+            wedge: wedge,
+            modeMenu: modeMenu
         };
     }
 

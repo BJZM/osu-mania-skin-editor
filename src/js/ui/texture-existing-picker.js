@@ -32,10 +32,46 @@
 
             function getCurrentPath(p, keys) {
                 if (!p) return '';
+                if (typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(p)) {
+                    const resolved = resolveTextureParam(keys, p);
+                    return (resolved && resolved.state === 'ok' && resolved.name) ? resolved.name : '';
+                }
                 const configured = getTextureParamIniValue(keys, p);
                 if (configured) return configured;
                 const resolved = resolveTextureParam(keys, p);
                 return resolved && resolved.name ? resolved.name : '';
+            }
+
+            async function copyExistingTextureToFixedSkinAsset(p, sourcePath) {
+                if (!p || !sourcePath ||
+                    typeof serializeFrames !== 'function' ||
+                    typeof persistTextureFramesAtPath !== 'function' ||
+                    typeof cloneFrame !== 'function') {
+                    return false;
+                }
+                const source = (state.sources || []).find((item) =>
+                    normalizeSkinKey(item.path) === normalizeSkinKey(sourcePath)
+                ) || collectExistingTextureSources().find((item) =>
+                    normalizeSkinKey(item.path) === normalizeSkinKey(sourcePath)
+                );
+                if (!source) return false;
+                const rawFrames = (source.frames && source.frames.length > 0)
+                    ? source.frames
+                    : (source.image ? [source.image] : []);
+                const canvases = rawFrames
+                    .map((frame) => cloneFrame(frame))
+                    .filter((canvas) => canvas.width > 0 && canvas.height > 0);
+                if (canvases.length === 0) return false;
+                const resolved = resolveTextureParam(state.keys, p);
+                const targetPath = (resolved && resolved.state === 'ok' && resolved.name)
+                    ? resolved.name
+                    : (p.default || p.key);
+                const serialized = await serializeFrames(targetPath, canvases);
+                persistTextureFramesAtPath(serialized, targetPath, {
+                    refresh: false,
+                    showToast: false
+                });
+                return targetPath;
             }
 
             function resolveEffectiveTypedPath(query) {
@@ -187,6 +223,29 @@
                     showToast(
                         '已引用字体贴图',
                         `${targetParam._fontGlyph.group === 'combo' ? 'ComboPrefix' : 'ScorePrefix'} 已按 ${selectedPath} 更新。`
+                    );
+                    return true;
+                }
+                if (typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(state.p)) {
+                    const targetParam = state.p;
+                    const previousPath = getCurrentPath(targetParam, state.keys);
+                    if (normalizeTextureLookupPath(previousPath) === normalizeTextureLookupPath(selectedPath)) {
+                        close();
+                        return true;
+                    }
+                    const appliedPath = await copyExistingTextureToFixedSkinAsset(targetParam, selectedPath);
+                    if (!appliedPath) {
+                        showToast('引用失败', '无法读取所选贴图并应用到该界面贴图。');
+                        return false;
+                    }
+                    close();
+                    if (typeof refreshExternalConfigSnapshot === 'function') {
+                        refreshExternalConfigSnapshot();
+                    }
+                    refreshAfterAssignment();
+                    showToast(
+                        '已导入已有贴图',
+                        `已将 ${normalizeTextureLookupPath(selectedPath)} 应用到 ${appliedPath}。`
                     );
                     return true;
                 }

@@ -170,3 +170,70 @@ test('4K 逐轨动画贴图回退读取 mania-note2 的完整序列帧', async (
   expect(result.col2).toBe(3);
   expect(pageErrors).toEqual([]);
 });
+
+test('AnimationFramerate 缺省或 <=0 时按 1 秒播完一轮，且支持撤回重做', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', (e) => pageErrors.push(e.message));
+
+  await page.goto('/index.html');
+  await page.waitForFunction(() => typeof drawFrame === 'function' && typeof onParamChange === 'function', null, { timeout: 30000 });
+
+  await REGISTER_ANIMATED_TEXTURE(page, 'mania-note1', ['#ff0000', '#00ff00', '#0000ff', '#ffff00']);
+
+  const result = await page.evaluate(() => {
+    const frames = getManiaSkinAnimationFrames(4, LML.NoteImage, 0);
+    const defaultMetaRate = currentSkinMetadata.general.AnimationFramerate;
+
+    // 1. 省略或 <= 0（-1 / 0）时按 frames.length FPS（4 帧 => 每 250ms 切一帧）
+    delete currentSkinMetadata.general.AnimationFramerate;
+    const omittedIdx0 = frames.indexOf(selectSkinAnimationFrame(frames, 100, getSkinAnimationFramerate(frames.length)));
+    const omittedIdx1 = frames.indexOf(selectSkinAnimationFrame(frames, 300, getSkinAnimationFramerate(frames.length)));
+
+    currentSkinMetadata.general.AnimationFramerate = -1;
+    const negIdx2 = frames.indexOf(selectSkinAnimationFrame(frames, 550, getSkinAnimationFramerate(frames.length)));
+    const negIdx3 = frames.indexOf(selectSkinAnimationFrame(frames, 800, getSkinAnimationFramerate(frames.length)));
+
+    currentSkinMetadata.general.AnimationFramerate = 0;
+    const zeroIdx1 = frames.indexOf(selectSkinAnimationFrame(frames, 300, getSkinAnimationFramerate(frames.length)));
+
+    // 2. 通过 onParamChange 修改为 20 FPS 并验证撤回 / 重做
+    onParamChange('AnimationFramerate', 20);
+    const afterSet = currentSkinMetadata.general.AnimationFramerate;
+    const afterSetIdx = frames.indexOf(selectSkinAnimationFrame(frames, 100, getSkinAnimationFramerate(frames.length)));
+
+    performSkinUndo();
+    const afterUndo = currentSkinMetadata.general.AnimationFramerate;
+    const afterUndoIdx = frames.indexOf(selectSkinAnimationFrame(frames, 100, getSkinAnimationFramerate(frames.length)));
+
+    performSkinRedo();
+    const afterRedo = currentSkinMetadata.general.AnimationFramerate;
+
+    return {
+      defaultMetaRate,
+      omittedIdx0,
+      omittedIdx1,
+      negIdx2,
+      negIdx3,
+      zeroIdx1,
+      afterSet,
+      afterSetIdx,
+      afterUndo,
+      afterUndoIdx,
+      afterRedo
+    };
+  });
+
+  expect(result.defaultMetaRate).toBe(-1);
+  expect(result.omittedIdx0).toBe(0);
+  expect(result.omittedIdx1).toBe(1);
+  expect(result.negIdx2).toBe(2);
+  expect(result.negIdx3).toBe(3);
+  expect(result.zeroIdx1).toBe(1);
+  expect(result.afterSet).toBe(20);
+  // 20 FPS 下 100ms 对应第 2 帧 (floor(0.1 * 20) % 4 = 2)
+  expect(result.afterSetIdx).toBe(2);
+  expect(result.afterUndo).toBe(0);
+  expect(result.afterUndoIdx).toBe(0);
+  expect(result.afterRedo).toBe(20);
+  expect(pageErrors).toEqual([]);
+});

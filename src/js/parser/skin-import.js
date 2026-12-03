@@ -64,7 +64,7 @@
                         Name: file.name.replace(/\.(osk|zip)$/i, ''),
                         Author: 'Unknown',
                         Version: 'latest',
-                        AnimationFramerate: 60,
+                        AnimationFramerate: -1,
                     },
                     colours: {},
                     fonts: {},

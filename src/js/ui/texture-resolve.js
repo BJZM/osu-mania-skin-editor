@@ -262,7 +262,14 @@
             return out;
         }
 
+        function isFixedSkinAssetParam(p) {
+            return !!(p && p._fixedSkinAsset);
+        }
+
         function getTextureParamIniValue(keys, p) {
+            if (isFixedSkinAssetParam(p)) {
+                return '';
+            }
             if (isFontGlyphTextureParam(p)) {
                 return p._fontGlyph.path || p.default || '';
             }
@@ -353,6 +360,9 @@
 
         // 通用贴图参数在 ini 未显式指定时的备选文件名列表 (按 osu! 官方回退规则排列)
         function getTextureParamFallbackCandidates(p, keys) {
+            if (p && Array.isArray(p._fallbackCandidates) && p._fallbackCandidates.length > 0) {
+                return p._fallbackCandidates.slice();
+            }
             const lookup = TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
             const candidates = [];
 
@@ -428,7 +438,7 @@
             }
 
             // ---- B. 通用贴图参数 ----
-            const iniVal = getTextureParamIniValue(keyCount, p);
+            const iniVal = isFixedSkinAssetParam(p) ? '' : getTextureParamIniValue(keyCount, p);
 
             // B1. ini 中显式指定了路径
             if (iniVal && iniVal.length > 0) {

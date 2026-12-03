@@ -25,7 +25,8 @@
 
         .canvas-wrapper[data-stage-view="song-select"] .canvas-selected-card,
         .canvas-wrapper[data-stage-view="pause"] .canvas-selected-card,
-        .canvas-wrapper[data-stage-view="fail"] .canvas-selected-card {
+        .canvas-wrapper[data-stage-view="fail"] .canvas-selected-card,
+        .canvas-wrapper[data-stage-view="ranking"] .canvas-selected-card {
             display: none !important;
         }
 

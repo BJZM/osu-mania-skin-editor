@@ -1778,7 +1778,7 @@
             z-index: 99999;
         }
 
-        /* ===== 右侧场景切换选项卡 (游戏内 / 选歌页面 / 暂停页面 / 失败页面) ===== */
+        /* ===== 右侧场景切换选项卡 (游戏内 / 选歌页面 / 暂停页面 / 失败页面 / 结算页面) ===== */
         .stage-nav-rail {
             position: relative;
             width: 46px;
@@ -1793,11 +1793,17 @@
             flex-direction: column;
             align-items: center;
             justify-content: flex-start;
-            padding: 16px 5px;
-            gap: 12px;
+            padding: 12px 5px;
+            gap: 10px;
+            overflow-y: auto;
+            scrollbar-width: none;
             box-shadow: none;
             box-sizing: border-box;
             user-select: none;
+        }
+
+        .stage-nav-rail::-webkit-scrollbar {
+            display: none;
         }
 
         .stage-nav-tab-btn {
@@ -1893,7 +1899,8 @@
 
         .canvas-wrapper[data-stage-view="song-select"] .canvas-selected-card,
         .canvas-wrapper[data-stage-view="pause"] .canvas-selected-card,
-        .canvas-wrapper[data-stage-view="fail"] .canvas-selected-card {
+        .canvas-wrapper[data-stage-view="fail"] .canvas-selected-card,
+        .canvas-wrapper[data-stage-view="ranking"] .canvas-selected-card {
             display: none !important;
         }
 

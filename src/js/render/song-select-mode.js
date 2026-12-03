@@ -1,19 +1,19 @@
 // osu!stable 选歌界面模式选择浮层（当前仅开放 osu!mania 可选，其余模式仅作展示）。
 // 布局与坐标严格对齐 osu!stable：
 //   - 默认仅在模式面板区域绘制半透明黑色底板（不暗化整屏）
-//   - 自下而上（osu -> taiko -> fruits -> mania）绘制四项 mode-*-med 贴图，以 (288*s, cy) 为中心（768p 基准，步距 130*s）
-//   - 若皮肤提供整屏级 mode-*-med（如 Eliminate294、layin'），按原图中心排版且不再重复叠字
-//   - 若为分条贴图（如 #MuTong233）或默认皮肤矢量图标，则在图标右侧绘制模式名称
+//   - 自上而下（mania -> fruits -> taiko -> osu）绘制四项 mode-*-med 贴图，以 (288*s, cy) 为中心（768p 基准，步距 130*s）；
+//     如此当皮肤把整屏四模式合并图放在 mode-osu-med（如 Eliminate294）时，会正确覆盖旧皮肤残留的 mania/fruits/taiko 分条贴图
+//   - 无论皮肤是否提供整屏级 mode-*-med，都在所有贴图之上统一绘制四项模式名称文本（osu!mania / osu!catch / osu!taiko / osu!）
 (function (window) {
     'use strict';
 
     const Shared = function () { return window.StageUiShared; };
 
     const MODES = [
-        { id: 'osu', tex: 'mode-osu-med', label: 'osu!', cy768: 618, selectable: false },
-        { id: 'taiko', tex: 'mode-taiko-med', label: 'osu!taiko', cy768: 488, selectable: false },
+        { id: 'mania', tex: 'mode-mania-med', label: 'osu!mania', cy768: 228, selectable: true },
         { id: 'fruits', tex: 'mode-fruits-med', label: 'osu!catch', cy768: 358, selectable: false },
-        { id: 'mania', tex: 'mode-mania-med', label: 'osu!mania', cy768: 228, selectable: true }
+        { id: 'taiko', tex: 'mode-taiko-med', label: 'osu!taiko', cy768: 488, selectable: false },
+        { id: 'osu', tex: 'mode-osu-med', label: 'osu!', cy768: 618, selectable: false }
     ];
 
     function drawFallbackIcon(ctx, id, cx, cy, sz) {
@@ -177,26 +177,33 @@
                 }
                 ctx.restore();
             }
+        });
 
-            if (!hasFullScreenSkin) {
-                ctx.save();
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
-                ctx.shadowBlur = Math.max(2, 5 * s);
-                ctx.shadowOffsetY = Math.max(1, 1.5 * s);
-                sh.font(ctx, '700', 32 * s, 12, true);
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = isHovered ? '#ffffff' : (isActive ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0.78)');
-                ctx.fillText(mode.label, 368 * s + shiftX, itemCy);
-                ctx.restore();
-            }
+        // 文本标签与整屏皮肤悬停高光放在第二遍绘制，避免被后续模式（如 mode-osu-med 整屏合并图）遮挡
+        entries.forEach(function (item) {
+            const mode = item.mode;
+            const isHovered = mode.selectable && view.hoverId === mode.id;
+            const isActive = mode.selectable;
+            const shiftX = isHovered ? 8 * s : 0;
+            const itemCy = item.cy;
 
-            if (isHovered && hasFullScreenSkin && !item.box) {
+            if (isHovered && hasFullScreenSkin) {
                 ctx.save();
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
                 ctx.fillRect(panelX, itemCy - rowH / 2, panelW, rowH);
                 ctx.restore();
             }
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+            ctx.shadowBlur = Math.max(2, 5 * s);
+            ctx.shadowOffsetY = Math.max(1, 1.5 * s);
+            sh.font(ctx, '700', 32 * s, 12, true);
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = isHovered ? '#ffffff' : (isActive ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0.78)');
+            ctx.fillText(mode.label, 368 * s + shiftX, itemCy);
+            ctx.restore();
 
             itemHits.push({
                 id: mode.id,

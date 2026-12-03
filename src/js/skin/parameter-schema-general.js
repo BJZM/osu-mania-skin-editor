@@ -46,15 +46,15 @@
                 key: 'AnimationFramerate',
                 zhName: '全局动画默认帧率',
                 enName: 'AnimationFramerate',
-                comment: 'FPS (默认 60)',
-                desc: '未在特定区域单独指定帧率时的默认序列帧播放速度。',
+                comment: 'FPS (默认 -1，1 秒播完一轮)',
+                desc: '未在特定区域单独指定帧率时的默认序列帧播放速度。写 -1 或 ≤0 时与 osu!stable 一致，按「1 秒播完所有帧」(总帧数 FPS) 播放；正数时固定为对应 FPS。',
                 category: '基础信息',
                 tab: 'general',
                 type: 'number',
-                min: 1,
+                min: -1,
                 max: 120,
                 step: 1,
-                default: 60
+                default: -1
             },
             {
                 key: 'CursorRotate',

@@ -189,6 +189,11 @@
             // 删除旧条目时必须删除所有大小写变体，再按保留下来的原始路径写入一次。
             for (const entry of replacementEntries) {
                 removeSkinArchivePathVariants(zip, entry.writePath);
+                if (/\.png$/i.test(entry.writePath)) {
+                    const baseWithoutExt = entry.writePath.replace(/\.png$/i, '');
+                    removeSkinArchivePathVariants(zip, `${baseWithoutExt}.jpg`);
+                    removeSkinArchivePathVariants(zip, `${baseWithoutExt}.jpeg`);
+                }
             }
 
             // 若替换的是 1x 普通贴图且没有对应的 2x 替换，移除旧 @2x，防止游戏优先读取旧高清贴图。
@@ -198,6 +203,8 @@
                 const old2xName = `${baseName}@2x.png`;
                 if (!replacementPathKeys.has(normalizeSkinArchivePathKey(old2xName))) {
                     removeSkinArchivePathVariants(zip, old2xName);
+                    removeSkinArchivePathVariants(zip, `${baseName}@2x.jpg`);
+                    removeSkinArchivePathVariants(zip, `${baseName}@2x.jpeg`);
                 }
             }
 

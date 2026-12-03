@@ -250,7 +250,13 @@
                 }
             } else if (schema.tab === 'general') {
                 if (!currentSkinMetadata.general) currentSkinMetadata.general = {};
-                currentSkinMetadata.general[key] = value;
+                if (schema.type === 'number') {
+                    const num = parseFloat(value);
+                    appliedValue = Number.isFinite(num) ? num : schema.default;
+                    currentSkinMetadata.general[key] = appliedValue;
+                } else {
+                    currentSkinMetadata.general[key] = value;
+                }
                 if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
             } else if (schema.tab === 'colours') {
                 if (!currentSkinMetadata.colours) currentSkinMetadata.colours = {};

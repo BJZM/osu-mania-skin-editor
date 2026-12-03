@@ -1,4 +1,4 @@
-            <!-- 右侧场景切换选项卡 (游戏内 / 选歌页面 / 暂停页面 / 失败页面) -->
+            <!-- 右侧场景切换选项卡 (游戏内 / 选歌页面 / 暂停页面 / 失败页面 / 结算页面) -->
             <aside class="stage-nav-rail" id="stageNavRail" aria-label="场景预览切换">
                 <button type="button" class="stage-nav-tab-btn active" id="tabViewGameplay" data-tab="gameplay" title="游戏内 (Mania 实时预览)">
                     <span class="stage-nav-tab-icon" aria-hidden="true">
@@ -40,5 +40,17 @@
                         </svg>
                     </span>
                     <span class="stage-nav-tab-label">失败页面</span>
+                </button>
+                <button type="button" class="stage-nav-tab-btn" id="tabViewRanking" data-tab="ranking" title="请先导入谱面和皮肤" disabled aria-disabled="true">
+                    <span class="stage-nav-tab-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                            <path d="M8 21h8"></path>
+                            <path d="M12 17v4"></path>
+                            <path d="M7 4h10v5a5 5 0 0 1-10 0V4z"></path>
+                            <path d="M7 6H4v2a3 3 0 0 0 3 3"></path>
+                            <path d="M17 6h3v2a3 3 0 0 1-3 3"></path>
+                        </svg>
+                    </span>
+                    <span class="stage-nav-tab-label">结算页面</span>
                 </button>
             </aside>

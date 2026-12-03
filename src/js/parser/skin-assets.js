@@ -296,6 +296,16 @@
             if (window.FailPreview && typeof window.FailPreview.requestRedraw === 'function') {
                 window.FailPreview.requestRedraw(false);
             }
+            if (window.RankingPreview && typeof window.RankingPreview.requestRedraw === 'function') {
+                window.RankingPreview.requestRedraw();
+            }
+            const imageEditorModal = document.getElementById('textureImageEditorModal');
+            const imageEditorPicker = document.getElementById('textureImagePickerView');
+            if (imageEditorModal && imageEditorModal.classList.contains('active') &&
+                imageEditorPicker && getComputedStyle(imageEditorPicker).display !== 'none' &&
+                typeof renderPicker === 'function') {
+                renderPicker();
+            }
             drawFrame();
         }
 

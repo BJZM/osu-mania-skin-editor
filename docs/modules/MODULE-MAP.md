@@ -32,7 +32,7 @@
 | skin-agent-session | 为 Agent 提供描述、贴图与参数事务、预览、校验和归档导出，并保证批次级撤回与 revision 并发保护 | implemented | history, texture-upload, texture-resolve, export-skin, global-skin-state |
 | agent-bridge | 通过鉴权本机 HTTP、Electron IPC 与 preload 将 MCP 请求转发给可信 Renderer | implemented | skin-agent-session, electron-ipc |
 | skin-workspace-revision | 给当前皮肤状态编号，并判断该状态是否已经成功导出 | implemented | 无 |
-| stage-view-tabs | 通过统一视图注册表管理右侧场景切换选项卡，调度游戏内、选歌、暂停与失败页面的显隐与生命周期 | implemented | song-select-preview, pause-preview, frame, startup-actions |
+| stage-view-tabs | 通过统一视图注册表管理右侧场景切换选项卡，调度游戏内、选歌、暂停、失败与结算页面的显隐与生命周期 | implemented | song-select-preview, pause-preview, ranking-preview, frame, startup-actions |
 | stage-ui-shared | 为选歌、暂停、失败预览提供统一的判图、空白屏蔽探测、WeakMap 乘色缓存、取图与几何/文本辅助 | implemented | 无 |
 | song-select-layout | 计算 osu!stable 选歌面板尺寸与圆弧轮盘位置 | implemented | 无 |
 | song-select-catalog | 把谱面整理成 stable 选歌的分组、排序、搜索和信息行 | implemented | i18n |
@@ -42,6 +42,8 @@
 | song-select-preview | 驱动选歌预览的帧循环、按视图启停的输入路由（song-select-input）与难度切换防抖 | implemented | stage-ui-shared, song-select-layout, song-select-catalog, song-select-paint, song-select-mods, song-select-mode, stage-view-tabs, beatmap-load |
 | pause-paint | 绘制 osu!stable 暂停与失败界面（暗化底图、overlay/fail-background 与按钮），并返回悬停矩形 | implemented | stage-ui-shared |
 | pause-preview | 按需驱动暂停与失败页面的悬停动画、底图快照同步及 `skinWorkspaceRevision` 刷新 | implemented | stage-ui-shared, pause-paint, frame, transport, skin-workspace-revision |
+| ranking-paint | 绘制 osu!stable 两页式结算界面（Page 1 成绩/判定/评级/按钮、Page 2 在线排行/评分条与固定顶栏/返回/滚动条），并返回命中矩形 | implemented | stage-ui-shared |
+| ranking-preview | 驱动结算页面的离散整页滚轮翻页、悬停动画、键盘/按钮交互及 `skinWorkspaceRevision` 按需重绘 | implemented | stage-ui-shared, ranking-paint, fonts, textures, song-select-catalog, transport, skin-workspace-revision |
 
 ## 依赖图
 
@@ -119,7 +121,13 @@ graph TD
   skinRevision[skin-workspace-revision]
   stageViewTabs[stage-view-tabs] --> songSelectPreview[song-select-preview]
   stageViewTabs --> pausePreview[pause-preview]
+  stageViewTabs --> rankingPreview[ranking-preview]
   stageViewTabs --> startup
+  rankingPreview --> stageUiShared
+  rankingPreview --> rankingPaint[ranking-paint]
+  rankingPaint --> stageUiShared
+  rankingPreview --> skinRevision
+  rankingPreview --> transport
   songSelectPreview --> stageUiShared[stage-ui-shared]
   songSelectPreview --> songSelectLayout[song-select-layout]
   songSelectPreview --> songSelectCatalog[song-select-catalog]

@@ -1,6 +1,6 @@
 // ============================================================================
 // stage-view-tabs.js - 右侧场景切换选项卡交互与视图注册协调模块
-// 通过统一视图注册表管理 "游戏内 (gameplay)"、"选歌页面 (song-select)"、"暂停页面 (pause)" 与 "失败页面 (fail)"
+// 通过统一视图注册表管理 "游戏内 (gameplay)"、"选歌页面 (song-select)"、"暂停页面 (pause)"、"失败页面 (fail)" 与 "结算页面 (ranking)"
 // ============================================================================
 
 (function (window) {
@@ -103,6 +103,31 @@
                     window.FailPreview.onGameplayUpdated();
                 }
             }
+        },
+        {
+            id: 'ranking',
+            tabId: 'tabViewRanking',
+            canvasId: 'rankingCanvas',
+            shortcutKey: '5',
+            requiresWorkspace: true,
+            title: '结算页面 (成绩结算与在线排行)',
+            start: function () {
+                if (window.RankingPreview) window.RankingPreview.start();
+            },
+            stop: function () {
+                if (window.RankingPreview) window.RankingPreview.stop();
+            },
+            resize: function () {
+                syncOverlayCanvasSize('rankingCanvas');
+                if (window.RankingPreview && typeof window.RankingPreview.requestRedraw === 'function') {
+                    window.RankingPreview.requestRedraw();
+                }
+            },
+            onGameplayUpdated: function () {
+                if (window.RankingPreview && typeof window.RankingPreview.onGameplayUpdated === 'function') {
+                    window.RankingPreview.onGameplayUpdated();
+                }
+            }
         }
     ];
 
@@ -163,7 +188,7 @@
         window.addEventListener('resize', onWindowResize);
         window.addEventListener('app-language-changed', syncStageViewTabsAvailability);
 
-        // 快捷键支持：Alt+1 (游戏内), Alt+2 (选歌), Alt+3 (暂停), Alt+4 (失败)
+        // 快捷键支持：Alt+1 (游戏内), Alt+2 (选歌), Alt+3 (暂停), Alt+4 (失败), Alt+5 (结算)
         window.addEventListener('keydown', function (e) {
             if (e.altKey && !e.ctrlKey && !e.metaKey) {
                 const targetView = SHORTCUT_MAP.get(e.key);

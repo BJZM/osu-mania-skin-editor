@@ -46,14 +46,17 @@
             return candidates;
         }
 
-        // [General] AnimationFramerate：全局序列帧播放速度（osu!stable 默认 60 FPS）。
+        // [General] AnimationFramerate：全局序列帧播放速度。
+        // osu!stable 规范：正数时按指定 FPS 播放；省略或 <= 0（如 -1）时按「1 秒播完一轮」（总帧数 FPS）。
         // 个别贴图（如按键发光）另有专属 ini 帧率时由调用方单独传入，不经过本函数。
-        function getSkinAnimationFramerate() {
+        function getSkinAnimationFramerate(frameCount = 0) {
             const general = (typeof currentSkinMetadata !== 'undefined' && currentSkinMetadata && currentSkinMetadata.general)
                 ? currentSkinMetadata.general
                 : null;
             const parsed = general ? parseFloat(general.AnimationFramerate) : NaN;
-            return (Number.isFinite(parsed) && parsed > 0) ? parsed : 60;
+            if (Number.isFinite(parsed) && parsed > 0) return parsed;
+            const count = Number(frameCount);
+            return (Number.isFinite(count) && count > 0) ? count : -1;
         }
 
         // osu!lazer DrawableHitObject 默认 InitialLifetimeOffset = 10000ms。
@@ -69,11 +72,13 @@
         }
 
         // 按指定时钟从序列帧中取当前应绘制的一帧。单帧序列直接返回首帧。
+        // fps 为正数时按固定 FPS 播放；未指定或 <= 0 时按 osu!stable 规则 1 秒播完一轮（frames.length FPS）。
         function selectSkinAnimationFrame(frames, clockMs, fps) {
             if (!frames || frames.length === 0) return null;
             if (frames.length === 1) return frames[0];
-            const rate = (Number.isFinite(fps) && fps > 0) ? fps : 60;
-            const clock = Number.isFinite(clockMs) ? clockMs : 0;
+            const parsedFps = Number(fps);
+            const rate = (Number.isFinite(parsedFps) && parsedFps > 0) ? parsedFps : frames.length;
+            const clock = Number.isFinite(clockMs) ? Math.max(0, clockMs) : 0;
             const idx = Math.floor((clock / 1000) * rate) % frames.length;
             return frames[idx] || frames[0];
         }

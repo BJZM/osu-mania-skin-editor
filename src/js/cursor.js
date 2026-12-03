@@ -35,7 +35,7 @@
         rotate: false,
         trailRotate: false,
         size: 1,
-        frameRate: 60
+        frameRate: -1
     };
 
     function readBool(value, fallback) {
@@ -65,7 +65,8 @@
         settings.rotate = readBool(general.CursorRotate, false);
         settings.trailRotate = readBool(general.CursorTrailRotate, false);
         settings.size = CURSOR_BASE_SCALE * Math.max(0.05, readNumber(general.CursorSize, 1));
-        settings.frameRate = Math.max(1, readNumber(general.AnimationFramerate, 60));
+        const rawFrameRate = readNumber(general.AnimationFramerate, -1);
+        settings.frameRate = (Number.isFinite(rawFrameRate) && rawFrameRate > 0) ? rawFrameRate : -1;
     }
 
     function readFrames(store, name) {
@@ -171,7 +172,11 @@
     function getFrame(frames, now) {
         if (!frames || frames.length === 0) return null;
         if (frames.length === 1) return frames[0];
-        const index = Math.floor((now / 1000) * settings.frameRate) % frames.length;
+        if (typeof selectSkinAnimationFrame === 'function') {
+            return selectSkinAnimationFrame(frames, now, settings.frameRate);
+        }
+        const rate = settings.frameRate > 0 ? settings.frameRate : frames.length;
+        const index = Math.floor((Math.max(0, now) / 1000) * rate) % frames.length;
         return frames[index] || frames[0];
     }
 

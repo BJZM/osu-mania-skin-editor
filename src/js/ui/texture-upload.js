@@ -260,7 +260,9 @@
                         } else if (pKey === 'StageLight' || targetBase === 'mania-stage-light' || targetBase === 'stagelight') {
                             keysToUpdate.add('mania-stage-light');
                             keysToUpdate.add('stagelight');
-                        } else if (targetBase.includes('-') && !targetBase.startsWith('scorebar-')) {
+                        } else if ((pKey === 'ScorePrefix' || pKey === 'ComboPrefix' ||
+                            pKey.startsWith('FontGlyph') || pKey.startsWith('Font_')) &&
+                            targetBase.includes('-') && !targetBase.startsWith('scorebar-')) {
                             const parts = targetBase.split('-');
                             const suffix = parts.slice(1).join('-');
                             keysToUpdate.add(`score-${suffix}`);
@@ -342,7 +344,8 @@
                         pKey !== 'ScorePrefix' &&
                         pKey !== 'ComboPrefix' &&
                         !pKey.startsWith('Font_') &&
-                        !pKey.startsWith('scorebar-')
+                        !pKey.startsWith('scorebar-') &&
+                        !(schemaEntry && schemaEntry._fixedSkinAsset)
                     ) {
                         let primaryCfg = maniaSkinConfigurations.get(curKeys);
                         if (!primaryCfg) {

@@ -21,6 +21,7 @@
     let target = 0;
     let hoverIndex = -1;
     let hoverFooter = null;
+    let hoverTabId = null;
     let hits = null;
     let mouse = { x: -1000, y: -1000 };
     let modsOpen = false;
@@ -266,6 +267,8 @@
             resetHover: function () {
                 mouse = { x: -1000, y: -1000 };
                 hoverIndex = -1;
+                hoverFooter = null;
+                hoverTabId = null;
                 modHoverId = null;
                 modeHoverId = null;
             },
@@ -308,6 +311,7 @@
         const sh = Shared();
         hoverIndex = -1;
         hoverFooter = null;
+        hoverTabId = null;
         if (modsOpen && Mods()) {
             modHits = Mods().draw(ctx, {
                 width: width,
@@ -340,15 +344,7 @@
         if (modeMenuOpen && ModeMenu()) {
             modHits = null;
             modHoverId = null;
-            modeHits = ModeMenu().draw(ctx, {
-                width: width,
-                height: height,
-                now: now,
-                mouse: mouse,
-                hoverId: modeHoverId,
-                getTexture: function (name) { return getTexture(name, now); },
-                hasUserTexture: sh.hasUserTextureEntry
-            });
+            modeHits = (hits && hits.modeMenu) ? hits.modeMenu : null;
             modeHoverId = null;
             if (modeHits && Array.isArray(modeHits.items)) {
                 for (let i = 0; i < modeHits.items.length; i++) {
@@ -372,8 +368,16 @@
             ['back', 'mode', 'mods', 'random', 'options'].forEach(function (id) {
                 if (hits.footer && sh.hitContains(hits.footer[id], mouse)) hoverFooter = id;
             });
+            if (Array.isArray(hits.tabs)) {
+                for (let i = 0; i < hits.tabs.length; i++) {
+                    if (sh.hitContains(hits.tabs[i], mouse)) {
+                        hoverTabId = hits.tabs[i].id;
+                        break;
+                    }
+                }
+            }
         }
-        if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode') ? 'pointer' : 'default';
+        if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode' || hoverTabId) ? 'pointer' : 'default';
     }
 
     function draw(now) {
@@ -435,6 +439,7 @@
             expandedSetId: current.expandedSetId,
             hoverIndex: (modsOpen || modeMenuOpen) ? -1 : hoverIndex,
             hoverFooter: (modsOpen || modeMenuOpen) ? null : hoverFooter,
+            hoverTab: (modsOpen || modeMenuOpen) ? null : hoverTabId,
             beat: beat,
             scrollSpeed: speed,
             activeText: skinColour('SongSelectActiveText', null),
@@ -449,6 +454,17 @@
             customBottom: sh.hasUserTextureEntry('songselect-bottom'),
             customStar2: sh.hasCustomTexture('star2'),
             getTexture: function (name) { return getTexture(name, now); },
+            drawModeOverlay: (modeMenuOpen && ModeMenu()) ? function () {
+                return ModeMenu().draw(ctx, {
+                    width: width,
+                    height: height,
+                    now: now,
+                    mouse: mouse,
+                    hoverId: modeHoverId,
+                    getTexture: function (name) { return getTexture(name, now); },
+                    hasUserTexture: sh.hasUserTextureEntry
+                });
+            } : null,
             chrome: {
                 group: text.group,
                 sort: text.sort,

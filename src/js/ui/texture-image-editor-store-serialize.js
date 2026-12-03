@@ -74,32 +74,35 @@
                 fallbackEntry.anim1x = frames.slice();
             }
 
-            let primaryCfg = maniaSkinConfigurations.get(keys);
-            if (!primaryCfg) {
-                primaryCfg = ensureManiaConfigForKeys(keys);
-                maniaSkinConfigurations.set(keys, primaryCfg);
-            }
-            if (!primaryCfg.ImageLookups) primaryCfg.ImageLookups = new Map();
+            const isFixedAsset = typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(p);
+            if (!isFixedAsset) {
+                let primaryCfg = maniaSkinConfigurations.get(keys);
+                if (!primaryCfg) {
+                    primaryCfg = ensureManiaConfigForKeys(keys);
+                    maniaSkinConfigurations.set(keys, primaryCfg);
+                }
+                if (!primaryCfg.ImageLookups) primaryCfg.ImageLookups = new Map();
 
-            if (isPerTrack) {
-                for (const alias of aliases) {
-                    primaryCfg[alias] = base;
-                    primaryCfg.ImageLookups.set(alias, base);
-                    primaryCfg.ImageLookups.set(alias.toLowerCase(), base);
-                }
-            } else {
-                for (const [, cfg] of maniaSkinConfigurations) {
-                    if (!cfg.ImageLookups) cfg.ImageLookups = new Map();
+                if (isPerTrack) {
                     for (const alias of aliases) {
-                        cfg[alias] = base;
-                        cfg.ImageLookups.set(alias, base);
-                        cfg.ImageLookups.set(alias.toLowerCase(), base);
+                        primaryCfg[alias] = base;
+                        primaryCfg.ImageLookups.set(alias, base);
+                        primaryCfg.ImageLookups.set(alias.toLowerCase(), base);
                     }
-                }
-                if (globalSkinImageLookups) {
-                    for (const alias of aliases) {
-                        globalSkinImageLookups.set(alias, base);
-                        globalSkinImageLookups.set(alias.toLowerCase(), base);
+                } else {
+                    for (const [, cfg] of maniaSkinConfigurations) {
+                        if (!cfg.ImageLookups) cfg.ImageLookups = new Map();
+                        for (const alias of aliases) {
+                            cfg[alias] = base;
+                            cfg.ImageLookups.set(alias, base);
+                            cfg.ImageLookups.set(alias.toLowerCase(), base);
+                        }
+                    }
+                    if (globalSkinImageLookups) {
+                        for (const alias of aliases) {
+                            globalSkinImageLookups.set(alias, base);
+                            globalSkinImageLookups.set(alias.toLowerCase(), base);
+                        }
                     }
                 }
             }

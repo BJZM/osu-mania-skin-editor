@@ -150,6 +150,7 @@
             const combo = document.createElement('div');
             combo.className = 'texture-param-combo';
             const isFontGlyph = isFontGlyphTextureParam(p);
+            const isFixedAsset = typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(p);
 
             // 预览缩略图 (缩略图 + 右侧规格角标 1x/@2x 并排，角标不遮挡缩略图)
             const previewWrap = document.createElement('div');
@@ -182,7 +183,9 @@
             const mCfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4) || {};
             const rawIniValue = isFontGlyph
                 ? (p._fontGlyph.path || p.default || '')
-                : getTextureParamIniValue(keys, p);
+                : (isFixedAsset
+                    ? (initialResolved.state === 'ok' ? (initialResolved.name || p.default || p.key) : '')
+                    : getTextureParamIniValue(keys, p));
             let editButton = null;
             let editDropdown = null;
             let editModeMenu = null;
@@ -312,6 +315,14 @@
                 } else {
                     placeholderText = `本轨未单独指定 (${initialResolved.name || p.default || '默认'} 不存在)`;
                 }
+            } else if (isFixedAsset) {
+                if (initialResolved.state === 'ok') {
+                    placeholderText = `固定文件名 (实际使用: ${initialResolved.name})`;
+                } else if (initialResolved.state === 'blank') {
+                    placeholderText = `已关闭 (${initialResolved.name || '透明'})`;
+                } else {
+                    placeholderText = `固定文件名: ${p.default || p.key} (当前未配置)`;
+                }
             } else {
                 if (initialResolved.state === 'ok') {
                     placeholderText = `ini 未指定 (实际使用: ${initialResolved.name})`;
@@ -324,17 +335,19 @@
                 }
             }
             pathInput.placeholder = placeholderText;
-            pathInput.readOnly = isFontGlyph;
+            pathInput.readOnly = isFontGlyph || isFixedAsset;
             pathInput.title = isFontGlyph
                 ? `该路径由 ${p._fontGlyph.prefixKey} 决定`
-                : '当前 ini 中指定的贴图路径/名称；留空表示沿用皮肤默认贴图，输入 blank 或 null 可关闭该贴图';
+                : (isFixedAsset
+                    ? '该界面贴图按固定文件名读取，不能通过 skin.ini 重定向路径'
+                    : '当前 ini 中指定的贴图路径/名称；留空表示沿用皮肤默认贴图，输入 blank 或 null 可关闭该贴图');
             // 显式指定了名字但皮肤里找不到该文件 → 给出醒目的异常态提示
             if (initialResolved.state === 'missing') {
                 pathInput.classList.add('texture-path-missing');
                 pathInput.title = `skin.ini 指定了「${initialResolved.name}」，但皮肤中不存在该贴图文件（画布上将不绘制该元素）`;
             }
             pathInput.onchange = (e) => {
-                if (isFontGlyph) return;
+                if (isFontGlyph || isFixedAsset) return;
                 const rawVal = e.target.value.trim();
                 const replacement = typeof prepareTextureReplacement === 'function'
                     ? prepareTextureReplacement(p, keys, rawVal)
@@ -398,7 +411,9 @@
 
             const uploadTargetName = isFontGlyph
                 ? (p._fontGlyph.path || p.default)
-                : (rawIniValue || p.default || p.key);
+                : (isFixedAsset
+                    ? ((initialResolved.state === 'ok' && initialResolved.name) ? initialResolved.name : (p.default || p.key))
+                    : (rawIniValue || p.default || p.key));
 
             const animationSupported = isTextureAnimationSupported(p.key, p._trackLookup, uploadTargetName);
 

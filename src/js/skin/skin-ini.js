@@ -104,7 +104,7 @@
                     Name: 'Custom Mania Skin',
                     Author: 'Unknown',
                     Version: 'latest',
-                    AnimationFramerate: 60,
+                    AnimationFramerate: -1,
                 },
                 colours: {},
                 fonts: {},

@@ -19,6 +19,7 @@
         const SKIN_INI_PARAM_SCHEMA = [
             ...SKIN_INI_PARAM_SCHEMA_MANIA,
             ...SKIN_INI_PARAM_SCHEMA_TEXTURES,
+            ...SKIN_INI_PARAM_SCHEMA_PAGE_TEXTURES,
             ...SKIN_INI_PARAM_SCHEMA_FONTS,
             ...SKIN_INI_PARAM_SCHEMA_GENERAL,
         ];

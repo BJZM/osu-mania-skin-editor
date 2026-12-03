@@ -474,7 +474,34 @@ test.describe('选歌界面贴图匹配与绘制优化 (Song Select Skin Matchin
       for (let i = 0; i < lblData.length; i += 4) {
         if (lblData[i + 2] > maxLabelBlue) maxLabelBlue = lblData[i + 2];
       }
-      return { unskinned, skinned, maxLabelBlue };
+      // 分组页签 (selection-tab + 文字) 位于底栏之后，应被不透明黑色 selection-mode 覆盖（无亮字透出）
+      const activeTab = skinned.tabs[0];
+      const tabData = ctx.getImageData(Math.round(activeTab.x + 12), Math.round(activeTab.y + 4), Math.round(activeTab.w - 24), Math.round(activeTab.h - 8)).data;
+      let maxTabChannel = 0;
+      for (let i = 0; i < tabData.length; i += 4) {
+        const mVal = Math.max(tabData[i], tabData[i + 1], tabData[i + 2]);
+        if (mVal > maxTabChannel) maxTabChannel = mVal;
+      }
+      // 顶栏分组下拉框文字仍位于底栏之上（框内有白色文字像素）
+      const boxData = ctx.getImageData(Math.round(skinned.groupBox.x + 6), Math.round(skinned.groupBox.y + 4), Math.round(skinned.groupBox.w - 12), Math.round(skinned.groupBox.h - 8)).data;
+      let maxBoxChannel = 0;
+      for (let i = 0; i < boxData.length; i += 4) {
+        const mVal = Math.max(boxData[i], boxData[i + 1], boxData[i + 2]);
+        if (mVal > maxBoxChannel) maxBoxChannel = mVal;
+      }
+      // 搜索框底色与绿色“搜索：”位于底栏之下，不透明 selection-mode 在 x=996..1056, y=88..112 不应透出绿色“搜索：”，而右侧提示文本仍在最上层
+      const searchLabelData = ctx.getImageData(998, 90, 56, 20).data;
+      let maxSearchLabelGreen = 0;
+      for (let i = 0; i < searchLabelData.length; i += 4) {
+        if (searchLabelData[i + 1] > maxSearchLabelGreen) maxSearchLabelGreen = searchLabelData[i + 1];
+      }
+      const searchPromptData = ctx.getImageData(1068, 90, 140, 20).data;
+      let maxSearchPromptWhite = 0;
+      for (let i = 0; i < searchPromptData.length; i += 4) {
+        const mVal = Math.min(searchPromptData[i], searchPromptData[i + 1], searchPromptData[i + 2]);
+        if (mVal > maxSearchPromptWhite) maxSearchPromptWhite = mVal;
+      }
+      return { unskinned, skinned, maxLabelBlue, maxTabChannel, maxBoxChannel, maxSearchLabelGreen, maxSearchPromptWhite };
     });
 
     expect(Math.round(topChecks.unskinned.groupBox.x)).toBe(885);
@@ -484,6 +511,10 @@ test.describe('选歌界面贴图匹配与绘制优化 (Song Select Skin Matchin
     expect(Math.round(topChecks.unskinned.sortBox.y)).toBe(30);
     expect(Math.round(topChecks.unskinned.sortBox.w)).toBe(198);
     expect(topChecks.maxLabelBlue).toBeLessThan(60);
+    expect(topChecks.maxTabChannel).toBeLessThan(30);
+    expect(topChecks.maxBoxChannel).toBeGreaterThan(200);
+    expect(topChecks.maxSearchLabelGreen).toBeLessThan(30);
+    expect(topChecks.maxSearchPromptWhite).toBeGreaterThan(200);
 
     // 验证大分类折叠框尺寸与卡片等高，且 5 种状态滤镜色符合 osu!stable（以 #MuTong233 皮肤实测）
     const mutongPath = path.join(ROOT, 'samples', 'skins', "#MuTong233's Touhou Skin Refreshed - 副本.osk");

@@ -8,8 +8,19 @@
 
     const Shared = function () { return window.StageUiShared; };
 
-    const TAB_INACTIVE_TINT = 'rgb(235, 35, 90)';
+    const TAB_INACTIVE_TINT = 'rgb(220, 20, 60)';
+    const TAB_HOVER_TINT = 'rgb(240, 70, 110)';
     const TAB_ACTIVE_TINT = 'rgb(255, 255, 255)';
+
+    // osu!stable SongSelect TabCollection (480p 虚拟坐标 -> 768p 像素乘以 1.6)
+    const TAB_STEP_W = 74 * 1.6;
+    const TAB_RIGHT_CENTER_OFFSET = 55 * 1.6;
+    const TAB_CENTER_Y = 41 * 1.6;
+    const TAB_ORIGIN_X = 70;
+    const TAB_ORIGIN_Y = 12;
+    const TAB_DEFAULT_W = 143;
+    const TAB_DEFAULT_H = 24;
+    const TAB_TEXT_LIMIT = 13;
 
     const TABS = [
         { id: 'none' },
@@ -147,7 +158,40 @@
         ctx.restore();
     }
 
-    function drawInfoText(ctx, view, strongShadow, framedTop, footerSlots) {
+    function drawNoRecordCard(ctx, view, strongShadow, framedTop) {
+        const sh = Shared();
+        const m = view.metrics;
+        const topTex = view.getTexture('songselect-top');
+        const topBox = sh.sdBox(topTex);
+        const topBottom = topBox
+            ? Math.min(200, topBox.h) * m.s + 2 * m.s
+            : (framedTop ? 158 * m.s : m.wedgeH + 14 * m.s);
+        // osu!stable 无记录提示卡片位于左侧排行榜区纵向居中位置 (768p 基准 x=21..356, y=301..339)
+        const boxX = 21 * m.s;
+        const boxW = Math.min(335 * m.s, Math.max(200 * m.s, m.wedgeW - 20 * m.s));
+        const boxH = 38 * m.s;
+        const minCardY = Math.max(m.wedgeH + 14 * m.s, topBottom);
+        const maxCardY = Math.max(minCardY, view.height - m.footerH - boxH - 16 * m.s);
+        const cardY = Math.min(maxCardY, Math.max(minCardY, 301 * m.s));
+        ctx.save();
+        ctx.fillStyle = strongShadow ? 'rgba(10, 14, 22, 0.78)' : 'rgba(12, 16, 24, 0.82)';
+        ctx.fillRect(boxX, cardY, boxW, boxH);
+        ctx.strokeStyle = strongShadow ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = Math.max(1, 1.4 * m.s);
+        ctx.strokeRect(boxX + 0.5, cardY + 0.5, boxW - 1, boxH - 1);
+        drawTrophy(ctx, boxX + 14 * m.s, cardY + boxH / 2 - 9 * m.s, m.s);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = Math.max(1, 2 * m.s);
+        ctx.shadowOffsetY = Math.max(1, m.s);
+        sh.font(ctx, '400', 19 * m.s, 0, false);
+        ctx.fillStyle = '#55b5cd';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sh.ellipsis(ctx, view.chrome.noRecord, boxW - 52 * m.s), boxX + (boxW + 24 * m.s) / 2, cardY + boxH / 2);
+        ctx.restore();
+    }
+
+    function drawInfoText(ctx, view, strongShadow, framedTop, footerSlots, skipNoRecord) {
         const sh = Shared();
         const m = view.metrics;
         const lines = view.info.lines || [];
@@ -217,32 +261,9 @@
             drawCommentsButton(ctx, chatX, chatY, chatSize, m.s);
         }
 
-        const topBottom = topBox
-            ? Math.min(200, topBox.h) * m.s + 2 * m.s
-            : (framedTop ? 158 * m.s : m.wedgeH + 14 * m.s);
-        // osu!stable 无记录提示卡片位于左侧排行榜区纵向居中位置 (768p 基准 x=21..356, y=301..339)
-        const boxX = 21 * m.s;
-        const boxW = Math.min(335 * m.s, Math.max(200 * m.s, m.wedgeW - 20 * m.s));
-        const boxH = 38 * m.s;
-        const minCardY = Math.max(m.wedgeH + 14 * m.s, topBottom);
-        const maxCardY = Math.max(minCardY, view.height - m.footerH - boxH - 16 * m.s);
-        const cardY = Math.min(maxCardY, Math.max(minCardY, 301 * m.s));
-        ctx.save();
-        ctx.fillStyle = strongShadow ? 'rgba(10, 14, 22, 0.78)' : 'rgba(12, 16, 24, 0.82)';
-        ctx.fillRect(boxX, cardY, boxW, boxH);
-        ctx.strokeStyle = strongShadow ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.92)';
-        ctx.lineWidth = Math.max(1, 1.4 * m.s);
-        ctx.strokeRect(boxX + 0.5, cardY + 0.5, boxW - 1, boxH - 1);
-        drawTrophy(ctx, boxX + 14 * m.s, cardY + boxH / 2 - 9 * m.s, m.s);
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-        ctx.shadowBlur = Math.max(1, 2 * m.s);
-        ctx.shadowOffsetY = Math.max(1, m.s);
-        sh.font(ctx, '400', 19 * m.s, 0, false);
-        ctx.fillStyle = '#55b5cd';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(sh.ellipsis(ctx, view.chrome.noRecord, boxW - 52 * m.s), boxX + (boxW + 24 * m.s) / 2, cardY + boxH / 2);
-        ctx.restore();
+        if (!skipNoRecord) {
+            drawNoRecordCard(ctx, view, strongShadow, framedTop);
+        }
     }
 
     function drawScrollSpeed(ctx, view, strongShadow) {
@@ -262,11 +283,118 @@
         ctx.restore();
     }
 
+    function drawTabs(ctx, view) {
+        const sh = Shared();
+        const s = view.metrics.s;
+        const tabHits = [];
+        const tabImage = view.getTexture('selection-tab');
+        const tabBox = sh.sdBox(tabImage);
+        const tabBlank = sh.isSuppressedBlank(tabImage);
+        const tabW = Math.round((tabBox ? tabBox.w : TAB_DEFAULT_W) * s);
+        const tabH = Math.round((tabBox ? tabBox.h : TAB_DEFAULT_H) * s);
+        const stepW = TAB_STEP_W * s;
+        const centerY = TAB_CENTER_Y * s;
+        const tabY = Math.round(centerY - TAB_ORIGIN_Y * s);
+        const visibleTabs = view.width > 1152 * s
+            ? TABS
+            : TABS.filter(function (tab) { return tab.id !== 'collections'; });
+        sh.font(ctx, '400', 12 * s, 0, false);
+        const tabItems = visibleTabs.map(function (tab, index) {
+            const name = (view.chrome.tabs && view.chrome.tabs[tab.id]) || '';
+            const label = name.length > TAB_TEXT_LIMIT ? name.slice(0, TAB_TEXT_LIMIT) + '...' : name;
+            const centerX = view.width - (TAB_RIGHT_CENTER_OFFSET + TAB_STEP_W * index) * s;
+            const tabX = Math.round(centerX - TAB_ORIGIN_X * s);
+            return {
+                index: index,
+                tab: tab,
+                label: label,
+                centerX: centerX,
+                x: tabX,
+                w: tabW,
+                stepW: stepW,
+                active: view.group === tab.id,
+                hovered: view.hoverTab === tab.id
+            };
+        });
+        tabItems.slice().sort(function (a, b) {
+            if (a.active !== b.active) return a.active ? 1 : -1;
+            return b.index - a.index;
+        }).forEach(function (item) {
+            const fill = item.active
+                ? TAB_ACTIVE_TINT
+                : (item.hovered ? TAB_HOVER_TINT : TAB_INACTIVE_TINT);
+            ctx.save();
+            ctx.globalAlpha = 1;
+            if (tabBox) {
+                ctx.drawImage(sh.tinted(tabImage, fill, item.w, tabH), item.x, tabY, item.w, tabH);
+            } else if (!tabBlank) {
+                ctx.fillStyle = fill;
+                ctx.fillRect(item.x, tabY, item.w, tabH);
+            }
+            if (tabBlank || !item.active) {
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+                ctx.shadowBlur = Math.max(2, 2 * s);
+                ctx.shadowOffsetY = Math.max(1, s);
+                ctx.fillStyle = '#ffffff';
+            } else {
+                ctx.fillStyle = '#000000';
+            }
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.label, item.centerX, centerY);
+            ctx.restore();
+        });
+        let hitRight = Math.round(view.width - (TAB_RIGHT_CENTER_OFFSET - TAB_STEP_W * 0.5) * s);
+        tabItems.forEach(function (item) {
+            const hitLeft = Math.round(item.centerX - item.stepW / 2);
+            tabHits.push({
+                id: item.tab.id,
+                x: hitLeft,
+                y: tabY,
+                w: hitRight - hitLeft,
+                h: tabH
+            });
+            hitRight = hitLeft;
+        });
+        return tabHits;
+    }
+
+    function resolveSearchLayout(view) {
+        const m = view.metrics;
+        const s = m.s;
+        const boxH = 24 * s;
+        const boxY = 30 * s;
+        const x = Math.max(m.wedgeW + 12 * s, view.width - 370 * s);
+        const y = Math.max(boxY + boxH + 34 * s, 88 * s);
+        const h = view.query ? 36 * s : 24 * s;
+        return { x: x, y: y, h: h };
+    }
+
+    function drawSearchBase(ctx, view, skinnedHeader) {
+        const sh = Shared();
+        const s = view.metrics.s;
+        const search = resolveSearchLayout(view);
+        ctx.fillStyle = skinnedHeader ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.42)';
+        ctx.fillRect(search.x, search.y, view.width - search.x, search.h);
+        ctx.save();
+        if (skinnedHeader) {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+            ctx.shadowBlur = Math.max(2, 2 * s);
+            ctx.shadowOffsetY = Math.max(1, s);
+        }
+        sh.font(ctx, '700', 14 * s, 0, false);
+        ctx.fillStyle = '#b6ff3b';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(view.chrome.search, search.x + 12 * s, search.y + 12 * s);
+        ctx.restore();
+    }
+
     function drawTop(ctx, view, skinnedHeader, footerSlots) {
         const sh = Shared();
         const m = view.metrics;
         const s = m.s;
-        const hits = { tabs: [], groupBox: null, sortBox: null };
+        const hits = { groupBox: null, sortBox: null };
         const rightMargin = 14 * s;
         sh.font(ctx, '700', 13 * s, 0, false);
         ctx.textBaseline = 'middle';
@@ -293,80 +421,32 @@
         if (!sortLabelCovered) ctx.fillText(view.chrome.sort, sortX - 8 * s, labelCy);
         ctx.restore();
         [{ id: 'group', x: groupX, label: view.chrome.groupValue }, { id: 'sort', x: sortX, label: view.chrome.sortValue }].forEach(function (box) {
-            ctx.fillStyle = skinnedHeader ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.82)';
-            ctx.fillRect(box.x, boxY, boxW, boxH);
-            if (!skinnedHeader) {
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-                ctx.lineWidth = 1;
-                ctx.strokeRect(box.x + 0.5, boxY + 0.5, boxW - 1, boxH - 1);
-            }
+            ctx.save();
+            sh.roundRect(ctx, box.x, boxY, boxW, boxH, 4 * s);
+            ctx.fillStyle = skinnedHeader ? 'rgba(0, 0, 0, 0.44)' : 'rgba(0, 0, 0, 0.82)';
+            ctx.fill();
+            ctx.strokeStyle = skinnedHeader ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.9)';
+            ctx.lineWidth = Math.max(1, 1.05 * s);
+            ctx.stroke();
             ctx.fillStyle = '#ffffff';
-            sh.font(ctx, '500', 12 * s, 0, false);
+            sh.font(ctx, '500', 13 * s, 0, false);
             ctx.textAlign = 'left';
-            ctx.fillText(sh.ellipsis(ctx, box.label, boxW - 22 * s), box.x + 8 * s, labelCy);
-            ctx.textAlign = 'right';
-            ctx.fillText('▾', box.x + boxW - 6 * s, labelCy);
+            ctx.fillText(sh.ellipsis(ctx, box.label, boxW - 26 * s), box.x + 8 * s, labelCy);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(1.5, 2 * s);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            const chevX = box.x + boxW - 12 * s;
+            ctx.beginPath();
+            ctx.moveTo(chevX - 4.5 * s, labelCy - 2 * s);
+            ctx.lineTo(chevX, labelCy + 2.5 * s);
+            ctx.lineTo(chevX + 4.5 * s, labelCy - 2 * s);
+            ctx.stroke();
+            ctx.restore();
             hits[box.id === 'group' ? 'groupBox' : 'sortBox'] = { x: box.x, y: boxY, w: boxW, h: boxH };
         });
 
-        const tabImage = view.getTexture('selection-tab');
-        const tabBox = sh.sdBox(tabImage);
-        const tabBlank = sh.isSuppressedBlank(tabImage);
-        const tabY = boxY + boxH + 4 * s;
-        const tabCap = Math.max(96 * s, (view.width * 0.62) / TABS.length);
-        const tabH = tabBox ? Math.min(38 * s, Math.max(20 * s, tabBox.h * s)) : 22 * s;
-        sh.font(ctx, '700', 12 * s, 0, false);
-        let cursor = view.width - (skinnedHeader ? rightMargin : 4 * s);
-        const tabItems = TABS.map(function (tab) {
-            const name = view.chrome.tabs[tab.id];
-            const minW = Math.max(96 * s, ctx.measureText(name).width + 22 * s);
-            const drawW = tabBox ? Math.min(tabCap, Math.max(minW, tabBox.w * s)) : minW;
-            // osu!stable 分类标签以原生贴图宽高绘制并按约 118*s 步距紧密衔接（含透明阴影边距时不留缝隙），激活项最后绘制居于最前
-            const stepW = tabBox ? Math.min(drawW, Math.max(minW, 118 * s)) : drawW;
-            const tabX = cursor - drawW;
-            cursor -= stepW;
-            return {
-                tab: tab,
-                name: name,
-                x: tabX,
-                w: drawW,
-                stepW: stepW,
-                active: view.group === tab.id
-            };
-        });
-        tabItems.slice().sort(function (a, b) { return (a.active ? 1 : 0) - (b.active ? 1 : 0); }).forEach(function (item) {
-            const fill = item.active ? TAB_ACTIVE_TINT : TAB_INACTIVE_TINT;
-            ctx.save();
-            ctx.globalAlpha = item.active ? 1 : 0.88;
-            if (tabBox) {
-                ctx.drawImage(sh.tinted(tabImage, fill, item.w, tabH), item.x, tabY, item.w, tabH);
-            } else if (!tabBlank) {
-                ctx.fillStyle = fill;
-                ctx.fillRect(item.x, tabY, item.w, tabH);
-            }
-            if (tabBlank || !item.active) {
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
-                ctx.shadowBlur = Math.max(2, 2 * s);
-                ctx.shadowOffsetY = Math.max(1, s);
-                ctx.fillStyle = '#ffffff';
-            } else {
-                ctx.fillStyle = '#111118';
-            }
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(item.name, item.x + item.w / 2, tabY + tabH / 2);
-            ctx.restore();
-        });
-        tabItems.forEach(function (item) {
-            const pad = (item.w - item.stepW) / 2;
-            hits.tabs.push({ id: item.tab.id, x: item.x + pad, y: tabY, w: item.stepW, h: tabH });
-        });
-
-        const searchX = Math.max(m.wedgeW + 12 * s, view.width - 370 * s);
-        const searchY = Math.max(boxY + boxH + 34 * s, 88 * s);
-        const searchH = view.query ? 36 * s : 24 * s;
-        ctx.fillStyle = skinnedHeader ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.42)';
-        ctx.fillRect(searchX, searchY, view.width - searchX, searchH);
+        const search = resolveSearchLayout(view);
         ctx.save();
         if (skinnedHeader) {
             ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
@@ -374,18 +454,18 @@
             ctx.shadowOffsetY = Math.max(1, s);
         }
         sh.font(ctx, '700', 14 * s, 0, false);
-        ctx.fillStyle = '#b6ff3b';
+        const labelW = ctx.measureText(view.chrome.search).width;
+        const textOffset = Math.max(labelW + 8 * s, 80 * s);
+        const textX = search.x + textOffset;
+        ctx.fillStyle = view.query ? '#ffffff' : 'rgba(255, 255, 255, 0.96)';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(view.chrome.search, searchX + 12 * s, searchY + 12 * s);
-        ctx.fillStyle = view.query ? '#ffffff' : 'rgba(255, 255, 255, 0.92)';
         const queryText = view.query || view.chrome.placeholder;
-        const labelW = ctx.measureText(view.chrome.search).width;
-        ctx.fillText(sh.ellipsis(ctx, queryText, view.width - searchX - labelW - 36 * s), searchX + 16 * s + labelW, searchY + 12 * s);
+        ctx.fillText(sh.ellipsis(ctx, queryText, view.width - textX - 18 * s), textX, search.y + 12 * s);
         if (view.query) {
             sh.font(ctx, '500', 12 * s, 0, false);
             ctx.fillStyle = '#ffffff';
-            ctx.fillText(view.chrome.result, searchX + 12 * s, searchY + 28 * s);
+            ctx.fillText(view.chrome.result, search.x + 12 * s, search.y + 28 * s);
         }
         ctx.restore();
         drawScrollSpeed(ctx, view, skinnedHeader);
@@ -394,7 +474,10 @@
 
     window.SongSelectPaintChrome = {
         drawWedge: drawWedge,
+        drawTabs: drawTabs,
+        drawSearchBase: drawSearchBase,
         drawTop: drawTop,
-        drawInfoText: drawInfoText
+        drawInfoText: drawInfoText,
+        drawNoRecordCard: drawNoRecordCard
     };
 })(window);

@@ -265,3 +265,103 @@
             ctx.restore();
             return totalWidth;
         }
+
+        // osu!stable pSpriteText 原生尺寸数字/文本绘制：
+        // 每个字形直接按 SD 原生宽高 * spriteScale * scale768 绘制，所有字形顶对齐；
+        // constantSpacing=true 时按 '5' 的 SD 宽度居中步进（用于结算与游玩分数）。
+        function drawSkinSpriteText(ctx, text, opts) {
+            if (text == null || text === '') return 0;
+            const o = opts || {};
+            const str = String(text);
+            const fontType = o.fontType || 'score';
+            const keyCount = o.keyCount != null ? o.keyCount : null;
+            const scale768 = o.scale768 != null ? o.scale768 : 1;
+            const spriteScale = o.spriteScale != null ? o.spriteScale : 1;
+            const drawScale = spriteScale * scale768;
+            const constantSpacing = !!o.constantSpacing;
+            const overlap = (o.overlapOverride != null)
+                ? Number(o.overlapOverride)
+                : getSkinFontOverlap(fontType, keyCount);
+
+            const ref5 = constantSpacing ? getSkinFontImage(fontType, '5', keyCount) : null;
+            const cellSdW = (ref5 && !ref5._isBlankPlaceholder && ref5.width > 0)
+                ? (ref5._is2x ? ref5.width / 2 : ref5.width)
+                : 40;
+            const refDot = getSkinFontImage(fontType, '.', keyCount);
+            const spaceSdW = (refDot && !refDot._isBlankPlaceholder && refDot.width > 0)
+                ? (refDot._is2x ? refDot.width / 2 : refDot.width)
+                : 40;
+
+            const glyphs = [];
+            let cursorSdX = 0;
+            let firstSdH = 0;
+
+            for (let i = 0; i < str.length; i++) {
+                const ch = str[i];
+                const isSpecial = (ch === ' ' || ch === ',' || ch === '.' || ch === '%' || ch === '/' || ch === '\\' || ch === '=' || ch === '+');
+                if (!constantSpacing && i > 0) {
+                    cursorSdX -= overlap;
+                }
+                if (ch === ' ') {
+                    cursorSdX += spaceSdW;
+                    continue;
+                }
+
+                const img = getSkinFontImage(fontType, ch, keyCount);
+                let sdW = 0;
+                let sdH = 0;
+                let fallbackText = null;
+                if (img) {
+                    if (!img._isBlankPlaceholder && img.width > 0 && img.height > 0) {
+                        sdW = img._is2x ? img.width / 2 : img.width;
+                        sdH = img._is2x ? img.height / 2 : img.height;
+                    }
+                } else {
+                    sdW = constantSpacing ? cellSdW * 0.72 : 22;
+                    sdH = 44;
+                    fallbackText = ch;
+                }
+
+                if (firstSdH === 0 && sdH > 0) {
+                    firstSdH = sdH;
+                }
+
+                if (constantSpacing && !isSpecial) {
+                    const offsetX = cursorSdX + Math.max(0, (cellSdW - sdW) / 2);
+                    glyphs.push({ img: img, fallbackText: fallbackText, sdX: offsetX, sdW: sdW, sdH: sdH });
+                    cursorSdX += cellSdW - overlap;
+                } else {
+                    glyphs.push({ img: img, fallbackText: fallbackText, sdX: cursorSdX, sdW: sdW, sdH: sdH });
+                    cursorSdX += sdW;
+                }
+            }
+
+            if (firstSdH === 0) firstSdH = 44;
+            const totalSdW = Math.max(0, cursorSdX);
+            const origin = o.origin || 'topLeft';
+            let baseX = o.x || 0;
+            let baseY = o.y || 0;
+            if (origin === 'center') {
+                baseX -= (totalSdW * drawScale) / 2;
+                baseY -= (firstSdH * drawScale) / 2;
+            }
+
+            ctx.save();
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            for (let i = 0; i < glyphs.length; i++) {
+                const g = glyphs[i];
+                const gx = baseX + g.sdX * drawScale;
+                const gw = g.sdW * drawScale;
+                const gh = g.sdH * drawScale;
+                if (g.img && !g.img._isBlankPlaceholder && g.img.width > 0 && g.img.height > 0) {
+                    ctx.drawImage(g.img, gx, baseY, gw, gh);
+                } else if (g.fallbackText) {
+                    ctx.font = `bold ${Math.max(10, Math.round(gh * 0.82))}px sans-serif`;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(g.fallbackText, gx, baseY + gh * 0.08);
+                }
+            }
+            ctx.restore();
+            return totalSdW * drawScale;
+        }

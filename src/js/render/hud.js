@@ -297,9 +297,11 @@
 
             if (hasCustomHealth) {
                 if (userColourFrames && userColourFrames.length > 0) {
-                    const fps = 60;
-                    const frameIdx = Math.floor((performance.now() / 1000 * fps) % userColourFrames.length);
-                    colourImg = userColourFrames[frameIdx] || userColourFrames[0];
+                    colourImg = selectSkinAnimationFrame(
+                        userColourFrames,
+                        performance.now(),
+                        getSkinAnimationFramerate(userColourFrames.length)
+                    ) || userColourFrames[0];
                 } else {
                     colourImg = userColourImg;
                 }
@@ -309,9 +311,11 @@
                 // 仅当用户皮肤完全没有提供任何血条贴图时，才回退到官方默认皮肤
                 const defFrames = getSkinAnimationFramesFromStore(defaultSkinImageStore, 'scorebar-colour');
                 if (defFrames && defFrames.length > 0) {
-                    const fps = 60;
-                    const frameIdx = Math.floor((performance.now() / 1000 * fps) % defFrames.length);
-                    colourImg = defFrames[frameIdx] || defFrames[0];
+                    colourImg = selectSkinAnimationFrame(
+                        defFrames,
+                        performance.now(),
+                        getSkinAnimationFramerate(defFrames.length)
+                    ) || defFrames[0];
                 } else {
                     colourImg = getSkinAnimationFromStore(defaultSkinImageStore, 'scorebar-colour');
                 }

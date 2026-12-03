@@ -19,28 +19,32 @@ test.describe('场景切换选项卡 (Stage View Tabs)', () => {
     const songSelectTab = page.locator('#tabViewSongSelect');
     const pauseTab = page.locator('#tabViewPause');
     const failTab = page.locator('#tabViewFail');
+    const rankingTab = page.locator('#tabViewRanking');
 
     const gameCanvas = page.locator('#gameCanvas');
     const songSelectCanvas = page.locator('#songSelectCanvas');
     const pauseCanvas = page.locator('#pauseCanvas');
     const failCanvas = page.locator('#failCanvas');
+    const rankingCanvas = page.locator('#rankingCanvas');
 
     // 已移除主页面选项卡与画布
     await expect(page.locator('#tabViewMainMenu')).toHaveCount(0);
     await expect(page.locator('#mainMenuCanvas')).toHaveCount(0);
 
-    // 1. 初始未导入资源：仅游戏内可用，其余三个选项卡禁用且无法通过点击、快捷键或 API 切换
+    // 1. 初始未导入资源：仅游戏内可用，其余四个选项卡禁用且无法通过点击、快捷键或 API 切换
     await expect(gameplayTab).toBeEnabled();
     await expect(gameplayTab).toHaveClass(/active/);
     await expect(songSelectTab).toBeDisabled();
     await expect(pauseTab).toBeDisabled();
     await expect(failTab).toBeDisabled();
+    await expect(rankingTab).toBeDisabled();
     await expect(gameCanvas).toBeVisible();
     await expect(songSelectCanvas).toBeHidden();
     await expect(pauseCanvas).toBeHidden();
     await expect(failCanvas).toBeHidden();
+    await expect(rankingCanvas).toBeHidden();
 
-    for (const shortcut of ['Alt+2', 'Alt+3', 'Alt+4']) {
+    for (const shortcut of ['Alt+2', 'Alt+3', 'Alt+4', 'Alt+5']) {
       await page.keyboard.press(shortcut);
       await expect(gameplayTab).toHaveClass(/active/);
       await expect(gameCanvas).toBeVisible();
@@ -49,6 +53,7 @@ test.describe('场景切换选项卡 (Stage View Tabs)', () => {
       songSelect: window.setStageView('song-select'),
       pause: window.setStageView('pause'),
       fail: window.setStageView('fail'),
+      ranking: window.setStageView('ranking'),
       current: window.getStageView(),
       demoSetsCount: window.SongSelectCatalog.createSession().sets.length
     }));
@@ -56,25 +61,28 @@ test.describe('场景切换选项卡 (Stage View Tabs)', () => {
       songSelect: false,
       pause: false,
       fail: false,
+      ranking: false,
       current: 'gameplay',
       demoSetsCount: 0
     });
 
-    // 2. 仅导入谱面但未导入皮肤时，其他三个选项卡仍禁用
+    // 2. 仅导入谱面但未导入皮肤时，其他四个选项卡仍禁用
     await page.setInputFiles('#oszInput', BEATMAP);
     await page.waitForFunction(() => isStartupBeatmapReady() && beatmaps.length > 0, null, { timeout: 60000 });
     await expect(songSelectTab).toBeDisabled();
     await expect(pauseTab).toBeDisabled();
     await expect(failTab).toBeDisabled();
+    await expect(rankingTab).toBeDisabled();
     await page.keyboard.press('Alt+2');
     await expect(gameplayTab).toHaveClass(/active/);
 
-    // 3. 补齐默认皮肤后解锁全部三个界面
+    // 3. 补齐默认皮肤后解锁全部界面
     await page.click('#startupUseDefaultSkinBtn');
     await page.waitForFunction(() => isStartupWorkspaceReady());
     await expect(songSelectTab).toBeEnabled();
     await expect(pauseTab).toBeEnabled();
     await expect(failTab).toBeEnabled();
+    await expect(rankingTab).toBeEnabled();
 
     // 4. 切换到选歌页面并截图验证
     await songSelectTab.click();
@@ -105,15 +113,28 @@ test.describe('场景切换选项卡 (Stage View Tabs)', () => {
     await expect(gameCanvas).toBeHidden();
     await expect(songSelectCanvas).toBeHidden();
     await expect(pauseCanvas).toBeHidden();
+    await expect(rankingCanvas).toBeHidden();
     await page.waitForTimeout(300);
 
-    // 7. 切回游戏内
+    // 7. 切换到结算页面
+    await rankingTab.click();
+    await expect(rankingTab).toHaveClass(/active/);
+    await expect(failTab).not.toHaveClass(/active/);
+    await expect(rankingCanvas).toBeVisible();
+    await expect(gameCanvas).toBeHidden();
+    await expect(songSelectCanvas).toBeHidden();
+    await expect(pauseCanvas).toBeHidden();
+    await expect(failCanvas).toBeHidden();
+    await page.waitForTimeout(300);
+
+    // 8. 切回游戏内
     await gameplayTab.click();
     await expect(gameplayTab).toHaveClass(/active/);
     await expect(gameCanvas).toBeVisible();
     await expect(songSelectCanvas).toBeHidden();
     await expect(pauseCanvas).toBeHidden();
     await expect(failCanvas).toBeHidden();
+    await expect(rankingCanvas).toBeHidden();
   });
 
   test('仅导入皮肤时其他三个界面仍不可选择且 #startupActions 保持可见，补齐谱面后解锁', async ({ page }) => {

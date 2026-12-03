@@ -125,6 +125,86 @@ test.describe('选歌界面模式选择浮层 (Song Select Mode Menu)', () => {
       );
       await page.evaluate(() => SongSelectPreview.openModeMenu());
       await page.waitForTimeout(250);
+      if (skin.tag === 'eliminate') {
+        const elimChecks = await page.evaluate(() => {
+          const cvs = document.getElementById('songSelectCanvas');
+          const g = cvs.getContext('2d');
+          const s = cvs.height / 768;
+          // 1) mode-osu-med 应覆盖旧残留的 mode-mania-med 紫色条（采样 cy=228 处中间区域 x=460*s 应为深灰而非紫色）
+          const rowPx = g.getImageData(Math.round(460 * s), Math.round(228 * s), 1, 1).data;
+          // 2) 底栏 selection-mode/mods/random/options 应保持固定槽位步距 (224, 316, 393, 470)
+          const viewW = cvs.width;
+          const viewH = cvs.height;
+          const box = { w: 690, h: 85, opaqueW: 690 };
+          const metrics = SongSelectLayout.metrics(viewW, viewH, box);
+          const copyText = SongSelectCatalog.copy();
+          const tmp = document.createElement('canvas');
+          tmp.width = viewW;
+          tmp.height = viewH;
+          const hits = SongSelectPaint.draw(tmp.getContext('2d'), {
+            width: viewW,
+            height: viewH,
+            now: 1000,
+            mouse: { x: -1, y: -1 },
+            hoverIndex: -1,
+            hoverFooter: null,
+            selectedKey: 's1:d1',
+            expandedSetId: 's1',
+            activeText: null,
+            inactiveText: null,
+            skinVersion: 3,
+            customButton: false,
+            customTop: false,
+            customBottom: true,
+            customStar2: false,
+            metrics: metrics,
+            placements: [],
+            rows: [],
+            getTexture: (name) => StageUiShared.getTexture(name, 1000),
+            background: null,
+            beat: 0,
+            bpm: 120,
+            scrollSpeed: 24,
+            info: { lines: ['Test'], bpm: 120 },
+            group: 'none',
+            query: '',
+            chrome: {
+              group: copyText.group,
+              sort: copyText.sort,
+              groupValue: copyText.none,
+              sortValue: copyText.artist,
+              tabs: {
+                none: copyText.none,
+                difficulty: copyText.difficulty,
+                artist: copyText.artist,
+                recent: copyText.recent,
+                collections: copyText.collections
+              },
+              search: copyText.search,
+              placeholder: copyText.typeToBegin,
+              result: copyText.matches.replace('{0}', '1'),
+              local: copyText.local,
+              noRecord: copyText.noRecord,
+              guest: copyText.guest
+            }
+          });
+          // 3) 底栏 Pink Guest 头像块应保持在模式浮层之上可见 (x≈666*s, y≈730*s)
+          const guestPx = g.getImageData(Math.round(666 * s), Math.round(730 * s), 1, 1).data;
+          return {
+            rowRgb: [rowPx[0], rowPx[1], rowPx[2]],
+            guestRgb: [guestPx[0], guestPx[1], guestPx[2]],
+            footerX: [
+              Math.round(hits.footer.mode.x / s),
+              Math.round(hits.footer.mods.x / s),
+              Math.round(hits.footer.random.x / s),
+              Math.round(hits.footer.options.x / s)
+            ]
+          };
+        });
+        expect(elimChecks.rowRgb[2]).toBeLessThan(60);
+        expect(elimChecks.guestRgb[0]).toBeGreaterThan(220);
+        expect(elimChecks.footerX).toEqual([224, 316, 393, 470]);
+      }
       await page.screenshot({ path: `test-results/song-select-mode-${skin.tag}.png` });
     }
 
