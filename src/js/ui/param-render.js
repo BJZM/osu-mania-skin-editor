@@ -59,7 +59,7 @@
             }));
         }
 
-        function buildParamCategoryBlock(container, catName, items, cfg, keys, q) {
+        function buildParamCategoryBlock(container, catName, items, cfg, keys, q, groupIndex = 0) {
             const isFontsAdvanced = (activeEditorTab === 'fonts' && catName === '字体排版');
 
             const block = document.createElement('div');
@@ -139,7 +139,9 @@
             // 同一贴图类型 (NoteImage / 长条头身尾 / KeyImage / KeyImageD) 的所有轨道
             // 合并为同一个分组框渲染单元；其余参数仍保持各自独立卡片。
             const renderUnits = [];
-            for (const item of items) {
+            for (const entry of items) {
+                const item = entry && entry.p ? entry.p : entry;
+                const isSharedAlias = !!(entry && entry.isSharedAlias);
                 if (item._trackGroupKey) {
                     const last = renderUnits[renderUnits.length - 1];
                     if (last && last.kind === 'trackGroup' && last.groupKey === item._trackGroupKey) {
@@ -155,7 +157,7 @@
                         });
                     }
                 } else {
-                    renderUnits.push({ kind: 'card', p: item });
+                    renderUnits.push({ kind: 'card', p: item, isSharedAlias });
                 }
             }
 
@@ -164,7 +166,10 @@
                     grid.appendChild(buildPerTrackTextureGroup(unit, keys));
                     continue;
                 }
-                grid.appendChild(buildSkinParamCard(unit.p, cfg, keys));
+                grid.appendChild(buildSkinParamCard(unit.p, cfg, keys, {
+                    isSharedAlias: unit.isSharedAlias,
+                    sharedIdSuffix: unit.isSharedAlias ? `shared-${groupIndex}-${grid.children.length}` : ''
+                }));
             }
 
             contentParent.appendChild(grid);
@@ -250,14 +255,31 @@
                 else expandedItems.push(item);
             }
 
-            // 按 Category 分组
+            // 按 Category 分组；贴图标签页同步展开 _sharedCategories 并保留主分类顺序
             const groups = new Map();
+            const appendGroupItem = (catName, item, isSharedAlias) => {
+                if (!catName) return;
+                if (!groups.has(catName)) groups.set(catName, []);
+                groups.get(catName).push({
+                    p: item,
+                    isSharedAlias: !!isSharedAlias
+                });
+            };
             for (const item of expandedItems) {
-                if (!groups.has(item.category)) groups.set(item.category, []);
-                groups.get(item.category).push(item);
+                appendGroupItem(item.category, item, false);
+            }
+            if (activeEditorTab === 'textures') {
+                for (const item of expandedItems) {
+                    if (!Array.isArray(item._sharedCategories)) continue;
+                    for (const sharedCat of item._sharedCategories) {
+                        if (sharedCat === item.category) continue;
+                        appendGroupItem(sharedCat, item, true);
+                    }
+                }
             }
 
+            let groupIndex = 0;
             for (const [catName, items] of groups.entries()) {
-                buildParamCategoryBlock(container, catName, items, cfg, keys, q);
+                buildParamCategoryBlock(container, catName, items, cfg, keys, q, groupIndex++);
             }
         }

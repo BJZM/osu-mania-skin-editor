@@ -26,16 +26,24 @@
 
                 let currentTime = 0;
                 if (currentBeatmap) {
-                    const playbackTime = (isSeeking && ui.progressRange)
+                    const totalDuration = (typeof getPlaybackTotalDurationSeconds === 'function')
+                        ? getPlaybackTotalDurationSeconds()
+                        : ((audio.duration && isFinite(audio.duration) && audio.duration > 0)
+                            ? audio.duration
+                            : parseFloat(ui.progressRange.max) || 0);
+                    let playbackTime = (isSeeking && ui.progressRange)
                         ? parseFloat(ui.progressRange.value)
                         : getPlaybackTimeSeconds();
+                    if (!hasBeatmapAudioSource && isPlaying && !isSeeking && totalDuration > 0 && playbackTime >= totalDuration) {
+                        if (typeof handlePlaybackEnded === 'function') {
+                            handlePlaybackEnded({ skipDraw: true });
+                        }
+                        playbackTime = 0;
+                    }
                     currentTime = playbackTime * 1000;
                     syncStoryboardVideoToTime(currentTime, isPlaying);
                     if (!isSeeking && isPlaying && ui.progressRange) {
                         ui.progressRange.value = playbackTime;
-                        const totalDuration = (audio.duration && isFinite(audio.duration) && audio.duration > 0)
-                            ? audio.duration
-                            : parseFloat(ui.progressRange.max) || 0;
                         updateTimeLabels(playbackTime, totalDuration);
                         updateProgressFill(playbackTime, totalDuration);
                     }

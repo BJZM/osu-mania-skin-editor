@@ -112,22 +112,36 @@ async function dragSelectedKeyTop(page, col, targetSourceHeight) {
     const stableRefW = rawColW * 1.6 * ratio;
     const currentSourceHeight = img ? img.height : 0;
     const pxPerLogical = key ? (key.w * ratio / stableRefW) : 1;
+    const targetDelta1x = (targetSourceHeight - currentSourceHeight) / ratio;
     const canvasDeltaY = (targetSourceHeight - currentSourceHeight) * pxPerLogical;
     const rect = canvas.getBoundingClientRect();
+    const scaleY = canvas.height / rect.height;
+    const logicalPerCssY = scaleY * (stableRefW / Math.max(1, key ? key.w : 1) / ratio);
     const cssDelta = canvasDeltaY * rect.height / canvas.height;
     const cssX = (canvasX) => rect.left + canvasX * rect.width / canvas.width;
     const cssY = (canvasY) => rect.top + canvasY * rect.height / canvas.height;
+    const startX = Math.round(key ? cssX(key.x + key.w / 2) : 0);
+    const startY = Math.round(key ? cssY(key.keyImageResizeEdgeY) : 0);
+    const approxEndY = Math.round(startY - cssDelta);
+    let endY = approxEndY;
+    for (const candidate of [approxEndY, approxEndY - 1, approxEndY + 1]) {
+      const snappedDelta1x = Math.round((startY - candidate) * logicalPerCssY);
+      if (snappedDelta1x === Math.round(targetDelta1x)) {
+        endY = candidate;
+        break;
+      }
+    }
     return {
-      handleX: key ? cssX(key.x + key.w / 2) : 0,
-      handleY: key ? cssY(key.keyImageResizeEdgeY) : 0,
-      cssDelta
+      handleX: startX,
+      handleY: startY,
+      endY
     };
   }, { col, targetSourceHeight });
 
   await page.mouse.move(geometry.handleX, geometry.handleY);
   await page.mouse.down();
   await page.waitForFunction((id) => selectedCanvasElement && selectedCanvasElement.id === id, `key_${col}`);
-  await page.mouse.move(geometry.handleX, geometry.handleY - geometry.cssDelta, { steps: 8 });
+  await page.mouse.move(geometry.handleX, geometry.endY, { steps: 8 });
   await page.mouse.up();
   await page.waitForTimeout(250);
 }
@@ -595,6 +609,7 @@ test('贴图编辑器保存 KeyImage 后，画布高度不再复用旧基准', a
 });
 
 test('自建贴图在画布中拖动调整高度，与通用设置的下边界挂钩，并支持在贴图编辑中查看与撤回重做', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
   const errors = await boot(page);
   await page.evaluate(() => {
     const keys = getActiveKeyCount();

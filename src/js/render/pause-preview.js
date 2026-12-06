@@ -41,9 +41,11 @@
         const mapVer = (typeof currentBeatmap !== 'undefined' && currentBeatmap && currentBeatmap.metadata)
             ? (currentBeatmap.metadata.version || currentBeatmap.metadata.title || '')
             : '';
-        const curTime = (typeof audio !== 'undefined' && audio && Number.isFinite(audio.currentTime))
-            ? Math.round(audio.currentTime * 1000)
-            : 0;
+        const curTime = (typeof getPlaybackTimeSeconds === 'function')
+            ? Math.round(getPlaybackTimeSeconds() * 1000)
+            : ((typeof audio !== 'undefined' && audio && Number.isFinite(audio.currentTime))
+                ? Math.round(audio.currentTime * 1000)
+                : 0);
         return [width, height, rev, renderVer, skinName, skinCount, defReady, mapVer, curTime].join('|');
     }
 

@@ -81,6 +81,16 @@
             return aliases;
         }
 
+        function shouldUseDefaultSkinOnlyForTextureParam(keyCount, p) {
+            if (!p || isFixedSkinAssetParam(p) || isFontGlyphTextureParam(p) || p._comboburstGroup) {
+                return false;
+            }
+            const lookup = p._trackLookup || TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
+            if (!lookup) return false;
+            return typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
+                shouldUseDefaultSkinOnlyForManiaLookup(keyCount, lookup);
+        }
+
         function getEffectiveTextureSourceName(keys, lookup, columnIndex) {
             const out = {};
             const configuredName = getManiaNoteTextureName(keys, lookup, columnIndex, out);
@@ -88,8 +98,13 @@
 
             const info = imageLookupToIniPrefixSuffix(lookup);
             const candidates = getDefaultTextureFilenameCandidates(keys, lookup, columnIndex, info);
+            const useDefaultOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
+                shouldUseDefaultSkinOnlyForManiaLookup(keys, lookup);
             for (const candidate of candidates) {
-                if (getSkinAnimation(candidate, lookup !== LML.BottomStageImage)) {
+                const img = useDefaultOnly
+                    ? getSkinAnimationFromStore(defaultSkinImageStore, candidate, lookup !== LML.BottomStageImage)
+                    : getSkinAnimation(candidate, lookup !== LML.BottomStageImage);
+                if (img) {
                     return candidate;
                 }
             }
@@ -115,8 +130,26 @@
                 return false;
             }
 
-            const headName = getEffectiveTextureSourceName(keys, LML.HoldNoteHeadImage, columnIndex);
+            let headName = getEffectiveTextureSourceName(keys, LML.HoldNoteHeadImage, columnIndex);
             if (!headName) return false;
+
+            if (typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
+                shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.HoldNoteHeadImage) &&
+                getSkinAnimationFromStore(skinImageStore, headName, true)) {
+                const defImg = getSkinAnimationFromStore(defaultSkinImageStore, headName, true);
+                if (!defImg) return false;
+                const cleanBase = String(headName).replace(/\\/g, '/').replace(/^\/+/, '');
+                const isolatedPath = `default_${keys}k/${cleanBase}`;
+                registerSkinImage(isolatedPath, defImg);
+                if (typeof textureProjectCanvasToBlob === 'function') {
+                    const writePath = defImg._is2x ? `${isolatedPath}@2x.png` : `${isolatedPath}.png`;
+                    void textureProjectCanvasToBlob(defImg).then(async (blob) => {
+                        const bytes = new Uint8Array(await blob.arrayBuffer());
+                        userReplacedTextures.set(writePath, bytes);
+                    }).catch(() => {});
+                }
+                headName = isolatedPath;
+            }
 
             const headParamKey = `NoteImage${columnIndex}H`;
             cfg[headParamKey] = headName;
@@ -170,8 +203,26 @@
                 return false;
             }
 
-            const downName = getEffectiveTextureSourceName(keys, LML.KeyImageDown, columnIndex);
+            let downName = getEffectiveTextureSourceName(keys, LML.KeyImageDown, columnIndex);
             if (!downName) return false;
+
+            if (typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
+                shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown) &&
+                getSkinAnimationFromStore(skinImageStore, downName, true)) {
+                const defImg = getSkinAnimationFromStore(defaultSkinImageStore, downName, true);
+                if (!defImg) return false;
+                const cleanBase = String(downName).replace(/\\/g, '/').replace(/^\/+/, '');
+                const isolatedPath = `default_${keys}k/${cleanBase}`;
+                registerSkinImage(isolatedPath, defImg);
+                if (typeof textureProjectCanvasToBlob === 'function') {
+                    const writePath = defImg._is2x ? `${isolatedPath}@2x.png` : `${isolatedPath}.png`;
+                    void textureProjectCanvasToBlob(defImg).then(async (blob) => {
+                        const bytes = new Uint8Array(await blob.arrayBuffer());
+                        userReplacedTextures.set(writePath, bytes);
+                    }).catch(() => {});
+                }
+                downName = isolatedPath;
+            }
 
             const downParamKey = `KeyImage${columnIndex}D`;
             cfg[downParamKey] = downName;
@@ -275,6 +326,7 @@
             }
             const mCfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4) || {};
             const aliases = getTextureParamAliases(p.key, keys || 4);
+            const useDefaultOnly = shouldUseDefaultSkinOnlyForTextureParam(keys, p);
 
             const checkMap = (map, k) => {
                 if (!map || !k) return null;
@@ -301,8 +353,8 @@
                 }
             }
 
-            // 3. 检查全局 skin.ini 字典
-            if (globalSkinImageLookups) {
+            // 3. 检查全局 skin.ini 字典（新建的默认键位独立贴图不继承导入皮肤的全局字典）
+            if (!useDefaultOnly && globalSkinImageLookups) {
                 for (const alias of aliases) {
                     const v = checkMap(globalSkinImageLookups, alias);
                     if (v !== null && v !== undefined && String(v).trim().length > 0) {
@@ -328,7 +380,7 @@
                         return String(mCfg[ck]).trim();
                     }
                 }
-                if (globalSkinImageLookups) {
+                if (!useDefaultOnly && globalSkinImageLookups) {
                     for (const ck of columnKeys) {
                         const v = checkMap(globalSkinImageLookups, ck);
                         if (v !== null && v !== undefined && String(v).trim().length > 0) {
@@ -358,10 +410,191 @@
             return img || null;
         }
 
+        function isFixedSkinAssetCrossSlotFallback(p, resolved) {
+            if (!isFixedSkinAssetParam(p) || !resolved || resolved.state !== 'ok' || !resolved.name) {
+                return false;
+            }
+            const canonical = typeof normalizeTextureLookupPath === 'function'
+                ? normalizeTextureLookupPath(p.default || p.key)
+                : String(p.default || p.key || '').trim();
+            const actual = typeof normalizeTextureLookupPath === 'function'
+                ? normalizeTextureLookupPath(resolved.name)
+                : String(resolved.name || '').trim();
+            if (!canonical || !actual || canonical.toLowerCase() === actual.toLowerCase()) {
+                return false;
+            }
+            if (Array.isArray(p._fallbackCandidates)) {
+                const sameSlotAliases = p._fallbackCandidates
+                    .filter((cand) => {
+                        const normCand = typeof normalizeTextureLookupPath === 'function'
+                            ? normalizeTextureLookupPath(cand)
+                            : String(cand || '').trim();
+                        return normCand && normCand.toLowerCase() === actual.toLowerCase();
+                    });
+                if (sameSlotAliases.length > 0) {
+                    if (/^ranking-(?:retry|replay)(?:-over)?$/i.test(canonical) &&
+                        /^pause-(?:retry|replay)(?:-(?:over|hover))?$/i.test(actual)) {
+                        return true;
+                    }
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function getFixedSkinAssetTargetPath(p, resolved = null) {
+            if (!p) return '';
+            const canonical = p.default || p.key || '';
+            if (!isFixedSkinAssetParam(p)) return canonical;
+            if (!resolved || resolved.state !== 'ok' || !resolved.name) return canonical;
+            return isFixedSkinAssetCrossSlotFallback(p, resolved) ? canonical : resolved.name;
+        }
+
+        const PAGE_TEXTURE_HOVER_BASE_MAP = {
+            'menu-back-over': ['menu-back'],
+            'pause-continue-hover': ['pause-continue'],
+            'pause-retry-hover': ['pause-retry'],
+            'pause-back-hover': ['pause-back'],
+            'ranking-retry-over': ['ranking-retry', 'pause-retry'],
+            'ranking-replay-over': ['ranking-replay', 'pause-replay']
+        };
+
+        function resolveFixedSkinAssetByKeys(keys, candidates) {
+            if (!Array.isArray(candidates) || candidates.length === 0) return null;
+            const primary = candidates[0];
+            return resolveTextureParam(keys, {
+                key: primary,
+                default: primary,
+                _fixedSkinAsset: true,
+                _fallbackCandidates: candidates
+            });
+        }
+
+        function getSongSelectCoverageState() {
+            const sh = typeof window !== 'undefined' ? window.StageUiShared : null;
+            if (!sh || typeof getSkinAnimation !== 'function') {
+                return { footerOversized: false, topOversized: false, modeOverlayOversized: false };
+            }
+            const modeSmallTex = getSkinAnimation('mode-mania-small', true);
+            const modeSmallBox = modeSmallTex ? sh.sdBox(modeSmallTex) : null;
+            const modeSmallOversized = !!(modeSmallTex && sh.oversized(modeSmallTex, 64, 64));
+            const footerSpecs = [
+                ['selection-mode', 92],
+                ['selection-mods', 77],
+                ['selection-random', 77],
+                ['selection-options', 77]
+            ];
+            let footerSlotOversized = false;
+            let footerSlotTallTop = false;
+            for (const [name, slotW] of footerSpecs) {
+                const tex = getSkinAnimation(name, true);
+                if (!tex) continue;
+                if (sh.oversized(tex, slotW, 90)) footerSlotOversized = true;
+                const box = sh.sdBox(tex);
+                if (box && box.h > 650) footerSlotTallTop = true;
+            }
+            const osuMedTex = getSkinAnimation('mode-osu-med', true);
+            const osuMedBox = osuMedTex ? sh.sdBox(osuMedTex) : null;
+            return {
+                footerOversized: modeSmallOversized || footerSlotOversized,
+                topOversized: footerSlotTallTop || (modeSmallOversized && !!(modeSmallBox && modeSmallBox.h > 300)),
+                modeOverlayOversized: !!(osuMedBox && (osuMedBox.w > 900 || osuMedBox.h > 300))
+            };
+        }
+
+        function getPageTextureStatusBadges(p, resolved = null, keys = 4) {
+            if (!isFixedSkinAssetParam(p)) return [];
+            const liveResolved = resolved || resolveTextureParam(keys, p);
+            const badges = [];
+            const sh = typeof window !== 'undefined' ? window.StageUiShared : null;
+
+            if (p.key === 'menu-background') {
+                const hasBeatmapBg = (typeof hasCanvasBg === 'undefined' || hasCanvasBg) &&
+                    typeof canvasBgImage !== 'undefined' &&
+                    sh && sh.isImageReady(canvasBgImage);
+                if (hasBeatmapBg) {
+                    badges.push({
+                        tone: 'info',
+                        text: '当前预览被谱面背景遮挡',
+                        title: '当前已加载谱面背景，选歌与结算预览画布会优先绘制谱面背景；无谱面背景时显示 menu-background。'
+                    });
+                }
+            }
+
+            if (p.key === 'songselect-top' || p.key === 'songselect-bottom') {
+                const coverage = getSongSelectCoverageState();
+                if ((p.key === 'songselect-top' && coverage.topOversized) ||
+                    (p.key === 'songselect-bottom' && coverage.footerOversized)) {
+                    badges.push({
+                        tone: 'info',
+                        text: '当前画布已被整屏选歌框覆盖',
+                        title: '当前皮肤在 selection-mode 或 mode-mania-small 中使用了整屏或跨栏尺寸贴图，预览画布上的默认顶栏或底栏会被覆盖（仍可编辑或导出）。'
+                    });
+                }
+            }
+
+            if (p.key === 'mode-mania-med' || p.key === 'mode-taiko-med' || p.key === 'mode-fruits-med') {
+                const coverage = getSongSelectCoverageState();
+                if (coverage.modeOverlayOversized) {
+                    badges.push({
+                        tone: 'info',
+                        text: '当前已被 mode-osu-med 覆盖',
+                        title: '当前皮肤在 mode-osu-med 放置了整屏模式切换图，模式切换浮层中该图标会被覆盖绘制（仍可编辑或导出）。'
+                    });
+                }
+            }
+
+            if (p.key === 'menu-back' && liveResolved && liveResolved.state === 'unset') {
+                badges.push({
+                    tone: 'neutral',
+                    text: '当前使用内置矢量样式',
+                    title: '皮肤未提供 menu-back 时，选歌与结算页面左下角会绘制内置粉色矢量返回按钮。'
+                });
+            }
+
+            if (isFixedSkinAssetCrossSlotFallback(p, liveResolved)) {
+                badges.push({
+                    tone: 'neutral',
+                    text: '跨槽回退',
+                    title: `当前未提供专属贴图，画布预览回退使用 ${liveResolved.name}；编辑或导入图片仍将写入 ${p.default || p.key}。`
+                });
+            }
+
+            const hoverBaseCandidates = PAGE_TEXTURE_HOVER_BASE_MAP[p.key];
+            if (hoverBaseCandidates) {
+                const baseResolved = resolveFixedSkinAssetByKeys(keys, hoverBaseCandidates);
+                const isBaseSuppressedBlank = !!(baseResolved && baseResolved.state === 'blank') ||
+                    !!(baseResolved && baseResolved.state === 'ok' && baseResolved.img &&
+                        ((sh && sh.isSuppressedBlank(baseResolved.img)) || isFullyTransparentImage(baseResolved.img, 128, 128)));
+                if (!baseResolved || baseResolved.state !== 'ok' || isBaseSuppressedBlank) {
+                    badges.push({
+                        tone: 'warn',
+                        text: isBaseSuppressedBlank ? '基础图已屏蔽，当前悬停不生效' : '基础图缺失，当前悬停不生效',
+                        title: `对应的基础按钮贴图（${hoverBaseCandidates.join(' / ')}）${isBaseSuppressedBlank ? '已被 1×1 透明图屏蔽' : '当前缺失'}，悬停贴图不会在画布上显示（仍可提前上传或编辑）。`
+                    });
+                }
+            }
+
+            return badges;
+        }
+
         // 通用贴图参数在 ini 未显式指定时的备选文件名列表 (按 osu! 官方回退规则排列)
         function getTextureParamFallbackCandidates(p, keys) {
             if (p && Array.isArray(p._fallbackCandidates) && p._fallbackCandidates.length > 0) {
-                return p._fallbackCandidates.slice();
+                const list = p._fallbackCandidates.slice();
+                if (p.key === 'ranking-retry-over' || p.key === 'ranking-replay-over') {
+                    const baseKey = p.key === 'ranking-retry-over' ? 'ranking-retry' : 'ranking-replay';
+                    const pauseBase = p.key === 'ranking-retry-over' ? 'pause-retry' : 'pause-replay';
+                    const hasUserRankingBase = typeof skinImageStore !== 'undefined' && skinImageStore &&
+                        !!getSkinAnimationFromStore(skinImageStore, baseKey, true);
+                    if (!hasUserRankingBase) {
+                        for (const suffix of ['-over', '-hover']) {
+                            const cand = `${pauseBase}${suffix}`;
+                            if (!list.includes(cand)) list.push(cand);
+                        }
+                    }
+                }
+                return list;
             }
             const lookup = TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
             const candidates = [];
@@ -372,7 +605,7 @@
                 const defFn = defaultFilenameForLookup(lookup, fc);
                 if (defFn) candidates.push(defFn);
 
-                // 针对各类长条和按键的特定回退规则
+                // 针对各类长条、按键和判定贴图的特定回退规则
                 if (lookup === LML.HoldNoteBodyImage) {
                     candidates.push('mania-note1L', 'mania-note1L-0', 'mania-note2L', 'mania-noteSL');
                 } else if (lookup === LML.HoldNoteTailImage) {
@@ -391,6 +624,18 @@
                     candidates.push('lightingN');
                 } else if (lookup === LML.HoldNoteLightImage) {
                     candidates.push('lightingL', 'lightingL-0');
+                } else if (lookup === LML.Hit300g) {
+                    candidates.push('mania-hit300g-0', 'hit300g', 'hit300k', 'mania-hit300', 'hit300');
+                } else if (lookup === LML.Hit300) {
+                    candidates.push('hit300');
+                } else if (lookup === LML.Hit200) {
+                    candidates.push('hit200');
+                } else if (lookup === LML.Hit100) {
+                    candidates.push('hit100', 'hit100k');
+                } else if (lookup === LML.Hit50) {
+                    candidates.push('hit50');
+                } else if (lookup === LML.Hit0) {
+                    candidates.push('hit0');
                 }
             }
 
@@ -457,8 +702,11 @@
             // B2. ini 未显式指定：按 osu! 官方规则回退查找当前皮肤或官方默认皮肤中的对应素材
             const candidates = getTextureParamFallbackCandidates(p, keyCount);
             const lookup = TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
+            const useDefaultOnly = shouldUseDefaultSkinOnlyForTextureParam(keyCount, p);
             for (const cand of candidates) {
-                const img = getSkinAnimation(cand, lookup !== LML.BottomStageImage);
+                const img = useDefaultOnly
+                    ? getSkinAnimationFromStore(defaultSkinImageStore, cand, lookup !== LML.BottomStageImage)
+                    : getSkinAnimation(cand, lookup !== LML.BottomStageImage);
                 if (img) return { img: img, name: cand, state: 'ok' };
             }
             // 完全未找到任何贴图 → 「未配置」，绝不伪装成 1x1 透明图
@@ -489,7 +737,13 @@
             const res = resolveTextureParam(keyCount, p);
             if (!res || res.state !== 'ok') return null;
             if (res.name) {
-                const frames = getSkinAnimationFrames(res.name);
+                const lookup = TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
+                const iniVal = isFixedSkinAssetParam(p) ? '' : getTextureParamIniValue(keyCount, p);
+                const useDefaultOnly = (!iniVal || iniVal.length === 0) &&
+                    shouldUseDefaultSkinOnlyForTextureParam(keyCount, p);
+                const frames = useDefaultOnly
+                    ? getSkinAnimationFramesFromStore(defaultSkinImageStore, res.name, lookup !== LML.BottomStageImage)
+                    : getSkinAnimationFrames(res.name, lookup !== LML.BottomStageImage);
                 if (frames && frames.length > 0) return frames;
             }
             return res.img ? [res.img] : null;

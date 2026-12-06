@@ -140,6 +140,141 @@
             return cloned;
         }
 
+        function hasZipAssetCollision(zip, baseKey, allowNested = true) {
+            if (!zip || !zip.files || !baseKey) return false;
+            const normTarget = normalizeSkinKey(baseKey).replace(/@2x/g, '');
+            const targetBase = normTarget.split('/').pop();
+            for (const filename of Object.keys(zip.files)) {
+                if (zip.files[filename].dir) continue;
+                const clean = normalizeSkinKey(filename).replace(/@2x/g, '');
+                if (clean === normTarget || clean.startsWith(`${normTarget}-`)) {
+                    if (/^\d+$/.test(clean.slice(normTarget.length + 1)) || clean === normTarget) return true;
+                }
+                if (allowNested && targetBase) {
+                    const cleanBase = clean.split('/').pop();
+                    if (cleanBase === targetBase) return true;
+                    if (cleanBase.startsWith(`${targetBase}-`) && /^\d+$/.test(cleanBase.slice(targetBase.length + 1))) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        async function materializeDefaultSkinAssetToZip(zip, baseKey, targetPrefix) {
+            const entry = defaultSkinImageStore && defaultSkinImageStore.get(normalizeSkinAssetStoreKey(baseKey));
+            if (!entry || typeof textureProjectCanvasToBlob !== 'function') return false;
+
+            const writeFrame = async (frame, pathWithoutExt) => {
+                if (!frame) return false;
+                const blob = await textureProjectCanvasToBlob(frame);
+                const bytes = new Uint8Array(await blob.arrayBuffer());
+                const writePath = resolveSkinArchiveWritePath(zip, `${pathWithoutExt}.png`);
+                removeSkinArchivePathVariants(zip, writePath);
+                zip.file(writePath, bytes);
+                return true;
+            };
+
+            let wrote = false;
+            const hasAnim = (entry.anim2x && entry.anim2x[0]) || (entry.anim1x && entry.anim1x[0]);
+            if (hasAnim) {
+                const maxLen = Math.max(entry.anim2x ? entry.anim2x.length : 0, entry.anim1x ? entry.anim1x.length : 0);
+                for (let i = 0; i < maxLen; i++) {
+                    if (entry.anim1x && entry.anim1x[i]) {
+                        wrote = (await writeFrame(entry.anim1x[i], `${targetPrefix}-${i}`)) || wrote;
+                    }
+                    if (entry.anim2x && entry.anim2x[i]) {
+                        wrote = (await writeFrame(entry.anim2x[i], `${targetPrefix}-${i}@2x`)) || wrote;
+                    }
+                }
+            } else {
+                if (entry.static1x) {
+                    wrote = (await writeFrame(entry.static1x, targetPrefix)) || wrote;
+                }
+                if (entry.static2x) {
+                    wrote = (await writeFrame(entry.static2x, `${targetPrefix}@2x`)) || wrote;
+                }
+            }
+            return wrote;
+        }
+
+        async function applyDefaultOnlyManiaExportOverrides(zip) {
+            const backups = [];
+            if (typeof maniaSkinConfigurations === 'undefined' || !maniaSkinConfigurations) return backups;
+
+            for (const [k, cfg] of maniaSkinConfigurations.entries()) {
+                if (!cfg || !cfg._useDefaultSkinForUnsetManiaTextures) continue;
+                const prevLookups = cfg.ImageLookups ? new Map(cfg.ImageLookups) : new Map();
+                backups.push({ cfg, prevLookups });
+                if (!cfg.ImageLookups) cfg.ImageLookups = new Map();
+
+                const slots = [];
+                const trackLookups = [
+                    [LML.NoteImage, 'NoteImage', ''],
+                    [LML.HoldNoteHeadImage, 'NoteImage', 'H'],
+                    [LML.HoldNoteBodyImage, 'NoteImage', 'L'],
+                    [LML.HoldNoteTailImage, 'NoteImage', 'T'],
+                    [LML.KeyImage, 'KeyImage', ''],
+                    [LML.KeyImageDown, 'KeyImage', 'D']
+                ];
+                for (let col = 0; col < k; col++) {
+                    for (const [lookup, prefix, suffix] of trackLookups) {
+                        slots.push({
+                            lookup,
+                            col,
+                            iniKey: `${prefix}${col}${suffix}`,
+                            searchKeys: buildPerTrackTextureSearchKeys(lookup, col)
+                        });
+                    }
+                }
+                slots.push(
+                    { lookup: LML.LeftStageImage, col: null, iniKey: 'StageLeft', searchKeys: ['StageLeft', 'Stage_Left', 'LeftStageImage'] },
+                    { lookup: LML.RightStageImage, col: null, iniKey: 'StageRight', searchKeys: ['StageRight', 'Stage_Right', 'RightStageImage'] },
+                    { lookup: LML.BottomStageImage, col: null, iniKey: 'StageBottom', searchKeys: ['StageBottom', 'Stage_Bottom', 'BottomStageImage'] },
+                    { lookup: LML.HitTargetImage, col: null, iniKey: 'StageHint', searchKeys: ['StageHint', 'HitTarget'] },
+                    { lookup: LML.LightImage, col: null, iniKey: 'StageLight', searchKeys: buildStageLightSearchKeys('') },
+                    { lookup: LML.ExplosionImage, col: null, iniKey: 'LightingN', searchKeys: ['LightingN'] },
+                    { lookup: LML.HoldNoteLightImage, col: null, iniKey: 'LightingL', searchKeys: ['LightingL'] }
+                );
+
+                const materialized = new Map();
+                for (const slot of slots) {
+                    if (findExplicitImageLookupValue(cfg, slot.searchKeys)) continue;
+                    const info = imageLookupToIniPrefixSuffix(slot.lookup);
+                    const allowNested = slot.lookup !== LML.BottomStageImage;
+                    const candidates = getDefaultTextureFilenameCandidates(k, slot.lookup, slot.col, info);
+                    let chosen = null;
+                    for (const cand of candidates) {
+                        if (getSkinAnimationFromStore(defaultSkinImageStore, cand, allowNested)) {
+                            chosen = cand;
+                            break;
+                        }
+                    }
+                    if (!chosen) {
+                        const fallbackName = candidates[0];
+                        if (fallbackName && hasZipAssetCollision(zip, fallbackName, allowNested)) {
+                            cfg.ImageLookups.set(slot.iniKey, 'blank');
+                            cfg.ImageLookups.set(slot.iniKey.toLowerCase(), 'blank');
+                        }
+                        continue;
+                    }
+                    if (!hasZipAssetCollision(zip, chosen, allowNested)) continue;
+
+                    const normChosen = normalizeSkinAssetStoreKey(chosen);
+                    const cleanChosen = String(chosen).replace(/@2x/gi, '');
+                    let targetPrefix = materialized.get(normChosen);
+                    if (!targetPrefix) {
+                        targetPrefix = `Default_${k}K/${cleanChosen}`;
+                        await materializeDefaultSkinAssetToZip(zip, chosen, targetPrefix);
+                        materialized.set(normChosen, targetPrefix);
+                    }
+                    cfg.ImageLookups.set(slot.iniKey, targetPrefix);
+                    cfg.ImageLookups.set(slot.iniKey.toLowerCase(), targetPrefix);
+                }
+            }
+            return backups;
+        }
+
         // 11. 构建最新完整皮肤包，供普通导出和 Agent 导出共用
         async function buildSkinArchiveBlob(format = 'osk', options = {}) {
             const mode = normalizeTextureExportMode(
@@ -159,17 +294,6 @@
                     }
                 }
             }
-
-            // 1. 以当前编辑结果为底，再按原顺序补回生成结果里没有的原参数（含其他模式）
-            const newIniText = buildExportedSkinIniText();
-            let iniFilename = 'skin.ini';
-            for (const filename of Object.keys(zip.files)) {
-                if (filename.toLowerCase().endsWith('skin.ini')) {
-                    iniFilename = filename;
-                    break;
-                }
-            }
-            zip.file(iniFilename, newIniText);
 
             // 2. 将所有用户上传替换的贴图写入压缩包。
             // 同一逻辑路径可能因大小写不同在内存 Map 中出现两次，先按 ZIP 路径规则合并。
@@ -211,6 +335,26 @@
             for (const entry of replacementEntries) {
                 zip.file(entry.writePath, entry.texData);
             }
+
+            // 1. 以当前编辑结果为底，再按原顺序补回生成结果里没有的原参数（含其他模式）；
+            //    若存在由默认皮肤新建且独立贴图与皮肤根目录冲突的键位，则先将默认贴图写入隔离目录。
+            const defaultOverlayBackups = await applyDefaultOnlyManiaExportOverrides(zip);
+            let newIniText;
+            try {
+                newIniText = buildExportedSkinIniText();
+            } finally {
+                for (const backup of defaultOverlayBackups) {
+                    backup.cfg.ImageLookups = backup.prevLookups;
+                }
+            }
+            let iniFilename = 'skin.ini';
+            for (const filename of Object.keys(zip.files)) {
+                if (filename.toLowerCase().endsWith('skin.ini')) {
+                    iniFilename = filename;
+                    break;
+                }
+            }
+            zip.file(iniFilename, newIniText);
 
             // 3. 开始执行异步压缩
             const projectSummary = mode === 'editable'

@@ -94,7 +94,43 @@
                     otherReferences: []
                 };
             }
+            if (selected && selected.p &&
+                typeof isFixedSkinAssetCrossSlotFallback === 'function' &&
+                isFixedSkinAssetCrossSlotFallback(selected.p, selected.resolved)) {
+                const savePath = normalizeTextureLookupPath(
+                    getFixedSkinAssetTargetPath(selected.p, selected.resolved)
+                ) || sourcePath;
+                return {
+                    sourcePath,
+                    savePath,
+                    paramKey: selected.p.key,
+                    mode: 'overwrite',
+                    otherReferences: []
+                };
+            }
             const paramKey = getTextureEditParamKey(selected);
+            if (selected && selected.p &&
+                typeof shouldUseDefaultSkinOnlyForTextureParam === 'function' &&
+                shouldUseDefaultSkinOnlyForTextureParam(selected.keys, selected.p)) {
+                let isExplicit = false;
+                if (selected.p._trackLookup != null) {
+                    const out = {};
+                    getManiaNoteTextureName(selected.keys, selected.p._trackLookup, selected.p._trackCol, out);
+                    isExplicit = !!out.explicit;
+                } else {
+                    const iniVal = getTextureParamIniValue(selected.keys, selected.p);
+                    isExplicit = !!(iniVal && iniVal.length > 0);
+                }
+                if (!isExplicit && getSkinAnimationFromStore(skinImageStore, sourcePath, true)) {
+                    return {
+                        sourcePath,
+                        savePath: createIndependentTexturePath(sourcePath, paramKey),
+                        paramKey,
+                        mode: 'independent',
+                        otherReferences: []
+                    };
+                }
+            }
             const otherReferences = collectOtherTrackTextureReferences(sourcePath, paramKey);
             if (otherReferences.length === 0) {
                 return {

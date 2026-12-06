@@ -15,6 +15,9 @@
 
             // 互斥锁定：开始加载皮肤时禁止操作谱面与进度条，并直接暂停播放
             isSkinLoading = true;
+            if (typeof closeMissingManiaKeyConfigPrompt === 'function') {
+                closeMissingManiaKeyConfigPrompt();
+            }
             if (isPlaying) {
                 pauseAudioAndBeatmap();
             }
@@ -392,7 +395,9 @@
                 }
                 // 皮肤加载完成后自动刷新右侧画布中的贴图
                 if (currentBeatmap) {
-                    const currentTimeMs = (audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0;
+                    const currentTimeMs = (typeof getPlaybackTimeSeconds === 'function')
+                        ? getPlaybackTimeSeconds() * 1000
+                        : ((audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0);
                     syncNotesStateWithTime(currentTimeMs);
                 }
                 drawFrame();
@@ -402,6 +407,10 @@
                 saveInitialSkinSnapshot();
                 if (typeof refreshSkinEditorAfterSkinImport === 'function') {
                     refreshSkinEditorAfterSkinImport();
+                }
+                if (skinImportSucceeded && currentBeatmap && typeof syncMissingManiaKeyConfigPrompt === 'function') {
+                    const activeKeys = Math.round(currentBeatmap.difficulty && currentBeatmap.difficulty.circleSize) || 4;
+                    syncMissingManiaKeyConfigPrompt(activeKeys);
                 }
                 setTimeout(() => {
                     hideProgress();

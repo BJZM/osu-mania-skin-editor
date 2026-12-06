@@ -11,11 +11,30 @@
 
     const Shared = function () { return window.StageUiShared; };
 
+    const RANKING_GRADES = ['XH', 'X', 'SH', 'S', 'A', 'B', 'C', 'D'];
+
     const DEFAULT_SOURCES = {
         'menu-background': 'assets/default_skin/menu-background@2x.jpg',
         'ranking-panel': 'assets/default_skin/ranking-panel@2x.png',
         'ranking-title': 'assets/default_skin/ranking-title@2x.png',
+        'ranking-XH': 'assets/default_skin/ranking-XH@2x.png',
+        'ranking-X': 'assets/default_skin/ranking-X@2x.png',
+        'ranking-SH': 'assets/default_skin/ranking-SH@2x.png',
         'ranking-S': 'assets/default_skin/ranking-S@2x.png',
+        'ranking-A': 'assets/default_skin/ranking-A@2x.png',
+        'ranking-B': 'assets/default_skin/ranking-B@2x.png',
+        'ranking-C': 'assets/default_skin/ranking-C@2x.png',
+        'ranking-D': 'assets/default_skin/ranking-D@2x.png',
+        'ranking-XH-small': 'assets/default_skin/ranking-XH-small@2x.png',
+        'ranking-X-small': 'assets/default_skin/ranking-X-small@2x.png',
+        'ranking-SH-small': 'assets/default_skin/ranking-SH-small@2x.png',
+        'ranking-S-small': 'assets/default_skin/ranking-S-small@2x.png',
+        'ranking-A-small': 'assets/default_skin/ranking-A-small@2x.png',
+        'ranking-B-small': 'assets/default_skin/ranking-B-small@2x.png',
+        'ranking-C-small': 'assets/default_skin/ranking-C-small@2x.png',
+        'ranking-D-small': 'assets/default_skin/ranking-D-small@2x.png',
+        'ranking-perfect': 'assets/default_skin/ranking-perfect@2x.png',
+        'ranking-winner': 'assets/default_skin/ranking-winner@2x.png',
         'ranking-maxcombo': 'assets/default_skin/ranking-maxcombo@2x.png',
         'ranking-accuracy': 'assets/default_skin/ranking-accuracy@2x.png',
         'ranking-graph': 'assets/default_skin/ranking-graph@2x.png',
@@ -45,6 +64,7 @@
         'helpModal',
         'textureExportModeModal',
         'unsavedExitModal',
+        'missingKeyConfigModal',
         'textureImageUnsavedModal',
         'textureImageApplyScopeModal',
         'textureImageLibraryActionModal'
@@ -63,6 +83,10 @@
     let hoverId = null;
     let hits = null;
     let keyListenerBound = false;
+    let toolbarBound = false;
+    let previewGrade = 'S';
+    let showPerfect = false;
+    let showWinner = false;
     const hoverScales = {
         retry: 1,
         replay: 1,
@@ -131,10 +155,68 @@
         };
     }
 
+    const GRADE_DEMO_PROFILES = {
+        XH: { score: 1000000, r300g: 0.90, r300: 0.10, r200: 0.00, r100: 0.00, r50: 0.00, rMiss: 0.00, accFallback: '100.00', comboRatio: 1.25 },
+        X: { score: 1000000, r300g: 0.90, r300: 0.10, r200: 0.00, r100: 0.00, r50: 0.00, rMiss: 0.00, accFallback: '100.00', comboRatio: 1.25 },
+        SH: { score: 960000, r300g: 0.65, r300: 0.33, r200: 0.01, r100: 0.01, r50: 0.00, rMiss: 0.00, accFallback: '98.80', comboRatio: 1.15 },
+        S: null,
+        A: { score: 875420, r300g: 0.50, r300: 0.36, r200: 0.06, r100: 0.05, r50: 0.02, rMiss: 0.01, accFallback: '92.40', comboRatio: 0.72 },
+        B: { score: 782150, r300g: 0.38, r300: 0.34, r200: 0.10, r100: 0.08, r50: 0.05, rMiss: 0.05, accFallback: '84.10', comboRatio: 0.45 },
+        C: { score: 654300, r300g: 0.28, r300: 0.28, r200: 0.14, r100: 0.12, r50: 0.08, rMiss: 0.10, accFallback: '73.50', comboRatio: 0.28 },
+        D: { score: 421800, r300g: 0.18, r300: 0.20, r200: 0.14, r100: 0.16, r50: 0.12, rMiss: 0.20, accFallback: '56.20', comboRatio: 0.14 }
+    };
+
     function buildDemoStats() {
         const bm = typeof currentBeatmap !== 'undefined' ? currentBeatmap : null;
         const objs = (bm && Array.isArray(bm.hitObjects)) ? bm.hitObjects : [];
         const total = objs.length;
+        const profile = GRADE_DEMO_PROFILES[previewGrade];
+
+        if (profile) {
+            if (total < 10) {
+                const count300g = Math.round(900 * profile.r300g);
+                const count300 = Math.round(900 * profile.r300);
+                const count200 = Math.round(900 * profile.r200);
+                const count100 = Math.round(900 * profile.r100);
+                const count50 = Math.round(900 * profile.r50);
+                const countMiss = Math.round(900 * profile.rMiss);
+                return {
+                    score: profile.score,
+                    scoreText: String(profile.score).padStart(7, '0'),
+                    count300g: count300g,
+                    count300: count300,
+                    count200: count200,
+                    count100: count100,
+                    count50: count50,
+                    countMiss: countMiss,
+                    maxCombo: Math.max(10, Math.round(1000 * profile.comboRatio)),
+                    accuracyText: profile.accFallback
+                };
+            }
+            const count300g = Math.round(total * profile.r300g);
+            const count300 = Math.round(total * profile.r300);
+            const count200 = Math.round(total * profile.r200);
+            const count100 = Math.round(total * profile.r100);
+            const count50 = Math.round(total * profile.r50);
+            const used = count300g + count300 + count200 + count100 + count50;
+            const countMiss = profile.rMiss === 0 ? 0 : Math.max(1, total - used);
+            const sumTotal = Math.max(1, used + countMiss);
+            const weighted = (count300g + count300) * 300 + count200 * 200 + count100 * 100 + count50 * 50;
+            const acc = Math.min(100, (weighted / (sumTotal * 300)) * 100);
+            return {
+                score: profile.score,
+                scoreText: String(profile.score).padStart(7, '0'),
+                count300g: count300g,
+                count300: count300,
+                count200: count200,
+                count100: count100,
+                count50: count50,
+                countMiss: countMiss,
+                maxCombo: Math.max(1, Math.round(total * profile.comboRatio)),
+                accuracyText: acc.toFixed(2)
+            };
+        }
+
         if (total < 10) {
             return {
                 score: 950000,
@@ -185,6 +267,14 @@
         const sh = Shared();
         const keyCount = getCurrentKeyCount();
         const lookup = (typeof LML !== 'undefined' && LML[lookupName]) ? LML[lookupName] : lookupName;
+        if (typeof resolveManiaImageLookupSpec === 'function' &&
+            typeof imageLookupToIniPrefixSuffix === 'function' &&
+            imageLookupToIniPrefixSuffix(lookup) &&
+            !resolveManiaImageLookupSpec(keyCount, lookup)) {
+            return typeof getTransparent1x1Image === 'function'
+                ? getTransparent1x1Image()
+                : { _isBlankPlaceholder: true, width: 1, height: 1 };
+        }
         if (typeof getManiaSkinAnimationFrames === 'function') {
             const frames = getManiaSkinAnimationFrames(keyCount, lookup);
             if (frames && frames.length > 0) {
@@ -209,7 +299,21 @@
 
     function hasAnimatedTextures() {
         const sh = Shared();
-        const keys = ['ranking-panel', 'ranking-title', 'ranking-S', 'ranking-retry', 'ranking-replay', 'pause-retry', 'pause-replay', 'menu-back'];
+        const keys = [
+            'ranking-panel',
+            'ranking-title',
+            'ranking-' + previewGrade,
+            'ranking-' + previewGrade + '-small',
+            'ranking-perfect',
+            'ranking-winner',
+            'ranking-retry',
+            'ranking-replay',
+            'pause-retry',
+            'pause-replay',
+            'menu-back',
+            'menu-back-over',
+            'menu-back-hover'
+        ];
         for (let i = 0; i < keys.length; i++) {
             if (sh.hasAnimatedTexture(keys[i])) return true;
         }
@@ -264,12 +368,20 @@
         lastTickTime = ts;
         const animating = stepAnimations(dtSec);
 
-        const activeBg = (typeof bgImage !== 'undefined' && sh.isImageReady(bgImage)) ? bgImage : null;
+        const hasCanvasBgReady = typeof canvasBgImage !== 'undefined' &&
+            (typeof hasCanvasBg === 'undefined' || hasCanvasBg) &&
+            sh.isImageReady(canvasBgImage);
+        const activeBg = hasCanvasBgReady
+            ? canvasBgImage
+            : ((typeof bgImage !== 'undefined' && sh.isImageReady(bgImage)) ? bgImage : null);
         hits = window.RankingPaint.draw(ctx, {
             width: canvas.width,
             height: canvas.height,
             scrollProgress: scrollProgress,
             useNewLayout: resolveUseNewLayout(),
+            grade: previewGrade,
+            showPerfect: showPerfect,
+            showWinner: showWinner,
             keyCount: getCurrentKeyCount(),
             beatmapInfo: buildBeatmapInfo(),
             stats: buildDemoStats(),
@@ -386,7 +498,58 @@
         }
     }
 
+    function syncToolbarUI() {
+        const gradesHost = document.getElementById('rankingPreviewGrades');
+        if (gradesHost) {
+            const buttons = gradesHost.querySelectorAll('.ranking-preview-pill[data-grade]');
+            buttons.forEach(function (btn) {
+                const isActive = (btn.dataset.grade || '').toUpperCase() === previewGrade;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-pressed', String(isActive));
+            });
+        }
+        const perfectBtn = document.getElementById('rankingPerfectToggleBtn');
+        if (perfectBtn) {
+            perfectBtn.classList.toggle('active', showPerfect);
+            perfectBtn.setAttribute('aria-pressed', String(showPerfect));
+        }
+        const winnerBtn = document.getElementById('rankingWinnerToggleBtn');
+        if (winnerBtn) {
+            winnerBtn.classList.toggle('active', showWinner);
+            winnerBtn.setAttribute('aria-pressed', String(showWinner));
+        }
+    }
+
+    function bindToolbarControls() {
+        if (toolbarBound) return;
+        const toolbar = document.getElementById('rankingPreviewToolbar');
+        if (!toolbar) return;
+        toolbarBound = true;
+        const gradesHost = document.getElementById('rankingPreviewGrades');
+        if (gradesHost) {
+            gradesHost.addEventListener('click', function (event) {
+                const btn = event.target.closest('.ranking-preview-pill[data-grade]');
+                if (!btn) return;
+                setGrade(btn.dataset.grade);
+            });
+        }
+        const perfectBtn = document.getElementById('rankingPerfectToggleBtn');
+        if (perfectBtn) {
+            perfectBtn.addEventListener('click', function () {
+                setShowPerfect(!showPerfect);
+            });
+        }
+        const winnerBtn = document.getElementById('rankingWinnerToggleBtn');
+        if (winnerBtn) {
+            winnerBtn.addEventListener('click', function () {
+                setShowWinner(!showWinner);
+            });
+        }
+        syncToolbarUI();
+    }
+
     function init(targetCanvas) {
+        bindToolbarControls();
         if (canvas) return;
         canvas = targetCanvas || document.getElementById('rankingCanvas');
         if (!canvas) return;
@@ -398,6 +561,8 @@
     }
 
     function start() {
+        bindToolbarControls();
+        syncToolbarUI();
         if (running) return;
         ensureFallbackSourcesLoaded();
         if (!canvas) init();
@@ -452,6 +617,46 @@
         scheduleDraw();
     }
 
+    function emitPreviewStateChange() {
+        window.dispatchEvent(new CustomEvent('rankingpreviewstatechange', {
+            detail: {
+                grade: previewGrade,
+                showPerfect: showPerfect,
+                showWinner: showWinner
+            }
+        }));
+    }
+
+    function setGrade(grade) {
+        const next = typeof grade === 'string' ? grade.trim().toUpperCase() : 'S';
+        if (!RANKING_GRADES.includes(next) || previewGrade === next) return previewGrade;
+        previewGrade = next;
+        syncToolbarUI();
+        emitPreviewStateChange();
+        if (running) scheduleDraw();
+        return previewGrade;
+    }
+
+    function setShowPerfect(flag) {
+        const next = !!flag;
+        if (showPerfect === next) return showPerfect;
+        showPerfect = next;
+        syncToolbarUI();
+        emitPreviewStateChange();
+        if (running) scheduleDraw();
+        return showPerfect;
+    }
+
+    function setShowWinner(flag) {
+        const next = !!flag;
+        if (showWinner === next) return showWinner;
+        showWinner = next;
+        syncToolbarUI();
+        emitPreviewStateChange();
+        if (running) scheduleDraw();
+        return showWinner;
+    }
+
     window.RankingPreview = {
         init: init,
         start: start,
@@ -461,6 +666,13 @@
         onGameplayUpdated: onGameplayUpdated,
         getPage: function () { return targetPage; },
         setPage: setPage,
-        getScrollProgress: function () { return scrollProgress; }
+        getScrollProgress: function () { return scrollProgress; },
+        getGrades: function () { return RANKING_GRADES.slice(); },
+        getGrade: function () { return previewGrade; },
+        setGrade: setGrade,
+        getShowPerfect: function () { return showPerfect; },
+        setShowPerfect: setShowPerfect,
+        getShowWinner: function () { return showWinner; },
+        setShowWinner: setShowWinner
     };
 })(window);

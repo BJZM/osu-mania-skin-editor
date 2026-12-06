@@ -120,6 +120,9 @@
             for (let i = 0; i < str.length; i++) {
                 const digitImg = getSkinFontImage('combo', str[i], keys);
                 digits.push(digitImg);
+                if (digitImg && digitImg._isBlankPlaceholder) {
+                    continue;
+                }
                 if (digitImg && digitImg.width > 0 && digitImg.height > 0) {
                     const is2x = digitImg._is2x || false;
                     const nativeW = is2x ? digitImg.width / 2 : digitImg.width;
@@ -130,8 +133,9 @@
                 }
             }
 
-            if (digits.length > 1) {
-                totalWidth -= (digits.length - 1) * scaledOverlap;
+            const visibleDigitCount = digits.filter((d) => !(d && d._isBlankPlaceholder)).length;
+            if (visibleDigitCount > 1) {
+                totalWidth -= (visibleDigitCount - 1) * scaledOverlap;
             }
             totalWidth = Math.max(0, totalWidth);
 
@@ -144,6 +148,9 @@
 
             for (let i = 0; i < str.length; i++) {
                 const digitImg = digits[i];
+                if (digitImg && digitImg._isBlankPlaceholder) {
+                    continue;
+                }
                 if (digitImg && digitImg.width > 0 && digitImg.height > 0) {
                     const is2x = digitImg._is2x || false;
                     const nativeW = is2x ? digitImg.width / 2 : digitImg.width;

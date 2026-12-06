@@ -299,12 +299,28 @@
             if (window.RankingPreview && typeof window.RankingPreview.requestRedraw === 'function') {
                 window.RankingPreview.requestRedraw();
             }
+            const skinEditorModal = document.getElementById('skinEditorModal');
+            if (skinEditorModal && skinEditorModal.classList.contains('active') &&
+                typeof renderSkinEditorParams === 'function') {
+                renderSkinEditorParams();
+            }
             const imageEditorModal = document.getElementById('textureImageEditorModal');
             const imageEditorPicker = document.getElementById('textureImagePickerView');
-            if (imageEditorModal && imageEditorModal.classList.contains('active') &&
-                imageEditorPicker && getComputedStyle(imageEditorPicker).display !== 'none' &&
-                typeof renderPicker === 'function') {
-                renderPicker();
+            const imageEditorLibrary = document.getElementById('textureImageLibraryView');
+            if (imageEditorModal && imageEditorModal.classList.contains('active')) {
+                if (imageEditorPicker && getComputedStyle(imageEditorPicker).display !== 'none' &&
+                    typeof renderPicker === 'function') {
+                    renderPicker();
+                }
+                if (imageEditorLibrary && getComputedStyle(imageEditorLibrary).display !== 'none' &&
+                    typeof textureLibraryUi !== 'undefined' && textureLibraryUi &&
+                    typeof textureLibraryUi.refresh === 'function') {
+                    textureLibraryUi.refresh();
+                }
+            }
+            if (typeof textureExistingPickerUi !== 'undefined' && textureExistingPickerUi &&
+                typeof textureExistingPickerUi.refresh === 'function') {
+                textureExistingPickerUi.refresh();
             }
             drawFrame();
         }

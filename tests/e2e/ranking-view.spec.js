@@ -28,12 +28,41 @@ test.describe('结算页面 (Ranking Screen)', () => {
     await page.click('#startupUseDefaultSkinBtn');
     await page.waitForFunction(() => isStartupWorkspaceReady());
 
-    // 1. Alt+5 进入结算页面并验证默认皮肤两页
+    // 1. Alt+5 进入结算页面并验证默认皮肤两页及左下角原生 Back 按钮与选歌页一致
+    await page.click('#tabViewSongSelect');
+    await expect(page.locator('#songSelectCanvas')).toBeVisible();
+    await page.waitForTimeout(200);
+    const songSelectDefaultBack = await page.evaluate(() => {
+      const cvs = document.getElementById('songSelectCanvas');
+      const g = cvs.getContext('2d');
+      const s = cvs.height / 768;
+      // 白色圆圈左半部分与粉色主体采样点
+      const circlePx = Array.from(g.getImageData(Math.round(8 * s), Math.round(cvs.height - 35.5 * s), 1, 1).data);
+      const bodyPx = Array.from(g.getImageData(Math.round(45 * s), Math.round(cvs.height - 20 * s), 1, 1).data);
+      return { circlePx, bodyPx };
+    });
+
     await page.keyboard.press('Alt+5');
     await expect(page.locator('#rankingCanvas')).toBeVisible();
     await expect(page.locator('#tabViewRanking')).toHaveClass(/active/);
     await page.waitForTimeout(300);
     await page.screenshot({ path: 'test-results/ranking-default-skin.png' });
+
+    const rankingDefaultBack = await page.evaluate(() => {
+      const cvs = document.getElementById('rankingCanvas');
+      const g = cvs.getContext('2d');
+      const s = cvs.height / 768;
+      const circlePx = Array.from(g.getImageData(Math.round(8 * s), Math.round(cvs.height - 35.5 * s), 1, 1).data);
+      const bodyPx = Array.from(g.getImageData(Math.round(45 * s), Math.round(cvs.height - 20 * s), 1, 1).data);
+      return { circlePx, bodyPx };
+    });
+    expect(songSelectDefaultBack.circlePx[0]).toBeGreaterThan(230);
+    expect(songSelectDefaultBack.circlePx[1]).toBeGreaterThan(230);
+    expect(songSelectDefaultBack.circlePx[2]).toBeGreaterThan(230);
+    expect(rankingDefaultBack.circlePx[0]).toBeGreaterThan(230);
+    expect(rankingDefaultBack.circlePx[1]).toBeGreaterThan(230);
+    expect(rankingDefaultBack.circlePx[2]).toBeGreaterThan(230);
+    expect(rankingDefaultBack.bodyPx).toEqual(songSelectDefaultBack.bodyPx);
 
     await page.evaluate(() => window.RankingPreview.setPage(1));
     await page.waitForFunction(() => window.RankingPreview.getScrollProgress() === 1, null, { timeout: 5000 });

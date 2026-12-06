@@ -97,7 +97,8 @@
         .texture-image-save-menu-btn,
         .texture-image-shape-btn,
         .texture-spec-card,
-        .startup-action {
+        .startup-action,
+        .ranking-preview-pill {
             border: none;
             box-shadow: none;
         }
@@ -132,7 +133,8 @@
         .texture-image-save-menu-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .texture-image-shape-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .texture-spec-card:hover,
-        .startup-action:not(:disabled):hover {
+        .startup-action:not(:disabled):hover,
+        .ranking-preview-pill:not(:disabled):hover {
             background: var(--btn-hover-bg) !important;
             color: var(--btn-hover-text) !important;
             border: none;
@@ -170,7 +172,8 @@
         .texture-image-save-menu-btn:not(:disabled):not([style*="not-allowed"]):active,
         .texture-image-shape-btn:not(:disabled):not([style*="not-allowed"]):active,
         .texture-spec-card:active,
-        .startup-action:not(:disabled):active {
+        .startup-action:not(:disabled):active,
+        .ranking-preview-pill:not(:disabled):active {
             transform: scale(0.96) !important;
             background: var(--btn-active-bg) !important;
             color: var(--btn-hover-text) !important;
@@ -357,6 +360,7 @@
         /* ===== 统一居中弹窗容器与遮罩层 ===== */
         .texture-export-mode-modal,
         .unsaved-exit-modal,
+        .missing-key-config-modal,
         .texture-upload-modal,
         .texture-existing-modal,
         .anim-texture-modal,
@@ -372,6 +376,7 @@
 
         .texture-export-mode-backdrop,
         .unsaved-exit-backdrop,
+        .missing-key-config-backdrop,
         .texture-upload-backdrop,
         .texture-existing-backdrop,
         .anim-texture-backdrop,

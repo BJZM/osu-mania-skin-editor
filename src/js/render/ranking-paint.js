@@ -171,11 +171,14 @@
         for (let i = 0; i < JUDGEMENT_SLOTS.length; i++) {
             const slot = JUDGEMENT_SLOTS[i];
             const hasUserHit = view.hasUserTexture ? view.hasUserTexture(slot.texName) : false;
-            let jTex = view.getTexture(slot.texName, 0);
-            if (!jTex && !hasUserHit && view.getJudgementTexture) {
+            let jTex = hasUserHit ? view.getTexture(slot.texName, 0) : null;
+            if (!hasUserHit && view.getJudgementTexture) {
                 jTex = view.getJudgementTexture(slot.lookup);
             }
-            if (!(hasUserHit && sh.isSuppressedBlank(jTex)) && !sh.isSuppressedBlank(jTex)) {
+            if (!hasUserHit && !jTex) {
+                jTex = view.getTexture(slot.texName, 0);
+            }
+            if (!sh.isSuppressedBlank(jTex)) {
                 drawJudgementIcon(ctx, jTex, slot, s);
             }
             const numText = String(stats[slot.key]) + 'x';
@@ -294,13 +297,31 @@
         ctx.restore();
     }
 
+    const GRADE_FALLBACK_STYLES = {
+        XH: { label: 'SS', stops: ['#ffffff', '#dce3ef', '#97a2b6'] },
+        X: { label: 'SS', stops: ['#ffe853', '#f6c318', '#d98c00'] },
+        SH: { label: 'S', stops: ['#ffffff', '#dce3ef', '#97a2b6'] },
+        S: { label: 'S', stops: ['#ffe853', '#f6c318', '#d98c00'] },
+        A: { label: 'A', stops: ['#8cf05a', '#55c42b', '#2d8a14'] },
+        B: { label: 'B', stops: ['#78c8ff', '#3492ea', '#185fb3'] },
+        C: { label: 'C', stops: ['#f288e6', '#c84ec2', '#8d248a'] },
+        D: { label: 'D', stops: ['#ff7070', '#db3232', '#961818'] }
+    };
+
+    function normalizeGradeKey(grade) {
+        const key = typeof grade === 'string' ? grade.trim().toUpperCase() : 'S';
+        return Object.prototype.hasOwnProperty.call(GRADE_FALLBACK_STYLES, key) ? key : 'S';
+    }
+
     function drawGradeEmblem(ctx, view, s) {
         const sh = Shared();
         const useNewLayout = view.useNewLayout !== false;
+        const gradeKey = normalizeGradeKey(view.grade);
+        const texName = 'ranking-' + gradeKey;
         const cx = view.width - 192 * s;
         const cy = (useNewLayout ? 320 : 272) * s;
-        const gradeTex = view.getTexture('ranking-S');
-        const hasUserGrade = view.hasUserTexture ? view.hasUserTexture('ranking-S') : false;
+        const gradeTex = view.getTexture(texName);
+        const hasUserGrade = view.hasUserTexture ? view.hasUserTexture(texName) : false;
         if (hasUserGrade && sh.isSuppressedBlank(gradeTex)) return;
 
         const box = sh.sdBox(gradeTex);
@@ -311,21 +332,86 @@
             return;
         }
 
+        const style = GRADE_FALLBACK_STYLES[gradeKey];
         ctx.save();
-        sh.font(ctx, '800', 290 * s, 48, false);
+        sh.font(ctx, '800', (style.label.length > 1 ? 235 : 290) * s, 48, false);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
         ctx.shadowBlur = 14 * s;
         ctx.lineWidth = Math.max(4, 12 * s);
         ctx.strokeStyle = '#181822';
-        ctx.strokeText('S', cx, cy + 8 * s);
+        ctx.strokeText(style.label, cx, cy + 8 * s);
         const grad = ctx.createLinearGradient(cx, cy - 120 * s, cx, cy + 120 * s);
-        grad.addColorStop(0, '#ffe853');
-        grad.addColorStop(0.55, '#f6c318');
-        grad.addColorStop(1, '#d98c00');
+        grad.addColorStop(0, style.stops[0]);
+        grad.addColorStop(0.55, style.stops[1]);
+        grad.addColorStop(1, style.stops[2]);
         ctx.fillStyle = grad;
-        ctx.fillText('S', cx, cy + 8 * s);
+        ctx.fillText(style.label, cx, cy + 8 * s);
+        ctx.restore();
+    }
+
+    function drawPerfectEmblem(ctx, view, s) {
+        if (!view.showPerfect) return;
+        const sh = Shared();
+        const texName = 'ranking-perfect';
+        const tex = view.getTexture(texName);
+        const hasUser = view.hasUserTexture ? view.hasUserTexture(texName) : false;
+        if (hasUser && sh.isSuppressedBlank(tex)) return;
+
+        const cx = 448 * s;
+        const cy = 688 * s;
+        const box = sh.sdBox(tex);
+        if (box) {
+            const dw = box.w * s;
+            const dh = box.h * s;
+            ctx.drawImage(tex, cx - dw / 2, cy - dh / 2, dw, dh);
+            return;
+        }
+
+        ctx.save();
+        sh.font(ctx, '800', 54 * s, 18, false);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+        ctx.shadowBlur = 8 * s;
+        ctx.lineWidth = Math.max(3, 6 * s);
+        ctx.strokeStyle = '#1a1210';
+        ctx.strokeText('PERFECT!', cx, cy);
+        ctx.fillStyle = '#ffd94a';
+        ctx.fillText('PERFECT!', cx, cy);
+        ctx.restore();
+    }
+
+    function drawWinnerEmblem(ctx, view, s) {
+        if (!view.showWinner) return;
+        const sh = Shared();
+        const texName = 'ranking-winner';
+        const tex = view.getTexture(texName);
+        const hasUser = view.hasUserTexture ? view.hasUserTexture(texName) : false;
+        if (hasUser && sh.isSuppressedBlank(tex)) return;
+
+        const cx = Math.max(660 * s, view.width - 420 * s);
+        const cy = 240 * s;
+        const box = sh.sdBox(tex);
+        if (box) {
+            const dw = box.w * s;
+            const dh = box.h * s;
+            ctx.drawImage(tex, cx - dw / 2, cy - dh / 2, dw, dh);
+            return;
+        }
+
+        ctx.save();
+        sh.font(ctx, '800', 34 * s, 14, false);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+        ctx.shadowBlur = 8 * s;
+        ctx.lineWidth = Math.max(2, 5 * s);
+        ctx.strokeStyle = '#1a1410';
+        ctx.strokeText('WINNER', cx, cy);
+        ctx.fillStyle = '#ff66aa';
+        ctx.fillText('WINNER', cx, cy);
         ctx.restore();
     }
 
@@ -334,6 +420,8 @@
      */
     function resolveActionButtonTexture(view, sh, spec, isHovered) {
         const candidates = spec.fallbackTexName ? [spec.texName, spec.fallbackTexName] : [spec.texName];
+        let matchedBaseName = null;
+        let matchedBaseTex = null;
         for (let i = 0; i < candidates.length; i++) {
             const name = candidates[i];
             const baseTex = view.getTexture(name);
@@ -341,13 +429,33 @@
             if (hasUserEntry && sh.isSuppressedBlank(baseTex)) {
                 return { suppressed: true, tex: null };
             }
-            const overTex = isHovered ? (view.getTexture(name + '-over') || view.getTexture(name + '-hover')) : null;
-            const activeTex = (overTex && !sh.isSuppressedBlank(overTex)) ? overTex : baseTex;
-            if (sh.sdBox(activeTex)) {
-                return { suppressed: false, tex: activeTex };
+            if (sh.sdBox(baseTex)) {
+                matchedBaseName = name;
+                matchedBaseTex = baseTex;
+                break;
             }
         }
-        return { suppressed: false, tex: null };
+        if (!matchedBaseTex) {
+            return { suppressed: false, tex: null };
+        }
+        if (isHovered) {
+            // 专属基础图已配置时仅读取自身 -over/-hover；跨槽回退到 pause-* 时允许 ranking-*-over/hover 优先。
+            const hoverPrefixes = matchedBaseName === spec.texName
+                ? [spec.texName]
+                : [spec.texName, matchedBaseName];
+            for (let i = 0; i < hoverPrefixes.length; i++) {
+                const prefix = hoverPrefixes[i];
+                const overTex = view.getTexture(prefix + '-over');
+                if (sh.sdBox(overTex)) {
+                    return { suppressed: false, tex: overTex };
+                }
+                const hoverTex = view.getTexture(prefix + '-hover');
+                if (sh.sdBox(hoverTex)) {
+                    return { suppressed: false, tex: hoverTex };
+                }
+            }
+        }
+        return { suppressed: false, tex: matchedBaseTex };
     }
 
     function drawRightActionButton(ctx, view, s, spec) {
@@ -815,6 +923,61 @@
         }
     }
 
+    function drawPage2LocalScoreRow(ctx, view, s, p2Top, panelInfo) {
+        const sh = Shared();
+        const userCardX = Math.max(24 * s, view.width - 816 * s);
+        const rowW = Math.min(460 * s, userCardX - 42 * s);
+        if (rowW < 180 * s) return;
+
+        const rowX = 24 * s;
+        const rowY = p2Top + 72 * s;
+        const rowH = 44 * s;
+        const gradeKey = normalizeGradeKey(view.grade);
+        const smallTexName = 'ranking-' + gradeKey + '-small';
+        const smallTex = view.getTexture(smallTexName);
+        const hasUserSmall = view.hasUserTexture ? view.hasUserTexture(smallTexName) : false;
+        const smallSuppressed = hasUserSmall && sh.isSuppressedBlank(smallTex);
+        const smallBox = smallSuppressed ? null : sh.sdBox(smallTex);
+
+        ctx.save();
+        if (!panelInfo.isTallPanel) {
+            sh.roundRect(ctx, rowX, rowY, rowW, rowH, 4 * s);
+            ctx.fillStyle = 'rgba(18, 16, 12, 0.56)';
+            ctx.fill();
+        }
+
+        const iconCenterX = rowX + 26 * s;
+        const iconCenterY = rowY + rowH / 2;
+        if (!smallSuppressed) {
+            if (smallBox) {
+                const dh = 30 * s;
+                const dw = (smallBox.w / Math.max(1, smallBox.h)) * dh;
+                ctx.drawImage(smallTex, iconCenterX - dw / 2, iconCenterY - dh / 2, dw, dh);
+            } else {
+                const style = GRADE_FALLBACK_STYLES[gradeKey];
+                sh.font(ctx, '800', 18 * s, 9, false);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = style.stops[1];
+                ctx.fillText(style.label, iconCenterX, iconCenterY);
+            }
+        }
+
+        const textX = rowX + 52 * s;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        sh.font(ctx, '600', 14.5 * s, 9, false);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('#1 Guest', textX, rowY + rowH * 0.34);
+
+        sh.font(ctx, '500', 12.5 * s, 8, false);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.80)';
+        const scoreStr = view.stats ? Number(view.stats.score).toLocaleString('en-US') : '950,000';
+        const accStr = view.stats ? view.stats.accuracyText : '98.50';
+        ctx.fillText('Score: ' + scoreStr + ' (' + accStr + '%)', textX, rowY + rowH * 0.72);
+        ctx.restore();
+    }
+
     function drawPage2OnlineRanking(ctx, view, s, panelInfo) {
         const p2Top = PAGE2_TOP_768 * s;
 
@@ -823,6 +986,7 @@
         }
 
         drawPage2Checkboxes(ctx, view, s, p2Top, panelInfo);
+        drawPage2LocalScoreRow(ctx, view, s, p2Top, panelInfo);
         drawPage2UserCard(ctx, view, s, p2Top);
         drawPage2ComparisonTable(ctx, view, s, p2Top, panelInfo);
         drawPage2StarRating(ctx, view, s, p2Top, panelInfo);
@@ -896,75 +1060,13 @@
     }
 
     function drawFixedBackButton(ctx, view, s) {
-        const sh = Shared();
-        const isHovered = view.hoverId === 'back';
-        const bottom = view.height;
-        const back = view.getTexture('menu-back');
-        const backOver = isHovered ? (view.getTexture('menu-back-over') || view.getTexture('menu-back-hover')) : null;
-        const backBox = sh.sdBox(back);
-        const hasUserBack = view.hasUserTexture ? view.hasUserTexture('menu-back') : false;
-
-        if (hasUserBack && sh.isSuppressedBlank(back)) {
-            return { id: 'back', x: 0, y: bottom - 90 * s, w: 180 * s, h: 90 * s };
-        }
-
-        if (backBox) {
-            const dw = backBox.w * s;
-            const dh = backBox.h * s;
-            const dy = bottom - dh;
-            ctx.drawImage(back, 0, dy, dw, dh);
-            if (isHovered) {
-                if (sh.usable(backOver)) {
-                    const overBox = sh.sdBox(backOver);
-                    ctx.drawImage(backOver, 0, bottom - overBox.h * s, overBox.w * s, overBox.h * s);
-                } else {
-                    ctx.save();
-                    ctx.globalCompositeOperation = 'lighter';
-                    ctx.globalAlpha = 0.20;
-                    ctx.drawImage(back, 0, dy, dw, dh);
-                    ctx.restore();
-                }
-            }
-            return {
-                id: 'back',
-                x: 0,
-                y: bottom - Math.min(dh, 110 * s),
-                w: Math.min(dw, 260 * s),
-                h: Math.min(dh, 110 * s)
-            };
-        }
-
-        // osu!stable 默认粉色 Back 按钮回退
-        const btnH = 45 * s;
-        const bottomY = bottom - 13 * s;
-        const topY = bottomY - btnH;
-        const slant = 9.5 * s;
-        const topW = (isHovered ? 104 : 94) * s;
-        const botW = topW - slant;
-
-        ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-        ctx.shadowBlur = Math.max(3, 6 * s);
-        const grad = ctx.createLinearGradient(0, topY, 0, bottomY);
-        grad.addColorStop(0, isHovered ? '#ff59a7' : '#ff3d95');
-        grad.addColorStop(1, isHovered ? '#ec2f84' : '#da2276');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(0, topY);
-        ctx.lineTo(topW, topY);
-        ctx.lineTo(botW, bottomY);
-        ctx.lineTo(0, bottomY);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        sh.font(ctx, '500', 19 * s, 10, false);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('back', topW * 0.52, (topY + bottomY) / 2);
-        ctx.restore();
-
-        return { id: 'back', x: 0, y: topY - 4 * s, w: Math.max(topW, 100 * s), h: btnH + 17 * s };
+        const hit = Shared().drawMenuBackButton(ctx, {
+            bottom: view.height,
+            scale: s,
+            getTexture: view.getTexture,
+            hovered: view.hoverId === 'back'
+        });
+        return { id: 'back', x: hit.x, y: hit.y, w: hit.w, h: hit.h };
     }
 
     function drawScrollbar(ctx, view, s) {
@@ -1025,6 +1127,8 @@
         const panelInfo = drawPanelSprite(ctx, view, s, resolvedPanel);
         drawPage1Stats(ctx, view, s, panelInfo);
         drawGradeEmblem(ctx, view, s);
+        drawWinnerEmblem(ctx, view, s);
+        drawPerfectEmblem(ctx, view, s);
 
         const retryHit = drawRightActionButton(ctx, view, s, {
             id: 'retry',

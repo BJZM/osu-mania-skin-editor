@@ -326,6 +326,71 @@
             display: block;
         }
 
+        /* ===== 结算页面预览评级与徽章切换栏 ===== */
+        .ranking-preview-toolbar {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            max-width: calc(100% - 28px);
+            padding: 5px 8px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(16, 15, 24, 0.82);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            flex-wrap: wrap;
+        }
+
+        .canvas-wrapper[data-stage-view="ranking"] .ranking-preview-toolbar {
+            display: inline-flex;
+        }
+
+        .ranking-preview-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.68);
+            padding: 0 2px;
+            white-space: nowrap;
+        }
+
+        .ranking-preview-grades {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .ranking-preview-sep {
+            width: 1px;
+            height: 16px;
+            background: rgba(255, 255, 255, 0.14);
+            flex-shrink: 0;
+        }
+
+        .ranking-preview-pill {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 6px;
+            background: var(--btn-bg);
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1.2;
+            cursor: pointer;
+            transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+        }
+
+        .ranking-preview-pill.active {
+            background: var(--btn-hover-bg);
+            color: var(--btn-hover-text);
+        }
+
         canvas {
             background: #000;
             width: 100%;
@@ -763,6 +828,58 @@
         }
 
         .unsaved-exit-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .missing-key-config-modal {
+            z-index: 5400;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .missing-key-config-backdrop {
+            background: rgba(6, 5, 10, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .missing-key-config-dialog {
+            position: relative;
+            width: min(460px, calc(100vw - 32px));
+            padding: 22px;
+            border: none;
+            border-radius: 10px;
+            background: var(--bg-dialog);
+            color: var(--text-main);
+            box-shadow: 0 24px 72px rgba(0, 0, 0, 0.72);
+            box-sizing: border-box;
+            animation: modalScaleUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .missing-key-config-dialog h3 {
+            margin: 0;
+            font-size: 1rem;
+            line-height: 1.3;
+        }
+
+        .missing-key-config-dialog p {
+            margin: 10px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+            line-height: 1.5;
+        }
+
+        .missing-key-config-dialog .missing-key-config-sub {
+            margin-top: 6px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .missing-key-config-actions {
             display: flex;
             justify-content: flex-end;
             flex-wrap: wrap;

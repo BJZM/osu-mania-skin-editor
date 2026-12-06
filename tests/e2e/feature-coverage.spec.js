@@ -1774,33 +1774,50 @@ test('G6a Lighting 高于 mania-stage-light / KeyImage / 轨道，低于其余�
       y >= track.y - 10 && y <= track.y + track.h + 10;
     const inKey = (x, y) => keyElements.some((key) =>
       x >= key.x && x <= key.x + key.w && y >= key.y && y <= key.y + key.h);
-    const keyHandlePad = Math.max(8, 12 * (canvas.height / 480));
+    const keyHandlePad = Math.max(8, 12 * (canvas.height / 480)) + 2;
     const inKeyHandle = (x, y) => keyElements.some((key) =>
       key.keyImageResizeEdgeY != null &&
       x >= key.x && x <= key.x + key.w &&
       Math.abs(y - key.keyImageResizeEdgeY) <= keyHandlePad);
+    const hitPosEl = canvasInteractiveElements.find((e) => e.id === 'hitPosition');
+    const lightPosEl = canvasInteractiveElements.find((e) => e.id === 'lightPosition');
+    const inPriorityOverlay = (x, y) => {
+      if (hitPosEl && x >= hitPosEl.x && x <= hitPosEl.x + hitPosEl.w &&
+          y >= hitPosEl.y && y <= hitPosEl.y + hitPosEl.h) return true;
+      if (lightPosEl) {
+        const ly = lightPosEl.handleY != null ? lightPosEl.handleY : lightPosEl.y;
+        const lh = lightPosEl.handleH != null ? lightPosEl.handleH : lightPosEl.h;
+        if (x >= lightPosEl.x && x <= lightPosEl.x + lightPosEl.w && y >= ly && y <= ly + lh) return true;
+      }
+      return false;
+    };
 
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
     let trackHandlePoint = null;
     let keyPoint = null;
-    for (let y = lighting.y + 2; y < lighting.y + lighting.h - 2; y += 3) {
-      for (let x = lighting.x + 2; x < lighting.x + lighting.w - 2; x += 4) {
-        if (!trackHandlePoint && inTrackHandle(x, y) && !inKey(x, y)) {
-          trackHandlePoint = { x, y };
+    for (let y = lighting.y + 3; y < lighting.y + lighting.h - 3; y += 3) {
+      for (let x = lighting.x + 3; x < lighting.x + lighting.w - 3; x += 4) {
+        const cx = (Math.round(rect.left + x / scaleX) - rect.left) * scaleX;
+        const cy = (Math.round(rect.top + y / scaleY) - rect.top) * scaleY;
+        if (inPriorityOverlay(cx, cy)) continue;
+        if (!trackHandlePoint && inTrackHandle(cx, cy) && !inKey(cx, cy)) {
+          trackHandlePoint = { x: cx, y: cy };
         }
-        if (!keyPoint && inKey(x, y) && !inKeyHandle(x, y)) {
-          keyPoint = { x, y };
+        if (!keyPoint && inKey(cx, cy) && !inKeyHandle(cx, cy)) {
+          keyPoint = { x: cx, y: cy };
         }
       }
       if (trackHandlePoint && keyPoint) break;
     }
 
-    const rect = canvas.getBoundingClientRect();
     return {
       missing: false,
       trackHandlePoint,
       keyPoint,
-      scaleX: canvas.width / rect.width,
-      scaleY: canvas.height / rect.height,
+      scaleX,
+      scaleY,
       left: rect.left,
       top: rect.top
     };

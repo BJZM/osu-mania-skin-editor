@@ -56,10 +56,12 @@
             const scoreFontPrefix = (maniaCfg && maniaCfg.FontScore) ? maniaCfg.FontScore : (skinFontsConfig.scorePrefix || 'score');
 
             // 1. 获取基准数字参考贴图（优先 '5'，回退 '0'，对齐 lazer FixedWidthReferenceCharacter）
-            const refImg = getSkinFontImage('score', '5', keys) || getSkinFontImage('score', '0', keys);
+            const ref5 = getSkinFontImage('score', '5', keys);
+            const ref0 = getSkinFontImage('score', '0', keys);
+            const refImg = (ref5 && !ref5._isBlankPlaceholder && ref5.height > 0) ? ref5 : ref0;
             let refNativeW = 30;
             let refNativeH = 46;
-            if (refImg && refImg.height > 0) {
+            if (refImg && !refImg._isBlankPlaceholder && refImg.height > 0) {
                 const is2x = refImg._is2x || false;
                 refNativeW = is2x ? (refImg.width / 2) : refImg.width;
                 refNativeH = is2x ? (refImg.height / 2) : refImg.height;
@@ -93,14 +95,19 @@
                 let drawX = slotX;
 
                 if (img) {
-                    const is2x = img._is2x || false;
-                    const charNativeW = is2x ? (img.width / 2) : img.width;
-                    const charNativeH = is2x ? (img.height / 2) : img.height;
-                    charW = charNativeW * scoreScale;
-                    charH = charNativeH * scoreScale;
-                    // FixedWidth 模式下数字在槽内居中
-                    drawX = slotX + (scoreSlotW - charW) / 2;
-                    ctx.drawImage(img, drawX, scoreTopY, charW, charH);
+                    if (img._isBlankPlaceholder) {
+                        charW = 0;
+                        charH = 0;
+                    } else {
+                        const is2x = img._is2x || false;
+                        const charNativeW = is2x ? (img.width / 2) : img.width;
+                        const charNativeH = is2x ? (img.height / 2) : img.height;
+                        charW = charNativeW * scoreScale;
+                        charH = charNativeH * scoreScale;
+                        // FixedWidth 模式下数字在槽内居中
+                        drawX = slotX + (scoreSlotW - charW) / 2;
+                        ctx.drawImage(img, drawX, scoreTopY, charW, charH);
+                    }
                 } else {
                     ctx.font = `bold ${Math.round(scoreSlotH * 0.8)}px sans-serif`;
                     ctx.fillStyle = '#ffffff';
@@ -226,9 +233,12 @@
 
             // ---- C. 歌曲进度饼图 (Song Progress Pie: 纯代码几何图形对齐 lazer / stable 规范) ----
             let songProgressVal = 0.12; // 默认空闲预览对齐游戏内开局轻量进度（约 12%）
-            if (audio && !isNaN(audio.duration) && audio.duration > 0 && !audio.paused) {
+            const activeDuration = (typeof getPlaybackTotalDurationSeconds === 'function')
+                ? getPlaybackTotalDurationSeconds()
+                : ((audio && !isNaN(audio.duration) && audio.duration > 0) ? audio.duration : 0);
+            if (isPlaying && activeDuration > 0) {
                 const playbackTime = getPlaybackTimeSeconds();
-                songProgressVal = Math.max(0, Math.min(1, playbackTime / audio.duration));
+                songProgressVal = Math.max(0, Math.min(1, playbackTime / activeDuration));
             } else if (ui.progressRange && !isNaN(ui.progressRange.max) && Number(ui.progressRange.max) > 0 && Number(ui.progressRange.value) > 0) {
                 songProgressVal = Math.max(0, Math.min(1, Number(ui.progressRange.value) / Number(ui.progressRange.max)));
             }

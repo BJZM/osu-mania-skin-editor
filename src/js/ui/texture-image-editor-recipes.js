@@ -261,6 +261,25 @@
             return true;
         }
 
+        function refreshExternalBaselineSnapshot() {
+            const modal = byId('textureImageEditorModal');
+            if (!modal || !modal.classList.contains('active') || !isSkinEditingWorkspaceReady()) {
+                return false;
+            }
+            const activeTab = getActiveTab();
+            if (activeTab && (activeTab.kind === 'texture' || activeTab.kind === 'creator')) {
+                return false;
+            }
+            editorBaseSnapshot = createSkinSnapshot('贴图编辑基线');
+            menuState.previewSnapshot = editorBaseSnapshot;
+            for (const tab of getTextureTabs()) {
+                if (tab && tab.state) {
+                    tab.state.previewSnapshot = editorBaseSnapshot;
+                }
+            }
+            return true;
+        }
+
         function syncExternalFrames(target, frames) {
             const modal = byId('textureImageEditorModal');
             if (!modal || !modal.classList.contains('active') || !target || !frames || frames.length === 0) {

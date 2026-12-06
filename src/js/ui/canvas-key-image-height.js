@@ -100,7 +100,9 @@
                             : (recipe.params.rgbAdjustment ? { ...recipe.params.rgbAdjustment } : null)
                     };
                 } else {
-                    const currentFrames = keyInfo.explicit
+                    const useDefaultKeyOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
+                        shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImage);
+                    const currentFrames = (keyInfo.explicit || useDefaultKeyOnly)
                         ? getManiaSkinAnimationFrames(keys, LML.KeyImage, col)
                         : (getSkinAnimationFrames(keyName) || getManiaSkinAnimationFrames(keys, LML.KeyImage, col));
                     if (!currentFrames || currentFrames.length === 0) return null;
@@ -216,7 +218,9 @@
                             : (recipe.params.rgbAdjustment ? { ...recipe.params.rgbAdjustment } : null)
                     };
                 } else {
-                    const currentFrames = downInfo.explicit
+                    const useDefaultDownOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
+                        shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown);
+                    const currentFrames = (downInfo.explicit || useDefaultDownOnly)
                         ? getManiaSkinAnimationFrames(keys, LML.KeyImageDown, col)
                         : getSkinAnimationFrames(downName);
                     if (!currentFrames || currentFrames.length === 0) return null;

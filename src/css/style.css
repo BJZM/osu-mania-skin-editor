@@ -371,7 +371,8 @@
         .texture-image-save-menu-btn,
         .texture-image-shape-btn,
         .texture-spec-card,
-        .startup-action {
+        .startup-action,
+        .ranking-preview-pill {
             border: none;
             box-shadow: none;
         }
@@ -406,7 +407,8 @@
         .texture-image-save-menu-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .texture-image-shape-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .texture-spec-card:hover,
-        .startup-action:not(:disabled):hover {
+        .startup-action:not(:disabled):hover,
+        .ranking-preview-pill:not(:disabled):hover {
             background: var(--btn-hover-bg) !important;
             color: var(--btn-hover-text) !important;
             border: none;
@@ -444,7 +446,8 @@
         .texture-image-save-menu-btn:not(:disabled):not([style*="not-allowed"]):active,
         .texture-image-shape-btn:not(:disabled):not([style*="not-allowed"]):active,
         .texture-spec-card:active,
-        .startup-action:not(:disabled):active {
+        .startup-action:not(:disabled):active,
+        .ranking-preview-pill:not(:disabled):active {
             transform: scale(0.96) !important;
             background: var(--btn-active-bg) !important;
             color: var(--btn-hover-text) !important;
@@ -631,6 +634,7 @@
         /* ===== 统一居中弹窗容器与遮罩层 ===== */
         .texture-export-mode-modal,
         .unsaved-exit-modal,
+        .missing-key-config-modal,
         .texture-upload-modal,
         .texture-existing-modal,
         .anim-texture-modal,
@@ -646,6 +650,7 @@
 
         .texture-export-mode-backdrop,
         .unsaved-exit-backdrop,
+        .missing-key-config-backdrop,
         .texture-upload-backdrop,
         .texture-existing-backdrop,
         .anim-texture-backdrop,
@@ -2200,6 +2205,71 @@
             display: block;
         }
 
+        /* ===== 结算页面预览评级与徽章切换栏 ===== */
+        .ranking-preview-toolbar {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            max-width: calc(100% - 28px);
+            padding: 5px 8px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(16, 15, 24, 0.82);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            flex-wrap: wrap;
+        }
+
+        .canvas-wrapper[data-stage-view="ranking"] .ranking-preview-toolbar {
+            display: inline-flex;
+        }
+
+        .ranking-preview-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.68);
+            padding: 0 2px;
+            white-space: nowrap;
+        }
+
+        .ranking-preview-grades {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .ranking-preview-sep {
+            width: 1px;
+            height: 16px;
+            background: rgba(255, 255, 255, 0.14);
+            flex-shrink: 0;
+        }
+
+        .ranking-preview-pill {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 6px;
+            background: var(--btn-bg);
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1.2;
+            cursor: pointer;
+            transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+        }
+
+        .ranking-preview-pill.active {
+            background: var(--btn-hover-bg);
+            color: var(--btn-hover-text);
+        }
+
         canvas {
             background: #000;
             width: 100%;
@@ -2637,6 +2707,58 @@
         }
 
         .unsaved-exit-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .missing-key-config-modal {
+            z-index: 5400;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .missing-key-config-backdrop {
+            background: rgba(6, 5, 10, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .missing-key-config-dialog {
+            position: relative;
+            width: min(460px, calc(100vw - 32px));
+            padding: 22px;
+            border: none;
+            border-radius: 10px;
+            background: var(--bg-dialog);
+            color: var(--text-main);
+            box-shadow: 0 24px 72px rgba(0, 0, 0, 0.72);
+            box-sizing: border-box;
+            animation: modalScaleUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .missing-key-config-dialog h3 {
+            margin: 0;
+            font-size: 1rem;
+            line-height: 1.3;
+        }
+
+        .missing-key-config-dialog p {
+            margin: 10px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+            line-height: 1.5;
+        }
+
+        .missing-key-config-dialog .missing-key-config-sub {
+            margin-top: 6px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .missing-key-config-actions {
             display: flex;
             justify-content: flex-end;
             flex-wrap: wrap;
@@ -3653,6 +3775,33 @@
             background: none;
             padding: 0;
             border-radius: 0;
+        }
+
+        .param-status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 6px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 500;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+
+        .param-status-badge.is-info {
+            background: rgba(88, 166, 255, 0.14);
+            color: #9ecbff;
+        }
+
+        .param-status-badge.is-warn {
+            background: rgba(255, 184, 77, 0.14);
+            color: #ffd089;
+        }
+
+        .param-status-badge.is-neutral {
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.72);
         }
 
         /* 参数标题右侧提示图标与悬浮说明气泡 */
@@ -6694,7 +6843,15 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            flex: 1 1 280px;
+            justify-content: flex-end;
             margin-left: auto;
+            min-width: 0;
+        }
+
+        .texture-image-picker-search {
+            max-width: 340px;
+            padding: 6px 10px;
         }
 
         .texture-image-picker-grid {

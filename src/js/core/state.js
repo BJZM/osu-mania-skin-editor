@@ -232,6 +232,10 @@
         let effectMuted = false;
         let audio = new Audio();
         let audioBlobUrl = null;
+        let hasBeatmapAudioSource = false;
+        let virtualPlaybackTimeSec = 0;
+        let virtualPlaybackLastPerfMs = 0;
+        let virtualPlaybackDurationSec = 0;
 
         // osu!stable / lazer 常用默认流速为 24 (范围 1~40)
         let scrollSpeed = 24;

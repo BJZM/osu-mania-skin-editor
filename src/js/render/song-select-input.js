@@ -20,6 +20,7 @@
         'helpModal',
         'textureExportModeModal',
         'unsavedExitModal',
+        'missingKeyConfigModal',
         'textureImageUnsavedModal',
         'textureImageApplyScopeModal',
         'textureImageLibraryActionModal'

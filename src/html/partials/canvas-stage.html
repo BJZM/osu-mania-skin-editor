@@ -17,6 +17,24 @@
                 </svg>
             </button>
 
+            <!-- 结算页面预览评级与徽章切换栏 (仅在结算视图显示) -->
+            <div class="ranking-preview-toolbar" id="rankingPreviewToolbar" role="toolbar" aria-label="结算预览评级切换">
+                <span class="ranking-preview-label">预览评级</span>
+                <div class="ranking-preview-grades" id="rankingPreviewGrades" role="group" aria-label="预览评级">
+                    <button type="button" class="ranking-preview-pill" data-grade="XH" title="切换结算预览评级为 XH">XH</button>
+                    <button type="button" class="ranking-preview-pill" data-grade="X" title="切换结算预览评级为 X">X</button>
+                    <button type="button" class="ranking-preview-pill" data-grade="SH" title="切换结算预览评级为 SH">SH</button>
+                    <button type="button" class="ranking-preview-pill active" data-grade="S" title="切换结算预览评级为 S">S</button>
+                    <button type="button" class="ranking-preview-pill" data-grade="A" title="切换结算预览评级为 A">A</button>
+                    <button type="button" class="ranking-preview-pill" data-grade="B" title="切换结算预览评级为 B">B</button>
+                    <button type="button" class="ranking-preview-pill" data-grade="C" title="切换结算预览评级为 C">C</button>
+                    <button type="button" class="ranking-preview-pill" data-grade="D" title="切换结算预览评级为 D">D</button>
+                </div>
+                <span class="ranking-preview-sep" aria-hidden="true"></span>
+                <button type="button" class="ranking-preview-pill" id="rankingPerfectToggleBtn" aria-pressed="false" title="显示结算全连 Perfect 徽章 (ranking-perfect)">Perfect</button>
+                <button type="button" class="ranking-preview-pill" id="rankingWinnerToggleBtn" aria-pressed="false" title="显示多人胜利 Winner 徽章 (ranking-winner)">Winner</button>
+            </div>
+
             <!-- 启动面板：谱面、皮肤来源与拖拽入口 -->
             <div class="startup-actions" id="startupActions" aria-label="选择开始方式">
                 <div class="startup-actions-content">
@@ -31,6 +49,22 @@
                         <span class="startup-action-copy">
                             <span class="startup-action-title">导入谱面</span>
                             <span class="startup-action-desc" id="startupBeatmapDesc">点击或拖拽 .osz / .zip / .osu 文件</span>
+                        </span>
+                    </button>
+
+                    <button type="button" class="startup-action startup-action-default startup-action-builtin-beatmap" id="startupUseBuiltinBeatmapBtn">
+                        <span class="startup-action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                                <line x1="9" y1="4" x2="9" y2="20"></line>
+                                <line x1="15" y1="4" x2="15" y2="20"></line>
+                                <line x1="4" y1="10" x2="9" y2="10"></line>
+                                <line x1="15" y1="14" x2="20" y2="14"></line>
+                            </svg>
+                        </span>
+                        <span class="startup-action-copy">
+                            <span class="startup-action-title">从编辑器自带的谱面开始</span>
+                            <span class="startup-action-desc" id="startupBuiltinBeatmapDesc">使用内置 1K–10K 示例谱面（默认选择 4K）</span>
                         </span>
                     </button>
 

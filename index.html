@@ -320,6 +320,24 @@
                 </svg>
             </button>
 
+            <!-- 结算页面预览评级与徽章切换栏 (仅在结算视图显示) -->
+            <div class="ranking-preview-toolbar" id="rankingPreviewToolbar" role="toolbar" aria-label="结算预览评级切换">
+                <span class="ranking-preview-label">预览评级</span>
+                <div class="ranking-preview-grades" id="rankingPreviewGrades" role="group" aria-label="预览评级">
+                    <button type="button" class="ranking-preview-pill" data-grade="XH" title="切换结算预览评级为 XH">XH</button>
+                    <button type="button" class="ranking-preview-pill" data-grade="X" title="切换结算预览评级为 X">X</button>
+                    <button type="button" class="ranking-preview-pill" data-grade="SH" title="切换结算预览评级为 SH">SH</button>
+                    <button type="button" class="ranking-preview-pill active" data-grade="S" title="切换结算预览评级为 S">S</button>
+                    <button type="button" class="ranking-preview-pill" data-grade="A" title="切换结算预览评级为 A">A</button>
+                    <button type="button" class="ranking-preview-pill" data-grade="B" title="切换结算预览评级为 B">B</button>
+                    <button type="button" class="ranking-preview-pill" data-grade="C" title="切换结算预览评级为 C">C</button>
+                    <button type="button" class="ranking-preview-pill" data-grade="D" title="切换结算预览评级为 D">D</button>
+                </div>
+                <span class="ranking-preview-sep" aria-hidden="true"></span>
+                <button type="button" class="ranking-preview-pill" id="rankingPerfectToggleBtn" aria-pressed="false" title="显示结算全连 Perfect 徽章 (ranking-perfect)">Perfect</button>
+                <button type="button" class="ranking-preview-pill" id="rankingWinnerToggleBtn" aria-pressed="false" title="显示多人胜利 Winner 徽章 (ranking-winner)">Winner</button>
+            </div>
+
             <!-- 启动面板：谱面、皮肤来源与拖拽入口 -->
             <div class="startup-actions" id="startupActions" aria-label="选择开始方式">
                 <div class="startup-actions-content">
@@ -334,6 +352,22 @@
                         <span class="startup-action-copy">
                             <span class="startup-action-title">导入谱面</span>
                             <span class="startup-action-desc" id="startupBeatmapDesc">点击或拖拽 .osz / .zip / .osu 文件</span>
+                        </span>
+                    </button>
+
+                    <button type="button" class="startup-action startup-action-default startup-action-builtin-beatmap" id="startupUseBuiltinBeatmapBtn">
+                        <span class="startup-action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                                <line x1="9" y1="4" x2="9" y2="20"></line>
+                                <line x1="15" y1="4" x2="15" y2="20"></line>
+                                <line x1="4" y1="10" x2="9" y2="10"></line>
+                                <line x1="15" y1="14" x2="20" y2="14"></line>
+                            </svg>
+                        </span>
+                        <span class="startup-action-copy">
+                            <span class="startup-action-title">从编辑器自带的谱面开始</span>
+                            <span class="startup-action-desc" id="startupBuiltinBeatmapDesc">使用内置 1K–10K 示例谱面（默认选择 4K）</span>
                         </span>
                     </button>
 
@@ -972,6 +1006,13 @@
                                     <div class="texture-image-picker-title">选择要编辑的贴图</div>
                                 </div>
                                 <div class="texture-image-picker-head-actions">
+                                    <label class="texture-existing-search texture-image-picker-search">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+                                            <circle cx="11" cy="11" r="7"></circle>
+                                            <path d="m20 20-3.5-3.5"></path>
+                                        </svg>
+                                        <input type="search" id="textureImagePickerSearch" placeholder="搜索贴图名、参数或页面 (如 back, ranking)" autocomplete="off" aria-label="搜索要编辑的贴图">
+                                    </label>
                                     <span class="texture-image-picker-count" id="textureImagePickerCount">0 项</span>
                                 </div>
                             </div>
@@ -1709,6 +1750,18 @@
                 <button type="button" class="btn btn-secondary" id="unsavedExitCancelBtn">取消</button>
                 <button type="button" class="btn btn-danger" id="unsavedExitDiscardBtn">不导出并退出</button>
                 <button type="button" class="btn btn-primary" id="unsavedExitExportBtn">导出皮肤</button>
+            </div>
+        </div>
+    </div>
+    <div class="missing-key-config-modal" id="missingKeyConfigModal" style="display: none;">
+        <div class="missing-key-config-backdrop" id="missingKeyConfigBackdrop"></div>
+        <div class="missing-key-config-dialog" id="missingKeyConfigDialog" role="dialog" aria-modal="true" aria-labelledby="missingKeyConfigTitle">
+            <h3 id="missingKeyConfigTitle">未找到对应键位配置</h3>
+            <p id="missingKeyConfigMessage">该皮肤内不存在对应 K 的配置，是否创建？</p>
+            <p class="missing-key-config-sub" id="missingKeyConfigSub">选择“是”将按 osu!stable 默认皮肤参数创建该配置，并插入 skin.ini。</p>
+            <div class="missing-key-config-actions">
+                <button type="button" class="btn btn-secondary" id="missingKeyConfigNoBtn">否</button>
+                <button type="button" class="btn btn-primary" id="missingKeyConfigYesBtn">是</button>
             </div>
         </div>
     </div>

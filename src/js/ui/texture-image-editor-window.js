@@ -194,6 +194,8 @@
 
             editorBaseSnapshot = createSkinSnapshot('贴图编辑基线');
             menuState.previewSnapshot = editorBaseSnapshot;
+            const pickerSearch = byId('textureImagePickerSearch');
+            if (pickerSearch) pickerSearch.value = '';
             renderPicker();
             setViews(true);
             return true;

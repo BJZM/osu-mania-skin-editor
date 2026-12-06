@@ -37,7 +37,8 @@
             /^stagelight$/,
             /^lighting[ln]$/,
             /^hit(?:300g|300|200|100|50|0)$/,
-            /^scorebar-colour$/
+            /^scorebar-colour$/,
+            /^menu-back$/
         ];
 
         const ANIMATABLE_TEXTURE_FILE_PATTERNS = [
@@ -46,7 +47,8 @@
             /^lighting[ln]$/,
             /^mania-hit(?:300g|300|200|100|50|0)$/,
             /^hit(?:300g|300|200|100|50|0)$/,
-            /^scorebar-colour$/
+            /^scorebar-colour$/,
+            /^menu-back$/
         ];
 
         function normalizeTextureAnimationTarget(value) {

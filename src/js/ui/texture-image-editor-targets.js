@@ -180,13 +180,18 @@
                 return w > 0 && h > 0;
             });
 
+            const targetName = (typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(p) &&
+                typeof getFixedSkinAssetTargetPath === 'function')
+                ? getFixedSkinAssetTargetPath(p, resolved)
+                : (resolved && resolved.name);
+
             return {
                 p,
                 keys,
                 resolved,
                 frames: usableFrames,
                 selectable: usableFrames.length > 0,
-                base: getTargetBaseName(p, resolved && resolved.name),
+                base: getTargetBaseName(p, targetName),
                 state: resolved ? resolved.state : 'unset'
             };
         }

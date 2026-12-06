@@ -17,10 +17,53 @@
         }
 
         function getPlaybackTimeSeconds() {
+            if (!hasBeatmapAudioSource) {
+                if (isPlaying && !isSeeking) {
+                    const now = performance.now();
+                    if (virtualPlaybackLastPerfMs > 0) {
+                        let dt = (now - virtualPlaybackLastPerfMs) / 1000;
+                        if (!(dt > 0)) dt = 0;
+                        if (dt > 0.25) dt = 0.25;
+                        const rate = (audio && Number.isFinite(audio.playbackRate) && audio.playbackRate > 0)
+                            ? audio.playbackRate
+                            : 1;
+                        virtualPlaybackTimeSec += dt * rate;
+                    }
+                    virtualPlaybackLastPerfMs = now;
+                }
+                if (virtualPlaybackDurationSec > 0 && virtualPlaybackTimeSec > virtualPlaybackDurationSec) {
+                    virtualPlaybackTimeSec = virtualPlaybackDurationSec;
+                }
+                return Math.max(0, virtualPlaybackTimeSec);
+            }
             if (isPlaying && resumePlaybackPosition !== null) {
                 return resumePlaybackPosition;
             }
             return audio.currentTime;
+        }
+
+        function setPlaybackTimeSeconds(targetSec) {
+            const nextTime = Number.isFinite(targetSec) && targetSec >= 0 ? targetSec : 0;
+            if (!hasBeatmapAudioSource) {
+                const maxSec = virtualPlaybackDurationSec > 0 ? virtualPlaybackDurationSec : Infinity;
+                virtualPlaybackTimeSec = Math.min(maxSec, nextTime);
+                virtualPlaybackLastPerfMs = isPlaying ? performance.now() : 0;
+                return virtualPlaybackTimeSec;
+            }
+            try {
+                audio.currentTime = nextTime;
+            } catch (_) {}
+            return nextTime;
+        }
+
+        function getPlaybackTotalDurationSeconds() {
+            if (hasBeatmapAudioSource && audio && isFinite(audio.duration) && audio.duration > 0) {
+                return audio.duration;
+            }
+            if (virtualPlaybackDurationSec > 0) {
+                return virtualPlaybackDurationSec;
+            }
+            return (ui.progressRange && parseFloat(ui.progressRange.max)) || 0;
         }
 
         audio.addEventListener('play', () => {
@@ -53,6 +96,14 @@
                 if (card) card.style.display = 'none';
             }
 
+            if (!hasBeatmapAudioSource) {
+                if (virtualPlaybackDurationSec > 0 && virtualPlaybackTimeSec >= virtualPlaybackDurationSec) {
+                    virtualPlaybackTimeSec = 0;
+                    syncNotesStateWithTime(0);
+                }
+                virtualPlaybackLastPerfMs = performance.now();
+            }
+
             setPlayPauseUi(true);
             animationId = requestAnimationFrame(drawFrame);
             resumeStoryboardPlayback();
@@ -60,29 +111,38 @@
                 void resumeManiaHitsoundPlayback();
             }
 
-            try {
-                const p = audio.play();
-                if (p && typeof p.then === 'function') {
-                    p.catch(err => {
-                        console.warn("音频播放反馈:", err.name, err.message);
-                        if (err.name === 'NotAllowedError') {
-                            isPlaying = false;
-                            pauseStoryboardPlayback();
-                            setPlayPauseUi(false);
-                            cancelAnimationFrame(animationId);
-                            animationId = null;
-                            drawFrame();
-                        }
-                    });
+            if (hasBeatmapAudioSource) {
+                try {
+                    const p = audio.play();
+                    if (p && typeof p.then === 'function') {
+                        p.catch(err => {
+                            console.warn("音频播放反馈:", err.name, err.message);
+                            if (err.name === 'NotAllowedError') {
+                                isPlaying = false;
+                                pauseStoryboardPlayback();
+                                setPlayPauseUi(false);
+                                cancelAnimationFrame(animationId);
+                                animationId = null;
+                                drawFrame();
+                            }
+                        });
+                    }
+                } catch (e) {
+                    console.warn("音频播放异常:", e);
                 }
-            } catch (e) {
-                console.warn("音频播放异常:", e);
             }
         }
 
         function pauseAudioAndBeatmap() {
-            try { audio.pause(); } catch (_) {}
-            rememberResumePlaybackPosition();
+            if (!hasBeatmapAudioSource) {
+                if (isPlaying) {
+                    getPlaybackTimeSeconds();
+                }
+                virtualPlaybackLastPerfMs = 0;
+            } else {
+                try { audio.pause(); } catch (_) {}
+                rememberResumePlaybackPosition();
+            }
             isPlaying = false;
             if (typeof reconcileManiaHitsoundCues === 'function') {
                 reconcileManiaHitsoundCues(getPlaybackTimeSeconds() * 1000);
@@ -146,9 +206,7 @@
             if (!currentBeatmap) return;
 
             const targetTime = parseFloat(ui.progressRange.value);
-            try {
-                audio.currentTime = targetTime;
-            } catch (_) {}
+            setPlaybackTimeSeconds(targetTime);
             syncNotesStateWithTime(targetTime * 1000);
 
             // 拖动到哪里就直接在哪个位置开始播放
@@ -167,9 +225,7 @@
                 const targetTime = parseFloat(ui.progressRange.value);
                 const targetTimeMs = targetTime * 1000;
 
-                const totalDuration = (audio.duration && isFinite(audio.duration) && audio.duration > 0)
-                    ? audio.duration
-                    : parseFloat(ui.progressRange.max) || 0;
+                const totalDuration = getPlaybackTotalDurationSeconds();
                 updateTimeLabels(targetTime, totalDuration);
                 updateProgressFill(targetTime, totalDuration);
                 syncNotesStateWithTime(targetTimeMs);
@@ -177,9 +233,7 @@
                 // 使用 requestAnimationFrame 保证拖拽画面 60fps 实时流畅同步，避免密集设置 audio.currentTime 导致解码器卡顿
                 if (seekRafId) cancelAnimationFrame(seekRafId);
                 seekRafId = requestAnimationFrame(() => {
-                    try {
-                        audio.currentTime = targetTime;
-                    } catch (_) {}
+                    setPlaybackTimeSeconds(targetTime);
                     drawFrame();
                     seekRafId = null;
                 });
@@ -311,29 +365,32 @@
         updateVolumeUi(musicVolume, musicMuted);
         updateEffectsVolumeUi(effectVolume, effectMuted);
 
+        function handlePlaybackEnded(options = {}) {
+            clearResumePlaybackPosition();
+            isPlaying = false;
+            virtualPlaybackLastPerfMs = 0;
+            resetStoryboardPlayback();
+            setPlayPauseUi(false);
+            setPlaybackTimeSeconds(0);
+            if (ui.progressRange) ui.progressRange.value = 0;
+            const totalSec = getPlaybackTotalDurationSeconds();
+            updateTimeLabels(0, totalSec);
+            updateProgressFill(0, totalSec);
+            syncNotesStateWithTime(0);
+            if (!options.skipDraw) {
+                drawFrame();
+            }
+        }
+
         // 音频元数据就绪与播放结束
         audio.onloadedmetadata = () => {
-            if (audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+            if (hasBeatmapAudioSource && audio.duration && isFinite(audio.duration) && audio.duration > 0) {
                 if (ui.progressRange) ui.progressRange.max = audio.duration;
                 updateTimeLabels(audio.currentTime, audio.duration);
             }
         };
 
-        audio.onended = () => {
-            clearResumePlaybackPosition();
-            isPlaying = false;
-            resetStoryboardPlayback();
-            setPlayPauseUi(false);
-            audio.currentTime = 0;
-            if (ui.progressRange) ui.progressRange.value = 0;
-            const totalSec = (audio.duration && isFinite(audio.duration) && audio.duration > 0)
-                ? audio.duration
-                : parseFloat(ui.progressRange.max) || 0;
-            updateTimeLabels(0, totalSec);
-            updateProgressFill(0, totalSec);
-            syncNotesStateWithTime(0);
-            drawFrame();
-        };
+        audio.onended = () => handlePlaybackEnded();
 
         (function initPlaybackMoreSettings() {
             const root = document.getElementById('playbackMoreSettings');

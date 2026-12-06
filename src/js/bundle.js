@@ -565,6 +565,22 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '批量导入多张连击提示图并循环预览': 'Batch-import multiple combo burst images and preview the loop',
                 '编辑连击提示图组': 'Edit combo burst group',
                 '当前使用连续编号连击提示图组': 'Currently using a numbered combo burst group',
+                '当前预览被谱面背景遮挡': 'Covered by beatmap background',
+                '当前已加载谱面背景，选歌与结算预览画布会优先绘制谱面背景；无谱面背景时显示 menu-background。': 'A beatmap background is currently loaded, so song select and results previews draw it first; menu-background appears when no beatmap background is present.',
+                '当前画布已被整屏选歌框覆盖': 'Covered by fullscreen HUD frame',
+                '当前皮肤在 selection-mode 或 mode-mania-small 中使用了整屏或跨栏尺寸贴图，预览画布上的默认顶栏或底栏会被覆盖（仍可编辑或导出）。': 'The current skin places a fullscreen or oversized HUD frame in selection-mode or mode-mania-small, covering the default top or bottom bar on the canvas (still editable and exportable).',
+                '当前已被 mode-osu-med 覆盖': 'Covered by mode-osu-med',
+                '当前皮肤在 mode-osu-med 放置了整屏模式切换图，模式切换浮层中该图标会被覆盖绘制（仍可编辑或导出）。': 'The current skin places a fullscreen mode switcher graphic in mode-osu-med, drawing over this icon in the mode switcher overlay (still editable and exportable).',
+                '当前使用内置矢量样式': 'Using built-in vector style',
+                '皮肤未提供 menu-back 时，选歌与结算页面左下角会绘制内置粉色矢量返回按钮。': 'When menu-back is not provided by the skin, a built-in pink vector back button is drawn in the bottom-left corner of song select and results screens.',
+                '跨槽回退': 'Cross-slot fallback',
+                '基础图缺失，当前悬停不生效': 'Base texture missing; hover inactive',
+                '基础图已屏蔽，当前悬停不生效': 'Base texture hidden; hover inactive',
+                '预览评级': 'Preview Grade',
+                '结算预览评级切换': 'Results preview grade switcher',
+                '切换结算画布预览显示的成绩评级与小号评级图标': 'Switch the grade emblem and small grade icon shown on the results preview',
+                '显示结算全连 Perfect 徽章 (ranking-perfect)': 'Show the Perfect (Full Combo) badge (ranking-perfect)',
+                '显示多人胜利 Winner 徽章 (ranking-winner)': 'Show the multiplayer Winner badge (ranking-winner)',
                 '当前使用单张主图': 'Currently using the single primary image',
                 '当前皮肤没有连击提示图': 'The current skin has no combo burst image',
                 '未配置 (导入多张贴图)': 'Not configured (import multiple images)',
@@ -1021,6 +1037,20 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '未读取': 'Not loaded',
                 '使用 osu!stable 官方默认皮肤作为工作区': 'Use the official osu!stable default skin as the workspace',
                 '当前已选择皮肤来源': 'A skin source is selected',
+                '从编辑器自带的谱面开始': 'Start with built-in beatmap',
+                '使用内置 1K–10K 示例谱面（默认选择 4K）': 'Use built-in 1K–10K sample beatmaps (4K selected by default)',
+                '编辑器自带谱面': 'Built-in beatmap',
+                '当前已使用编辑器自带谱面': 'Using built-in beatmap',
+                '当前已选择谱面来源': 'A beatmap source is selected',
+                '谱面来源已就绪，请继续导入或选择皮肤': 'Beatmap ready; continue by importing or choosing a skin',
+                '已载入编辑器自带谱面': 'Built-in beatmap loaded',
+                '已载入 1K–10K 示例谱面，默认选中 4K 难度': 'Loaded 1K–10K sample beatmaps; 4K difficulty selected by default',
+                '未找到对应键位配置': 'Key configuration not found',
+                '该皮肤内不存在对应 K 的配置，是否创建？': 'This skin does not have a configuration for this key count. Create one?',
+                '选择“是”将按 osu!stable 默认皮肤参数创建该配置，并插入 skin.ini。': 'Choose “Yes” to create it using osu!stable default skin settings and insert it into skin.ini.',
+                '否': 'No',
+                '是': 'Yes',
+                '已创建键位配置': 'Key configuration created',
                 '皮肤加载成功': 'Skin loaded',
                 '皮肤加载完成': 'Skin loaded',
                 '谱面导入成功': 'Beatmap imported',
@@ -1277,23 +1307,28 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '已导入已有贴图': 'Imported existing texture',
                 '无法读取所选贴图并应用到该界面贴图。': 'Unable to read the selected texture and apply it to this interface texture.',
                 '菜单背景图': 'Menu background',
-                '选歌页面在无谱面背景时，以及结算页面无谱面背景时共用的背景底图 (menu-background)。': 'Shared fallback background for song select and results screens when no beatmap background is present (menu-background).',
+                '选歌页面与结算页面共用的背景底图；存在谱面背景时优先显示谱面背景，仅无谱面背景或使用特定布局时可见 (menu-background)。': 'Shared background texture for song select and results screens; beatmap backgrounds take priority when present, so this is visible only without a beatmap background or in specific layouts (menu-background).',
                 '选歌顶栏贴图': 'Song select top bar',
-                '选歌页面左上角与顶部的标题栏背景贴图 (songselect-top)。': 'Top header background texture on the song select screen (songselect-top).',
+                '选歌页面顶部横向标题栏贴图；绘制时从左上角起铺，宽度不足屏幕时沿最右侧 2px 向右拉伸铺满全宽，若皮肤使用整屏 selection-mode / mode-mania-small 边框则可能被整屏框覆盖 (songselect-top)。': 'Top horizontal header bar texture on song select; drawn from the top-left and stretched across the remaining width from its rightmost 2px when narrower than the screen, and may be covered if the skin uses a fullscreen selection-mode or mode-mania-small frame (songselect-top).',
                 '选歌底栏贴图': 'Song select bottom bar',
                 '选歌页面底部操作栏的背景贴图 (songselect-bottom)。': 'Bottom action bar background texture on the song select screen (songselect-bottom).',
-                '轮盘曲目卡片贴图': 'Beatmap carousel panel',
-                '选歌页面右侧歌曲/难度轮盘卡片的背景贴图 (menu-button-background)。': 'Panel background texture for beatmap and difficulty cards in the song select carousel (menu-button-background).',
+                '曲目轮盘通用卡片底板': 'Beatmap carousel card panel',
+                '选歌页面右侧轮盘中曲目组、单难度卡片及分组折叠/展开头共用的通用卡片底板贴图，按选中与展开状态乘色区分 (menu-button-background)。': 'Shared card panel texture in the song select carousel for beatmap sets, difficulty rows, and group headers, tinted by selection and expansion state (menu-button-background).',
                 '分组选项卡贴图': 'Grouping tab',
                 '选歌页面右上角分组标签页签的背景贴图 (selection-tab)。': 'Background texture for the top-right grouping tabs in song select (selection-tab).',
                 '右下角 osu! 标志': 'Bottom-right osu! cookie',
                 '选歌页面右下角随节拍跳动的 osu! Cookie 图标贴图 (menu-osu)。': 'Beat-pulsing osu! cookie emblem in the bottom-right corner of song select (menu-osu).',
                 '返回按钮贴图': 'Back button',
+                '返回按钮贴图 (Back)': 'Back button',
                 '选歌页面与结算页面左下角共用的返回按钮贴图 (menu-back)。': 'Shared back button texture in the bottom-left corner of song select and results screens (menu-back).',
                 '返回按钮悬停贴图': 'Back button hover',
+                '返回按钮悬停贴图 (Back)': 'Back button hover',
                 '鼠标悬停在返回按钮上时叠加的贴图 (menu-back-over / menu-back-hover)。': 'Hover overlay texture for the back button (menu-back-over / menu-back-hover).',
+                '搜索贴图名、参数或页面 (如 back, ranking)': 'Search texture, key, or screen (e.g. back, ranking)',
+                '搜索要编辑的贴图': 'Search textures to edit',
+                '未找到匹配的贴图': 'No matching textures found',
                 '底栏模式按钮贴图': 'Mode button',
-                '选歌页面底栏 Mode 按钮默认贴图 (selection-mode)。': 'Default Mode button texture in the song select bottom bar (selection-mode).',
+                '选歌页面底栏 Mode 按钮默认贴图；除默认底栏按钮外，部分皮肤会放入整屏尺寸贴图来绘制整套选歌 HUD 外框（此时默认顶栏、底栏与 Logo 将被遮挡）(selection-mode)。': 'Default Mode button texture in the song select bottom bar; some skins also place a fullscreen-sized HUD frame here, covering the default top bar, bottom bar, and logo (selection-mode).',
                 '底栏模式按钮悬停贴图': 'Mode button hover',
                 '鼠标悬停在选歌底栏 Mode 按钮上时叠加的贴图 (selection-mode-over)。': 'Hover overlay texture for the Mode button in song select (selection-mode-over).',
                 '底栏 Mod 按钮贴图': 'Mods button',
@@ -1309,7 +1344,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '底栏选项按钮悬停贴图': 'Options button hover',
                 '鼠标悬停在选歌底栏 Options 按钮上时叠加的贴图 (selection-options-over)。': 'Hover overlay texture for the Options button in song select (selection-options-over).',
                 '底栏 Mania 小图标': 'Small mania mode icon',
-                '选歌底栏 Mode 按钮上显示的 osu!mania 小图标贴图 (mode-mania-small)。': 'Small osu!mania icon drawn on the song select Mode button (mode-mania-small).',
+                '选歌底栏 Mode 按钮上显示的 osu!mania 小图标贴图；部分皮肤也会放入整屏尺寸贴图来绘制整套选歌 HUD 外框（此时默认顶栏、底栏与 Logo 将被遮挡）(mode-mania-small)。': 'Small osu!mania icon drawn on the song select Mode button; some skins also place a fullscreen-sized HUD frame here, covering the default top bar, bottom bar, and logo (mode-mania-small).',
                 '选歌背景脉冲图标': 'Song select pulse mode icon',
                 '选歌页面中央以加法混合随节拍闪烁的背景模式标志贴图 (mode-mania)。': 'Center background mode emblem pulsing additively to the beat in song select (mode-mania).',
                 '难度星级星星贴图': 'Difficulty star',
@@ -1319,17 +1354,17 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '模式切换: osu!mania': 'Mode switch: osu!mania',
                 '选歌模式切换浮层中的 osu!mania 图标贴图 (mode-mania-med)。': 'osu!mania icon in the song select mode switcher overlay (mode-mania-med).',
                 '模式切换: osu!': 'Mode switch: osu!',
-                '选歌模式切换浮层中的 osu!standard 图标贴图 (mode-osu-med)。': 'osu!standard icon in the song select mode switcher overlay (mode-osu-med).',
+                '选歌模式切换浮层中的 osu!standard 图标贴图；部分皮肤会将四模式合并的整屏模式切换图放入该槽位覆盖绘制 (mode-osu-med)。': 'osu!standard icon in the song select mode switcher overlay; some skins place a fullscreen combined four-mode switcher graphic in this slot (mode-osu-med).',
                 '模式切换: osu!taiko': 'Mode switch: osu!taiko',
                 '选歌模式切换浮层中的 osu!taiko 图标贴图 (mode-taiko-med)。': 'osu!taiko icon in the song select mode switcher overlay (mode-taiko-med).',
                 '模式切换: osu!catch': 'Mode switch: osu!catch',
                 '选歌模式切换浮层中的 osu!catch 图标贴图 (mode-fruits-med)。': 'osu!catch icon in the song select mode switcher overlay (mode-fruits-med).',
                 '长条按钮左侧贴图': 'Menu button left cap',
-                '选歌 Mod 选择面板底部长条按钮的左侧端帽贴图 (button-left)。': 'Left end-cap texture for bar buttons in the song select Mods overlay (button-left).',
+                '选歌 Mod 选择面板底部长条按钮的左侧端帽贴图，绘制时按高宽比自适应宽度并随按钮功能色乘色 (button-left)。': 'Left end-cap texture for bar buttons in the song select Mods overlay, aspect-scaled by height and tinted with the button color (button-left).',
                 '长条按钮中部贴图': 'Menu button middle fill',
-                '选歌 Mod 选择面板底部长条按钮的中间平铺贴图 (button-middle)。': 'Middle fill texture for bar buttons in the song select Mods overlay (button-middle).',
+                '选歌 Mod 选择面板底部长条按钮的中间横向拉伸填充贴图，按钮整体按功能色乘色 (button-middle)。': 'Horizontally stretched middle fill texture for bar buttons in the song select Mods overlay, tinted with the button color (button-middle).',
                 '长条按钮右侧贴图': 'Menu button right cap',
-                '选歌 Mod 选择面板底部长条按钮的右侧端帽贴图 (button-right)。': 'Right end-cap texture for bar buttons in the song select Mods overlay (button-right).',
+                '选歌 Mod 选择面板底部长条按钮的右侧端帽贴图，绘制时按高宽比自适应宽度并随按钮功能色乘色 (button-right)。': 'Right end-cap texture for bar buttons in the song select Mods overlay, aspect-scaled by height and tinted with the button color (button-right).',
                 'Mod: Easy (EZ)': 'Mod: Easy (EZ)',
                 '选歌 Mod 选择界面中 Easy (EZ) 图标贴图。': 'Easy (EZ) mod icon in the song select Mods overlay.',
                 'Mod: No-Fail (NF)': 'Mod: No-Fail (NF)',
@@ -1386,12 +1421,46 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '结算页面顶栏右上角显示的 Ranking 标题贴图 (ranking-title)。': 'Ranking title texture shown in the top-right header on the results screen (ranking-title).',
                 '结算评级 S 贴图': 'S grade emblem',
                 '结算页面右侧显示的成绩评级字母 S 贴图 (ranking-S)。': 'Grade S emblem texture displayed on the right side of the results screen (ranking-S).',
+                '结算评级 XH 贴图': 'XH (Silver SS) grade emblem',
+                '结算页面右侧显示的银色 SS (XH) 评级贴图，可在结算预览右上角切换预览评级查看效果 (ranking-XH)。': 'Silver SS (XH) grade emblem texture shown on the right side of the results screen; switch the preview grade in the top-right results toolbar to preview it (ranking-XH).',
+                '结算评级 X 贴图': 'X (SS) grade emblem',
+                '结算页面右侧显示的金色 SS (X) 评级贴图，可在结算预览右上角切换预览评级查看效果 (ranking-X)。': 'Gold SS (X) grade emblem texture shown on the right side of the results screen; switch the preview grade in the top-right results toolbar to preview it (ranking-X).',
+                '结算评级 SH 贴图': 'SH (Silver S) grade emblem',
+                '结算页面右侧显示的银色 S (SH) 评级贴图，可在结算预览右上角切换预览评级查看效果 (ranking-SH)。': 'Silver S (SH) grade emblem texture shown on the right side of the results screen; switch the preview grade in the top-right results toolbar to preview it (ranking-SH).',
+                '结算评级 A 贴图': 'A grade emblem',
+                '结算页面右侧显示的成绩评级字母 A 贴图，可在结算预览右上角切换预览评级查看效果 (ranking-A)。': 'Grade A emblem texture shown on the right side of the results screen; switch the preview grade in the top-right results toolbar to preview it (ranking-A).',
+                '结算评级 B 贴图': 'B grade emblem',
+                '结算页面右侧显示的成绩评级字母 B 贴图，可在结算预览右上角切换预览评级查看效果 (ranking-B)。': 'Grade B emblem texture shown on the right side of the results screen; switch the preview grade in the top-right results toolbar to preview it (ranking-B).',
+                '结算评级 C 贴图': 'C grade emblem',
+                '结算页面右侧显示的成绩评级字母 C 贴图，可在结算预览右上角切换预览评级查看效果 (ranking-C)。': 'Grade C emblem texture shown on the right side of the results screen; switch the preview grade in the top-right results toolbar to preview it (ranking-C).',
+                '结算评级 D 贴图': 'D grade emblem',
+                '结算页面右侧显示的成绩评级字母 D 贴图，可在结算预览右上角切换预览评级查看效果 (ranking-D)。': 'Grade D emblem texture shown on the right side of the results screen; switch the preview grade in the top-right results toolbar to preview it (ranking-D).',
+                '结算全连 Perfect 贴图': 'Perfect (Full Combo) badge',
+                '结算页面全连（0 Miss）时在下方叠加显示的 Perfect 徽章贴图，可在结算预览右上角开启 Perfect 开关查看效果 (ranking-perfect)。': 'Perfect badge texture overlaid near the bottom of the results screen on a full combo (0 misses); toggle Perfect in the top-right results toolbar to preview it (ranking-perfect).',
+                '多人胜利 Winner 贴图': 'Multiplayer Winner badge',
+                '多人游戏结算胜出时显示的 Winner 徽章贴图，可在结算预览右上角开启 Winner 开关查看效果 (ranking-winner)。': 'Winner badge texture shown for multiplayer match victories; toggle Winner in the top-right results toolbar to preview it (ranking-winner).',
+                '小号评级 XH 图标': 'Small XH grade icon',
+                '结算页面第 2 页本地排行与选歌记录中显示的小号银色 SS (XH) 图标贴图 (ranking-XH-small)。': 'Small silver SS (XH) grade icon shown in page 2 local rankings and song select score rows (ranking-XH-small).',
+                '小号评级 X 图标': 'Small X grade icon',
+                '结算页面第 2 页本地排行与选歌记录中显示的小号金色 SS (X) 图标贴图 (ranking-X-small)。': 'Small gold SS (X) grade icon shown in page 2 local rankings and song select score rows (ranking-X-small).',
+                '小号评级 SH 图标': 'Small SH grade icon',
+                '结算页面第 2 页本地排行与选歌记录中显示的小号银色 S (SH) 图标贴图 (ranking-SH-small)。': 'Small silver S (SH) grade icon shown in page 2 local rankings and song select score rows (ranking-SH-small).',
+                '小号评级 S 图标': 'Small S grade icon',
+                '结算页面第 2 页本地排行与选歌记录中显示的小号 S 图标贴图 (ranking-S-small)。': 'Small S grade icon shown in page 2 local rankings and song select score rows (ranking-S-small).',
+                '小号评级 A 图标': 'Small A grade icon',
+                '结算页面第 2 页本地排行与选歌记录中显示的小号 A 图标贴图 (ranking-A-small)。': 'Small A grade icon shown in page 2 local rankings and song select score rows (ranking-A-small).',
+                '小号评级 B 图标': 'Small B grade icon',
+                '结算页面第 2 页本地排行与选歌记录中显示的小号 B 图标贴图 (ranking-B-small)。': 'Small B grade icon shown in page 2 local rankings and song select score rows (ranking-B-small).',
+                '小号评级 C 图标': 'Small C grade icon',
+                '结算页面第 2 页本地排行与选歌记录中显示的小号 C 图标贴图 (ranking-C-small)。': 'Small C grade icon shown in page 2 local rankings and song select score rows (ranking-C-small).',
+                '小号评级 D 图标': 'Small D grade icon',
+                '结算页面第 2 页本地排行与选歌记录中显示的小号 D 图标贴图 (ranking-D-small)。': 'Small D grade icon shown in page 2 local rankings and song select score rows (ranking-D-small).',
                 'Max Combo 标签贴图': 'Max Combo label',
                 '结算页面最大连击数上方的标题贴图 (ranking-maxcombo)。': 'Max Combo header texture on the results screen (ranking-maxcombo).',
                 'Accuracy 标签贴图': 'Accuracy label',
                 '结算页面准度上方的标题贴图 (ranking-accuracy)。': 'Accuracy header texture on the results screen (ranking-accuracy).',
                 '表现曲线底图': 'Performance graph',
-                '结算页面左下角表现曲线区域的底板贴图 (ranking-graph)。': 'Background texture for the performance graph area on the results screen (ranking-graph).',
+                '结算页面第 1 页下方表现曲线区底框贴图，程序会在该贴图上方叠加绘制绿色准度/生命折线 (ranking-graph)。': 'Frame texture for the lower performance graph area on page 1 of the results screen; a green accuracy/health line is drawn on top (ranking-graph).',
                 '结算重试按钮贴图': 'Results Retry button',
                 '结算页面右侧 Retry 重试按钮默认贴图 (ranking-retry)。': 'Default Retry button texture on the results screen (ranking-retry).',
                 '结算重试按钮悬停贴图': 'Results Retry button hover',
@@ -1400,6 +1469,26 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '结算页面右侧 Replay 查看回放按钮默认贴图 (ranking-replay)。': 'Default Replay button texture on the results screen (ranking-replay).',
                 '结算回放按钮悬停贴图': 'Results Replay button hover',
                 '鼠标悬停在结算页面回放按钮上时显示的贴图 (ranking-replay-over / ranking-replay-hover)。': 'Hover texture for the Replay button on the results screen (ranking-replay-over / ranking-replay-hover).',
+                '结算背景叠加层贴图': 'Results background overlay',
+                '结算页面覆盖在背景与第 2 页之上、主面板之前的装饰叠加层贴图 (ranking-background-overlay)。': 'Decorative overlay texture drawn above the background and page 2 before the main panel on the results screen (ranking-background-overlay).',
+                '在线排行横幅左段贴图': 'Online ranking banner left',
+                '结算页面第 2 页 Online Ranking 分段横幅左侧装饰块贴图，内置 LOCAL / ONLINE / BEATMAP 水印文字；需与 ranking-dialog-middle、ranking-dialog-right 三件同时存在才会替换默认分段带 (ranking-dialog-left)。': 'Left cap of the page 2 Online Ranking section banner on the results screen with built-in LOCAL / ONLINE / BEATMAP watermark labels; replaces the default bands only when ranking-dialog-middle and ranking-dialog-right are also present (ranking-dialog-left).',
+                '在线排行横幅中段贴图': 'Online ranking banner middle',
+                '结算页面第 2 页 Online Ranking 分段横幅中间横向拉伸填充贴图；需与 ranking-dialog-left、ranking-dialog-right 三件同时存在才会替换默认分段带 (ranking-dialog-middle)。': 'Horizontally stretched middle fill of the page 2 Online Ranking section banner on the results screen; replaces the default bands only when ranking-dialog-left and ranking-dialog-right are also present (ranking-dialog-middle).',
+                '在线排行横幅右段贴图': 'Online ranking banner right',
+                '结算页面第 2 页 Online Ranking 分段横幅右侧装饰块贴图；需与 ranking-dialog-left、ranking-dialog-middle 三件同时存在才会替换默认分段带 (ranking-dialog-right)。': 'Right cap of the page 2 Online Ranking section banner on the results screen; replaces the default bands only when ranking-dialog-left and ranking-dialog-middle are also present (ranking-dialog-right).',
+                '复选框未勾选图标': 'Unchecked circle icon',
+                '结算页面第 2 页右侧复选框未勾选状态的圆形图标贴图 (circle-empty)。': 'Unchecked circular checkbox icon on page 2 of the results screen (circle-empty).',
+                '复选框已勾选图标': 'Checked circle icon',
+                '结算页面第 2 页右侧复选框已勾选状态的圆形图标贴图 (circle-full)。': 'Checked circular checkbox icon on page 2 of the results screen (circle-full).',
+                '个人资料卡底板贴图': 'User profile card background',
+                '结算页面第 2 页个人资料卡背景底板贴图，绘制时按暗色底 #1a1c24 乘色 (user-bg)。': 'Background panel texture for the page 2 user profile card on the results screen, tinted with dark #1a1c24 (user-bg).',
+                '个人资料卡外框贴图': 'User profile card border',
+                '结算页面第 2 页个人资料卡外框贴图 (user-border)。': 'Outer border texture for the page 2 user profile card on the results screen (user-border).',
+                '等级进度条底槽贴图': 'Level bar background',
+                '结算页面第 2 页个人资料卡等级进度条背景槽贴图 (levelbar-bg)。': 'Background track texture for the user level progress bar on page 2 of the results screen (levelbar-bg).',
+                '等级进度条填充贴图': 'Level bar fill',
+                '结算页面第 2 页个人资料卡等级进度条前景填充贴图，绘制时按金色 #fcb806 乘色 (levelbar)。': 'Foreground fill texture for the user level progress bar on page 2 of the results screen, tinted with gold #fcb806 (levelbar).',
 
                 '轨道起始水平位置': 'Stage horizontal start',
                 '显示与布局': 'Layout',
@@ -1606,6 +1695,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 [/^轨(\d+)-(\d+)线$/, 'Column $1–$2 divider'],
                 [/^轨(\d+)-(\d+)距$/, 'Column $1–$2 gap'],
                 [/^固定文件名 \(实际使用: (.+)\)$/, 'Fixed filename (using: $1)'],
+                [/^固定文件名: (.+?) \(回退使用: (.+?)\)$/, 'Fixed filename: $1 (fallback: $2)'],
                 [/^固定文件名: (.+?) \(当前未配置\)$/, 'Fixed filename: $1 (unset)'],
                 [/^已将 (.+?) 应用到 (.+?)。$/, 'Applied $1 to $2.'],
                 [/^Mod: (\d+K) 模式$/, 'Mod: $1 mode'],
@@ -1676,6 +1766,12 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 [/^第 (\d+) 轨: (.+)$/, 'Column $1: $2'],
                 [/^OSK 皮肤解析失败: (.+)$/, 'Failed to parse the OSK skin: $1'],
                 [/^谱面文件解析失败: (.+)$/, 'Failed to parse the beatmap file: $1'],
+                [/^载入内置谱面失败: (.+)$/, 'Failed to load built-in beatmap: $1'],
+                [/^未找到 (\d+K) 配置$/, '$1 configuration not found'],
+                [/^该皮肤内不存在 (\d+K) 的配置，是否创建？$/, 'This skin does not have a $1 configuration. Create one?'],
+                [/^选择“是”将按 osu!stable 默认皮肤参数创建 (\d+K) 配置，并插入 skin\.ini。$/, 'Choose “Yes” to create a $1 configuration using osu!stable default skin settings and insert it into skin.ini.'],
+                [/^创建 (\d+K) 默认配置$/, 'Create default $1 configuration'],
+                [/^已按默认皮肤在 skin\.ini 中插入 (\d+K) 配置$/, 'Inserted default $1 configuration into skin.ini'],
                 [/^部分文件不能加载可能出现问题（共 (\d+) 个文件）：$/, 'Some files could not be loaded ($1 files):'],
                 [/^(.+\.png) 已作为独立贴图分配给当前轨道。$/, '$1 was assigned as an independent texture for the current column.'],
                 [/^(.+\.png) 已生成到全部贴图。$/, '$1 was added to All textures.'],
@@ -1723,6 +1819,10 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 [/^音符: (\d+) \| 长条: (\d+)$/, 'Notes: $1 | Long notes: $2'],
                 [/^(\d+)K 模式$/, '$1 Keys'],
                 [/^将标准谱面强制转换为 (\d+) 键 mania 轨道进行游玩。$/, 'Play with $1 keys (converts standard maps).'],
+                [/^当前未提供专属贴图，画布预览回退使用 (.+?)；编辑或导入图片仍将写入 (.+?)。$/, 'No dedicated texture provided; preview falls back to $1, while edits and uploads still write to $2.'],
+                [/^对应的基础按钮贴图（(.+?)）已被 1×1 透明图屏蔽，悬停贴图不会在画布上显示（仍可提前上传或编辑）。$/, 'The base button texture ($1) is hidden by a 1×1 transparent image, so the hover texture will not appear on the canvas (still uploadable and editable).'],
+                [/^对应的基础按钮贴图（(.+?)）当前缺失，悬停贴图不会在画布上显示（仍可提前上传或编辑）。$/, 'The base button texture ($1) is missing, so the hover texture will not appear on the canvas (still uploadable and editable).'],
+                [/^切换结算预览评级为 (.+)$/, 'Switch results preview grade to $1'],
                 [/^(\d+)星$/, (_full, n) => `${n} ${n === '1' ? 'Star' : 'Stars'}`]
             ],
             fragments: [
@@ -2592,6 +2692,10 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
         let effectMuted = false;
         let audio = new Audio();
         let audioBlobUrl = null;
+        let hasBeatmapAudioSource = false;
+        let virtualPlaybackTimeSec = 0;
+        let virtualPlaybackLastPerfMs = 0;
+        let virtualPlaybackDurationSec = 0;
 
         // osu!stable / lazer 常用默认流速为 24 (范围 1~40)
         let scrollSpeed = 24;
@@ -4673,7 +4777,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 // 依赖：无（由 parameter-schema.js 汇总）
 // ============================================================================
 
-        function createFixedPageTextureSchema(category, key, zhName, desc, fallbackCandidates = null) {
+        function createFixedPageTextureSchema(category, key, zhName, desc, fallbackCandidates = null, sharedCategories = null) {
             const entry = {
                 key,
                 zhName,
@@ -4688,6 +4792,9 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             };
             if (Array.isArray(fallbackCandidates) && fallbackCandidates.length > 0) {
                 entry._fallbackCandidates = fallbackCandidates;
+            }
+            if (Array.isArray(sharedCategories) && sharedCategories.length > 0) {
+                entry._sharedCategories = sharedCategories;
             }
             return entry;
         }
@@ -4722,15 +4829,15 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 
         const SKIN_INI_PARAM_SCHEMA_PAGE_TEXTURES = [
             // 选歌页面（含 Mod 图标与模式切换）
-            createFixedPageTextureSchema('选歌页面', 'menu-background', '菜单背景图', '选歌页面在无谱面背景时，以及结算页面无谱面背景时共用的背景底图 (menu-background)。'),
-            createFixedPageTextureSchema('选歌页面', 'songselect-top', '选歌顶栏贴图', '选歌页面左上角与顶部的标题栏背景贴图 (songselect-top)。'),
+            createFixedPageTextureSchema('选歌页面', 'menu-background', '菜单背景图', '选歌页面与结算页面共用的背景底图；存在谱面背景时优先显示谱面背景，仅无谱面背景或使用特定布局时可见 (menu-background)。', null, ['结算页面']),
+            createFixedPageTextureSchema('选歌页面', 'songselect-top', '选歌顶栏贴图', '选歌页面顶部横向标题栏贴图；绘制时从左上角起铺，宽度不足屏幕时沿最右侧 2px 向右拉伸铺满全宽，若皮肤使用整屏 selection-mode / mode-mania-small 边框则可能被整屏框覆盖 (songselect-top)。'),
             createFixedPageTextureSchema('选歌页面', 'songselect-bottom', '选歌底栏贴图', '选歌页面底部操作栏的背景贴图 (songselect-bottom)。'),
-            createFixedPageTextureSchema('选歌页面', 'menu-button-background', '轮盘曲目卡片贴图', '选歌页面右侧歌曲/难度轮盘卡片的背景贴图 (menu-button-background)。'),
+            createFixedPageTextureSchema('选歌页面', 'menu-button-background', '曲目轮盘通用卡片底板', '选歌页面右侧轮盘中曲目组、单难度卡片及分组折叠/展开头共用的通用卡片底板贴图，按选中与展开状态乘色区分 (menu-button-background)。'),
             createFixedPageTextureSchema('选歌页面', 'selection-tab', '分组选项卡贴图', '选歌页面右上角分组标签页签的背景贴图 (selection-tab)。'),
             createFixedPageTextureSchema('选歌页面', 'menu-osu', '右下角 osu! 标志', '选歌页面右下角随节拍跳动的 osu! Cookie 图标贴图 (menu-osu)。'),
-            createFixedPageTextureSchema('选歌页面', 'menu-back', '返回按钮贴图', '选歌页面与结算页面左下角共用的返回按钮贴图 (menu-back)。'),
-            createFixedPageTextureSchema('选歌页面', 'menu-back-over', '返回按钮悬停贴图', '鼠标悬停在返回按钮上时叠加的贴图 (menu-back-over / menu-back-hover)。', ['menu-back-over', 'menu-back-hover']),
-            createFixedPageTextureSchema('选歌页面', 'selection-mode', '底栏模式按钮贴图', '选歌页面底栏 Mode 按钮默认贴图 (selection-mode)。'),
+            createFixedPageTextureSchema('选歌页面', 'menu-back', '返回按钮贴图 (Back)', '选歌页面与结算页面左下角共用的返回按钮贴图 (menu-back)。', null, ['结算页面']),
+            createFixedPageTextureSchema('选歌页面', 'menu-back-over', '返回按钮悬停贴图 (Back)', '鼠标悬停在返回按钮上时叠加的贴图 (menu-back-over / menu-back-hover)。', ['menu-back-over', 'menu-back-hover'], ['结算页面']),
+            createFixedPageTextureSchema('选歌页面', 'selection-mode', '底栏模式按钮贴图', '选歌页面底栏 Mode 按钮默认贴图；除默认底栏按钮外，部分皮肤会放入整屏尺寸贴图来绘制整套选歌 HUD 外框（此时默认顶栏、底栏与 Logo 将被遮挡）(selection-mode)。'),
             createFixedPageTextureSchema('选歌页面', 'selection-mode-over', '底栏模式按钮悬停贴图', '鼠标悬停在选歌底栏 Mode 按钮上时叠加的贴图 (selection-mode-over)。'),
             createFixedPageTextureSchema('选歌页面', 'selection-mods', '底栏 Mod 按钮贴图', '选歌页面底栏 Mods 按钮默认贴图 (selection-mods)。'),
             createFixedPageTextureSchema('选歌页面', 'selection-mods-over', '底栏 Mod 按钮悬停贴图', '鼠标悬停在选歌底栏 Mods 按钮上时叠加的贴图 (selection-mods-over)。'),
@@ -4738,17 +4845,17 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             createFixedPageTextureSchema('选歌页面', 'selection-random-over', '底栏随机按钮悬停贴图', '鼠标悬停在选歌底栏 Random 按钮上时叠加的贴图 (selection-random-over)。'),
             createFixedPageTextureSchema('选歌页面', 'selection-options', '底栏选项按钮贴图', '选歌页面底栏 Options 按钮默认贴图 (selection-options)。'),
             createFixedPageTextureSchema('选歌页面', 'selection-options-over', '底栏选项按钮悬停贴图', '鼠标悬停在选歌底栏 Options 按钮上时叠加的贴图 (selection-options-over)。'),
-            createFixedPageTextureSchema('选歌页面', 'mode-mania-small', '底栏 Mania 小图标', '选歌底栏 Mode 按钮上显示的 osu!mania 小图标贴图 (mode-mania-small)。'),
+            createFixedPageTextureSchema('选歌页面', 'mode-mania-small', '底栏 Mania 小图标', '选歌底栏 Mode 按钮上显示的 osu!mania 小图标贴图；部分皮肤也会放入整屏尺寸贴图来绘制整套选歌 HUD 外框（此时默认顶栏、底栏与 Logo 将被遮挡）(mode-mania-small)。'),
             createFixedPageTextureSchema('选歌页面', 'mode-mania', '选歌背景脉冲图标', '选歌页面中央以加法混合随节拍闪烁的背景模式标志贴图 (mode-mania)。'),
-            createFixedPageTextureSchema('选歌页面', 'star', '难度星级星星贴图', '选歌轮盘卡片与结算页面评分条共用的星级星星贴图 (star)。'),
+            createFixedPageTextureSchema('选歌页面', 'star', '难度星级星星贴图', '选歌轮盘卡片与结算页面评分条共用的星级星星贴图 (star)。', null, ['结算页面']),
             createFixedPageTextureSchema('选歌页面', 'star2', '背景飘星粒子贴图', '选歌页面背景中横向飘动的星星粒子贴图 (star2)。'),
             createFixedPageTextureSchema('选歌页面', 'mode-mania-med', '模式切换: osu!mania', '选歌模式切换浮层中的 osu!mania 图标贴图 (mode-mania-med)。'),
-            createFixedPageTextureSchema('选歌页面', 'mode-osu-med', '模式切换: osu!', '选歌模式切换浮层中的 osu!standard 图标贴图 (mode-osu-med)。'),
+            createFixedPageTextureSchema('选歌页面', 'mode-osu-med', '模式切换: osu!', '选歌模式切换浮层中的 osu!standard 图标贴图；部分皮肤会将四模式合并的整屏模式切换图放入该槽位覆盖绘制 (mode-osu-med)。'),
             createFixedPageTextureSchema('选歌页面', 'mode-taiko-med', '模式切换: osu!taiko', '选歌模式切换浮层中的 osu!taiko 图标贴图 (mode-taiko-med)。'),
             createFixedPageTextureSchema('选歌页面', 'mode-fruits-med', '模式切换: osu!catch', '选歌模式切换浮层中的 osu!catch 图标贴图 (mode-fruits-med)。'),
-            createFixedPageTextureSchema('选歌页面', 'button-left', '长条按钮左侧贴图', '选歌 Mod 选择面板底部长条按钮的左侧端帽贴图 (button-left)。'),
-            createFixedPageTextureSchema('选歌页面', 'button-middle', '长条按钮中部贴图', '选歌 Mod 选择面板底部长条按钮的中间平铺贴图 (button-middle)。'),
-            createFixedPageTextureSchema('选歌页面', 'button-right', '长条按钮右侧贴图', '选歌 Mod 选择面板底部长条按钮的右侧端帽贴图 (button-right)。'),
+            createFixedPageTextureSchema('选歌页面', 'button-left', '长条按钮左侧贴图', '选歌 Mod 选择面板底部长条按钮的左侧端帽贴图，绘制时按高宽比自适应宽度并随按钮功能色乘色 (button-left)。'),
+            createFixedPageTextureSchema('选歌页面', 'button-middle', '长条按钮中部贴图', '选歌 Mod 选择面板底部长条按钮的中间横向拉伸填充贴图，按钮整体按功能色乘色 (button-middle)。'),
+            createFixedPageTextureSchema('选歌页面', 'button-right', '长条按钮右侧贴图', '选歌 Mod 选择面板底部长条按钮的右侧端帽贴图，绘制时按高宽比自适应宽度并随按钮功能色乘色 (button-right)。'),
             ...SONG_SELECT_MOD_TEXTURE_SPECS.map(([key, zhName, desc]) =>
                 createFixedPageTextureSchema('选歌页面', key, zhName, desc)
             ),
@@ -4757,10 +4864,10 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             createFixedPageTextureSchema('暂停页面', 'pause-overlay', '暂停叠加层贴图', '暂停页面在暗化游玩画面上方居中叠加的装饰底图 (pause-overlay)。'),
             createFixedPageTextureSchema('暂停页面', 'pause-continue', '继续按钮贴图', '暂停页面中 Continue 继续游玩按钮贴图 (pause-continue)。'),
             createFixedPageTextureSchema('暂停页面', 'pause-continue-hover', '继续按钮悬停贴图', '鼠标悬停在暂停页面继续按钮上时显示的贴图 (pause-continue-hover)。'),
-            createFixedPageTextureSchema('暂停页面', 'pause-retry', '重试按钮贴图', '暂停页面与失败页面共用的 Retry 重试按钮贴图 (pause-retry)。'),
-            createFixedPageTextureSchema('暂停页面', 'pause-retry-hover', '重试按钮悬停贴图', '鼠标悬停在暂停或失败页面重试按钮上时显示的贴图 (pause-retry-hover)。'),
-            createFixedPageTextureSchema('暂停页面', 'pause-back', '返回菜单按钮贴图', '暂停页面与失败页面共用的 Back 返回菜单按钮贴图 (pause-back)。'),
-            createFixedPageTextureSchema('暂停页面', 'pause-back-hover', '返回菜单按钮悬停贴图', '鼠标悬停在暂停或失败页面返回菜单按钮上时显示的贴图 (pause-back-hover)。'),
+            createFixedPageTextureSchema('暂停页面', 'pause-retry', '重试按钮贴图', '暂停页面与失败页面共用的 Retry 重试按钮贴图 (pause-retry)。', null, ['失败页面']),
+            createFixedPageTextureSchema('暂停页面', 'pause-retry-hover', '重试按钮悬停贴图', '鼠标悬停在暂停或失败页面重试按钮上时显示的贴图 (pause-retry-hover)。', null, ['失败页面']),
+            createFixedPageTextureSchema('暂停页面', 'pause-back', '返回菜单按钮贴图', '暂停页面与失败页面共用的 Back 返回菜单按钮贴图 (pause-back)。', null, ['失败页面']),
+            createFixedPageTextureSchema('暂停页面', 'pause-back-hover', '返回菜单按钮悬停贴图', '鼠标悬停在暂停或失败页面返回菜单按钮上时显示的贴图 (pause-back-hover)。', null, ['失败页面']),
 
             // 失败页面
             createFixedPageTextureSchema('失败页面', 'fail-background', '失败背景贴图', '失败页面在暗化游玩画面上方全屏铺满的背景贴图 (fail-background)。'),
@@ -4769,13 +4876,40 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             createFixedPageTextureSchema('结算页面', 'ranking-panel', '结算面板底板贴图', '结算页面主体数据框底板贴图，支持单页及双页长面板 (ranking-panel)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-title', '结算页标题贴图', '结算页面顶栏右上角显示的 Ranking 标题贴图 (ranking-title)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-S', '结算评级 S 贴图', '结算页面右侧显示的成绩评级字母 S 贴图 (ranking-S)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-XH', '结算评级 XH 贴图', '结算页面右侧显示的银色 SS (XH) 评级贴图，可在结算预览右上角切换预览评级查看效果 (ranking-XH)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-X', '结算评级 X 贴图', '结算页面右侧显示的金色 SS (X) 评级贴图，可在结算预览右上角切换预览评级查看效果 (ranking-X)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-SH', '结算评级 SH 贴图', '结算页面右侧显示的银色 S (SH) 评级贴图，可在结算预览右上角切换预览评级查看效果 (ranking-SH)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-A', '结算评级 A 贴图', '结算页面右侧显示的成绩评级字母 A 贴图，可在结算预览右上角切换预览评级查看效果 (ranking-A)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-B', '结算评级 B 贴图', '结算页面右侧显示的成绩评级字母 B 贴图，可在结算预览右上角切换预览评级查看效果 (ranking-B)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-C', '结算评级 C 贴图', '结算页面右侧显示的成绩评级字母 C 贴图，可在结算预览右上角切换预览评级查看效果 (ranking-C)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-D', '结算评级 D 贴图', '结算页面右侧显示的成绩评级字母 D 贴图，可在结算预览右上角切换预览评级查看效果 (ranking-D)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-perfect', '结算全连 Perfect 贴图', '结算页面全连（0 Miss）时在下方叠加显示的 Perfect 徽章贴图，可在结算预览右上角开启 Perfect 开关查看效果 (ranking-perfect)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-winner', '多人胜利 Winner 贴图', '多人游戏结算胜出时显示的 Winner 徽章贴图，可在结算预览右上角开启 Winner 开关查看效果 (ranking-winner)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-XH-small', '小号评级 XH 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号银色 SS (XH) 图标贴图 (ranking-XH-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-X-small', '小号评级 X 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号金色 SS (X) 图标贴图 (ranking-X-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-SH-small', '小号评级 SH 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号银色 S (SH) 图标贴图 (ranking-SH-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-S-small', '小号评级 S 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号 S 图标贴图 (ranking-S-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-A-small', '小号评级 A 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号 A 图标贴图 (ranking-A-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-B-small', '小号评级 B 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号 B 图标贴图 (ranking-B-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-C-small', '小号评级 C 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号 C 图标贴图 (ranking-C-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-D-small', '小号评级 D 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号 D 图标贴图 (ranking-D-small)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-maxcombo', 'Max Combo 标签贴图', '结算页面最大连击数上方的标题贴图 (ranking-maxcombo)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-accuracy', 'Accuracy 标签贴图', '结算页面准度上方的标题贴图 (ranking-accuracy)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-graph', '表现曲线底图', '结算页面左下角表现曲线区域的底板贴图 (ranking-graph)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-retry', '结算重试按钮贴图', '结算页面右侧 Retry 重试按钮默认贴图 (ranking-retry)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-graph', '表现曲线底图', '结算页面第 1 页下方表现曲线区底框贴图，程序会在该贴图上方叠加绘制绿色准度/生命折线 (ranking-graph)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-retry', '结算重试按钮贴图', '结算页面右侧 Retry 重试按钮默认贴图 (ranking-retry)。', ['ranking-retry', 'pause-retry']),
             createFixedPageTextureSchema('结算页面', 'ranking-retry-over', '结算重试按钮悬停贴图', '鼠标悬停在结算页面重试按钮上时显示的贴图 (ranking-retry-over / ranking-retry-hover)。', ['ranking-retry-over', 'ranking-retry-hover']),
-            createFixedPageTextureSchema('结算页面', 'ranking-replay', '结算回放按钮贴图', '结算页面右侧 Replay 查看回放按钮默认贴图 (ranking-replay)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-replay-over', '结算回放按钮悬停贴图', '鼠标悬停在结算页面回放按钮上时显示的贴图 (ranking-replay-over / ranking-replay-hover)。', ['ranking-replay-over', 'ranking-replay-hover'])
+            createFixedPageTextureSchema('结算页面', 'ranking-replay', '结算回放按钮贴图', '结算页面右侧 Replay 查看回放按钮默认贴图 (ranking-replay)。', ['ranking-replay', 'pause-replay']),
+            createFixedPageTextureSchema('结算页面', 'ranking-replay-over', '结算回放按钮悬停贴图', '鼠标悬停在结算页面回放按钮上时显示的贴图 (ranking-replay-over / ranking-replay-hover)。', ['ranking-replay-over', 'ranking-replay-hover']),
+            createFixedPageTextureSchema('结算页面', 'ranking-background-overlay', '结算背景叠加层贴图', '结算页面覆盖在背景与第 2 页之上、主面板之前的装饰叠加层贴图 (ranking-background-overlay)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-dialog-left', '在线排行横幅左段贴图', '结算页面第 2 页 Online Ranking 分段横幅左侧装饰块贴图，内置 LOCAL / ONLINE / BEATMAP 水印文字；需与 ranking-dialog-middle、ranking-dialog-right 三件同时存在才会替换默认分段带 (ranking-dialog-left)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-dialog-middle', '在线排行横幅中段贴图', '结算页面第 2 页 Online Ranking 分段横幅中间横向拉伸填充贴图；需与 ranking-dialog-left、ranking-dialog-right 三件同时存在才会替换默认分段带 (ranking-dialog-middle)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-dialog-right', '在线排行横幅右段贴图', '结算页面第 2 页 Online Ranking 分段横幅右侧装饰块贴图；需与 ranking-dialog-left、ranking-dialog-middle 三件同时存在才会替换默认分段带 (ranking-dialog-right)。'),
+            createFixedPageTextureSchema('结算页面', 'circle-empty', '复选框未勾选图标', '结算页面第 2 页右侧复选框未勾选状态的圆形图标贴图 (circle-empty)。'),
+            createFixedPageTextureSchema('结算页面', 'circle-full', '复选框已勾选图标', '结算页面第 2 页右侧复选框已勾选状态的圆形图标贴图 (circle-full)。'),
+            createFixedPageTextureSchema('结算页面', 'user-bg', '个人资料卡底板贴图', '结算页面第 2 页个人资料卡背景底板贴图，绘制时按暗色底 #1a1c24 乘色 (user-bg)。'),
+            createFixedPageTextureSchema('结算页面', 'user-border', '个人资料卡外框贴图', '结算页面第 2 页个人资料卡外框贴图 (user-border)。'),
+            createFixedPageTextureSchema('结算页面', 'levelbar-bg', '等级进度条底槽贴图', '结算页面第 2 页个人资料卡等级进度条背景槽贴图 (levelbar-bg)。'),
+            createFixedPageTextureSchema('结算页面', 'levelbar', '等级进度条填充贴图', '结算页面第 2 页个人资料卡等级进度条前景填充贴图，绘制时按金色 #fcb806 乘色 (levelbar)。')
         ];
 // --- END skin/parameter-schema-page-textures.js ---
 
@@ -5046,7 +5180,8 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             /^stagelight$/,
             /^lighting[ln]$/,
             /^hit(?:300g|300|200|100|50|0)$/,
-            /^scorebar-colour$/
+            /^scorebar-colour$/,
+            /^menu-back$/
         ];
 
         const ANIMATABLE_TEXTURE_FILE_PATTERNS = [
@@ -5055,7 +5190,8 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             /^lighting[ln]$/,
             /^mania-hit(?:300g|300|200|100|50|0)$/,
             /^hit(?:300g|300|200|100|50|0)$/,
-            /^scorebar-colour$/
+            /^scorebar-colour$/,
+            /^menu-back$/
         ];
 
         function normalizeTextureAnimationTarget(value) {
@@ -6009,6 +6145,7 @@ async function getBeatmapDecoder() {
             }
 
             // 1. 加载音频文件
+            let loadedAudio = false;
             if (currentOszZip && currentBeatmap && currentBeatmap.general && currentBeatmap.general.audioFilename) {
                 const audioFileName = currentBeatmap.general.audioFilename;
                 const audioKey = findZipEntry(currentOszZip, audioFileName);
@@ -6020,11 +6157,23 @@ async function getBeatmapDecoder() {
                         if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
                         audioBlobUrl = URL.createObjectURL(audioBlob);
                         audio.src = audioBlobUrl;
+                        loadedAudio = true;
                     } catch (e) {
                         console.warn("加载音频异常:", e);
                     }
                 }
             }
+            if (!loadedAudio) {
+                if (audioBlobUrl) {
+                    try { URL.revokeObjectURL(audioBlobUrl); } catch (_) { }
+                    audioBlobUrl = null;
+                }
+                if (audio.getAttribute('src')) {
+                    audio.removeAttribute('src');
+                    try { audio.load(); } catch (_) { }
+                }
+            }
+            hasBeatmapAudioSource = loadedAudio;
 
             // 2. 加载当前难度背景图 (仅在画布内部渲染，页面整体背景保持统一深灰)
             const bgFileKey = currentOszZip ? getBeatmapBackgroundKey(currentOszZip, bmInfo) : null;
@@ -6162,16 +6311,23 @@ async function getBeatmapDecoder() {
                 if (loadToken !== activeBeatmapLoadToken) return;
             }
 
-            audio.currentTime = 0;
             clearResumePlaybackPosition();
             judgements = [];
             activeExplosions = [];
             cancelAnimationFrame(animationId);
 
             // 5. 初始化进度条与时间显示
-            const totalDurationSec = (audio.duration && isFinite(audio.duration) && audio.duration > 0)
+            const totalDurationSec = (hasBeatmapAudioSource && audio.duration && isFinite(audio.duration) && audio.duration > 0)
                 ? audio.duration
                 : (bmInfo.stats.lengthMs / 1000);
+            virtualPlaybackDurationSec = totalDurationSec > 0 ? totalDurationSec : 0;
+            if (typeof setPlaybackTimeSeconds === 'function') {
+                setPlaybackTimeSeconds(0);
+            } else {
+                virtualPlaybackTimeSec = 0;
+                virtualPlaybackLastPerfMs = 0;
+                try { audio.currentTime = 0; } catch (_) { }
+            }
             ui.progressRange.max = totalDurationSec > 0 ? totalDurationSec : 100;
             ui.progressRange.value = 0;
             updateTimeLabels(0, totalDurationSec);
@@ -6187,8 +6343,26 @@ async function getBeatmapDecoder() {
                 ui.playPauseBtn.disabled = false;
             }
 
-            // 7. 绘制初始静止预览帧
+            // 7. 绘制初始静止预览帧并同步动态贴图状态
             drawFrame();
+            if (window.RankingPreview && typeof window.RankingPreview.requestRedraw === 'function') {
+                window.RankingPreview.requestRedraw();
+            }
+            if (window.SongSelectPreview && typeof window.SongSelectPreview.requestRedraw === 'function') {
+                window.SongSelectPreview.requestRedraw();
+            }
+            const skinEditorModal = document.getElementById('skinEditorModal');
+            if (skinEditorModal && skinEditorModal.classList.contains('active') &&
+                typeof renderSkinEditorParams === 'function') {
+                renderSkinEditorParams();
+            }
+            if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                typeof textureImageEditorUi.refreshPicker === 'function') {
+                textureImageEditorUi.refreshPicker();
+            }
+            if (loadToken === activeBeatmapLoadToken && typeof syncMissingManiaKeyConfigPrompt === 'function') {
+                syncMissingManiaKeyConfigPrompt(keys);
+            }
         }
 // --- END parser/beatmap-load.js ---
 
@@ -6412,6 +6586,339 @@ async function getBeatmapDecoder() {
             }
         });
 // --- END parser/beatmap-import.js ---
+
+// --- BEGIN parser/builtin-beatmap.js ---
+// ============================================================================
+// builtin-beatmap.js - 内置 1K-10K 示例谱面生成与载入（无音频/无音效）
+// 依赖：parser/beatmap-format.js、parser/zip-timing.js、parser/beatmap-load.js
+// ============================================================================
+
+        const BUILTIN_BEATMAP_KEY_COUNTS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+        const BUILTIN_BEATMAP_DEFAULT_KEYS = 4;
+        const BUILTIN_BEATMAP_TITLE = 'Mania Skin Showcase';
+        const BUILTIN_BEATMAP_ARTIST = 'osu!mania Skin Editor';
+        const BUILTIN_BEATMAP_CREATOR = 'Editor';
+        const BUILTIN_BEATMAP_DISPLAY_NAME = '编辑器自带谱面';
+        const BUILTIN_BEATMAP_BPM = 120;
+        const BUILTIN_BEATMAP_BEAT_LENGTH_MS = 60000 / BUILTIN_BEATMAP_BPM; // 500ms
+
+        function getBuiltinManiaColumnX(columnIndex, keyCount) {
+            const safeKeys = Math.max(1, keyCount | 0);
+            const safeCol = Math.max(0, Math.min(safeKeys - 1, columnIndex | 0));
+            return Math.floor(((safeCol + 0.5) * 512) / safeKeys);
+        }
+
+        function buildBuiltinHitObjectsForKeys(keyCount) {
+            const keys = Math.max(1, Math.min(18, keyCount | 0));
+            const objects = [];
+            const colBusyUntil = new Array(keys).fill(-Infinity);
+            const normalColsSeen = new Set();
+            const holdColsSeen = new Set();
+
+            const tryAddNote = (col, startTime) => {
+                const c = ((col % keys) + keys) % keys;
+                const t = Math.round(startTime);
+                if (t < colBusyUntil[c] + 90) return false;
+                objects.push({ col: c, startTime: t, endTime: null });
+                colBusyUntil[c] = t;
+                normalColsSeen.add(c);
+                return true;
+            };
+
+            const tryAddHold = (col, startTime, durationMs) => {
+                const c = ((col % keys) + keys) % keys;
+                const s = Math.round(startTime);
+                const e = Math.round(s + Math.max(200, durationMs));
+                if (s < colBusyUntil[c] + 90) return false;
+                objects.push({ col: c, startTime: s, endTime: e });
+                colBusyUntil[c] = e;
+                holdColsSeen.add(c);
+                return true;
+            };
+
+            // 1) 首屏展示段（0ms ~ 2000ms）：保证 t=0 默认流速下即可同屏看到普通 note 与长条
+            if (keys === 1) {
+                tryAddNote(0, 120);
+                tryAddHold(0, 300, 420);
+                tryAddNote(0, 920);
+                tryAddNote(0, 1180);
+                tryAddHold(0, 1400, 500);
+            } else {
+                // 前 470ms 内先分布普通 note 与长条，确保初始静态帧丰富直观
+                tryAddNote(0, 100);
+                tryAddHold(1, 220, 420);
+                if (keys >= 3) {
+                    tryAddNote(2, 340);
+                } else {
+                    tryAddNote(0, 340);
+                }
+                if (keys >= 4) {
+                    tryAddHold(3, 440, 440);
+                } else {
+                    tryAddHold(keys - 1, 820, 440);
+                }
+
+                // 补齐 4K 以上其余列的首轮曝光
+                let tCursor = 620;
+                for (let c = 0; c < keys; c++) {
+                    if (!normalColsSeen.has(c)) {
+                        tryAddNote(c, tCursor);
+                        tCursor += 140;
+                    }
+                    if (!holdColsSeen.has(c) && tCursor < 1750) {
+                        tryAddHold(c, tCursor, 360);
+                        tCursor += 160;
+                    }
+                }
+            }
+
+            // 2) 阶梯与单键流动段（2000ms ~ 6000ms）：覆盖全部列普通 note
+            const stepMs = keys >= 7 ? 160 : 220;
+            let t = 2100;
+            let stepIdx = 0;
+            while (t <= 5750) {
+                const forward = Math.floor(stepIdx / keys) % 2 === 0;
+                const col = forward ? (stepIdx % keys) : (keys - 1 - (stepIdx % keys));
+                tryAddNote(col, t);
+                if (keys >= 4 && stepIdx % 4 === 0) {
+                    tryAddNote((col + Math.floor(keys / 2)) % keys, t);
+                }
+                t += stepMs;
+                stepIdx++;
+            }
+
+            // 3) 长条交错展示段（6000ms ~ 10000ms）：确保每一列都有清晰的长条预览，并与普通 note 混排
+            let lnTime = 6100;
+            for (let pass = 0; pass < 2; pass++) {
+                for (let c = 0; c < keys; c++) {
+                    const col = pass % 2 === 0 ? c : (keys - 1 - c);
+                    const duration = 650 + ((c % 3) * 200);
+                    if (!tryAddHold(col, lnTime, duration)) {
+                        tryAddHold(col, colBusyUntil[col] + 120, duration);
+                    }
+                    if (keys >= 2) {
+                        tryAddNote((col + 1) % keys, lnTime + 250);
+                    }
+                    lnTime += (keys >= 6 ? 190 : 280);
+                    if (lnTime > 9500) lnTime = 6350 + c * 170;
+                }
+            }
+
+            // 4) 混合节奏与双押段（10200ms ~ 14200ms）
+            let mixTime = 10250;
+            let round = 0;
+            while (mixTime <= 14000) {
+                const c1 = round % keys;
+                const c2 = (round + Math.max(1, Math.floor(keys / 2))) % keys;
+                if (round % 3 === 0) {
+                    tryAddHold(c1, mixTime, 480);
+                    if (keys >= 2 && c2 !== c1) {
+                        tryAddNote(c2, mixTime + 240);
+                    }
+                } else {
+                    tryAddNote(c1, mixTime);
+                    if (keys >= 3 && round % 2 === 0 && c2 !== c1) {
+                        tryAddNote(c2, mixTime);
+                    }
+                }
+                mixTime += (keys === 1 ? 320 : 240);
+                round++;
+            }
+
+            // 5) 兜底确保每一列均同时拥有至少 1 个普通 note 与 1 个长条
+            let ensureTime = 14350;
+            for (let c = 0; c < keys; c++) {
+                if (!normalColsSeen.has(c)) {
+                    tryAddNote(c, Math.max(ensureTime, colBusyUntil[c] + 120));
+                    ensureTime += 120;
+                }
+                if (!holdColsSeen.has(c)) {
+                    tryAddHold(c, Math.max(ensureTime, colBusyUntil[c] + 120), 420);
+                    ensureTime += 140;
+                }
+            }
+
+            // 6) 收尾定格（约 15500ms）
+            const finaleTime = Math.max(15000, Math.min(15600, ensureTime + 150));
+            for (let c = 0; c < Math.min(keys, 4); c++) {
+                const col = Math.floor((c * keys) / Math.min(keys, 4));
+                tryAddHold(col, Math.max(finaleTime, colBusyUntil[col] + 120), 500);
+            }
+
+            objects.sort((a, b) => (a.startTime - b.startTime) || (a.col - b.col));
+            return objects.map((obj) => ({
+                x: getBuiltinManiaColumnX(obj.col, keys),
+                y: 192,
+                startTime: obj.startTime,
+                endTime: obj.endTime,
+                type: obj.endTime !== null ? 128 : 1
+            }));
+        }
+
+        function buildBuiltinBeatmapOsuText(keyCount) {
+            const keys = Math.max(1, Math.min(18, keyCount | 0));
+            const hitObjects = buildBuiltinHitObjectsForKeys(keys);
+            const lines = [
+                'osu file format v14',
+                '',
+                '[General]',
+                'AudioLeadIn: 0',
+                'PreviewTime: 0',
+                'Countdown: 0',
+                'SampleSet: Soft',
+                'StackLeniency: 0.7',
+                'Mode: 3',
+                'LetterboxInBreaks: 0',
+                'SpecialStyle: 0',
+                'WidescreenStoryboard: 0',
+                '',
+                '[Metadata]',
+                `Title:${BUILTIN_BEATMAP_TITLE}`,
+                `TitleUnicode:${BUILTIN_BEATMAP_TITLE}`,
+                `Artist:${BUILTIN_BEATMAP_ARTIST}`,
+                `ArtistUnicode:${BUILTIN_BEATMAP_ARTIST}`,
+                `Creator:${BUILTIN_BEATMAP_CREATOR}`,
+                `Version:Editor ${keys}K`,
+                'Source:',
+                'Tags:builtin mania skin editor',
+                '',
+                '[Difficulty]',
+                'HPDrainRate:7',
+                `CircleSize:${keys}`,
+                'OverallDifficulty:8',
+                'ApproachRate:5',
+                'SliderMultiplier:1.4',
+                'SliderTickRate:2',
+                '',
+                '[Events]',
+                '',
+                '[TimingPoints]',
+                `0,${BUILTIN_BEATMAP_BEAT_LENGTH_MS},4,1,0,100,1,0`,
+                '',
+                '[HitObjects]'
+            ];
+
+            for (const obj of hitObjects) {
+                if (obj.endTime !== null) {
+                    lines.push(`${obj.x},${obj.y},${obj.startTime},128,0,${obj.endTime}:0:0:0:0:`);
+                } else {
+                    lines.push(`${obj.x},${obj.y},${obj.startTime},1,0,0:0:0:0:`);
+                }
+            }
+
+            return lines.join('\n');
+        }
+
+        function buildBuiltinBeatmapEntries() {
+            const entries = [];
+            for (const keys of BUILTIN_BEATMAP_KEY_COUNTS) {
+                const osuText = buildBuiltinBeatmapOsuText(keys);
+                const parsedMap = parseOsuBeatmap(osuText);
+                const timingPoints = parseTimingPointsFromOsuText(osuText);
+                if (!parsedMap) continue;
+
+                const storyboard = typeof parseStoryboardEvents === 'function'
+                    ? parseStoryboardEvents(osuText, parsedMap.formatVersion || 14)
+                    : { backgroundPath: null, video: null, elements: [] };
+                parsedMap.storyboard = storyboard;
+
+                let noteCnt = 0;
+                let holdCnt = 0;
+                let lastTime = 0;
+                for (const obj of parsedMap.hitObjects || []) {
+                    const s = parseFloat(obj.startTime);
+                    const e = (obj.endTime != null) ? parseFloat(obj.endTime) : NaN;
+                    const isHold = isFinite(e) && e > (isFinite(s) ? s : Number.MAX_SAFE_INTEGER);
+                    if (isHold) holdCnt++;
+                    else noteCnt++;
+                    const curMax = Math.max(isFinite(s) ? s : 0, isFinite(e) ? e : 0);
+                    if (curMax > lastTime) lastTime = curMax;
+                }
+
+                entries.push({
+                    path: `builtin-${keys}k.osu`,
+                    isBuiltin: true,
+                    data: parsedMap,
+                    bgPath: null,
+                    storyboard: storyboard,
+                    timingPoints: timingPoints,
+                    stats: {
+                        keys: Math.round(parsedMap.difficulty.circleSize) || keys,
+                        notes: noteCnt,
+                        holds: holdCnt,
+                        lengthMs: lastTime
+                    }
+                });
+            }
+            entries.sort((a, b) => a.stats.keys - b.stats.keys);
+            return entries;
+        }
+
+        async function startFromBuiltinBeatmap() {
+            if (isSkinLoading) {
+                alert(window.I18n ? window.I18n.t('正在读取皮肤，请等待皮肤加载完毕！') : '正在读取皮肤，请等待皮肤加载完毕！');
+                return false;
+            }
+
+            try {
+                if (typeof isPlaying !== 'undefined' && isPlaying && typeof pauseAudioAndBeatmap === 'function') {
+                    pauseAudioAndBeatmap();
+                }
+                if (typeof disposeStoryboardPlayback === 'function') {
+                    disposeStoryboardPlayback();
+                }
+
+                currentOszZip = null;
+                beatmaps = buildBuiltinBeatmapEntries();
+                loadedOszForBg = false;
+                if (pageBgUrl) {
+                    try { URL.revokeObjectURL(pageBgUrl); } catch (_) {}
+                    pageBgUrl = null;
+                }
+
+                if (ui.osz) ui.osz.value = '';
+                if (ui.oszFileName) {
+                    ui.oszFileName.removeAttribute('data-i18n-ignore');
+                    ui.oszFileName.textContent = BUILTIN_BEATMAP_DISPLAY_NAME;
+                    ui.oszFileName.classList.add('loaded');
+                }
+
+                if (ui.diff) {
+                    ui.diff.innerHTML = '';
+                    beatmaps.forEach((bm, idx) => {
+                        const opt = document.createElement('option');
+                        opt.value = idx;
+                        const ver = (bm.data && bm.data.metadata && bm.data.metadata.version)
+                            ? bm.data.metadata.version
+                            : `难度 ${idx + 1}`;
+                        opt.text = `[${ver}] (${bm.stats.keys}K)`;
+                        ui.diff.appendChild(opt);
+                    });
+                }
+
+                if (beatmaps.length === 0) {
+                    renderDiffDropdownMenu();
+                    return false;
+                }
+
+                const defaultIdx = Math.max(0, beatmaps.findIndex((bm) => bm.stats && bm.stats.keys === BUILTIN_BEATMAP_DEFAULT_KEYS));
+                if (ui.diff) ui.diff.value = String(defaultIdx);
+                renderDiffDropdownMenu();
+                updateStatsDisplay();
+
+                await loadBeatmapDifficulty(defaultIdx);
+                if (typeof markStartupBeatmapReady === 'function') {
+                    markStartupBeatmapReady(BUILTIN_BEATMAP_DISPLAY_NAME, { sourceType: 'builtin' });
+                }
+                showToast('已载入编辑器自带谱面', '已载入 1K–10K 示例谱面，默认选中 4K 难度');
+                return true;
+            } catch (err) {
+                console.error('载入内置谱面异常:', err);
+                showToast('错误', '载入内置谱面失败: ' + (err && err.message ? err.message : '未知错误'));
+                return false;
+            }
+        }
+// --- END parser/builtin-beatmap.js ---
 
 // --- BEGIN parser/skin-assets.js ---
 // ============================================================================
@@ -6715,12 +7222,28 @@ async function getBeatmapDecoder() {
             if (window.RankingPreview && typeof window.RankingPreview.requestRedraw === 'function') {
                 window.RankingPreview.requestRedraw();
             }
+            const skinEditorModal = document.getElementById('skinEditorModal');
+            if (skinEditorModal && skinEditorModal.classList.contains('active') &&
+                typeof renderSkinEditorParams === 'function') {
+                renderSkinEditorParams();
+            }
             const imageEditorModal = document.getElementById('textureImageEditorModal');
             const imageEditorPicker = document.getElementById('textureImagePickerView');
-            if (imageEditorModal && imageEditorModal.classList.contains('active') &&
-                imageEditorPicker && getComputedStyle(imageEditorPicker).display !== 'none' &&
-                typeof renderPicker === 'function') {
-                renderPicker();
+            const imageEditorLibrary = document.getElementById('textureImageLibraryView');
+            if (imageEditorModal && imageEditorModal.classList.contains('active')) {
+                if (imageEditorPicker && getComputedStyle(imageEditorPicker).display !== 'none' &&
+                    typeof renderPicker === 'function') {
+                    renderPicker();
+                }
+                if (imageEditorLibrary && getComputedStyle(imageEditorLibrary).display !== 'none' &&
+                    typeof textureLibraryUi !== 'undefined' && textureLibraryUi &&
+                    typeof textureLibraryUi.refresh === 'function') {
+                    textureLibraryUi.refresh();
+                }
+            }
+            if (typeof textureExistingPickerUi !== 'undefined' && textureExistingPickerUi &&
+                typeof textureExistingPickerUi.refresh === 'function') {
+                textureExistingPickerUi.refresh();
             }
             drawFrame();
         }
@@ -7201,6 +7724,9 @@ async function getBeatmapDecoder() {
 
             // 互斥锁定：开始加载皮肤时禁止操作谱面与进度条，并直接暂停播放
             isSkinLoading = true;
+            if (typeof closeMissingManiaKeyConfigPrompt === 'function') {
+                closeMissingManiaKeyConfigPrompt();
+            }
             if (isPlaying) {
                 pauseAudioAndBeatmap();
             }
@@ -7578,7 +8104,9 @@ async function getBeatmapDecoder() {
                 }
                 // 皮肤加载完成后自动刷新右侧画布中的贴图
                 if (currentBeatmap) {
-                    const currentTimeMs = (audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0;
+                    const currentTimeMs = (typeof getPlaybackTimeSeconds === 'function')
+                        ? getPlaybackTimeSeconds() * 1000
+                        : ((audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0);
                     syncNotesStateWithTime(currentTimeMs);
                 }
                 drawFrame();
@@ -7588,6 +8116,10 @@ async function getBeatmapDecoder() {
                 saveInitialSkinSnapshot();
                 if (typeof refreshSkinEditorAfterSkinImport === 'function') {
                     refreshSkinEditorAfterSkinImport();
+                }
+                if (skinImportSucceeded && currentBeatmap && typeof syncMissingManiaKeyConfigPrompt === 'function') {
+                    const activeKeys = Math.round(currentBeatmap.difficulty && currentBeatmap.difficulty.circleSize) || 4;
+                    syncMissingManiaKeyConfigPrompt(activeKeys);
                 }
                 setTimeout(() => {
                     hideProgress();
@@ -7676,31 +8208,35 @@ async function getBeatmapDecoder() {
             const prefixesToTry = [];
 
             // 连击数字 (combo) 字体贴图读取规则：
-            //   1. ini 显式指定了连击字体 (FontCombo / [Fonts] ComboPrefix) → 优先按「指定的那一组贴图」读取，
-            //      此时不再要求名字必须含 score（作者可以指定 combo-0..9 / mania-combo-0..9 等任意前缀）。
+            //   1. ini 显式指定了连击字体 (FontCombo / [Fonts] ComboPrefix) → 优先按「指定的那一组贴图」读取；
             //   2. 未指定 → 与 score 共用同一套字体贴图（多级回退）。
-            // 分数 / 准度 (score / accuracy) 仍严格要求名字包含 score 的贴图，其余名字一律不读取。
+            // 分数 / 准度 (score / accuracy) 按 [Mania] FontScore > [Fonts] ScorePrefix > 'score' 顺序读取，
+            // 不再限制前缀必须包含 "score" 子串。
             if (fontType === 'combo') {
                 const explicitComboPrefix = getExplicitComboFontPrefix(keyCount);
                 if (explicitComboPrefix && !prefixesToTry.includes(explicitComboPrefix)) {
                     prefixesToTry.push(explicitComboPrefix);
                 }
                 // 回退：与 score 使用同一套字体贴图
-                if (maniaCfg && maniaCfg.FontScore && maniaCfg.FontScore.toLowerCase().includes('score')) {
-                    if (!prefixesToTry.includes(maniaCfg.FontScore)) prefixesToTry.push(maniaCfg.FontScore);
+                const maniaScorePrefix = maniaCfg && maniaCfg.FontScore ? String(maniaCfg.FontScore).trim() : '';
+                if (maniaScorePrefix && !prefixesToTry.includes(maniaScorePrefix)) {
+                    prefixesToTry.push(maniaScorePrefix);
                 }
-                if (skinFontsConfig.scorePrefix && skinFontsConfig.scorePrefix.toLowerCase().includes('score')) {
-                    if (!prefixesToTry.includes(skinFontsConfig.scorePrefix)) prefixesToTry.push(skinFontsConfig.scorePrefix);
+                const globalScorePrefix = skinFontsConfig.scorePrefix ? String(skinFontsConfig.scorePrefix).trim() : '';
+                if (globalScorePrefix && !prefixesToTry.includes(globalScorePrefix)) {
+                    prefixesToTry.push(globalScorePrefix);
                 }
                 if (!prefixesToTry.includes('score')) prefixesToTry.push('score');
             } else if (fontType === 'score' || fontType === 'accuracy') {
-                // 1. [Mania] 覆盖: FontScore (若名字含 score)
-                if (maniaCfg && maniaCfg.FontScore && maniaCfg.FontScore.toLowerCase().includes('score')) {
-                    if (!prefixesToTry.includes(maniaCfg.FontScore)) prefixesToTry.push(maniaCfg.FontScore);
+                // 1. [Mania] 覆盖: FontScore
+                const maniaScorePrefix = maniaCfg && maniaCfg.FontScore ? String(maniaCfg.FontScore).trim() : '';
+                if (maniaScorePrefix && !prefixesToTry.includes(maniaScorePrefix)) {
+                    prefixesToTry.push(maniaScorePrefix);
                 }
-                // 2. [Fonts] ScorePrefix (若配置了且含 score)
-                if (skinFontsConfig.scorePrefix && skinFontsConfig.scorePrefix.toLowerCase().includes('score')) {
-                    if (!prefixesToTry.includes(skinFontsConfig.scorePrefix)) prefixesToTry.push(skinFontsConfig.scorePrefix);
+                // 2. [Fonts] ScorePrefix
+                const globalScorePrefix = skinFontsConfig.scorePrefix ? String(skinFontsConfig.scorePrefix).trim() : '';
+                if (globalScorePrefix && !prefixesToTry.includes(globalScorePrefix)) {
+                    prefixesToTry.push(globalScorePrefix);
                 }
                 // 3. 基础 score 前缀
                 if (!prefixesToTry.includes('score')) prefixesToTry.push('score');
@@ -7714,30 +8250,16 @@ async function getBeatmapDecoder() {
             for (const prefix of prefixesToTry) {
                 const candidates = getFontCharacterCandidates(prefix, char);
                 for (const cand of candidates) {
-                    const userImg = getSkinAnimationFromStore(skinImageStore, cand) ||
-                                    getSkinAnimationFromStore(skinFallbackImageStore, cand);
-                    if (userImg) {
-                        // 特殊处理百分号 (%)：
-                        // a) 1x1 透明图：用于彻底隐去百分号，仅展示纯数字准度
-                        // b) 超宽透明图（可达数百乃至上千像素）：作为水平推移垫片
-                        if (char === '%') {
-                            if (userImg.width <= 1 && userImg.height <= 1) {
-                                return { _isBlankPlaceholder: true, width: 0, height: 0, _candKey: cand, _prefixUsed: prefix };
-                            }
-                            userImg._candKey = cand;
-                            userImg._prefixUsed = prefix;
-                            return userImg;
+                    const userImg = getSkinAnimationFromStore(skinImageStore, cand);
+                    if (userImg && userImg.width > 0 && userImg.height > 0) {
+                        // 1x1 占位图（如 score-percent / score-x / score-comma 等）表示作者刻意隐藏该字符，
+                        // 必须直接截断并返回空白占位，绝不能丢弃后回退到默认皮肤。
+                        if (userImg.width <= 1 && userImg.height <= 1) {
+                            return { _isBlankPlaceholder: true, width: 0, height: 0, _candKey: cand, _prefixUsed: prefix };
                         }
-
-                        // 常规字符：过滤 1x1 占位图及极端异常宽高比
-                        if (userImg.width > 1 && userImg.height > 1) {
-                            const aspect = userImg.width / userImg.height;
-                            if (aspect <= 3.5 && aspect >= 0.05) {
-                                userImg._candKey = cand;
-                                userImg._prefixUsed = prefix;
-                                return userImg;
-                            }
-                        }
+                        userImg._candKey = cand;
+                        userImg._prefixUsed = prefix;
+                        return userImg;
                     }
                 }
             }
@@ -7927,20 +8449,26 @@ async function getBeatmapDecoder() {
             for (let i = 0; i < str.length; i++) {
                 const ch = str[i];
                 const isSpecial = (ch === ' ' || ch === ',' || ch === '.' || ch === '%' || ch === '/' || ch === '\\' || ch === '=' || ch === '+');
-                if (!constantSpacing && i > 0) {
-                    cursorSdX -= overlap;
-                }
                 if (ch === ' ') {
+                    if (!constantSpacing && glyphs.length > 0) {
+                        cursorSdX -= overlap;
+                    }
                     cursorSdX += spaceSdW;
                     continue;
                 }
 
                 const img = getSkinFontImage(fontType, ch, keyCount);
+                if (img && img._isBlankPlaceholder) {
+                    continue;
+                }
+                if (!constantSpacing && glyphs.length > 0) {
+                    cursorSdX -= overlap;
+                }
                 let sdW = 0;
                 let sdH = 0;
                 let fallbackText = null;
                 if (img) {
-                    if (!img._isBlankPlaceholder && img.width > 0 && img.height > 0) {
+                    if (img.width > 0 && img.height > 0) {
                         sdW = img._is2x ? img.width / 2 : img.width;
                         sdH = img._is2x ? img.height / 2 : img.height;
                     }
@@ -8091,10 +8619,19 @@ async function getBeatmapDecoder() {
             return null;
         }
 
+        function shouldUseDefaultSkinOnlyForManiaLookup(keyCount, lookup) {
+            if (typeof maniaSkinConfigurations === 'undefined' || !maniaSkinConfigurations) return false;
+            const cfg = maniaSkinConfigurations.get(keyCount);
+            if (!cfg || !cfg._useDefaultSkinForUnsetManiaTextures) return false;
+            const info = imageLookupToIniPrefixSuffix(lookup);
+            return !!(info && !info.isGlobal);
+        }
+
         function resolveManiaImageLookupSpec(keyCount, lookup, columnIndex) {
             const info = imageLookupToIniPrefixSuffix(lookup);
             if (!info) return null;
 
+            const useDefaultOnlyForUnset = shouldUseDefaultSkinOnlyForManiaLookup(keyCount, lookup);
             let customName = null;
             let explicitlySpecified = false;
             const cfg = getManiaConfigForKeys(keyCount);
@@ -8176,6 +8713,7 @@ async function getBeatmapDecoder() {
             return {
                 info,
                 explicitlySpecified,
+                useDefaultOnlyForUnset,
                 targetName,
                 allowNestedFallback: lookup !== LML.BottomStageImage
             };
@@ -8226,7 +8764,9 @@ async function getBeatmapDecoder() {
             }
 
             for (const cand of candidates) {
-                result = getSkinAnimation(cand, spec.allowNestedFallback);
+                result = spec.useDefaultOnlyForUnset
+                    ? getSkinAnimationFromStore(defaultSkinImageStore, cand, spec.allowNestedFallback)
+                    : getSkinAnimation(cand, spec.allowNestedFallback);
                 if (result) break;
             }
             return result;
@@ -8262,7 +8802,9 @@ async function getBeatmapDecoder() {
 
             const candidates = getDefaultTextureFilenameCandidates(keyCount, lookup, columnIndex, spec.info);
             for (const cand of candidates) {
-                const frames = getSkinAnimationFrames(cand, spec.allowNestedFallback);
+                const frames = spec.useDefaultOnlyForUnset
+                    ? getSkinAnimationFramesFromStore(defaultSkinImageStore, cand, spec.allowNestedFallback)
+                    : getSkinAnimationFrames(cand, spec.allowNestedFallback);
                 if (frames && frames.length > 0) return frames;
             }
             const single = getManiaSkinImage(keyCount, lookup, columnIndex);
@@ -8301,6 +8843,7 @@ async function getBeatmapDecoder() {
             const cfg = getManiaConfigForKeys(keys);
             let customName = null;
             let explicitlySpecified = false;
+            const useDefaultOnlyForUnset = shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.LightImage);
 
             if (cfg && cfg.ImageLookups) {
                 // 查找顺序统一取自 config.js buildStageLightSearchKeys（唯一真源），
@@ -8322,8 +8865,8 @@ async function getBeatmapDecoder() {
             }
 
             // 若 skin.ini 显式声明为 blank / none / null / _blank 等，表明皮肤作者有意关闭光效，直接返回 null，不回退默认
-            if (explicitlySpecified && customName) {
-                if (isDummyBlankName(customName)) {
+            if (explicitlySpecified) {
+                if (!customName || isDummyBlankName(customName)) {
                     return null;
                 }
                 // 在用户皮肤库中寻找指定名称
@@ -8331,21 +8874,30 @@ async function getBeatmapDecoder() {
                 if (frames && frames.length > 0) return frames;
                 const single = getSkinAnimationFromStore(skinImageStore, customName);
                 if (single) return [single];
+                if (useDefaultOnlyForUnset) {
+                    const defCustomFrames = getSkinAnimationFramesFromStore(defaultSkinImageStore, customName);
+                    if (defCustomFrames && defCustomFrames.length > 0) return defCustomFrames;
+                    const defCustomSingle = getSkinAnimationFromStore(defaultSkinImageStore, customName);
+                    if (defCustomSingle) return [defCustomSingle];
+                }
                 // 如果皮肤显式配置了 StageLight，无论找不找得到，都不应该加载默认的 mania-stage-light
                 return null;
             }
 
             // 2. skin.ini 未指定 StageLight，检查用户皮肤是否存在 mania-stage-light 文件
-            let userFrames = getSkinAnimationFramesFromStore(skinImageStore, 'mania-stage-light');
-            if (userFrames && userFrames.length > 0) {
-                return userFrames;
-            }
-            const userSingle = getSkinAnimationFromStore(skinImageStore, 'mania-stage-light');
-            if (userSingle) {
-                return [userSingle];
+            // 若当前键位是按默认皮肤补建的独立配置，未显式配置前严禁读取导入皮肤的同名贴图，需与面板缩略图统一使用默认皮肤。
+            if (!useDefaultOnlyForUnset) {
+                let userFrames = getSkinAnimationFramesFromStore(skinImageStore, 'mania-stage-light');
+                if (userFrames && userFrames.length > 0) {
+                    return userFrames;
+                }
+                const userSingle = getSkinAnimationFromStore(skinImageStore, 'mania-stage-light');
+                if (userSingle) {
+                    return [userSingle];
+                }
             }
 
-            // 3. 用户皮肤完全未包含 mania-stage-light，回退至官方默认皮肤 (defaultSkinImageStore)
+            // 3. 用户皮肤未包含 mania-stage-light（或新建键位严格从默认开始），使用官方默认皮肤 (defaultSkinImageStore)
             let defFrames = getSkinAnimationFramesFromStore(defaultSkinImageStore, 'mania-stage-light');
             if (defFrames && defFrames.length > 0) {
                 return defFrames;
@@ -8565,6 +9117,9 @@ async function getBeatmapDecoder() {
             for (let i = 0; i < str.length; i++) {
                 const digitImg = getSkinFontImage('combo', str[i], keys);
                 digits.push(digitImg);
+                if (digitImg && digitImg._isBlankPlaceholder) {
+                    continue;
+                }
                 if (digitImg && digitImg.width > 0 && digitImg.height > 0) {
                     const is2x = digitImg._is2x || false;
                     const nativeW = is2x ? digitImg.width / 2 : digitImg.width;
@@ -8575,8 +9130,9 @@ async function getBeatmapDecoder() {
                 }
             }
 
-            if (digits.length > 1) {
-                totalWidth -= (digits.length - 1) * scaledOverlap;
+            const visibleDigitCount = digits.filter((d) => !(d && d._isBlankPlaceholder)).length;
+            if (visibleDigitCount > 1) {
+                totalWidth -= (visibleDigitCount - 1) * scaledOverlap;
             }
             totalWidth = Math.max(0, totalWidth);
 
@@ -8589,6 +9145,9 @@ async function getBeatmapDecoder() {
 
             for (let i = 0; i < str.length; i++) {
                 const digitImg = digits[i];
+                if (digitImg && digitImg._isBlankPlaceholder) {
+                    continue;
+                }
                 if (digitImg && digitImg.width > 0 && digitImg.height > 0) {
                     const is2x = digitImg._is2x || false;
                     const nativeW = is2x ? digitImg.width / 2 : digitImg.width;
@@ -12002,16 +12561,24 @@ async function getBeatmapDecoder() {
 
                 let currentTime = 0;
                 if (currentBeatmap) {
-                    const playbackTime = (isSeeking && ui.progressRange)
+                    const totalDuration = (typeof getPlaybackTotalDurationSeconds === 'function')
+                        ? getPlaybackTotalDurationSeconds()
+                        : ((audio.duration && isFinite(audio.duration) && audio.duration > 0)
+                            ? audio.duration
+                            : parseFloat(ui.progressRange.max) || 0);
+                    let playbackTime = (isSeeking && ui.progressRange)
                         ? parseFloat(ui.progressRange.value)
                         : getPlaybackTimeSeconds();
+                    if (!hasBeatmapAudioSource && isPlaying && !isSeeking && totalDuration > 0 && playbackTime >= totalDuration) {
+                        if (typeof handlePlaybackEnded === 'function') {
+                            handlePlaybackEnded({ skipDraw: true });
+                        }
+                        playbackTime = 0;
+                    }
                     currentTime = playbackTime * 1000;
                     syncStoryboardVideoToTime(currentTime, isPlaying);
                     if (!isSeeking && isPlaying && ui.progressRange) {
                         ui.progressRange.value = playbackTime;
-                        const totalDuration = (audio.duration && isFinite(audio.duration) && audio.duration > 0)
-                            ? audio.duration
-                            : parseFloat(ui.progressRange.max) || 0;
                         updateTimeLabels(playbackTime, totalDuration);
                         updateProgressFill(playbackTime, totalDuration);
                     }
@@ -12944,10 +13511,12 @@ async function getBeatmapDecoder() {
             const scoreFontPrefix = (maniaCfg && maniaCfg.FontScore) ? maniaCfg.FontScore : (skinFontsConfig.scorePrefix || 'score');
 
             // 1. 获取基准数字参考贴图（优先 '5'，回退 '0'，对齐 lazer FixedWidthReferenceCharacter）
-            const refImg = getSkinFontImage('score', '5', keys) || getSkinFontImage('score', '0', keys);
+            const ref5 = getSkinFontImage('score', '5', keys);
+            const ref0 = getSkinFontImage('score', '0', keys);
+            const refImg = (ref5 && !ref5._isBlankPlaceholder && ref5.height > 0) ? ref5 : ref0;
             let refNativeW = 30;
             let refNativeH = 46;
-            if (refImg && refImg.height > 0) {
+            if (refImg && !refImg._isBlankPlaceholder && refImg.height > 0) {
                 const is2x = refImg._is2x || false;
                 refNativeW = is2x ? (refImg.width / 2) : refImg.width;
                 refNativeH = is2x ? (refImg.height / 2) : refImg.height;
@@ -12981,14 +13550,19 @@ async function getBeatmapDecoder() {
                 let drawX = slotX;
 
                 if (img) {
-                    const is2x = img._is2x || false;
-                    const charNativeW = is2x ? (img.width / 2) : img.width;
-                    const charNativeH = is2x ? (img.height / 2) : img.height;
-                    charW = charNativeW * scoreScale;
-                    charH = charNativeH * scoreScale;
-                    // FixedWidth 模式下数字在槽内居中
-                    drawX = slotX + (scoreSlotW - charW) / 2;
-                    ctx.drawImage(img, drawX, scoreTopY, charW, charH);
+                    if (img._isBlankPlaceholder) {
+                        charW = 0;
+                        charH = 0;
+                    } else {
+                        const is2x = img._is2x || false;
+                        const charNativeW = is2x ? (img.width / 2) : img.width;
+                        const charNativeH = is2x ? (img.height / 2) : img.height;
+                        charW = charNativeW * scoreScale;
+                        charH = charNativeH * scoreScale;
+                        // FixedWidth 模式下数字在槽内居中
+                        drawX = slotX + (scoreSlotW - charW) / 2;
+                        ctx.drawImage(img, drawX, scoreTopY, charW, charH);
+                    }
                 } else {
                     ctx.font = `bold ${Math.round(scoreSlotH * 0.8)}px sans-serif`;
                     ctx.fillStyle = '#ffffff';
@@ -13114,9 +13688,12 @@ async function getBeatmapDecoder() {
 
             // ---- C. 歌曲进度饼图 (Song Progress Pie: 纯代码几何图形对齐 lazer / stable 规范) ----
             let songProgressVal = 0.12; // 默认空闲预览对齐游戏内开局轻量进度（约 12%）
-            if (audio && !isNaN(audio.duration) && audio.duration > 0 && !audio.paused) {
+            const activeDuration = (typeof getPlaybackTotalDurationSeconds === 'function')
+                ? getPlaybackTotalDurationSeconds()
+                : ((audio && !isNaN(audio.duration) && audio.duration > 0) ? audio.duration : 0);
+            if (isPlaying && activeDuration > 0) {
                 const playbackTime = getPlaybackTimeSeconds();
-                songProgressVal = Math.max(0, Math.min(1, playbackTime / audio.duration));
+                songProgressVal = Math.max(0, Math.min(1, playbackTime / activeDuration));
             } else if (ui.progressRange && !isNaN(ui.progressRange.max) && Number(ui.progressRange.max) > 0 && Number(ui.progressRange.value) > 0) {
                 songProgressVal = Math.max(0, Math.min(1, Number(ui.progressRange.value) / Number(ui.progressRange.max)));
             }
@@ -14004,6 +14581,131 @@ async function getBeatmapDecoder() {
         return lines;
     }
 
+    /** 绘制 osu!stable 原生粉色左下角返回按钮（含左侧标签与白色圆底左箭头）。 */
+    function drawNativeBackButton(ctx, bottom, s, hover) {
+        const btnH = 45 * s;
+        const bottomY = bottom - 13 * s;
+        const topY = bottomY - btnH;
+        const slant = 9.5 * s;
+        const topW = (hover ? 104 : 94) * s;
+        const tabTopW = (hover ? 36 : 33) * s;
+        const botW = topW - slant;
+        const tabBotW = tabTopW - slant;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+        ctx.shadowBlur = Math.max(3, 6 * s);
+        ctx.shadowOffsetX = 1.5 * s;
+        ctx.shadowOffsetY = 2 * s;
+        const bodyGrad = ctx.createLinearGradient(0, topY, 0, bottomY);
+        bodyGrad.addColorStop(0, hover ? '#ff59a7' : '#ff3d95');
+        bodyGrad.addColorStop(1, hover ? '#ec2f84' : '#da2276');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, topY);
+        ctx.lineTo(topW, topY);
+        ctx.lineTo(botW, bottomY);
+        ctx.lineTo(0, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = Math.max(2, 4 * s);
+        ctx.shadowOffsetX = 1.5 * s;
+        const tabGrad = ctx.createLinearGradient(0, topY, 0, bottomY);
+        tabGrad.addColorStop(0, hover ? '#ff6fb4' : '#ff55a3');
+        tabGrad.addColorStop(1, hover ? '#f03e90' : '#e62d81');
+        ctx.fillStyle = tabGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, topY);
+        ctx.lineTo(tabTopW, topY);
+        ctx.lineTo(tabBotW, bottomY);
+        ctx.lineTo(0, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        const cy = (topY + bottomY) / 2;
+        const cx = (tabTopW + tabBotW) * 0.25;
+        const iconR = 10.5 * s;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+        ctx.shadowBlur = Math.max(1, 2 * s);
+        ctx.shadowOffsetY = s;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx, cy, iconR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = hover ? '#f03e90' : '#e62d81';
+        ctx.lineWidth = Math.max(1.5, 2.5 * s);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + 2.2 * s, cy - 4.4 * s);
+        ctx.lineTo(cx - 2.6 * s, cy);
+        ctx.lineTo(cx + 2.2 * s, cy + 4.4 * s);
+        ctx.stroke();
+
+        const textX = (tabTopW + tabBotW) / 2 + (topW - tabTopW) * 0.44;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
+        ctx.shadowBlur = Math.max(1, 2 * s);
+        ctx.shadowOffsetY = s;
+        ctx.fillStyle = '#ffffff';
+        font(ctx, '500', 19 * s, 0, false);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('back', textX, cy + 0.5 * s);
+        ctx.restore();
+
+        return { x: 0, y: topY - 4 * s, w: Math.max(topW, 100 * s), h: btnH + 17 * s };
+    }
+
+    /** 统一绘制选歌与结算页面左下角返回按钮（支持自定义 menu-back、悬停叠加、空白屏蔽与原生回退）。 */
+    function drawMenuBackButton(ctx, options) {
+        const opts = options || {};
+        const bottom = opts.bottom;
+        const s = opts.scale;
+        const footerH = opts.footerH || (90 * s);
+        const hovered = !!opts.hovered;
+        const getTextureFn = opts.getTexture;
+        const back = getTextureFn('menu-back');
+        const backOver = hovered ? (getTextureFn('menu-back-over') || getTextureFn('menu-back-hover')) : null;
+        const backBox = sdBox(back);
+        const backOverflow = backBox && (backBox.w > 420 || backBox.h > 280);
+        const backW = (backBox && !backOverflow ? backBox.w : 140) * s;
+        const backH = (backBox && !backOverflow ? backBox.h : 90) * s;
+
+        if (backBox) {
+            const dw = backBox.w * s;
+            const dh = backBox.h * s;
+            ctx.drawImage(back, 0, bottom - dh, dw, dh);
+            if (hovered) {
+                if (usable(backOver)) {
+                    const overBox = sdBox(backOver);
+                    ctx.drawImage(backOver, 0, bottom - overBox.h * s, overBox.w * s, overBox.h * s);
+                } else if (!backOverflow) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    ctx.globalAlpha = 0.22;
+                    ctx.drawImage(back, 0, bottom - dh, dw, dh);
+                    ctx.restore();
+                }
+            }
+            return { x: 0, y: bottom - Math.min(backH, footerH), w: Math.min(backW, 220 * s), h: Math.min(backH, footerH) };
+        }
+
+        if (!isSuppressedBlank(back)) {
+            return drawNativeBackButton(ctx, bottom, s, hovered);
+        }
+
+        return { x: 0, y: bottom - Math.min(backH, footerH), w: Math.min(backW, 220 * s), h: Math.min(backH, footerH) };
+    }
+
     window.StageUiShared = Object.freeze({
         isImageReady: isImageReady,
         probePixels: probePixels,
@@ -14032,7 +14734,8 @@ async function getBeatmapDecoder() {
         roundRect: roundRect,
         ellipsis: ellipsis,
         drawCover: drawCover,
-        wrapLines: wrapLines
+        wrapLines: wrapLines,
+        drawMenuBackButton: drawMenuBackButton
     });
 })(window);
 // --- END render/stage-ui-shared.js ---
@@ -15536,90 +16239,6 @@ async function getBeatmapDecoder() {
         return { x: x, y: y, w: w, h: h };
     }
 
-    function drawNativeBackButton(ctx, bottom, s, hover) {
-        const sh = Shared();
-        const btnH = 45 * s;
-        const bottomY = bottom - 13 * s;
-        const topY = bottomY - btnH;
-        const slant = 9.5 * s;
-        const topW = (hover ? 104 : 94) * s;
-        const tabTopW = (hover ? 36 : 33) * s;
-        const botW = topW - slant;
-        const tabBotW = tabTopW - slant;
-
-        ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-        ctx.shadowBlur = Math.max(3, 6 * s);
-        ctx.shadowOffsetX = 1.5 * s;
-        ctx.shadowOffsetY = 2 * s;
-        const bodyGrad = ctx.createLinearGradient(0, topY, 0, bottomY);
-        bodyGrad.addColorStop(0, hover ? '#ff59a7' : '#ff3d95');
-        bodyGrad.addColorStop(1, hover ? '#ec2f84' : '#da2276');
-        ctx.fillStyle = bodyGrad;
-        ctx.beginPath();
-        ctx.moveTo(0, topY);
-        ctx.lineTo(topW, topY);
-        ctx.lineTo(botW, bottomY);
-        ctx.lineTo(0, bottomY);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-        ctx.shadowBlur = Math.max(2, 4 * s);
-        ctx.shadowOffsetX = 1.5 * s;
-        const tabGrad = ctx.createLinearGradient(0, topY, 0, bottomY);
-        tabGrad.addColorStop(0, hover ? '#ff6fb4' : '#ff55a3');
-        tabGrad.addColorStop(1, hover ? '#f03e90' : '#e62d81');
-        ctx.fillStyle = tabGrad;
-        ctx.beginPath();
-        ctx.moveTo(0, topY);
-        ctx.lineTo(tabTopW, topY);
-        ctx.lineTo(tabBotW, bottomY);
-        ctx.lineTo(0, bottomY);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        const cy = (topY + bottomY) / 2;
-        const cx = (tabTopW + tabBotW) * 0.25;
-        const iconR = 10.5 * s;
-        ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
-        ctx.shadowBlur = Math.max(1, 2 * s);
-        ctx.shadowOffsetY = s;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(cx, cy, iconR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.save();
-        ctx.strokeStyle = hover ? '#f03e90' : '#e62d81';
-        ctx.lineWidth = Math.max(1.5, 2.5 * s);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(cx + 2.2 * s, cy - 4.4 * s);
-        ctx.lineTo(cx - 2.6 * s, cy);
-        ctx.lineTo(cx + 2.2 * s, cy + 4.4 * s);
-        ctx.stroke();
-
-        const textX = (tabTopW + tabBotW) / 2 + (topW - tabTopW) * 0.44;
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
-        ctx.shadowBlur = Math.max(1, 2 * s);
-        ctx.shadowOffsetY = s;
-        ctx.fillStyle = '#ffffff';
-        sh.font(ctx, '500', 19 * s, 0, false);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('back', textX, cy + 0.5 * s);
-        ctx.restore();
-
-        return { x: 0, y: topY - 4 * s, w: Math.max(topW, 100 * s), h: btnH + 17 * s };
-    }
-
     function drawModeIcon(ctx, view, slot) {
         if (!slot) return;
         const sh = Shared();
@@ -15773,31 +16392,13 @@ async function getBeatmapDecoder() {
         drawGuest(ctx, view, Math.max(x + 12 * s, 631 * s));
         hits.cookie = drawCookie(ctx, view);
 
-        const back = view.getTexture('menu-back');
-        const backOver = view.getTexture('menu-back-over');
-        const backBox = sh.sdBox(back);
-        const backOverflow = backBox && (backBox.w > 420 || backBox.h > 280);
-        const backW = (backBox && !backOverflow ? backBox.w : 140) * s;
-        const backH = (backBox && !backOverflow ? backBox.h : 90) * s;
-        if (backBox) {
-            drawNative(ctx, back, 0, bottom, s, false);
-            if (view.hoverFooter === 'back') {
-                if (sh.usable(backOver)) {
-                    drawNative(ctx, backOver, 0, bottom, s, false);
-                } else if (!backOverflow) {
-                    ctx.save();
-                    ctx.globalCompositeOperation = 'lighter';
-                    ctx.globalAlpha = 0.22;
-                    drawNative(ctx, back, 0, bottom, s, false);
-                    ctx.restore();
-                }
-            }
-            hits.back = { x: 0, y: bottom - Math.min(backH, m.footerH), w: Math.min(backW, 220 * s), h: Math.min(backH, m.footerH) };
-        } else if (!sh.isSuppressedBlank(back)) {
-            hits.back = drawNativeBackButton(ctx, bottom, s, view.hoverFooter === 'back');
-        } else {
-            hits.back = { x: 0, y: bottom - Math.min(backH, m.footerH), w: Math.min(backW, 220 * s), h: Math.min(backH, m.footerH) };
-        }
+        hits.back = sh.drawMenuBackButton(ctx, {
+            bottom: bottom,
+            scale: s,
+            footerH: m.footerH,
+            getTexture: view.getTexture,
+            hovered: view.hoverFooter === 'back'
+        });
 
         // osu!stable 中 selection-mode 固定从 x=224 (768p 基准) 起排，不随 menu-back 宽度挤压右侧控件
         let modeSlot = null;
@@ -17000,6 +17601,7 @@ async function getBeatmapDecoder() {
         'helpModal',
         'textureExportModeModal',
         'unsavedExitModal',
+        'missingKeyConfigModal',
         'textureImageUnsavedModal',
         'textureImageApplyScopeModal',
         'textureImageLibraryActionModal'
@@ -18245,9 +18847,11 @@ async function getBeatmapDecoder() {
         const mapVer = (typeof currentBeatmap !== 'undefined' && currentBeatmap && currentBeatmap.metadata)
             ? (currentBeatmap.metadata.version || currentBeatmap.metadata.title || '')
             : '';
-        const curTime = (typeof audio !== 'undefined' && audio && Number.isFinite(audio.currentTime))
-            ? Math.round(audio.currentTime * 1000)
-            : 0;
+        const curTime = (typeof getPlaybackTimeSeconds === 'function')
+            ? Math.round(getPlaybackTimeSeconds() * 1000)
+            : ((typeof audio !== 'undefined' && audio && Number.isFinite(audio.currentTime))
+                ? Math.round(audio.currentTime * 1000)
+                : 0);
         return [width, height, rev, renderVer, skinName, skinCount, defReady, mapVer, curTime].join('|');
     }
 
@@ -18663,11 +19267,14 @@ async function getBeatmapDecoder() {
         for (let i = 0; i < JUDGEMENT_SLOTS.length; i++) {
             const slot = JUDGEMENT_SLOTS[i];
             const hasUserHit = view.hasUserTexture ? view.hasUserTexture(slot.texName) : false;
-            let jTex = view.getTexture(slot.texName, 0);
-            if (!jTex && !hasUserHit && view.getJudgementTexture) {
+            let jTex = hasUserHit ? view.getTexture(slot.texName, 0) : null;
+            if (!hasUserHit && view.getJudgementTexture) {
                 jTex = view.getJudgementTexture(slot.lookup);
             }
-            if (!(hasUserHit && sh.isSuppressedBlank(jTex)) && !sh.isSuppressedBlank(jTex)) {
+            if (!hasUserHit && !jTex) {
+                jTex = view.getTexture(slot.texName, 0);
+            }
+            if (!sh.isSuppressedBlank(jTex)) {
                 drawJudgementIcon(ctx, jTex, slot, s);
             }
             const numText = String(stats[slot.key]) + 'x';
@@ -18786,13 +19393,31 @@ async function getBeatmapDecoder() {
         ctx.restore();
     }
 
+    const GRADE_FALLBACK_STYLES = {
+        XH: { label: 'SS', stops: ['#ffffff', '#dce3ef', '#97a2b6'] },
+        X: { label: 'SS', stops: ['#ffe853', '#f6c318', '#d98c00'] },
+        SH: { label: 'S', stops: ['#ffffff', '#dce3ef', '#97a2b6'] },
+        S: { label: 'S', stops: ['#ffe853', '#f6c318', '#d98c00'] },
+        A: { label: 'A', stops: ['#8cf05a', '#55c42b', '#2d8a14'] },
+        B: { label: 'B', stops: ['#78c8ff', '#3492ea', '#185fb3'] },
+        C: { label: 'C', stops: ['#f288e6', '#c84ec2', '#8d248a'] },
+        D: { label: 'D', stops: ['#ff7070', '#db3232', '#961818'] }
+    };
+
+    function normalizeGradeKey(grade) {
+        const key = typeof grade === 'string' ? grade.trim().toUpperCase() : 'S';
+        return Object.prototype.hasOwnProperty.call(GRADE_FALLBACK_STYLES, key) ? key : 'S';
+    }
+
     function drawGradeEmblem(ctx, view, s) {
         const sh = Shared();
         const useNewLayout = view.useNewLayout !== false;
+        const gradeKey = normalizeGradeKey(view.grade);
+        const texName = 'ranking-' + gradeKey;
         const cx = view.width - 192 * s;
         const cy = (useNewLayout ? 320 : 272) * s;
-        const gradeTex = view.getTexture('ranking-S');
-        const hasUserGrade = view.hasUserTexture ? view.hasUserTexture('ranking-S') : false;
+        const gradeTex = view.getTexture(texName);
+        const hasUserGrade = view.hasUserTexture ? view.hasUserTexture(texName) : false;
         if (hasUserGrade && sh.isSuppressedBlank(gradeTex)) return;
 
         const box = sh.sdBox(gradeTex);
@@ -18803,21 +19428,86 @@ async function getBeatmapDecoder() {
             return;
         }
 
+        const style = GRADE_FALLBACK_STYLES[gradeKey];
         ctx.save();
-        sh.font(ctx, '800', 290 * s, 48, false);
+        sh.font(ctx, '800', (style.label.length > 1 ? 235 : 290) * s, 48, false);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
         ctx.shadowBlur = 14 * s;
         ctx.lineWidth = Math.max(4, 12 * s);
         ctx.strokeStyle = '#181822';
-        ctx.strokeText('S', cx, cy + 8 * s);
+        ctx.strokeText(style.label, cx, cy + 8 * s);
         const grad = ctx.createLinearGradient(cx, cy - 120 * s, cx, cy + 120 * s);
-        grad.addColorStop(0, '#ffe853');
-        grad.addColorStop(0.55, '#f6c318');
-        grad.addColorStop(1, '#d98c00');
+        grad.addColorStop(0, style.stops[0]);
+        grad.addColorStop(0.55, style.stops[1]);
+        grad.addColorStop(1, style.stops[2]);
         ctx.fillStyle = grad;
-        ctx.fillText('S', cx, cy + 8 * s);
+        ctx.fillText(style.label, cx, cy + 8 * s);
+        ctx.restore();
+    }
+
+    function drawPerfectEmblem(ctx, view, s) {
+        if (!view.showPerfect) return;
+        const sh = Shared();
+        const texName = 'ranking-perfect';
+        const tex = view.getTexture(texName);
+        const hasUser = view.hasUserTexture ? view.hasUserTexture(texName) : false;
+        if (hasUser && sh.isSuppressedBlank(tex)) return;
+
+        const cx = 448 * s;
+        const cy = 688 * s;
+        const box = sh.sdBox(tex);
+        if (box) {
+            const dw = box.w * s;
+            const dh = box.h * s;
+            ctx.drawImage(tex, cx - dw / 2, cy - dh / 2, dw, dh);
+            return;
+        }
+
+        ctx.save();
+        sh.font(ctx, '800', 54 * s, 18, false);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+        ctx.shadowBlur = 8 * s;
+        ctx.lineWidth = Math.max(3, 6 * s);
+        ctx.strokeStyle = '#1a1210';
+        ctx.strokeText('PERFECT!', cx, cy);
+        ctx.fillStyle = '#ffd94a';
+        ctx.fillText('PERFECT!', cx, cy);
+        ctx.restore();
+    }
+
+    function drawWinnerEmblem(ctx, view, s) {
+        if (!view.showWinner) return;
+        const sh = Shared();
+        const texName = 'ranking-winner';
+        const tex = view.getTexture(texName);
+        const hasUser = view.hasUserTexture ? view.hasUserTexture(texName) : false;
+        if (hasUser && sh.isSuppressedBlank(tex)) return;
+
+        const cx = Math.max(660 * s, view.width - 420 * s);
+        const cy = 240 * s;
+        const box = sh.sdBox(tex);
+        if (box) {
+            const dw = box.w * s;
+            const dh = box.h * s;
+            ctx.drawImage(tex, cx - dw / 2, cy - dh / 2, dw, dh);
+            return;
+        }
+
+        ctx.save();
+        sh.font(ctx, '800', 34 * s, 14, false);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+        ctx.shadowBlur = 8 * s;
+        ctx.lineWidth = Math.max(2, 5 * s);
+        ctx.strokeStyle = '#1a1410';
+        ctx.strokeText('WINNER', cx, cy);
+        ctx.fillStyle = '#ff66aa';
+        ctx.fillText('WINNER', cx, cy);
         ctx.restore();
     }
 
@@ -18826,6 +19516,8 @@ async function getBeatmapDecoder() {
      */
     function resolveActionButtonTexture(view, sh, spec, isHovered) {
         const candidates = spec.fallbackTexName ? [spec.texName, spec.fallbackTexName] : [spec.texName];
+        let matchedBaseName = null;
+        let matchedBaseTex = null;
         for (let i = 0; i < candidates.length; i++) {
             const name = candidates[i];
             const baseTex = view.getTexture(name);
@@ -18833,13 +19525,33 @@ async function getBeatmapDecoder() {
             if (hasUserEntry && sh.isSuppressedBlank(baseTex)) {
                 return { suppressed: true, tex: null };
             }
-            const overTex = isHovered ? (view.getTexture(name + '-over') || view.getTexture(name + '-hover')) : null;
-            const activeTex = (overTex && !sh.isSuppressedBlank(overTex)) ? overTex : baseTex;
-            if (sh.sdBox(activeTex)) {
-                return { suppressed: false, tex: activeTex };
+            if (sh.sdBox(baseTex)) {
+                matchedBaseName = name;
+                matchedBaseTex = baseTex;
+                break;
             }
         }
-        return { suppressed: false, tex: null };
+        if (!matchedBaseTex) {
+            return { suppressed: false, tex: null };
+        }
+        if (isHovered) {
+            // 专属基础图已配置时仅读取自身 -over/-hover；跨槽回退到 pause-* 时允许 ranking-*-over/hover 优先。
+            const hoverPrefixes = matchedBaseName === spec.texName
+                ? [spec.texName]
+                : [spec.texName, matchedBaseName];
+            for (let i = 0; i < hoverPrefixes.length; i++) {
+                const prefix = hoverPrefixes[i];
+                const overTex = view.getTexture(prefix + '-over');
+                if (sh.sdBox(overTex)) {
+                    return { suppressed: false, tex: overTex };
+                }
+                const hoverTex = view.getTexture(prefix + '-hover');
+                if (sh.sdBox(hoverTex)) {
+                    return { suppressed: false, tex: hoverTex };
+                }
+            }
+        }
+        return { suppressed: false, tex: matchedBaseTex };
     }
 
     function drawRightActionButton(ctx, view, s, spec) {
@@ -19307,6 +20019,61 @@ async function getBeatmapDecoder() {
         }
     }
 
+    function drawPage2LocalScoreRow(ctx, view, s, p2Top, panelInfo) {
+        const sh = Shared();
+        const userCardX = Math.max(24 * s, view.width - 816 * s);
+        const rowW = Math.min(460 * s, userCardX - 42 * s);
+        if (rowW < 180 * s) return;
+
+        const rowX = 24 * s;
+        const rowY = p2Top + 72 * s;
+        const rowH = 44 * s;
+        const gradeKey = normalizeGradeKey(view.grade);
+        const smallTexName = 'ranking-' + gradeKey + '-small';
+        const smallTex = view.getTexture(smallTexName);
+        const hasUserSmall = view.hasUserTexture ? view.hasUserTexture(smallTexName) : false;
+        const smallSuppressed = hasUserSmall && sh.isSuppressedBlank(smallTex);
+        const smallBox = smallSuppressed ? null : sh.sdBox(smallTex);
+
+        ctx.save();
+        if (!panelInfo.isTallPanel) {
+            sh.roundRect(ctx, rowX, rowY, rowW, rowH, 4 * s);
+            ctx.fillStyle = 'rgba(18, 16, 12, 0.56)';
+            ctx.fill();
+        }
+
+        const iconCenterX = rowX + 26 * s;
+        const iconCenterY = rowY + rowH / 2;
+        if (!smallSuppressed) {
+            if (smallBox) {
+                const dh = 30 * s;
+                const dw = (smallBox.w / Math.max(1, smallBox.h)) * dh;
+                ctx.drawImage(smallTex, iconCenterX - dw / 2, iconCenterY - dh / 2, dw, dh);
+            } else {
+                const style = GRADE_FALLBACK_STYLES[gradeKey];
+                sh.font(ctx, '800', 18 * s, 9, false);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = style.stops[1];
+                ctx.fillText(style.label, iconCenterX, iconCenterY);
+            }
+        }
+
+        const textX = rowX + 52 * s;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        sh.font(ctx, '600', 14.5 * s, 9, false);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('#1 Guest', textX, rowY + rowH * 0.34);
+
+        sh.font(ctx, '500', 12.5 * s, 8, false);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.80)';
+        const scoreStr = view.stats ? Number(view.stats.score).toLocaleString('en-US') : '950,000';
+        const accStr = view.stats ? view.stats.accuracyText : '98.50';
+        ctx.fillText('Score: ' + scoreStr + ' (' + accStr + '%)', textX, rowY + rowH * 0.72);
+        ctx.restore();
+    }
+
     function drawPage2OnlineRanking(ctx, view, s, panelInfo) {
         const p2Top = PAGE2_TOP_768 * s;
 
@@ -19315,6 +20082,7 @@ async function getBeatmapDecoder() {
         }
 
         drawPage2Checkboxes(ctx, view, s, p2Top, panelInfo);
+        drawPage2LocalScoreRow(ctx, view, s, p2Top, panelInfo);
         drawPage2UserCard(ctx, view, s, p2Top);
         drawPage2ComparisonTable(ctx, view, s, p2Top, panelInfo);
         drawPage2StarRating(ctx, view, s, p2Top, panelInfo);
@@ -19388,75 +20156,13 @@ async function getBeatmapDecoder() {
     }
 
     function drawFixedBackButton(ctx, view, s) {
-        const sh = Shared();
-        const isHovered = view.hoverId === 'back';
-        const bottom = view.height;
-        const back = view.getTexture('menu-back');
-        const backOver = isHovered ? (view.getTexture('menu-back-over') || view.getTexture('menu-back-hover')) : null;
-        const backBox = sh.sdBox(back);
-        const hasUserBack = view.hasUserTexture ? view.hasUserTexture('menu-back') : false;
-
-        if (hasUserBack && sh.isSuppressedBlank(back)) {
-            return { id: 'back', x: 0, y: bottom - 90 * s, w: 180 * s, h: 90 * s };
-        }
-
-        if (backBox) {
-            const dw = backBox.w * s;
-            const dh = backBox.h * s;
-            const dy = bottom - dh;
-            ctx.drawImage(back, 0, dy, dw, dh);
-            if (isHovered) {
-                if (sh.usable(backOver)) {
-                    const overBox = sh.sdBox(backOver);
-                    ctx.drawImage(backOver, 0, bottom - overBox.h * s, overBox.w * s, overBox.h * s);
-                } else {
-                    ctx.save();
-                    ctx.globalCompositeOperation = 'lighter';
-                    ctx.globalAlpha = 0.20;
-                    ctx.drawImage(back, 0, dy, dw, dh);
-                    ctx.restore();
-                }
-            }
-            return {
-                id: 'back',
-                x: 0,
-                y: bottom - Math.min(dh, 110 * s),
-                w: Math.min(dw, 260 * s),
-                h: Math.min(dh, 110 * s)
-            };
-        }
-
-        // osu!stable 默认粉色 Back 按钮回退
-        const btnH = 45 * s;
-        const bottomY = bottom - 13 * s;
-        const topY = bottomY - btnH;
-        const slant = 9.5 * s;
-        const topW = (isHovered ? 104 : 94) * s;
-        const botW = topW - slant;
-
-        ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-        ctx.shadowBlur = Math.max(3, 6 * s);
-        const grad = ctx.createLinearGradient(0, topY, 0, bottomY);
-        grad.addColorStop(0, isHovered ? '#ff59a7' : '#ff3d95');
-        grad.addColorStop(1, isHovered ? '#ec2f84' : '#da2276');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(0, topY);
-        ctx.lineTo(topW, topY);
-        ctx.lineTo(botW, bottomY);
-        ctx.lineTo(0, bottomY);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        sh.font(ctx, '500', 19 * s, 10, false);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('back', topW * 0.52, (topY + bottomY) / 2);
-        ctx.restore();
-
-        return { id: 'back', x: 0, y: topY - 4 * s, w: Math.max(topW, 100 * s), h: btnH + 17 * s };
+        const hit = Shared().drawMenuBackButton(ctx, {
+            bottom: view.height,
+            scale: s,
+            getTexture: view.getTexture,
+            hovered: view.hoverId === 'back'
+        });
+        return { id: 'back', x: hit.x, y: hit.y, w: hit.w, h: hit.h };
     }
 
     function drawScrollbar(ctx, view, s) {
@@ -19517,6 +20223,8 @@ async function getBeatmapDecoder() {
         const panelInfo = drawPanelSprite(ctx, view, s, resolvedPanel);
         drawPage1Stats(ctx, view, s, panelInfo);
         drawGradeEmblem(ctx, view, s);
+        drawWinnerEmblem(ctx, view, s);
+        drawPerfectEmblem(ctx, view, s);
 
         const retryHit = drawRightActionButton(ctx, view, s, {
             id: 'retry',
@@ -19584,11 +20292,30 @@ async function getBeatmapDecoder() {
 
     const Shared = function () { return window.StageUiShared; };
 
+    const RANKING_GRADES = ['XH', 'X', 'SH', 'S', 'A', 'B', 'C', 'D'];
+
     const DEFAULT_SOURCES = {
         'menu-background': 'assets/default_skin/menu-background@2x.jpg',
         'ranking-panel': 'assets/default_skin/ranking-panel@2x.png',
         'ranking-title': 'assets/default_skin/ranking-title@2x.png',
+        'ranking-XH': 'assets/default_skin/ranking-XH@2x.png',
+        'ranking-X': 'assets/default_skin/ranking-X@2x.png',
+        'ranking-SH': 'assets/default_skin/ranking-SH@2x.png',
         'ranking-S': 'assets/default_skin/ranking-S@2x.png',
+        'ranking-A': 'assets/default_skin/ranking-A@2x.png',
+        'ranking-B': 'assets/default_skin/ranking-B@2x.png',
+        'ranking-C': 'assets/default_skin/ranking-C@2x.png',
+        'ranking-D': 'assets/default_skin/ranking-D@2x.png',
+        'ranking-XH-small': 'assets/default_skin/ranking-XH-small@2x.png',
+        'ranking-X-small': 'assets/default_skin/ranking-X-small@2x.png',
+        'ranking-SH-small': 'assets/default_skin/ranking-SH-small@2x.png',
+        'ranking-S-small': 'assets/default_skin/ranking-S-small@2x.png',
+        'ranking-A-small': 'assets/default_skin/ranking-A-small@2x.png',
+        'ranking-B-small': 'assets/default_skin/ranking-B-small@2x.png',
+        'ranking-C-small': 'assets/default_skin/ranking-C-small@2x.png',
+        'ranking-D-small': 'assets/default_skin/ranking-D-small@2x.png',
+        'ranking-perfect': 'assets/default_skin/ranking-perfect@2x.png',
+        'ranking-winner': 'assets/default_skin/ranking-winner@2x.png',
         'ranking-maxcombo': 'assets/default_skin/ranking-maxcombo@2x.png',
         'ranking-accuracy': 'assets/default_skin/ranking-accuracy@2x.png',
         'ranking-graph': 'assets/default_skin/ranking-graph@2x.png',
@@ -19618,6 +20345,7 @@ async function getBeatmapDecoder() {
         'helpModal',
         'textureExportModeModal',
         'unsavedExitModal',
+        'missingKeyConfigModal',
         'textureImageUnsavedModal',
         'textureImageApplyScopeModal',
         'textureImageLibraryActionModal'
@@ -19636,6 +20364,10 @@ async function getBeatmapDecoder() {
     let hoverId = null;
     let hits = null;
     let keyListenerBound = false;
+    let toolbarBound = false;
+    let previewGrade = 'S';
+    let showPerfect = false;
+    let showWinner = false;
     const hoverScales = {
         retry: 1,
         replay: 1,
@@ -19704,10 +20436,68 @@ async function getBeatmapDecoder() {
         };
     }
 
+    const GRADE_DEMO_PROFILES = {
+        XH: { score: 1000000, r300g: 0.90, r300: 0.10, r200: 0.00, r100: 0.00, r50: 0.00, rMiss: 0.00, accFallback: '100.00', comboRatio: 1.25 },
+        X: { score: 1000000, r300g: 0.90, r300: 0.10, r200: 0.00, r100: 0.00, r50: 0.00, rMiss: 0.00, accFallback: '100.00', comboRatio: 1.25 },
+        SH: { score: 960000, r300g: 0.65, r300: 0.33, r200: 0.01, r100: 0.01, r50: 0.00, rMiss: 0.00, accFallback: '98.80', comboRatio: 1.15 },
+        S: null,
+        A: { score: 875420, r300g: 0.50, r300: 0.36, r200: 0.06, r100: 0.05, r50: 0.02, rMiss: 0.01, accFallback: '92.40', comboRatio: 0.72 },
+        B: { score: 782150, r300g: 0.38, r300: 0.34, r200: 0.10, r100: 0.08, r50: 0.05, rMiss: 0.05, accFallback: '84.10', comboRatio: 0.45 },
+        C: { score: 654300, r300g: 0.28, r300: 0.28, r200: 0.14, r100: 0.12, r50: 0.08, rMiss: 0.10, accFallback: '73.50', comboRatio: 0.28 },
+        D: { score: 421800, r300g: 0.18, r300: 0.20, r200: 0.14, r100: 0.16, r50: 0.12, rMiss: 0.20, accFallback: '56.20', comboRatio: 0.14 }
+    };
+
     function buildDemoStats() {
         const bm = typeof currentBeatmap !== 'undefined' ? currentBeatmap : null;
         const objs = (bm && Array.isArray(bm.hitObjects)) ? bm.hitObjects : [];
         const total = objs.length;
+        const profile = GRADE_DEMO_PROFILES[previewGrade];
+
+        if (profile) {
+            if (total < 10) {
+                const count300g = Math.round(900 * profile.r300g);
+                const count300 = Math.round(900 * profile.r300);
+                const count200 = Math.round(900 * profile.r200);
+                const count100 = Math.round(900 * profile.r100);
+                const count50 = Math.round(900 * profile.r50);
+                const countMiss = Math.round(900 * profile.rMiss);
+                return {
+                    score: profile.score,
+                    scoreText: String(profile.score).padStart(7, '0'),
+                    count300g: count300g,
+                    count300: count300,
+                    count200: count200,
+                    count100: count100,
+                    count50: count50,
+                    countMiss: countMiss,
+                    maxCombo: Math.max(10, Math.round(1000 * profile.comboRatio)),
+                    accuracyText: profile.accFallback
+                };
+            }
+            const count300g = Math.round(total * profile.r300g);
+            const count300 = Math.round(total * profile.r300);
+            const count200 = Math.round(total * profile.r200);
+            const count100 = Math.round(total * profile.r100);
+            const count50 = Math.round(total * profile.r50);
+            const used = count300g + count300 + count200 + count100 + count50;
+            const countMiss = profile.rMiss === 0 ? 0 : Math.max(1, total - used);
+            const sumTotal = Math.max(1, used + countMiss);
+            const weighted = (count300g + count300) * 300 + count200 * 200 + count100 * 100 + count50 * 50;
+            const acc = Math.min(100, (weighted / (sumTotal * 300)) * 100);
+            return {
+                score: profile.score,
+                scoreText: String(profile.score).padStart(7, '0'),
+                count300g: count300g,
+                count300: count300,
+                count200: count200,
+                count100: count100,
+                count50: count50,
+                countMiss: countMiss,
+                maxCombo: Math.max(1, Math.round(total * profile.comboRatio)),
+                accuracyText: acc.toFixed(2)
+            };
+        }
+
         if (total < 10) {
             return {
                 score: 950000,
@@ -19758,6 +20548,14 @@ async function getBeatmapDecoder() {
         const sh = Shared();
         const keyCount = getCurrentKeyCount();
         const lookup = (typeof LML !== 'undefined' && LML[lookupName]) ? LML[lookupName] : lookupName;
+        if (typeof resolveManiaImageLookupSpec === 'function' &&
+            typeof imageLookupToIniPrefixSuffix === 'function' &&
+            imageLookupToIniPrefixSuffix(lookup) &&
+            !resolveManiaImageLookupSpec(keyCount, lookup)) {
+            return typeof getTransparent1x1Image === 'function'
+                ? getTransparent1x1Image()
+                : { _isBlankPlaceholder: true, width: 1, height: 1 };
+        }
         if (typeof getManiaSkinAnimationFrames === 'function') {
             const frames = getManiaSkinAnimationFrames(keyCount, lookup);
             if (frames && frames.length > 0) {
@@ -19782,7 +20580,21 @@ async function getBeatmapDecoder() {
 
     function hasAnimatedTextures() {
         const sh = Shared();
-        const keys = ['ranking-panel', 'ranking-title', 'ranking-S', 'ranking-retry', 'ranking-replay', 'pause-retry', 'pause-replay', 'menu-back'];
+        const keys = [
+            'ranking-panel',
+            'ranking-title',
+            'ranking-' + previewGrade,
+            'ranking-' + previewGrade + '-small',
+            'ranking-perfect',
+            'ranking-winner',
+            'ranking-retry',
+            'ranking-replay',
+            'pause-retry',
+            'pause-replay',
+            'menu-back',
+            'menu-back-over',
+            'menu-back-hover'
+        ];
         for (let i = 0; i < keys.length; i++) {
             if (sh.hasAnimatedTexture(keys[i])) return true;
         }
@@ -19837,12 +20649,20 @@ async function getBeatmapDecoder() {
         lastTickTime = ts;
         const animating = stepAnimations(dtSec);
 
-        const activeBg = (typeof bgImage !== 'undefined' && sh.isImageReady(bgImage)) ? bgImage : null;
+        const hasCanvasBgReady = typeof canvasBgImage !== 'undefined' &&
+            (typeof hasCanvasBg === 'undefined' || hasCanvasBg) &&
+            sh.isImageReady(canvasBgImage);
+        const activeBg = hasCanvasBgReady
+            ? canvasBgImage
+            : ((typeof bgImage !== 'undefined' && sh.isImageReady(bgImage)) ? bgImage : null);
         hits = window.RankingPaint.draw(ctx, {
             width: canvas.width,
             height: canvas.height,
             scrollProgress: scrollProgress,
             useNewLayout: resolveUseNewLayout(),
+            grade: previewGrade,
+            showPerfect: showPerfect,
+            showWinner: showWinner,
             keyCount: getCurrentKeyCount(),
             beatmapInfo: buildBeatmapInfo(),
             stats: buildDemoStats(),
@@ -19959,7 +20779,58 @@ async function getBeatmapDecoder() {
         }
     }
 
+    function syncToolbarUI() {
+        const gradesHost = document.getElementById('rankingPreviewGrades');
+        if (gradesHost) {
+            const buttons = gradesHost.querySelectorAll('.ranking-preview-pill[data-grade]');
+            buttons.forEach(function (btn) {
+                const isActive = (btn.dataset.grade || '').toUpperCase() === previewGrade;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-pressed', String(isActive));
+            });
+        }
+        const perfectBtn = document.getElementById('rankingPerfectToggleBtn');
+        if (perfectBtn) {
+            perfectBtn.classList.toggle('active', showPerfect);
+            perfectBtn.setAttribute('aria-pressed', String(showPerfect));
+        }
+        const winnerBtn = document.getElementById('rankingWinnerToggleBtn');
+        if (winnerBtn) {
+            winnerBtn.classList.toggle('active', showWinner);
+            winnerBtn.setAttribute('aria-pressed', String(showWinner));
+        }
+    }
+
+    function bindToolbarControls() {
+        if (toolbarBound) return;
+        const toolbar = document.getElementById('rankingPreviewToolbar');
+        if (!toolbar) return;
+        toolbarBound = true;
+        const gradesHost = document.getElementById('rankingPreviewGrades');
+        if (gradesHost) {
+            gradesHost.addEventListener('click', function (event) {
+                const btn = event.target.closest('.ranking-preview-pill[data-grade]');
+                if (!btn) return;
+                setGrade(btn.dataset.grade);
+            });
+        }
+        const perfectBtn = document.getElementById('rankingPerfectToggleBtn');
+        if (perfectBtn) {
+            perfectBtn.addEventListener('click', function () {
+                setShowPerfect(!showPerfect);
+            });
+        }
+        const winnerBtn = document.getElementById('rankingWinnerToggleBtn');
+        if (winnerBtn) {
+            winnerBtn.addEventListener('click', function () {
+                setShowWinner(!showWinner);
+            });
+        }
+        syncToolbarUI();
+    }
+
     function init(targetCanvas) {
+        bindToolbarControls();
         if (canvas) return;
         canvas = targetCanvas || document.getElementById('rankingCanvas');
         if (!canvas) return;
@@ -19971,6 +20842,8 @@ async function getBeatmapDecoder() {
     }
 
     function start() {
+        bindToolbarControls();
+        syncToolbarUI();
         if (running) return;
         ensureFallbackSourcesLoaded();
         if (!canvas) init();
@@ -20025,6 +20898,46 @@ async function getBeatmapDecoder() {
         scheduleDraw();
     }
 
+    function emitPreviewStateChange() {
+        window.dispatchEvent(new CustomEvent('rankingpreviewstatechange', {
+            detail: {
+                grade: previewGrade,
+                showPerfect: showPerfect,
+                showWinner: showWinner
+            }
+        }));
+    }
+
+    function setGrade(grade) {
+        const next = typeof grade === 'string' ? grade.trim().toUpperCase() : 'S';
+        if (!RANKING_GRADES.includes(next) || previewGrade === next) return previewGrade;
+        previewGrade = next;
+        syncToolbarUI();
+        emitPreviewStateChange();
+        if (running) scheduleDraw();
+        return previewGrade;
+    }
+
+    function setShowPerfect(flag) {
+        const next = !!flag;
+        if (showPerfect === next) return showPerfect;
+        showPerfect = next;
+        syncToolbarUI();
+        emitPreviewStateChange();
+        if (running) scheduleDraw();
+        return showPerfect;
+    }
+
+    function setShowWinner(flag) {
+        const next = !!flag;
+        if (showWinner === next) return showWinner;
+        showWinner = next;
+        syncToolbarUI();
+        emitPreviewStateChange();
+        if (running) scheduleDraw();
+        return showWinner;
+    }
+
     window.RankingPreview = {
         init: init,
         start: start,
@@ -20034,7 +20947,14 @@ async function getBeatmapDecoder() {
         onGameplayUpdated: onGameplayUpdated,
         getPage: function () { return targetPage; },
         setPage: setPage,
-        getScrollProgress: function () { return scrollProgress; }
+        getScrollProgress: function () { return scrollProgress; },
+        getGrades: function () { return RANKING_GRADES.slice(); },
+        getGrade: function () { return previewGrade; },
+        setGrade: setGrade,
+        getShowPerfect: function () { return showPerfect; },
+        setShowPerfect: setShowPerfect,
+        getShowWinner: function () { return showWinner; },
+        setShowWinner: setShowWinner
     };
 })(window);
 // --- END render/ranking-preview.js ---
@@ -20654,6 +21574,7 @@ void primeDefaultSkin();
         let startupWorkflowBeatmapReady = false;
         let startupWorkflowSkinReady = false;
         let startupWorkflowBeatmapName = '';
+        let startupWorkflowBeatmapSource = '';
         let startupWorkflowSkinName = '';
         let startupDragDepth = 0;
 
@@ -20763,18 +21684,29 @@ void primeDefaultSkin();
 
             panel.hidden = isStartupWorkspaceReady();
             const beatmapDesc = document.getElementById('startupBeatmapDesc');
+            const builtinBeatmapDesc = document.getElementById('startupBuiltinBeatmapDesc');
             const skinDesc = document.getElementById('startupSkinDesc');
             const defaultDesc = document.getElementById('startupDefaultDesc');
             const t = window.I18n
                 ? window.I18n.t.bind(window.I18n)
                 : (value, vars = {}) => String(value).replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? `{${key}}`);
+            const localizedBeatmapName = t(startupWorkflowBeatmapName || '谱面');
 
             if (beatmapDesc) {
                 beatmapDesc.textContent = startupWorkflowBeatmapReady
                     ? (startupWorkflowSkinReady
-                        ? t('已载入 {name}，点击可更换', { name: startupWorkflowBeatmapName || '谱面' })
-                        : t('已载入 {name}，等待导入皮肤（点击可更换）', { name: startupWorkflowBeatmapName || '谱面' }))
+                        ? t('已载入 {name}，点击可更换', { name: localizedBeatmapName })
+                        : t('已载入 {name}，等待导入皮肤（点击可更换）', { name: localizedBeatmapName }))
                     : t('点击或拖拽 .osz / .zip / .osu 文件');
+            }
+            if (builtinBeatmapDesc) {
+                builtinBeatmapDesc.textContent = startupWorkflowBeatmapReady
+                    ? (startupWorkflowSkinReady
+                        ? (startupWorkflowBeatmapSource === 'builtin'
+                            ? t('当前已使用编辑器自带谱面')
+                            : t('当前已选择谱面来源'))
+                        : t('谱面来源已就绪，请继续导入或选择皮肤'))
+                    : t('使用内置 1K–10K 示例谱面（默认选择 4K）');
             }
             if (skinDesc) {
                 skinDesc.textContent = startupWorkflowSkinReady
@@ -20792,9 +21724,10 @@ void primeDefaultSkin();
             }
         }
 
-        function markStartupBeatmapReady(fileName) {
+        function markStartupBeatmapReady(fileName, options = {}) {
             startupWorkflowBeatmapReady = true;
             startupWorkflowBeatmapName = fileName || '';
+            startupWorkflowBeatmapSource = (options && options.sourceType) ? options.sourceType : 'import';
             updateStartupPanelState();
             syncSkinEditingAvailabilityUI();
             syncStartupPlayerControls();
@@ -20820,7 +21753,9 @@ void primeDefaultSkin();
                 syncStageViewTabsAvailability();
             }
             if (currentBeatmap && typeof syncNotesStateWithTime === 'function') {
-                const currentTimeMs = (audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0;
+                const currentTimeMs = (typeof getPlaybackTimeSeconds === 'function')
+                    ? getPlaybackTimeSeconds() * 1000
+                    : ((audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0);
                 syncNotesStateWithTime(currentTimeMs);
             }
             drawFrame();
@@ -20901,6 +21836,7 @@ void primeDefaultSkin();
         function initStartupActionsUI() {
             const panel = document.getElementById('startupActions');
             const importBeatmapBtn = document.getElementById('startupImportBeatmapBtn');
+            const builtinBeatmapBtn = document.getElementById('startupUseBuiltinBeatmapBtn');
             const importSkinBtn = document.getElementById('startupImportSkinBtn');
             const defaultSkinBtn = document.getElementById('startupUseDefaultSkinBtn');
             const dropTarget = ui.canvasWrapper || document.getElementById('canvasWrapper');
@@ -20910,6 +21846,18 @@ void primeDefaultSkin();
 
             if (importBeatmapBtn && ui.osz) {
                 importBeatmapBtn.onclick = () => ui.osz.click();
+            }
+            if (builtinBeatmapBtn) {
+                builtinBeatmapBtn.onclick = async () => {
+                    builtinBeatmapBtn.disabled = true;
+                    try {
+                        if (typeof startFromBuiltinBeatmap === 'function') {
+                            await startFromBuiltinBeatmap();
+                        }
+                    } finally {
+                        builtinBeatmapBtn.disabled = false;
+                    }
+                };
             }
             if (importSkinBtn && ui.osk) {
                 importSkinBtn.onclick = () => ui.osk.click();
@@ -21372,10 +22320,53 @@ void primeDefaultSkin();
         }
 
         function getPlaybackTimeSeconds() {
+            if (!hasBeatmapAudioSource) {
+                if (isPlaying && !isSeeking) {
+                    const now = performance.now();
+                    if (virtualPlaybackLastPerfMs > 0) {
+                        let dt = (now - virtualPlaybackLastPerfMs) / 1000;
+                        if (!(dt > 0)) dt = 0;
+                        if (dt > 0.25) dt = 0.25;
+                        const rate = (audio && Number.isFinite(audio.playbackRate) && audio.playbackRate > 0)
+                            ? audio.playbackRate
+                            : 1;
+                        virtualPlaybackTimeSec += dt * rate;
+                    }
+                    virtualPlaybackLastPerfMs = now;
+                }
+                if (virtualPlaybackDurationSec > 0 && virtualPlaybackTimeSec > virtualPlaybackDurationSec) {
+                    virtualPlaybackTimeSec = virtualPlaybackDurationSec;
+                }
+                return Math.max(0, virtualPlaybackTimeSec);
+            }
             if (isPlaying && resumePlaybackPosition !== null) {
                 return resumePlaybackPosition;
             }
             return audio.currentTime;
+        }
+
+        function setPlaybackTimeSeconds(targetSec) {
+            const nextTime = Number.isFinite(targetSec) && targetSec >= 0 ? targetSec : 0;
+            if (!hasBeatmapAudioSource) {
+                const maxSec = virtualPlaybackDurationSec > 0 ? virtualPlaybackDurationSec : Infinity;
+                virtualPlaybackTimeSec = Math.min(maxSec, nextTime);
+                virtualPlaybackLastPerfMs = isPlaying ? performance.now() : 0;
+                return virtualPlaybackTimeSec;
+            }
+            try {
+                audio.currentTime = nextTime;
+            } catch (_) {}
+            return nextTime;
+        }
+
+        function getPlaybackTotalDurationSeconds() {
+            if (hasBeatmapAudioSource && audio && isFinite(audio.duration) && audio.duration > 0) {
+                return audio.duration;
+            }
+            if (virtualPlaybackDurationSec > 0) {
+                return virtualPlaybackDurationSec;
+            }
+            return (ui.progressRange && parseFloat(ui.progressRange.max)) || 0;
         }
 
         audio.addEventListener('play', () => {
@@ -21408,6 +22399,14 @@ void primeDefaultSkin();
                 if (card) card.style.display = 'none';
             }
 
+            if (!hasBeatmapAudioSource) {
+                if (virtualPlaybackDurationSec > 0 && virtualPlaybackTimeSec >= virtualPlaybackDurationSec) {
+                    virtualPlaybackTimeSec = 0;
+                    syncNotesStateWithTime(0);
+                }
+                virtualPlaybackLastPerfMs = performance.now();
+            }
+
             setPlayPauseUi(true);
             animationId = requestAnimationFrame(drawFrame);
             resumeStoryboardPlayback();
@@ -21415,29 +22414,38 @@ void primeDefaultSkin();
                 void resumeManiaHitsoundPlayback();
             }
 
-            try {
-                const p = audio.play();
-                if (p && typeof p.then === 'function') {
-                    p.catch(err => {
-                        console.warn("音频播放反馈:", err.name, err.message);
-                        if (err.name === 'NotAllowedError') {
-                            isPlaying = false;
-                            pauseStoryboardPlayback();
-                            setPlayPauseUi(false);
-                            cancelAnimationFrame(animationId);
-                            animationId = null;
-                            drawFrame();
-                        }
-                    });
+            if (hasBeatmapAudioSource) {
+                try {
+                    const p = audio.play();
+                    if (p && typeof p.then === 'function') {
+                        p.catch(err => {
+                            console.warn("音频播放反馈:", err.name, err.message);
+                            if (err.name === 'NotAllowedError') {
+                                isPlaying = false;
+                                pauseStoryboardPlayback();
+                                setPlayPauseUi(false);
+                                cancelAnimationFrame(animationId);
+                                animationId = null;
+                                drawFrame();
+                            }
+                        });
+                    }
+                } catch (e) {
+                    console.warn("音频播放异常:", e);
                 }
-            } catch (e) {
-                console.warn("音频播放异常:", e);
             }
         }
 
         function pauseAudioAndBeatmap() {
-            try { audio.pause(); } catch (_) {}
-            rememberResumePlaybackPosition();
+            if (!hasBeatmapAudioSource) {
+                if (isPlaying) {
+                    getPlaybackTimeSeconds();
+                }
+                virtualPlaybackLastPerfMs = 0;
+            } else {
+                try { audio.pause(); } catch (_) {}
+                rememberResumePlaybackPosition();
+            }
             isPlaying = false;
             if (typeof reconcileManiaHitsoundCues === 'function') {
                 reconcileManiaHitsoundCues(getPlaybackTimeSeconds() * 1000);
@@ -21501,9 +22509,7 @@ void primeDefaultSkin();
             if (!currentBeatmap) return;
 
             const targetTime = parseFloat(ui.progressRange.value);
-            try {
-                audio.currentTime = targetTime;
-            } catch (_) {}
+            setPlaybackTimeSeconds(targetTime);
             syncNotesStateWithTime(targetTime * 1000);
 
             // 拖动到哪里就直接在哪个位置开始播放
@@ -21522,9 +22528,7 @@ void primeDefaultSkin();
                 const targetTime = parseFloat(ui.progressRange.value);
                 const targetTimeMs = targetTime * 1000;
 
-                const totalDuration = (audio.duration && isFinite(audio.duration) && audio.duration > 0)
-                    ? audio.duration
-                    : parseFloat(ui.progressRange.max) || 0;
+                const totalDuration = getPlaybackTotalDurationSeconds();
                 updateTimeLabels(targetTime, totalDuration);
                 updateProgressFill(targetTime, totalDuration);
                 syncNotesStateWithTime(targetTimeMs);
@@ -21532,9 +22536,7 @@ void primeDefaultSkin();
                 // 使用 requestAnimationFrame 保证拖拽画面 60fps 实时流畅同步，避免密集设置 audio.currentTime 导致解码器卡顿
                 if (seekRafId) cancelAnimationFrame(seekRafId);
                 seekRafId = requestAnimationFrame(() => {
-                    try {
-                        audio.currentTime = targetTime;
-                    } catch (_) {}
+                    setPlaybackTimeSeconds(targetTime);
                     drawFrame();
                     seekRafId = null;
                 });
@@ -21666,29 +22668,32 @@ void primeDefaultSkin();
         updateVolumeUi(musicVolume, musicMuted);
         updateEffectsVolumeUi(effectVolume, effectMuted);
 
+        function handlePlaybackEnded(options = {}) {
+            clearResumePlaybackPosition();
+            isPlaying = false;
+            virtualPlaybackLastPerfMs = 0;
+            resetStoryboardPlayback();
+            setPlayPauseUi(false);
+            setPlaybackTimeSeconds(0);
+            if (ui.progressRange) ui.progressRange.value = 0;
+            const totalSec = getPlaybackTotalDurationSeconds();
+            updateTimeLabels(0, totalSec);
+            updateProgressFill(0, totalSec);
+            syncNotesStateWithTime(0);
+            if (!options.skipDraw) {
+                drawFrame();
+            }
+        }
+
         // 音频元数据就绪与播放结束
         audio.onloadedmetadata = () => {
-            if (audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+            if (hasBeatmapAudioSource && audio.duration && isFinite(audio.duration) && audio.duration > 0) {
                 if (ui.progressRange) ui.progressRange.max = audio.duration;
                 updateTimeLabels(audio.currentTime, audio.duration);
             }
         };
 
-        audio.onended = () => {
-            clearResumePlaybackPosition();
-            isPlaying = false;
-            resetStoryboardPlayback();
-            setPlayPauseUi(false);
-            audio.currentTime = 0;
-            if (ui.progressRange) ui.progressRange.value = 0;
-            const totalSec = (audio.duration && isFinite(audio.duration) && audio.duration > 0)
-                ? audio.duration
-                : parseFloat(ui.progressRange.max) || 0;
-            updateTimeLabels(0, totalSec);
-            updateProgressFill(0, totalSec);
-            syncNotesStateWithTime(0);
-            drawFrame();
-        };
+        audio.onended = () => handlePlaybackEnded();
 
         (function initPlaybackMoreSettings() {
             const root = document.getElementById('playbackMoreSettings');
@@ -23902,9 +24907,8 @@ void primeDefaultSkin();
             return appliedValue;
         }
 
-        // 6. 实时同步弹窗中的输入控件值
-        function syncParamInputValue(paramKey, value) {
-            const card = document.getElementById(`param-card-${paramKey}`);
+        // 6. 实时同步弹窗中的输入控件值（含共享别名卡片）
+        function syncSingleParamCardValue(card, paramKey, value) {
             if (!card) return;
             const rangeInput = card.querySelector('input[type="range"]');
             const numInput = card.querySelector('input[type="number"]:not(.array-chip-input)');
@@ -23975,8 +24979,39 @@ void primeDefaultSkin();
                 if (schemaItem) {
                     const keys = getActiveKeyCount();
                     const resolved = resolveTextureParam(keys, schemaItem);
-                    renderTextureThumbnail(previewBox, resolved.img, resolved.state === 'missing' ? '未找到' : '未配置', 44, 32);
+                    const frames = typeof resolveTextureParamFrames === 'function'
+                        ? resolveTextureParamFrames(keys, schemaItem)
+                        : null;
+                    const previewWrap = card.querySelector('.texture-preview-wrap');
+                    renderTextureThumbnail(
+                        previewBox,
+                        resolved.img,
+                        resolved.state === 'missing' ? '未找到' : '未配置',
+                        44,
+                        32,
+                        frames,
+                        previewWrap,
+                        (schemaItem.key === 'StageLight') ? { stageLightPreview: true } : null
+                    );
                 }
+            }
+        }
+
+        function syncParamInputValue(paramKey, value) {
+            const cards = [];
+            const primaryCard = document.getElementById(`param-card-${paramKey}`);
+            if (primaryCard) cards.push(primaryCard);
+            const container = document.getElementById('paramListContainer');
+            if (container) {
+                const sharedCards = container.querySelectorAll('.param-card[data-shared-alias="true"]');
+                sharedCards.forEach((el) => {
+                    if (el.dataset && el.dataset.paramKey === paramKey && !cards.includes(el)) {
+                        cards.push(el);
+                    }
+                });
+            }
+            for (const card of cards) {
+                syncSingleParamCardValue(card, paramKey, value);
             }
         }
 
@@ -24201,6 +25236,16 @@ void primeDefaultSkin();
             return aliases;
         }
 
+        function shouldUseDefaultSkinOnlyForTextureParam(keyCount, p) {
+            if (!p || isFixedSkinAssetParam(p) || isFontGlyphTextureParam(p) || p._comboburstGroup) {
+                return false;
+            }
+            const lookup = p._trackLookup || TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
+            if (!lookup) return false;
+            return typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
+                shouldUseDefaultSkinOnlyForManiaLookup(keyCount, lookup);
+        }
+
         function getEffectiveTextureSourceName(keys, lookup, columnIndex) {
             const out = {};
             const configuredName = getManiaNoteTextureName(keys, lookup, columnIndex, out);
@@ -24208,8 +25253,13 @@ void primeDefaultSkin();
 
             const info = imageLookupToIniPrefixSuffix(lookup);
             const candidates = getDefaultTextureFilenameCandidates(keys, lookup, columnIndex, info);
+            const useDefaultOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
+                shouldUseDefaultSkinOnlyForManiaLookup(keys, lookup);
             for (const candidate of candidates) {
-                if (getSkinAnimation(candidate, lookup !== LML.BottomStageImage)) {
+                const img = useDefaultOnly
+                    ? getSkinAnimationFromStore(defaultSkinImageStore, candidate, lookup !== LML.BottomStageImage)
+                    : getSkinAnimation(candidate, lookup !== LML.BottomStageImage);
+                if (img) {
                     return candidate;
                 }
             }
@@ -24235,8 +25285,26 @@ void primeDefaultSkin();
                 return false;
             }
 
-            const headName = getEffectiveTextureSourceName(keys, LML.HoldNoteHeadImage, columnIndex);
+            let headName = getEffectiveTextureSourceName(keys, LML.HoldNoteHeadImage, columnIndex);
             if (!headName) return false;
+
+            if (typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
+                shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.HoldNoteHeadImage) &&
+                getSkinAnimationFromStore(skinImageStore, headName, true)) {
+                const defImg = getSkinAnimationFromStore(defaultSkinImageStore, headName, true);
+                if (!defImg) return false;
+                const cleanBase = String(headName).replace(/\\/g, '/').replace(/^\/+/, '');
+                const isolatedPath = `default_${keys}k/${cleanBase}`;
+                registerSkinImage(isolatedPath, defImg);
+                if (typeof textureProjectCanvasToBlob === 'function') {
+                    const writePath = defImg._is2x ? `${isolatedPath}@2x.png` : `${isolatedPath}.png`;
+                    void textureProjectCanvasToBlob(defImg).then(async (blob) => {
+                        const bytes = new Uint8Array(await blob.arrayBuffer());
+                        userReplacedTextures.set(writePath, bytes);
+                    }).catch(() => {});
+                }
+                headName = isolatedPath;
+            }
 
             const headParamKey = `NoteImage${columnIndex}H`;
             cfg[headParamKey] = headName;
@@ -24290,8 +25358,26 @@ void primeDefaultSkin();
                 return false;
             }
 
-            const downName = getEffectiveTextureSourceName(keys, LML.KeyImageDown, columnIndex);
+            let downName = getEffectiveTextureSourceName(keys, LML.KeyImageDown, columnIndex);
             if (!downName) return false;
+
+            if (typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
+                shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown) &&
+                getSkinAnimationFromStore(skinImageStore, downName, true)) {
+                const defImg = getSkinAnimationFromStore(defaultSkinImageStore, downName, true);
+                if (!defImg) return false;
+                const cleanBase = String(downName).replace(/\\/g, '/').replace(/^\/+/, '');
+                const isolatedPath = `default_${keys}k/${cleanBase}`;
+                registerSkinImage(isolatedPath, defImg);
+                if (typeof textureProjectCanvasToBlob === 'function') {
+                    const writePath = defImg._is2x ? `${isolatedPath}@2x.png` : `${isolatedPath}.png`;
+                    void textureProjectCanvasToBlob(defImg).then(async (blob) => {
+                        const bytes = new Uint8Array(await blob.arrayBuffer());
+                        userReplacedTextures.set(writePath, bytes);
+                    }).catch(() => {});
+                }
+                downName = isolatedPath;
+            }
 
             const downParamKey = `KeyImage${columnIndex}D`;
             cfg[downParamKey] = downName;
@@ -24395,6 +25481,7 @@ void primeDefaultSkin();
             }
             const mCfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4) || {};
             const aliases = getTextureParamAliases(p.key, keys || 4);
+            const useDefaultOnly = shouldUseDefaultSkinOnlyForTextureParam(keys, p);
 
             const checkMap = (map, k) => {
                 if (!map || !k) return null;
@@ -24421,8 +25508,8 @@ void primeDefaultSkin();
                 }
             }
 
-            // 3. 检查全局 skin.ini 字典
-            if (globalSkinImageLookups) {
+            // 3. 检查全局 skin.ini 字典（新建的默认键位独立贴图不继承导入皮肤的全局字典）
+            if (!useDefaultOnly && globalSkinImageLookups) {
                 for (const alias of aliases) {
                     const v = checkMap(globalSkinImageLookups, alias);
                     if (v !== null && v !== undefined && String(v).trim().length > 0) {
@@ -24448,7 +25535,7 @@ void primeDefaultSkin();
                         return String(mCfg[ck]).trim();
                     }
                 }
-                if (globalSkinImageLookups) {
+                if (!useDefaultOnly && globalSkinImageLookups) {
                     for (const ck of columnKeys) {
                         const v = checkMap(globalSkinImageLookups, ck);
                         if (v !== null && v !== undefined && String(v).trim().length > 0) {
@@ -24478,10 +25565,191 @@ void primeDefaultSkin();
             return img || null;
         }
 
+        function isFixedSkinAssetCrossSlotFallback(p, resolved) {
+            if (!isFixedSkinAssetParam(p) || !resolved || resolved.state !== 'ok' || !resolved.name) {
+                return false;
+            }
+            const canonical = typeof normalizeTextureLookupPath === 'function'
+                ? normalizeTextureLookupPath(p.default || p.key)
+                : String(p.default || p.key || '').trim();
+            const actual = typeof normalizeTextureLookupPath === 'function'
+                ? normalizeTextureLookupPath(resolved.name)
+                : String(resolved.name || '').trim();
+            if (!canonical || !actual || canonical.toLowerCase() === actual.toLowerCase()) {
+                return false;
+            }
+            if (Array.isArray(p._fallbackCandidates)) {
+                const sameSlotAliases = p._fallbackCandidates
+                    .filter((cand) => {
+                        const normCand = typeof normalizeTextureLookupPath === 'function'
+                            ? normalizeTextureLookupPath(cand)
+                            : String(cand || '').trim();
+                        return normCand && normCand.toLowerCase() === actual.toLowerCase();
+                    });
+                if (sameSlotAliases.length > 0) {
+                    if (/^ranking-(?:retry|replay)(?:-over)?$/i.test(canonical) &&
+                        /^pause-(?:retry|replay)(?:-(?:over|hover))?$/i.test(actual)) {
+                        return true;
+                    }
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function getFixedSkinAssetTargetPath(p, resolved = null) {
+            if (!p) return '';
+            const canonical = p.default || p.key || '';
+            if (!isFixedSkinAssetParam(p)) return canonical;
+            if (!resolved || resolved.state !== 'ok' || !resolved.name) return canonical;
+            return isFixedSkinAssetCrossSlotFallback(p, resolved) ? canonical : resolved.name;
+        }
+
+        const PAGE_TEXTURE_HOVER_BASE_MAP = {
+            'menu-back-over': ['menu-back'],
+            'pause-continue-hover': ['pause-continue'],
+            'pause-retry-hover': ['pause-retry'],
+            'pause-back-hover': ['pause-back'],
+            'ranking-retry-over': ['ranking-retry', 'pause-retry'],
+            'ranking-replay-over': ['ranking-replay', 'pause-replay']
+        };
+
+        function resolveFixedSkinAssetByKeys(keys, candidates) {
+            if (!Array.isArray(candidates) || candidates.length === 0) return null;
+            const primary = candidates[0];
+            return resolveTextureParam(keys, {
+                key: primary,
+                default: primary,
+                _fixedSkinAsset: true,
+                _fallbackCandidates: candidates
+            });
+        }
+
+        function getSongSelectCoverageState() {
+            const sh = typeof window !== 'undefined' ? window.StageUiShared : null;
+            if (!sh || typeof getSkinAnimation !== 'function') {
+                return { footerOversized: false, topOversized: false, modeOverlayOversized: false };
+            }
+            const modeSmallTex = getSkinAnimation('mode-mania-small', true);
+            const modeSmallBox = modeSmallTex ? sh.sdBox(modeSmallTex) : null;
+            const modeSmallOversized = !!(modeSmallTex && sh.oversized(modeSmallTex, 64, 64));
+            const footerSpecs = [
+                ['selection-mode', 92],
+                ['selection-mods', 77],
+                ['selection-random', 77],
+                ['selection-options', 77]
+            ];
+            let footerSlotOversized = false;
+            let footerSlotTallTop = false;
+            for (const [name, slotW] of footerSpecs) {
+                const tex = getSkinAnimation(name, true);
+                if (!tex) continue;
+                if (sh.oversized(tex, slotW, 90)) footerSlotOversized = true;
+                const box = sh.sdBox(tex);
+                if (box && box.h > 650) footerSlotTallTop = true;
+            }
+            const osuMedTex = getSkinAnimation('mode-osu-med', true);
+            const osuMedBox = osuMedTex ? sh.sdBox(osuMedTex) : null;
+            return {
+                footerOversized: modeSmallOversized || footerSlotOversized,
+                topOversized: footerSlotTallTop || (modeSmallOversized && !!(modeSmallBox && modeSmallBox.h > 300)),
+                modeOverlayOversized: !!(osuMedBox && (osuMedBox.w > 900 || osuMedBox.h > 300))
+            };
+        }
+
+        function getPageTextureStatusBadges(p, resolved = null, keys = 4) {
+            if (!isFixedSkinAssetParam(p)) return [];
+            const liveResolved = resolved || resolveTextureParam(keys, p);
+            const badges = [];
+            const sh = typeof window !== 'undefined' ? window.StageUiShared : null;
+
+            if (p.key === 'menu-background') {
+                const hasBeatmapBg = (typeof hasCanvasBg === 'undefined' || hasCanvasBg) &&
+                    typeof canvasBgImage !== 'undefined' &&
+                    sh && sh.isImageReady(canvasBgImage);
+                if (hasBeatmapBg) {
+                    badges.push({
+                        tone: 'info',
+                        text: '当前预览被谱面背景遮挡',
+                        title: '当前已加载谱面背景，选歌与结算预览画布会优先绘制谱面背景；无谱面背景时显示 menu-background。'
+                    });
+                }
+            }
+
+            if (p.key === 'songselect-top' || p.key === 'songselect-bottom') {
+                const coverage = getSongSelectCoverageState();
+                if ((p.key === 'songselect-top' && coverage.topOversized) ||
+                    (p.key === 'songselect-bottom' && coverage.footerOversized)) {
+                    badges.push({
+                        tone: 'info',
+                        text: '当前画布已被整屏选歌框覆盖',
+                        title: '当前皮肤在 selection-mode 或 mode-mania-small 中使用了整屏或跨栏尺寸贴图，预览画布上的默认顶栏或底栏会被覆盖（仍可编辑或导出）。'
+                    });
+                }
+            }
+
+            if (p.key === 'mode-mania-med' || p.key === 'mode-taiko-med' || p.key === 'mode-fruits-med') {
+                const coverage = getSongSelectCoverageState();
+                if (coverage.modeOverlayOversized) {
+                    badges.push({
+                        tone: 'info',
+                        text: '当前已被 mode-osu-med 覆盖',
+                        title: '当前皮肤在 mode-osu-med 放置了整屏模式切换图，模式切换浮层中该图标会被覆盖绘制（仍可编辑或导出）。'
+                    });
+                }
+            }
+
+            if (p.key === 'menu-back' && liveResolved && liveResolved.state === 'unset') {
+                badges.push({
+                    tone: 'neutral',
+                    text: '当前使用内置矢量样式',
+                    title: '皮肤未提供 menu-back 时，选歌与结算页面左下角会绘制内置粉色矢量返回按钮。'
+                });
+            }
+
+            if (isFixedSkinAssetCrossSlotFallback(p, liveResolved)) {
+                badges.push({
+                    tone: 'neutral',
+                    text: '跨槽回退',
+                    title: `当前未提供专属贴图，画布预览回退使用 ${liveResolved.name}；编辑或导入图片仍将写入 ${p.default || p.key}。`
+                });
+            }
+
+            const hoverBaseCandidates = PAGE_TEXTURE_HOVER_BASE_MAP[p.key];
+            if (hoverBaseCandidates) {
+                const baseResolved = resolveFixedSkinAssetByKeys(keys, hoverBaseCandidates);
+                const isBaseSuppressedBlank = !!(baseResolved && baseResolved.state === 'blank') ||
+                    !!(baseResolved && baseResolved.state === 'ok' && baseResolved.img &&
+                        ((sh && sh.isSuppressedBlank(baseResolved.img)) || isFullyTransparentImage(baseResolved.img, 128, 128)));
+                if (!baseResolved || baseResolved.state !== 'ok' || isBaseSuppressedBlank) {
+                    badges.push({
+                        tone: 'warn',
+                        text: isBaseSuppressedBlank ? '基础图已屏蔽，当前悬停不生效' : '基础图缺失，当前悬停不生效',
+                        title: `对应的基础按钮贴图（${hoverBaseCandidates.join(' / ')}）${isBaseSuppressedBlank ? '已被 1×1 透明图屏蔽' : '当前缺失'}，悬停贴图不会在画布上显示（仍可提前上传或编辑）。`
+                    });
+                }
+            }
+
+            return badges;
+        }
+
         // 通用贴图参数在 ini 未显式指定时的备选文件名列表 (按 osu! 官方回退规则排列)
         function getTextureParamFallbackCandidates(p, keys) {
             if (p && Array.isArray(p._fallbackCandidates) && p._fallbackCandidates.length > 0) {
-                return p._fallbackCandidates.slice();
+                const list = p._fallbackCandidates.slice();
+                if (p.key === 'ranking-retry-over' || p.key === 'ranking-replay-over') {
+                    const baseKey = p.key === 'ranking-retry-over' ? 'ranking-retry' : 'ranking-replay';
+                    const pauseBase = p.key === 'ranking-retry-over' ? 'pause-retry' : 'pause-replay';
+                    const hasUserRankingBase = typeof skinImageStore !== 'undefined' && skinImageStore &&
+                        !!getSkinAnimationFromStore(skinImageStore, baseKey, true);
+                    if (!hasUserRankingBase) {
+                        for (const suffix of ['-over', '-hover']) {
+                            const cand = `${pauseBase}${suffix}`;
+                            if (!list.includes(cand)) list.push(cand);
+                        }
+                    }
+                }
+                return list;
             }
             const lookup = TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
             const candidates = [];
@@ -24492,7 +25760,7 @@ void primeDefaultSkin();
                 const defFn = defaultFilenameForLookup(lookup, fc);
                 if (defFn) candidates.push(defFn);
 
-                // 针对各类长条和按键的特定回退规则
+                // 针对各类长条、按键和判定贴图的特定回退规则
                 if (lookup === LML.HoldNoteBodyImage) {
                     candidates.push('mania-note1L', 'mania-note1L-0', 'mania-note2L', 'mania-noteSL');
                 } else if (lookup === LML.HoldNoteTailImage) {
@@ -24511,6 +25779,18 @@ void primeDefaultSkin();
                     candidates.push('lightingN');
                 } else if (lookup === LML.HoldNoteLightImage) {
                     candidates.push('lightingL', 'lightingL-0');
+                } else if (lookup === LML.Hit300g) {
+                    candidates.push('mania-hit300g-0', 'hit300g', 'hit300k', 'mania-hit300', 'hit300');
+                } else if (lookup === LML.Hit300) {
+                    candidates.push('hit300');
+                } else if (lookup === LML.Hit200) {
+                    candidates.push('hit200');
+                } else if (lookup === LML.Hit100) {
+                    candidates.push('hit100', 'hit100k');
+                } else if (lookup === LML.Hit50) {
+                    candidates.push('hit50');
+                } else if (lookup === LML.Hit0) {
+                    candidates.push('hit0');
                 }
             }
 
@@ -24577,8 +25857,11 @@ void primeDefaultSkin();
             // B2. ini 未显式指定：按 osu! 官方规则回退查找当前皮肤或官方默认皮肤中的对应素材
             const candidates = getTextureParamFallbackCandidates(p, keyCount);
             const lookup = TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
+            const useDefaultOnly = shouldUseDefaultSkinOnlyForTextureParam(keyCount, p);
             for (const cand of candidates) {
-                const img = getSkinAnimation(cand, lookup !== LML.BottomStageImage);
+                const img = useDefaultOnly
+                    ? getSkinAnimationFromStore(defaultSkinImageStore, cand, lookup !== LML.BottomStageImage)
+                    : getSkinAnimation(cand, lookup !== LML.BottomStageImage);
                 if (img) return { img: img, name: cand, state: 'ok' };
             }
             // 完全未找到任何贴图 → 「未配置」，绝不伪装成 1x1 透明图
@@ -24609,7 +25892,13 @@ void primeDefaultSkin();
             const res = resolveTextureParam(keyCount, p);
             if (!res || res.state !== 'ok') return null;
             if (res.name) {
-                const frames = getSkinAnimationFrames(res.name);
+                const lookup = TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
+                const iniVal = isFixedSkinAssetParam(p) ? '' : getTextureParamIniValue(keyCount, p);
+                const useDefaultOnly = (!iniVal || iniVal.length === 0) &&
+                    shouldUseDefaultSkinOnlyForTextureParam(keyCount, p);
+                const frames = useDefaultOnly
+                    ? getSkinAnimationFramesFromStore(defaultSkinImageStore, res.name, lookup !== LML.BottomStageImage)
+                    : getSkinAnimationFrames(res.name, lookup !== LML.BottomStageImage);
                 if (frames && frames.length > 0) return frames;
             }
             return res.img ? [res.img] : null;
@@ -24695,13 +25984,13 @@ void primeDefaultSkin();
             const maniaPrefix = cfg && cfg.FontScore
                 ? String(cfg.FontScore).trim()
                 : '';
-            if (maniaPrefix && maniaPrefix.toLowerCase().includes('score')) {
+            if (maniaPrefix) {
                 return maniaPrefix;
             }
             const globalPrefix = skinFontsConfig && skinFontsConfig.scorePrefix
                 ? String(skinFontsConfig.scorePrefix).trim()
                 : '';
-            if (globalPrefix && globalPrefix.toLowerCase().includes('score')) {
+            if (globalPrefix) {
                 return globalPrefix;
             }
             return 'score';
@@ -26467,9 +27756,9 @@ void primeDefaultSkin();
                     .filter((canvas) => canvas.width > 0 && canvas.height > 0);
                 if (canvases.length === 0) return false;
                 const resolved = resolveTextureParam(state.keys, p);
-                const targetPath = (resolved && resolved.state === 'ok' && resolved.name)
-                    ? resolved.name
-                    : (p.default || p.key);
+                const targetPath = (typeof getFixedSkinAssetTargetPath === 'function')
+                    ? getFixedSkinAssetTargetPath(p, resolved)
+                    : ((resolved && resolved.state === 'ok' && resolved.name) ? resolved.name : (p.default || p.key));
                 const serialized = await serializeFrames(targetPath, canvases);
                 persistTextureFramesAtPath(serialized, targetPath, {
                     refresh: false,
@@ -26559,11 +27848,20 @@ void primeDefaultSkin();
                 state.selectedPath = null;
             }
 
+            function collectSourcesForParam(p) {
+                const useExpanded = typeof isFontGlyphTextureParam === 'function' && isFontGlyphTextureParam(p);
+                return collectExistingTextureSources(
+                    null,
+                    currentSkinZip,
+                    useExpanded ? { expandAnimationFrames: true } : {}
+                );
+            }
+
             function open(p, keys) {
                 const keyCount = keys || getActiveKeyCount();
                 state.p = p;
                 state.keys = keyCount;
-                state.sources = collectExistingTextureSources();
+                state.sources = collectSourcesForParam(p);
                 state.selectedPath = null;
                 state.open = true;
                 if (targetLabel) targetLabel.textContent = getTextureExistingTargetLabel(p);
@@ -26574,16 +27872,22 @@ void primeDefaultSkin();
                 if (search) setTimeout(() => search.focus(), 0);
 
                 if (typeof isDefaultSkinWorkspaceActive === 'function' && isDefaultSkinWorkspaceActive() &&
-                    state.sources.length === 0 &&
+                    typeof isDefaultSkinLoaded !== 'undefined' && !isDefaultSkinLoaded &&
                     typeof loadDefaultSkin === 'function') {
                     loadDefaultSkin().then(() => {
                         if (state.open) {
-                            state.sources = collectExistingTextureSources();
+                            state.sources = collectSourcesForParam(state.p);
                             renderSources();
                         }
                     });
                 }
                 return true;
+            }
+
+            function refresh() {
+                if (!state.open) return;
+                state.sources = collectSourcesForParam(state.p);
+                renderSources();
             }
 
             function refreshAfterAssignment() {
@@ -26720,6 +28024,7 @@ void primeDefaultSkin();
             textureExistingPickerUi = {
                 open,
                 close,
+                refresh,
                 confirm: confirmSelection,
                 getState: () => ({
                     open: state.open,
@@ -27636,7 +28941,7 @@ void primeDefaultSkin();
                 });
 
                 if (typeof isDefaultSkinWorkspaceActive === 'function' && isDefaultSkinWorkspaceActive() &&
-                    libraryState.sources.length === 0 &&
+                    typeof isDefaultSkinLoaded !== 'undefined' && !isDefaultSkinLoaded &&
                     typeof loadDefaultSkin === 'function') {
                     loadDefaultSkin().then(() => {
                         if (typeof activeTabId !== 'undefined' && activeTabId === 'texture-library') {
@@ -27987,6 +29292,20 @@ void primeDefaultSkin();
 
         let activeTextureEditModeDropdown = null;
 
+        function appendPageTextureStatusBadges(container, p, resolved = null, keys = 4) {
+            if (!container || typeof getPageTextureStatusBadges !== 'function') return;
+            const badges = getPageTextureStatusBadges(p, resolved, keys);
+            if (!Array.isArray(badges) || badges.length === 0) return;
+            for (const badge of badges) {
+                if (!badge || !badge.text) continue;
+                const pill = document.createElement('span');
+                pill.className = `param-status-badge is-${badge.tone || 'neutral'}`;
+                pill.textContent = badge.text;
+                if (badge.title) pill.title = badge.title;
+                container.appendChild(pill);
+            }
+        }
+
         function closeActiveTextureEditModeMenu() {
             if (!activeTextureEditModeDropdown) return;
             activeTextureEditModeDropdown.dispatchEvent(
@@ -28163,10 +29482,15 @@ void primeDefaultSkin();
             paintPreview(initialResolved, resolveTextureParamFrames(keys, p));
 
             const mCfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4) || {};
+            const isCrossSlotFallback = isFixedAsset &&
+                typeof isFixedSkinAssetCrossSlotFallback === 'function' &&
+                isFixedSkinAssetCrossSlotFallback(p, initialResolved);
             const rawIniValue = isFontGlyph
                 ? (p._fontGlyph.path || p.default || '')
                 : (isFixedAsset
-                    ? (initialResolved.state === 'ok' ? (initialResolved.name || p.default || p.key) : '')
+                    ? (!isCrossSlotFallback && initialResolved.state === 'ok'
+                        ? (initialResolved.name || p.default || p.key)
+                        : '')
                     : getTextureParamIniValue(keys, p));
             let editButton = null;
             let editDropdown = null;
@@ -28298,7 +29622,9 @@ void primeDefaultSkin();
                     placeholderText = `本轨未单独指定 (${initialResolved.name || p.default || '默认'} 不存在)`;
                 }
             } else if (isFixedAsset) {
-                if (initialResolved.state === 'ok') {
+                if (isCrossSlotFallback) {
+                    placeholderText = `固定文件名: ${p.default || p.key} (回退使用: ${initialResolved.name})`;
+                } else if (initialResolved.state === 'ok') {
                     placeholderText = `固定文件名 (实际使用: ${initialResolved.name})`;
                 } else if (initialResolved.state === 'blank') {
                     placeholderText = `已关闭 (${initialResolved.name || '透明'})`;
@@ -28394,7 +29720,9 @@ void primeDefaultSkin();
             const uploadTargetName = isFontGlyph
                 ? (p._fontGlyph.path || p.default)
                 : (isFixedAsset
-                    ? ((initialResolved.state === 'ok' && initialResolved.name) ? initialResolved.name : (p.default || p.key))
+                    ? (typeof getFixedSkinAssetTargetPath === 'function'
+                        ? getFixedSkinAssetTargetPath(p, initialResolved)
+                        : (p.default || p.key))
                     : (rawIniValue || p.default || p.key));
 
             const animationSupported = isTextureAnimationSupported(p.key, p._trackLookup, uploadTargetName);
@@ -30879,10 +32207,16 @@ void primeDefaultSkin();
             return input;
         }
 
-        function buildSkinParamCard(p, cfg, keys) {
+        function buildSkinParamCard(p, cfg, keys, options = {}) {
+            const isSharedAlias = !!options.isSharedAlias;
+            const sharedSuffix = options.sharedIdSuffix || 'shared';
             const card = document.createElement('div');
             card.className = 'param-card';
-            card.id = `param-card-${p.key}`;
+            card.id = isSharedAlias
+                ? `param-card-${p.key}--${sharedSuffix}`
+                : `param-card-${p.key}`;
+            card.dataset.paramKey = p.key;
+            if (isSharedAlias) card.dataset.sharedAlias = 'true';
 
             const val = getSkinParamDisplayValue(p, cfg, keys);
 
@@ -30929,12 +32263,15 @@ void primeDefaultSkin();
                 header.appendChild(actionsArea);
             }
 
-            if (p.notice) {
+            const namesEl = header.querySelector('.param-names');
+            if (p.notice && namesEl) {
                 const notice = document.createElement('span');
                 notice.className = 'param-inline-notice';
                 notice.textContent = p.notice;
-                const names = header.querySelector('.param-names');
-                if (names) names.appendChild(notice);
+                namesEl.appendChild(notice);
+            }
+            if (namesEl && typeof appendPageTextureStatusBadges === 'function') {
+                appendPageTextureStatusBadges(namesEl, p, null, keys);
             }
             card.appendChild(header);
 
@@ -31048,7 +32385,7 @@ void primeDefaultSkin();
             }));
         }
 
-        function buildParamCategoryBlock(container, catName, items, cfg, keys, q) {
+        function buildParamCategoryBlock(container, catName, items, cfg, keys, q, groupIndex = 0) {
             const isFontsAdvanced = (activeEditorTab === 'fonts' && catName === '字体排版');
 
             const block = document.createElement('div');
@@ -31128,7 +32465,9 @@ void primeDefaultSkin();
             // 同一贴图类型 (NoteImage / 长条头身尾 / KeyImage / KeyImageD) 的所有轨道
             // 合并为同一个分组框渲染单元；其余参数仍保持各自独立卡片。
             const renderUnits = [];
-            for (const item of items) {
+            for (const entry of items) {
+                const item = entry && entry.p ? entry.p : entry;
+                const isSharedAlias = !!(entry && entry.isSharedAlias);
                 if (item._trackGroupKey) {
                     const last = renderUnits[renderUnits.length - 1];
                     if (last && last.kind === 'trackGroup' && last.groupKey === item._trackGroupKey) {
@@ -31144,7 +32483,7 @@ void primeDefaultSkin();
                         });
                     }
                 } else {
-                    renderUnits.push({ kind: 'card', p: item });
+                    renderUnits.push({ kind: 'card', p: item, isSharedAlias });
                 }
             }
 
@@ -31153,7 +32492,10 @@ void primeDefaultSkin();
                     grid.appendChild(buildPerTrackTextureGroup(unit, keys));
                     continue;
                 }
-                grid.appendChild(buildSkinParamCard(unit.p, cfg, keys));
+                grid.appendChild(buildSkinParamCard(unit.p, cfg, keys, {
+                    isSharedAlias: unit.isSharedAlias,
+                    sharedIdSuffix: unit.isSharedAlias ? `shared-${groupIndex}-${grid.children.length}` : ''
+                }));
             }
 
             contentParent.appendChild(grid);
@@ -31239,15 +32581,32 @@ void primeDefaultSkin();
                 else expandedItems.push(item);
             }
 
-            // 按 Category 分组
+            // 按 Category 分组；贴图标签页同步展开 _sharedCategories 并保留主分类顺序
             const groups = new Map();
+            const appendGroupItem = (catName, item, isSharedAlias) => {
+                if (!catName) return;
+                if (!groups.has(catName)) groups.set(catName, []);
+                groups.get(catName).push({
+                    p: item,
+                    isSharedAlias: !!isSharedAlias
+                });
+            };
             for (const item of expandedItems) {
-                if (!groups.has(item.category)) groups.set(item.category, []);
-                groups.get(item.category).push(item);
+                appendGroupItem(item.category, item, false);
+            }
+            if (activeEditorTab === 'textures') {
+                for (const item of expandedItems) {
+                    if (!Array.isArray(item._sharedCategories)) continue;
+                    for (const sharedCat of item._sharedCategories) {
+                        if (sharedCat === item.category) continue;
+                        appendGroupItem(sharedCat, item, true);
+                    }
+                }
             }
 
+            let groupIndex = 0;
             for (const [catName, items] of groups.entries()) {
-                buildParamCategoryBlock(container, catName, items, cfg, keys, q);
+                buildParamCategoryBlock(container, catName, items, cfg, keys, q, groupIndex++);
             }
         }
 // --- END ui/param-render.js ---
@@ -32029,6 +33388,141 @@ void primeDefaultSkin();
             return cloned;
         }
 
+        function hasZipAssetCollision(zip, baseKey, allowNested = true) {
+            if (!zip || !zip.files || !baseKey) return false;
+            const normTarget = normalizeSkinKey(baseKey).replace(/@2x/g, '');
+            const targetBase = normTarget.split('/').pop();
+            for (const filename of Object.keys(zip.files)) {
+                if (zip.files[filename].dir) continue;
+                const clean = normalizeSkinKey(filename).replace(/@2x/g, '');
+                if (clean === normTarget || clean.startsWith(`${normTarget}-`)) {
+                    if (/^\d+$/.test(clean.slice(normTarget.length + 1)) || clean === normTarget) return true;
+                }
+                if (allowNested && targetBase) {
+                    const cleanBase = clean.split('/').pop();
+                    if (cleanBase === targetBase) return true;
+                    if (cleanBase.startsWith(`${targetBase}-`) && /^\d+$/.test(cleanBase.slice(targetBase.length + 1))) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        async function materializeDefaultSkinAssetToZip(zip, baseKey, targetPrefix) {
+            const entry = defaultSkinImageStore && defaultSkinImageStore.get(normalizeSkinAssetStoreKey(baseKey));
+            if (!entry || typeof textureProjectCanvasToBlob !== 'function') return false;
+
+            const writeFrame = async (frame, pathWithoutExt) => {
+                if (!frame) return false;
+                const blob = await textureProjectCanvasToBlob(frame);
+                const bytes = new Uint8Array(await blob.arrayBuffer());
+                const writePath = resolveSkinArchiveWritePath(zip, `${pathWithoutExt}.png`);
+                removeSkinArchivePathVariants(zip, writePath);
+                zip.file(writePath, bytes);
+                return true;
+            };
+
+            let wrote = false;
+            const hasAnim = (entry.anim2x && entry.anim2x[0]) || (entry.anim1x && entry.anim1x[0]);
+            if (hasAnim) {
+                const maxLen = Math.max(entry.anim2x ? entry.anim2x.length : 0, entry.anim1x ? entry.anim1x.length : 0);
+                for (let i = 0; i < maxLen; i++) {
+                    if (entry.anim1x && entry.anim1x[i]) {
+                        wrote = (await writeFrame(entry.anim1x[i], `${targetPrefix}-${i}`)) || wrote;
+                    }
+                    if (entry.anim2x && entry.anim2x[i]) {
+                        wrote = (await writeFrame(entry.anim2x[i], `${targetPrefix}-${i}@2x`)) || wrote;
+                    }
+                }
+            } else {
+                if (entry.static1x) {
+                    wrote = (await writeFrame(entry.static1x, targetPrefix)) || wrote;
+                }
+                if (entry.static2x) {
+                    wrote = (await writeFrame(entry.static2x, `${targetPrefix}@2x`)) || wrote;
+                }
+            }
+            return wrote;
+        }
+
+        async function applyDefaultOnlyManiaExportOverrides(zip) {
+            const backups = [];
+            if (typeof maniaSkinConfigurations === 'undefined' || !maniaSkinConfigurations) return backups;
+
+            for (const [k, cfg] of maniaSkinConfigurations.entries()) {
+                if (!cfg || !cfg._useDefaultSkinForUnsetManiaTextures) continue;
+                const prevLookups = cfg.ImageLookups ? new Map(cfg.ImageLookups) : new Map();
+                backups.push({ cfg, prevLookups });
+                if (!cfg.ImageLookups) cfg.ImageLookups = new Map();
+
+                const slots = [];
+                const trackLookups = [
+                    [LML.NoteImage, 'NoteImage', ''],
+                    [LML.HoldNoteHeadImage, 'NoteImage', 'H'],
+                    [LML.HoldNoteBodyImage, 'NoteImage', 'L'],
+                    [LML.HoldNoteTailImage, 'NoteImage', 'T'],
+                    [LML.KeyImage, 'KeyImage', ''],
+                    [LML.KeyImageDown, 'KeyImage', 'D']
+                ];
+                for (let col = 0; col < k; col++) {
+                    for (const [lookup, prefix, suffix] of trackLookups) {
+                        slots.push({
+                            lookup,
+                            col,
+                            iniKey: `${prefix}${col}${suffix}`,
+                            searchKeys: buildPerTrackTextureSearchKeys(lookup, col)
+                        });
+                    }
+                }
+                slots.push(
+                    { lookup: LML.LeftStageImage, col: null, iniKey: 'StageLeft', searchKeys: ['StageLeft', 'Stage_Left', 'LeftStageImage'] },
+                    { lookup: LML.RightStageImage, col: null, iniKey: 'StageRight', searchKeys: ['StageRight', 'Stage_Right', 'RightStageImage'] },
+                    { lookup: LML.BottomStageImage, col: null, iniKey: 'StageBottom', searchKeys: ['StageBottom', 'Stage_Bottom', 'BottomStageImage'] },
+                    { lookup: LML.HitTargetImage, col: null, iniKey: 'StageHint', searchKeys: ['StageHint', 'HitTarget'] },
+                    { lookup: LML.LightImage, col: null, iniKey: 'StageLight', searchKeys: buildStageLightSearchKeys('') },
+                    { lookup: LML.ExplosionImage, col: null, iniKey: 'LightingN', searchKeys: ['LightingN'] },
+                    { lookup: LML.HoldNoteLightImage, col: null, iniKey: 'LightingL', searchKeys: ['LightingL'] }
+                );
+
+                const materialized = new Map();
+                for (const slot of slots) {
+                    if (findExplicitImageLookupValue(cfg, slot.searchKeys)) continue;
+                    const info = imageLookupToIniPrefixSuffix(slot.lookup);
+                    const allowNested = slot.lookup !== LML.BottomStageImage;
+                    const candidates = getDefaultTextureFilenameCandidates(k, slot.lookup, slot.col, info);
+                    let chosen = null;
+                    for (const cand of candidates) {
+                        if (getSkinAnimationFromStore(defaultSkinImageStore, cand, allowNested)) {
+                            chosen = cand;
+                            break;
+                        }
+                    }
+                    if (!chosen) {
+                        const fallbackName = candidates[0];
+                        if (fallbackName && hasZipAssetCollision(zip, fallbackName, allowNested)) {
+                            cfg.ImageLookups.set(slot.iniKey, 'blank');
+                            cfg.ImageLookups.set(slot.iniKey.toLowerCase(), 'blank');
+                        }
+                        continue;
+                    }
+                    if (!hasZipAssetCollision(zip, chosen, allowNested)) continue;
+
+                    const normChosen = normalizeSkinAssetStoreKey(chosen);
+                    const cleanChosen = String(chosen).replace(/@2x/gi, '');
+                    let targetPrefix = materialized.get(normChosen);
+                    if (!targetPrefix) {
+                        targetPrefix = `Default_${k}K/${cleanChosen}`;
+                        await materializeDefaultSkinAssetToZip(zip, chosen, targetPrefix);
+                        materialized.set(normChosen, targetPrefix);
+                    }
+                    cfg.ImageLookups.set(slot.iniKey, targetPrefix);
+                    cfg.ImageLookups.set(slot.iniKey.toLowerCase(), targetPrefix);
+                }
+            }
+            return backups;
+        }
+
         // 11. 构建最新完整皮肤包，供普通导出和 Agent 导出共用
         async function buildSkinArchiveBlob(format = 'osk', options = {}) {
             const mode = normalizeTextureExportMode(
@@ -32048,17 +33542,6 @@ void primeDefaultSkin();
                     }
                 }
             }
-
-            // 1. 以当前编辑结果为底，再按原顺序补回生成结果里没有的原参数（含其他模式）
-            const newIniText = buildExportedSkinIniText();
-            let iniFilename = 'skin.ini';
-            for (const filename of Object.keys(zip.files)) {
-                if (filename.toLowerCase().endsWith('skin.ini')) {
-                    iniFilename = filename;
-                    break;
-                }
-            }
-            zip.file(iniFilename, newIniText);
 
             // 2. 将所有用户上传替换的贴图写入压缩包。
             // 同一逻辑路径可能因大小写不同在内存 Map 中出现两次，先按 ZIP 路径规则合并。
@@ -32100,6 +33583,26 @@ void primeDefaultSkin();
             for (const entry of replacementEntries) {
                 zip.file(entry.writePath, entry.texData);
             }
+
+            // 1. 以当前编辑结果为底，再按原顺序补回生成结果里没有的原参数（含其他模式）；
+            //    若存在由默认皮肤新建且独立贴图与皮肤根目录冲突的键位，则先将默认贴图写入隔离目录。
+            const defaultOverlayBackups = await applyDefaultOnlyManiaExportOverrides(zip);
+            let newIniText;
+            try {
+                newIniText = buildExportedSkinIniText();
+            } finally {
+                for (const backup of defaultOverlayBackups) {
+                    backup.cfg.ImageLookups = backup.prevLookups;
+                }
+            }
+            let iniFilename = 'skin.ini';
+            for (const filename of Object.keys(zip.files)) {
+                if (filename.toLowerCase().endsWith('skin.ini')) {
+                    iniFilename = filename;
+                    break;
+                }
+            }
+            zip.file(iniFilename, newIniText);
 
             // 3. 开始执行异步压缩
             const projectSummary = mode === 'editable'
@@ -32244,7 +33747,8 @@ void primeDefaultSkin();
                 'FlipSettings', 'FontCombo', 'ComboOverlap', 'FontScore', 'ScoreOverlap',
                 'UpsideDown', 'SplitStages', 'StageSeparation',
                 'SpecialStyle',
-                '_isDefaultFallback'
+                '_isDefaultFallback',
+                '_useDefaultSkinForUnsetManiaTextures'
             ];
             if (typeof SKIN_INI_PARAM_SCHEMA_MANIA !== 'undefined' && Array.isArray(SKIN_INI_PARAM_SCHEMA_MANIA)) {
                 for (const p of SKIN_INI_PARAM_SCHEMA_MANIA) {
@@ -32726,6 +34230,10 @@ void primeDefaultSkin();
                 // 6. 重新渲染参数编辑器界面与 ini 预览
                 updateSkinEditorKeyPills();
                 renderSkinEditorParams();
+            if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                typeof textureImageEditorUi.refreshPicker === 'function') {
+                textureImageEditorUi.refreshPicker();
+            }
                 const rawTextarea = document.getElementById('rawIniTextarea');
                 if (rawTextarea) {
                     rawTextarea.value = generateSkinIniText();
@@ -32733,12 +34241,18 @@ void primeDefaultSkin();
 
                 // 7. 重新同步音符状态与重绘游戏画面
                 if (currentBeatmap) {
-                    const currentTimeMs = (audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0;
+                    const currentTimeMs = (typeof getPlaybackTimeSeconds === 'function')
+                        ? getPlaybackTimeSeconds() * 1000
+                        : ((audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0);
                     syncNotesStateWithTime(currentTimeMs);
                 }
                 drawFrame();
                 if (typeof textureLibraryUi !== 'undefined' && textureLibraryUi) {
                     textureLibraryUi.refresh();
+                }
+                if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                    typeof textureImageEditorUi.refreshPicker === 'function') {
+                    textureImageEditorUi.refreshPicker();
                 }
                 updateSkinInfoDisplay();
                 if (hitsoundReplacementsChanged &&
@@ -32879,6 +34393,9 @@ void primeDefaultSkin();
             if (isPlaying) {
                 pauseAudioAndBeatmap();
             }
+            if (typeof closeMissingManiaKeyConfigPrompt === 'function') {
+                closeMissingManiaKeyConfigPrompt();
+            }
 
             const keyCount = getActiveKeyCount();
             clearTextureProjectImportState();
@@ -32962,12 +34479,18 @@ void primeDefaultSkin();
             updateSkinInfoDisplay();
             updateSkinEditorKeyPills();
             renderSkinEditorParams();
+            if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                typeof textureImageEditorUi.refreshPicker === 'function') {
+                textureImageEditorUi.refreshPicker();
+            }
             if (typeof refreshSkinEditorAfterSkinImport === 'function') {
                 refreshSkinEditorAfterSkinImport();
             }
             if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
             if (currentBeatmap) {
-                const currentTimeMs = (audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0;
+                const currentTimeMs = (typeof getPlaybackTimeSeconds === 'function')
+                    ? getPlaybackTimeSeconds() * 1000
+                    : ((audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0);
                 syncNotesStateWithTime(currentTimeMs);
             }
             drawFrame();
@@ -35029,6 +36552,10 @@ void primeDefaultSkin();
 
                     if (typeof completeTextureReplacement === 'function') {
                         completeTextureReplacement(replacement);
+                    }
+                    if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                        typeof textureImageEditorUi.refreshExternalBaseline === 'function') {
+                        textureImageEditorUi.refreshExternalBaseline();
                     }
                     if (shouldNotify) {
                         const toastMsg = (isTrackNote && trackCol != null)
@@ -37423,6 +38950,25 @@ void primeDefaultSkin();
             return true;
         }
 
+        function refreshExternalBaselineSnapshot() {
+            const modal = byId('textureImageEditorModal');
+            if (!modal || !modal.classList.contains('active') || !isSkinEditingWorkspaceReady()) {
+                return false;
+            }
+            const activeTab = getActiveTab();
+            if (activeTab && (activeTab.kind === 'texture' || activeTab.kind === 'creator')) {
+                return false;
+            }
+            editorBaseSnapshot = createSkinSnapshot('贴图编辑基线');
+            menuState.previewSnapshot = editorBaseSnapshot;
+            for (const tab of getTextureTabs()) {
+                if (tab && tab.state) {
+                    tab.state.previewSnapshot = editorBaseSnapshot;
+                }
+            }
+            return true;
+        }
+
         function syncExternalFrames(target, frames) {
             const modal = byId('textureImageEditorModal');
             if (!modal || !modal.classList.contains('active') || !target || !frames || frames.length === 0) {
@@ -39727,13 +41273,18 @@ void primeDefaultSkin();
                 return w > 0 && h > 0;
             });
 
+            const targetName = (typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(p) &&
+                typeof getFixedSkinAssetTargetPath === 'function')
+                ? getFixedSkinAssetTargetPath(p, resolved)
+                : (resolved && resolved.name);
+
             return {
                 p,
                 keys,
                 resolved,
                 frames: usableFrames,
                 selectable: usableFrames.length > 0,
-                base: getTargetBaseName(p, resolved && resolved.name),
+                base: getTargetBaseName(p, targetName),
                 state: resolved ? resolved.state : 'unset'
             };
         }
@@ -40262,27 +41813,87 @@ void primeDefaultSkin();
             updateStretchFixUI();
         }
 
+        function matchesTexturePickerQuery(item, catName, query) {
+            if (!query) return true;
+            const translate = (window.I18n && typeof window.I18n.t === 'function')
+                ? window.I18n.t.bind(window.I18n)
+                : (v) => v;
+            const fields = [
+                item && item.key,
+                item && item.zhName,
+                item && item.enName,
+                item && item.desc,
+                item && item.default,
+                catName,
+                item && item.zhName ? translate(item.zhName) : '',
+                item && item.desc ? translate(item.desc) : '',
+                catName ? translate(catName) : ''
+            ];
+            if (item && Array.isArray(item._fallbackCandidates)) {
+                fields.push(...item._fallbackCandidates);
+            }
+            return fields.some((field) =>
+                String(field || '').toLowerCase().includes(query)
+            );
+        }
+
+        function appendPickerGroupItem(groups, catName, item, isSharedAlias) {
+            if (!catName) return;
+            if (!groups.has(catName)) groups.set(catName, []);
+            groups.get(catName).push({
+                p: item,
+                isSharedAlias: !!isSharedAlias
+            });
+        }
+
         function renderPicker() {
             const grid = byId('textureImagePickerGrid');
             const count = byId('textureImagePickerCount');
+            const searchInput = byId('textureImagePickerSearch');
             if (!grid) return;
             grid.innerHTML = '';
             const keys = getActiveKeyCount();
             const items = getTextureTabParams();
-            if (count) count.textContent = `${items.length} 项`;
+            const query = searchInput ? String(searchInput.value || '').trim().toLowerCase() : '';
 
             const groups = new Map();
+            const matchedCanonicalKeys = new Set();
+            // 先按主分类登记，保证分栏顺序（选歌 → 暂停 → 失败 → 结算）稳定
             for (const item of items) {
-                if (!groups.has(item.category)) groups.set(item.category, []);
-                groups.get(item.category).push(item);
+                if (matchesTexturePickerQuery(item, item.category, query)) {
+                    appendPickerGroupItem(groups, item.category, item, false);
+                    matchedCanonicalKeys.add(item.key);
+                }
+            }
+            for (const item of items) {
+                if (!Array.isArray(item._sharedCategories)) continue;
+                for (const sharedCat of item._sharedCategories) {
+                    if (sharedCat === item.category) continue;
+                    if (matchesTexturePickerQuery(item, sharedCat, query)) {
+                        appendPickerGroupItem(groups, sharedCat, item, true);
+                        matchedCanonicalKeys.add(item.key);
+                    }
+                }
+            }
+            if (count) {
+                const visibleCount = query ? matchedCanonicalKeys.size : items.length;
+                count.textContent = `${visibleCount} 项`;
             }
 
-            for (const [catName, catItems] of groups.entries()) {
+            if (groups.size === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'texture-existing-empty';
+                empty.textContent = '未找到匹配的贴图';
+                grid.appendChild(empty);
+                return;
+            }
+
+            for (const [catName, catEntries] of groups.entries()) {
                 const block = document.createElement('div');
                 block.className = 'param-category-block';
 
                 const collapseKey = 'textures::' + catName;
-                const isCollapsed = collapsedParamCategories.has(collapseKey);
+                const isCollapsed = !query && collapsedParamCategories.has(collapseKey);
                 block.dataset.categoryKey = collapseKey;
                 if (isCollapsed) block.classList.add('collapsed');
 
@@ -40292,7 +41903,7 @@ void primeDefaultSkin();
                 title.title = '点击折叠 / 展开该分类';
                 title.innerHTML = `
                     <svg class="cat-toggle-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    <span>${catName}</span><span class="count-badge">${catItems.length}</span>
+                    <span>${catName}</span><span class="count-badge">${catEntries.length}</span>
                 `;
                 title.onclick = () => {
                     const nowCollapsed = !block.classList.contains('collapsed');
@@ -40306,7 +41917,8 @@ void primeDefaultSkin();
                 cardsGrid.className = 'param-cards-grid';
 
                 const renderUnits = [];
-                for (const item of catItems) {
+                for (const entry of catEntries) {
+                    const item = entry.p;
                     if (item._trackGroupKey) {
                         const last = renderUnits[renderUnits.length - 1];
                         if (last && last.kind === 'trackGroup' && last.groupKey === item._trackGroupKey) {
@@ -40322,7 +41934,7 @@ void primeDefaultSkin();
                             });
                         }
                     } else {
-                        renderUnits.push({ kind: 'card', p: item });
+                        renderUnits.push({ kind: 'card', p: item, isSharedAlias: entry.isSharedAlias });
                     }
                 }
 
@@ -40338,8 +41950,11 @@ void primeDefaultSkin();
 
                     const card = document.createElement('div');
                     card.className = 'param-card texture-image-picker-item';
-                    card.id = `param-card-${p.key}`;
+                    card.id = unit.isSharedAlias
+                        ? `param-card-${p.key}--shared-${groups.size}-${cardsGrid.children.length}`
+                        : `param-card-${p.key}`;
                     card.dataset.paramKey = p.key;
+                    if (unit.isSharedAlias) card.dataset.sharedAlias = 'true';
 
                     if (state.selected && state.selected.p.key === p.key) {
                         card.classList.add('selected');
@@ -40374,6 +41989,9 @@ void primeDefaultSkin();
                         notice.className = 'param-inline-notice';
                         notice.textContent = p.notice;
                         names.appendChild(notice);
+                    }
+                    if (typeof appendPageTextureStatusBadges === 'function') {
+                        appendPageTextureStatusBadges(names, p, null, keys);
                     }
                     header.appendChild(names);
                     card.appendChild(header);
@@ -40419,6 +42037,8 @@ void primeDefaultSkin();
             if (keys.length === 0 || !open()) return false;
 
             activateTab('menu', { force: true });
+            const searchInput = byId('textureImagePickerSearch');
+            if (searchInput && searchInput.value) searchInput.value = '';
             renderPicker();
 
             const cards = [];
@@ -42585,7 +44205,43 @@ void primeDefaultSkin();
                     otherReferences: []
                 };
             }
+            if (selected && selected.p &&
+                typeof isFixedSkinAssetCrossSlotFallback === 'function' &&
+                isFixedSkinAssetCrossSlotFallback(selected.p, selected.resolved)) {
+                const savePath = normalizeTextureLookupPath(
+                    getFixedSkinAssetTargetPath(selected.p, selected.resolved)
+                ) || sourcePath;
+                return {
+                    sourcePath,
+                    savePath,
+                    paramKey: selected.p.key,
+                    mode: 'overwrite',
+                    otherReferences: []
+                };
+            }
             const paramKey = getTextureEditParamKey(selected);
+            if (selected && selected.p &&
+                typeof shouldUseDefaultSkinOnlyForTextureParam === 'function' &&
+                shouldUseDefaultSkinOnlyForTextureParam(selected.keys, selected.p)) {
+                let isExplicit = false;
+                if (selected.p._trackLookup != null) {
+                    const out = {};
+                    getManiaNoteTextureName(selected.keys, selected.p._trackLookup, selected.p._trackCol, out);
+                    isExplicit = !!out.explicit;
+                } else {
+                    const iniVal = getTextureParamIniValue(selected.keys, selected.p);
+                    isExplicit = !!(iniVal && iniVal.length > 0);
+                }
+                if (!isExplicit && getSkinAnimationFromStore(skinImageStore, sourcePath, true)) {
+                    return {
+                        sourcePath,
+                        savePath: createIndependentTexturePath(sourcePath, paramKey),
+                        paramKey,
+                        mode: 'independent',
+                        otherReferences: []
+                    };
+                }
+            }
             const otherReferences = collectOtherTrackTextureReferences(sourcePath, paramKey);
             if (otherReferences.length === 0) {
                 return {
@@ -43264,6 +44920,8 @@ void primeDefaultSkin();
 
             editorBaseSnapshot = createSkinSnapshot('贴图编辑基线');
             menuState.previewSnapshot = editorBaseSnapshot;
+            const pickerSearch = byId('textureImagePickerSearch');
+            if (pickerSearch) pickerSearch.value = '';
             renderPicker();
             setViews(true);
             return true;
@@ -43712,6 +45370,10 @@ void primeDefaultSkin();
                 };
             }
 
+            const pickerSearch = byId('textureImagePickerSearch');
+            if (pickerSearch) {
+                pickerSearch.addEventListener('input', () => renderPicker());
+            }
             updateImageTransformInputs();
             updateImageTransformControlAvailability();
             updateRgbAdjustmentInputs();
@@ -43742,8 +45404,20 @@ void primeDefaultSkin();
                 canRedo: () => (state && Array.isArray(state.editorRedoStack) && state.editorRedoStack.length > 0) ||
                     (typeof redoStack !== 'undefined' && redoStack.length > 0),
                 refreshAfterSkinImport: refreshTextureImageEditorAfterSkinImport,
+                refreshPicker: () => {
+                    const modal = byId('textureImageEditorModal');
+                    const pickerView = byId('textureImagePickerView');
+                    if (modal && modal.classList.contains('active') &&
+                        pickerView && getComputedStyle(pickerView).display !== 'none' &&
+                        typeof renderPicker === 'function') {
+                        renderPicker();
+                        return true;
+                    }
+                    return false;
+                },
                 focusParams: focusTexturePickerParams,
                 syncExternalFrames,
+                refreshExternalBaseline: refreshExternalBaselineSnapshot,
                 commitExternalChanges: absorbExternalChanges,
                 getLongBodyPreviewCanvas: () => state.longBodyComposer.active
                     ? state.previewFrames[0]
@@ -43970,7 +45644,9 @@ void primeDefaultSkin();
                             : (recipe.params.rgbAdjustment ? { ...recipe.params.rgbAdjustment } : null)
                     };
                 } else {
-                    const currentFrames = keyInfo.explicit
+                    const useDefaultKeyOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
+                        shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImage);
+                    const currentFrames = (keyInfo.explicit || useDefaultKeyOnly)
                         ? getManiaSkinAnimationFrames(keys, LML.KeyImage, col)
                         : (getSkinAnimationFrames(keyName) || getManiaSkinAnimationFrames(keys, LML.KeyImage, col));
                     if (!currentFrames || currentFrames.length === 0) return null;
@@ -44086,7 +45762,9 @@ void primeDefaultSkin();
                             : (recipe.params.rgbAdjustment ? { ...recipe.params.rgbAdjustment } : null)
                     };
                 } else {
-                    const currentFrames = downInfo.explicit
+                    const useDefaultDownOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
+                        shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown);
+                    const currentFrames = (downInfo.explicit || useDefaultDownOnly)
                         ? getManiaSkinAnimationFrames(keys, LML.KeyImageDown, col)
                         : getSkinAnimationFrames(downName);
                     if (!currentFrames || currentFrames.length === 0) return null;
@@ -45912,6 +47590,179 @@ void primeDefaultSkin();
             }
         })();
 // --- END ui/unsaved-exit-prompt.js ---
+
+// --- BEGIN ui/missing-key-config.js ---
+// ============================================================================
+// missing-key-config.js - 导入皮肤缺失目标键位配置时的创建提示与默认配置插入
+// 依赖：skin/mania-config.js、ui/history.js、ui/param-core.js、ui/ini-export.js
+// ============================================================================
+
+        let missingKeyConfigPromptKeyCount = null;
+        let missingKeyConfigKeyHandler = null;
+
+        function shouldPromptMissingManiaKeyConfig(keyCount) {
+            const keys = parseInt(keyCount, 10);
+            if (!Number.isFinite(keys) || keys <= 0) return false;
+            if (typeof isStartupWorkspaceReady !== 'function' || !isStartupWorkspaceReady()) return false;
+            if (typeof isEditableDefaultSkinWorkspaceActive === 'function' && isEditableDefaultSkinWorkspaceActive()) return false;
+            if (typeof isSkinLoading !== 'undefined' && isSkinLoading) return false;
+            if (typeof maniaSkinConfigurations === 'undefined' || !maniaSkinConfigurations) return false;
+            return !maniaSkinConfigurations.has(keys);
+        }
+
+        function closeMissingManiaKeyConfigPrompt() {
+            const modal = document.getElementById('missingKeyConfigModal');
+            const yesBtn = document.getElementById('missingKeyConfigYesBtn');
+            const noBtn = document.getElementById('missingKeyConfigNoBtn');
+            const backdrop = document.getElementById('missingKeyConfigBackdrop');
+
+            if (modal) modal.style.display = 'none';
+            if (yesBtn) yesBtn.onclick = null;
+            if (noBtn) noBtn.onclick = null;
+            if (backdrop) backdrop.onclick = null;
+            if (missingKeyConfigKeyHandler) {
+                window.removeEventListener('keydown', missingKeyConfigKeyHandler, true);
+                missingKeyConfigKeyHandler = null;
+            }
+            missingKeyConfigPromptKeyCount = null;
+        }
+
+        function createMissingManiaKeyConfigFromDefault(keyCount) {
+            const keys = parseInt(keyCount, 10);
+            if (!Number.isFinite(keys) || keys <= 0) return null;
+            if (typeof maniaSkinConfigurations === 'undefined' || !maniaSkinConfigurations) return null;
+
+            const existing = maniaSkinConfigurations.get(keys);
+            if (existing) {
+                activeEditorKeyCount = keys;
+                if (typeof updateSkinEditorKeyPills === 'function') updateSkinEditorKeyPills();
+                return existing;
+            }
+
+            if (typeof recordSkinUndoBeforeChange === 'function') {
+                recordSkinUndoBeforeChange(`创建 ${keys}K 默认配置`, { force: true });
+            }
+
+            const skinVersion = (typeof globalSkinVersion === 'number' && Number.isFinite(globalSkinVersion))
+                ? globalSkinVersion
+                : 2.7;
+            const cfg = createDefaultManiaSkinConfiguration(keys, { skinVersion });
+            cfg._useDefaultSkinForUnsetManiaTextures = true;
+            maniaSkinConfigurations.set(keys, cfg);
+            activeEditorKeyCount = keys;
+
+            if (typeof clearContinuousActionState === 'function') {
+                clearContinuousActionState();
+            }
+
+            if (typeof updateSkinEditorKeyPills === 'function') {
+                updateSkinEditorKeyPills();
+            }
+            const skinEditorModal = document.getElementById('skinEditorModal');
+            if (skinEditorModal && skinEditorModal.classList.contains('active') &&
+                typeof renderSkinEditorParams === 'function') {
+                renderSkinEditorParams();
+            }
+            const rawIniTextarea = document.getElementById('rawIniTextarea');
+            if (rawIniTextarea && typeof generateSkinIniText === 'function') {
+                rawIniTextarea.value = generateSkinIniText();
+            }
+            if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                typeof textureImageEditorUi.refreshPicker === 'function') {
+                textureImageEditorUi.refreshPicker();
+            }
+            if (typeof currentBeatmap !== 'undefined' && currentBeatmap && typeof syncNotesStateWithTime === 'function') {
+                const currentTimeMs = (typeof getPlaybackTimeSeconds === 'function')
+                    ? getPlaybackTimeSeconds() * 1000
+                    : ((typeof audio !== 'undefined' && audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0);
+                syncNotesStateWithTime(currentTimeMs);
+            }
+            if (typeof drawFrame === 'function') {
+                drawFrame();
+            }
+            if (window.PausePreview && typeof window.PausePreview.requestRedraw === 'function') {
+                window.PausePreview.requestRedraw(false);
+            }
+            if (window.FailPreview && typeof window.FailPreview.requestRedraw === 'function') {
+                window.FailPreview.requestRedraw(false);
+            }
+            if (window.RankingPreview && typeof window.RankingPreview.requestRedraw === 'function') {
+                window.RankingPreview.requestRedraw();
+            }
+            if (typeof showToast === 'function') {
+                showToast('已创建键位配置', `已按默认皮肤在 skin.ini 中插入 ${keys}K 配置`);
+            }
+            return cfg;
+        }
+
+        function syncMissingManiaKeyConfigPrompt(keyCount) {
+            const keys = parseInt(keyCount, 10);
+            if (!shouldPromptMissingManiaKeyConfig(keys)) {
+                closeMissingManiaKeyConfigPrompt();
+                return false;
+            }
+
+            const modal = document.getElementById('missingKeyConfigModal');
+            const titleEl = document.getElementById('missingKeyConfigTitle');
+            const msgEl = document.getElementById('missingKeyConfigMessage');
+            const subEl = document.getElementById('missingKeyConfigSub');
+            const yesBtn = document.getElementById('missingKeyConfigYesBtn');
+            const noBtn = document.getElementById('missingKeyConfigNoBtn');
+            const backdrop = document.getElementById('missingKeyConfigBackdrop');
+
+            if (!modal || !yesBtn || !noBtn) return false;
+
+            closeMissingManiaKeyConfigPrompt();
+            missingKeyConfigPromptKeyCount = keys;
+
+            const t = window.I18n && typeof window.I18n.t === 'function'
+                ? window.I18n.t.bind(window.I18n)
+                : (value, vars = {}) => String(value).replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? `{${key}}`);
+
+            if (titleEl) {
+                titleEl.textContent = t('未找到 {keys}K 配置', { keys });
+            }
+            if (msgEl) {
+                msgEl.textContent = t('该皮肤内不存在 {keys}K 的配置，是否创建？', { keys });
+            }
+            if (subEl) {
+                subEl.textContent = t('选择“是”将按 osu!stable 默认皮肤参数创建 {keys}K 配置，并插入 skin.ini。', { keys });
+            }
+
+            const onConfirm = () => {
+                const targetKeys = missingKeyConfigPromptKeyCount;
+                closeMissingManiaKeyConfigPrompt();
+                if (targetKeys) {
+                    createMissingManiaKeyConfigFromDefault(targetKeys);
+                }
+            };
+            const onCancel = () => {
+                closeMissingManiaKeyConfigPrompt();
+            };
+
+            yesBtn.onclick = onConfirm;
+            noBtn.onclick = onCancel;
+            if (backdrop) backdrop.onclick = onCancel;
+
+            missingKeyConfigKeyHandler = (event) => {
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onCancel();
+                } else if (event.key === 'Enter') {
+                    const active = document.activeElement;
+                    if (active === noBtn) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onConfirm();
+                }
+            };
+            window.addEventListener('keydown', missingKeyConfigKeyHandler, true);
+            modal.style.display = 'flex';
+            yesBtn.focus();
+            return true;
+        }
+// --- END ui/missing-key-config.js ---
 
 // --- BEGIN ui/agent-session-config-hitsounds.js ---
 // ============================================================================

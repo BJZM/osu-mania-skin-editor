@@ -241,3 +241,125 @@ test('字形卡支持 1x、@2x、已有贴图导入，并可编辑、撤回和�
   ).toHaveValue(`${customGroup}-0`);
   expect(errors).toEqual([]);
 });
+
+test('1x1 空白 score-x 不会回退默认贴图，且非 score 命名前缀正常生效', async ({ page }) => {
+  const errors = await boot(page);
+
+  const result = await page.evaluate(() => {
+    const keys = getActiveKeyCount();
+    const xGlyph = getSkinFontImage('score', 'x', keys);
+
+    // 1. 验证 Kumakalerki 的 1x1 score-x 返回空白占位，而非默认皮肤贴图
+    const c1 = document.createElement('canvas');
+    c1.width = 320;
+    c1.height = 120;
+    const g1 = c1.getContext('2d');
+    const wWithX = drawSkinSpriteText(g1, '300x', {
+      fontType: 'score',
+      x: 10,
+      y: 10,
+      spriteScale: 1,
+      scale768: 1,
+      origin: 'topLeft',
+      constantSpacing: false,
+      keyCount: keys
+    });
+
+    const c2 = document.createElement('canvas');
+    c2.width = 320;
+    c2.height = 120;
+    const g2 = c2.getContext('2d');
+    const wWithoutX = drawSkinSpriteText(g2, '300', {
+      fontType: 'score',
+      x: 10,
+      y: 10,
+      spriteScale: 1,
+      scale768: 1,
+      origin: 'topLeft',
+      constantSpacing: false,
+      keyCount: keys
+    });
+
+    const d1 = g1.getImageData(0, 0, c1.width, c1.height).data;
+    const d2 = g2.getImageData(0, 0, c2.width, c2.height).data;
+    let pixelsEqual = d1.length === d2.length;
+    if (pixelsEqual) {
+      for (let i = 0; i < d1.length; i++) {
+        if (d1[i] !== d2[i]) {
+          pixelsEqual = false;
+          break;
+        }
+      }
+    }
+
+    // 2. 验证不含 "score" 子串的 ScorePrefix 以及 1x1 数字占位不会报错或回退系统字体
+    const customCanvas = document.createElement('canvas');
+    customCanvas.width = 20;
+    customCanvas.height = 30;
+    const cg = customCanvas.getContext('2d');
+    cg.fillStyle = '#00ff88';
+    cg.fillRect(0, 0, 20, 30);
+    saveSkinAssetToStore(skinImageStore, 'digits-7', customCanvas, false, true, true);
+
+    const blankDigit = document.createElement('canvas');
+    blankDigit.width = 1;
+    blankDigit.height = 1;
+    saveSkinAssetToStore(skinImageStore, 'digits-8', blankDigit, false, true, true);
+
+    const prevPrefix = skinFontsConfig.scorePrefix;
+    skinFontsConfig.scorePrefix = 'digits';
+    const custom7 = getSkinFontImage('score', '7', keys);
+    const custom8 = getSkinFontImage('score', '8', keys);
+    const effectivePrefix = getEffectiveScoreFontPrefix(keys);
+
+    // 验证 HUD 与 Combo 绘制在 1x1 数字占位下不抛错且不回退到系统字体 fillText
+    let comboFillTextCalls = 0;
+    const origFillText = ctx.fillText.bind(ctx);
+    ctx.fillText = (...args) => {
+      comboFillTextCalls++;
+      return origFillText(...args);
+    };
+    const prevComboPrefix = skinFontsConfig.comboPrefix;
+    const prevHasCombo = skinFontsConfig.hasExplicitComboPrefix;
+    let comboBlank = null;
+    try {
+      ctx.save();
+      drawTopRightHUD(keys, 1);
+      ctx.restore();
+
+      skinFontsConfig.comboPrefix = 'digits';
+      skinFontsConfig.hasExplicitComboPrefix = true;
+      comboBlank = getSkinFontImage('combo', '8', keys);
+      renderComboDigits('8', 200, 200, keys, 1, 1, 1, 1, false);
+    } finally {
+      ctx.fillText = origFillText;
+      skinFontsConfig.scorePrefix = prevPrefix;
+      skinFontsConfig.comboPrefix = prevComboPrefix;
+      skinFontsConfig.hasExplicitComboPrefix = prevHasCombo;
+    }
+
+    return {
+      isBlankX: !!(xGlyph && xGlyph._isBlankPlaceholder),
+      xCandKey: xGlyph && xGlyph._candKey,
+      wWithX,
+      wWithoutX,
+      pixelsEqual,
+      effectivePrefix,
+      custom7Cand: custom7 && custom7._candKey,
+      custom8Blank: !!(custom8 && custom8._isBlankPlaceholder),
+      comboBlank: !!(comboBlank && comboBlank._isBlankPlaceholder),
+      comboFillTextCalls
+    };
+  });
+
+  expect(result.isBlankX).toBe(true);
+  expect(result.xCandKey).toBe('score-x');
+  expect(result.wWithX).toBe(result.wWithoutX);
+  expect(result.pixelsEqual).toBe(true);
+  expect(result.effectivePrefix).toBe('digits');
+  expect(result.custom7Cand).toBe('digits-7');
+  expect(result.custom8Blank).toBe(true);
+  expect(result.comboBlank).toBe(true);
+  expect(result.comboFillTextCalls).toBe(0);
+  expect(errors).toEqual([]);
+});

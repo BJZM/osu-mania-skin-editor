@@ -48,31 +48,35 @@
             const prefixesToTry = [];
 
             // 连击数字 (combo) 字体贴图读取规则：
-            //   1. ini 显式指定了连击字体 (FontCombo / [Fonts] ComboPrefix) → 优先按「指定的那一组贴图」读取，
-            //      此时不再要求名字必须含 score（作者可以指定 combo-0..9 / mania-combo-0..9 等任意前缀）。
+            //   1. ini 显式指定了连击字体 (FontCombo / [Fonts] ComboPrefix) → 优先按「指定的那一组贴图」读取；
             //   2. 未指定 → 与 score 共用同一套字体贴图（多级回退）。
-            // 分数 / 准度 (score / accuracy) 仍严格要求名字包含 score 的贴图，其余名字一律不读取。
+            // 分数 / 准度 (score / accuracy) 按 [Mania] FontScore > [Fonts] ScorePrefix > 'score' 顺序读取，
+            // 不再限制前缀必须包含 "score" 子串。
             if (fontType === 'combo') {
                 const explicitComboPrefix = getExplicitComboFontPrefix(keyCount);
                 if (explicitComboPrefix && !prefixesToTry.includes(explicitComboPrefix)) {
                     prefixesToTry.push(explicitComboPrefix);
                 }
                 // 回退：与 score 使用同一套字体贴图
-                if (maniaCfg && maniaCfg.FontScore && maniaCfg.FontScore.toLowerCase().includes('score')) {
-                    if (!prefixesToTry.includes(maniaCfg.FontScore)) prefixesToTry.push(maniaCfg.FontScore);
+                const maniaScorePrefix = maniaCfg && maniaCfg.FontScore ? String(maniaCfg.FontScore).trim() : '';
+                if (maniaScorePrefix && !prefixesToTry.includes(maniaScorePrefix)) {
+                    prefixesToTry.push(maniaScorePrefix);
                 }
-                if (skinFontsConfig.scorePrefix && skinFontsConfig.scorePrefix.toLowerCase().includes('score')) {
-                    if (!prefixesToTry.includes(skinFontsConfig.scorePrefix)) prefixesToTry.push(skinFontsConfig.scorePrefix);
+                const globalScorePrefix = skinFontsConfig.scorePrefix ? String(skinFontsConfig.scorePrefix).trim() : '';
+                if (globalScorePrefix && !prefixesToTry.includes(globalScorePrefix)) {
+                    prefixesToTry.push(globalScorePrefix);
                 }
                 if (!prefixesToTry.includes('score')) prefixesToTry.push('score');
             } else if (fontType === 'score' || fontType === 'accuracy') {
-                // 1. [Mania] 覆盖: FontScore (若名字含 score)
-                if (maniaCfg && maniaCfg.FontScore && maniaCfg.FontScore.toLowerCase().includes('score')) {
-                    if (!prefixesToTry.includes(maniaCfg.FontScore)) prefixesToTry.push(maniaCfg.FontScore);
+                // 1. [Mania] 覆盖: FontScore
+                const maniaScorePrefix = maniaCfg && maniaCfg.FontScore ? String(maniaCfg.FontScore).trim() : '';
+                if (maniaScorePrefix && !prefixesToTry.includes(maniaScorePrefix)) {
+                    prefixesToTry.push(maniaScorePrefix);
                 }
-                // 2. [Fonts] ScorePrefix (若配置了且含 score)
-                if (skinFontsConfig.scorePrefix && skinFontsConfig.scorePrefix.toLowerCase().includes('score')) {
-                    if (!prefixesToTry.includes(skinFontsConfig.scorePrefix)) prefixesToTry.push(skinFontsConfig.scorePrefix);
+                // 2. [Fonts] ScorePrefix
+                const globalScorePrefix = skinFontsConfig.scorePrefix ? String(skinFontsConfig.scorePrefix).trim() : '';
+                if (globalScorePrefix && !prefixesToTry.includes(globalScorePrefix)) {
+                    prefixesToTry.push(globalScorePrefix);
                 }
                 // 3. 基础 score 前缀
                 if (!prefixesToTry.includes('score')) prefixesToTry.push('score');
@@ -86,30 +90,16 @@
             for (const prefix of prefixesToTry) {
                 const candidates = getFontCharacterCandidates(prefix, char);
                 for (const cand of candidates) {
-                    const userImg = getSkinAnimationFromStore(skinImageStore, cand) ||
-                                    getSkinAnimationFromStore(skinFallbackImageStore, cand);
-                    if (userImg) {
-                        // 特殊处理百分号 (%)：
-                        // a) 1x1 透明图：用于彻底隐去百分号，仅展示纯数字准度
-                        // b) 超宽透明图（可达数百乃至上千像素）：作为水平推移垫片
-                        if (char === '%') {
-                            if (userImg.width <= 1 && userImg.height <= 1) {
-                                return { _isBlankPlaceholder: true, width: 0, height: 0, _candKey: cand, _prefixUsed: prefix };
-                            }
-                            userImg._candKey = cand;
-                            userImg._prefixUsed = prefix;
-                            return userImg;
+                    const userImg = getSkinAnimationFromStore(skinImageStore, cand);
+                    if (userImg && userImg.width > 0 && userImg.height > 0) {
+                        // 1x1 占位图（如 score-percent / score-x / score-comma 等）表示作者刻意隐藏该字符，
+                        // 必须直接截断并返回空白占位，绝不能丢弃后回退到默认皮肤。
+                        if (userImg.width <= 1 && userImg.height <= 1) {
+                            return { _isBlankPlaceholder: true, width: 0, height: 0, _candKey: cand, _prefixUsed: prefix };
                         }
-
-                        // 常规字符：过滤 1x1 占位图及极端异常宽高比
-                        if (userImg.width > 1 && userImg.height > 1) {
-                            const aspect = userImg.width / userImg.height;
-                            if (aspect <= 3.5 && aspect >= 0.05) {
-                                userImg._candKey = cand;
-                                userImg._prefixUsed = prefix;
-                                return userImg;
-                            }
-                        }
+                        userImg._candKey = cand;
+                        userImg._prefixUsed = prefix;
+                        return userImg;
                     }
                 }
             }
@@ -299,20 +289,26 @@
             for (let i = 0; i < str.length; i++) {
                 const ch = str[i];
                 const isSpecial = (ch === ' ' || ch === ',' || ch === '.' || ch === '%' || ch === '/' || ch === '\\' || ch === '=' || ch === '+');
-                if (!constantSpacing && i > 0) {
-                    cursorSdX -= overlap;
-                }
                 if (ch === ' ') {
+                    if (!constantSpacing && glyphs.length > 0) {
+                        cursorSdX -= overlap;
+                    }
                     cursorSdX += spaceSdW;
                     continue;
                 }
 
                 const img = getSkinFontImage(fontType, ch, keyCount);
+                if (img && img._isBlankPlaceholder) {
+                    continue;
+                }
+                if (!constantSpacing && glyphs.length > 0) {
+                    cursorSdX -= overlap;
+                }
                 let sdW = 0;
                 let sdH = 0;
                 let fallbackText = null;
                 if (img) {
-                    if (!img._isBlankPlaceholder && img.width > 0 && img.height > 0) {
+                    if (img.width > 0 && img.height > 0) {
                         sdW = img._is2x ? img.width / 2 : img.width;
                         sdH = img._is2x ? img.height / 2 : img.height;
                     }

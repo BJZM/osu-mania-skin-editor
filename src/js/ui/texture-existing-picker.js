@@ -63,9 +63,9 @@
                     .filter((canvas) => canvas.width > 0 && canvas.height > 0);
                 if (canvases.length === 0) return false;
                 const resolved = resolveTextureParam(state.keys, p);
-                const targetPath = (resolved && resolved.state === 'ok' && resolved.name)
-                    ? resolved.name
-                    : (p.default || p.key);
+                const targetPath = (typeof getFixedSkinAssetTargetPath === 'function')
+                    ? getFixedSkinAssetTargetPath(p, resolved)
+                    : ((resolved && resolved.state === 'ok' && resolved.name) ? resolved.name : (p.default || p.key));
                 const serialized = await serializeFrames(targetPath, canvases);
                 persistTextureFramesAtPath(serialized, targetPath, {
                     refresh: false,
@@ -155,11 +155,20 @@
                 state.selectedPath = null;
             }
 
+            function collectSourcesForParam(p) {
+                const useExpanded = typeof isFontGlyphTextureParam === 'function' && isFontGlyphTextureParam(p);
+                return collectExistingTextureSources(
+                    null,
+                    currentSkinZip,
+                    useExpanded ? { expandAnimationFrames: true } : {}
+                );
+            }
+
             function open(p, keys) {
                 const keyCount = keys || getActiveKeyCount();
                 state.p = p;
                 state.keys = keyCount;
-                state.sources = collectExistingTextureSources();
+                state.sources = collectSourcesForParam(p);
                 state.selectedPath = null;
                 state.open = true;
                 if (targetLabel) targetLabel.textContent = getTextureExistingTargetLabel(p);
@@ -170,16 +179,22 @@
                 if (search) setTimeout(() => search.focus(), 0);
 
                 if (typeof isDefaultSkinWorkspaceActive === 'function' && isDefaultSkinWorkspaceActive() &&
-                    state.sources.length === 0 &&
+                    typeof isDefaultSkinLoaded !== 'undefined' && !isDefaultSkinLoaded &&
                     typeof loadDefaultSkin === 'function') {
                     loadDefaultSkin().then(() => {
                         if (state.open) {
-                            state.sources = collectExistingTextureSources();
+                            state.sources = collectSourcesForParam(state.p);
                             renderSources();
                         }
                     });
                 }
                 return true;
+            }
+
+            function refresh() {
+                if (!state.open) return;
+                state.sources = collectSourcesForParam(state.p);
+                renderSources();
             }
 
             function refreshAfterAssignment() {
@@ -316,6 +331,7 @@
             textureExistingPickerUi = {
                 open,
                 close,
+                refresh,
                 confirm: confirmSelection,
                 getState: () => ({
                     open: state.open,

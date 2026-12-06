@@ -5,6 +5,20 @@
 
         let activeTextureEditModeDropdown = null;
 
+        function appendPageTextureStatusBadges(container, p, resolved = null, keys = 4) {
+            if (!container || typeof getPageTextureStatusBadges !== 'function') return;
+            const badges = getPageTextureStatusBadges(p, resolved, keys);
+            if (!Array.isArray(badges) || badges.length === 0) return;
+            for (const badge of badges) {
+                if (!badge || !badge.text) continue;
+                const pill = document.createElement('span');
+                pill.className = `param-status-badge is-${badge.tone || 'neutral'}`;
+                pill.textContent = badge.text;
+                if (badge.title) pill.title = badge.title;
+                container.appendChild(pill);
+            }
+        }
+
         function closeActiveTextureEditModeMenu() {
             if (!activeTextureEditModeDropdown) return;
             activeTextureEditModeDropdown.dispatchEvent(
@@ -181,10 +195,15 @@
             paintPreview(initialResolved, resolveTextureParamFrames(keys, p));
 
             const mCfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4) || {};
+            const isCrossSlotFallback = isFixedAsset &&
+                typeof isFixedSkinAssetCrossSlotFallback === 'function' &&
+                isFixedSkinAssetCrossSlotFallback(p, initialResolved);
             const rawIniValue = isFontGlyph
                 ? (p._fontGlyph.path || p.default || '')
                 : (isFixedAsset
-                    ? (initialResolved.state === 'ok' ? (initialResolved.name || p.default || p.key) : '')
+                    ? (!isCrossSlotFallback && initialResolved.state === 'ok'
+                        ? (initialResolved.name || p.default || p.key)
+                        : '')
                     : getTextureParamIniValue(keys, p));
             let editButton = null;
             let editDropdown = null;
@@ -316,7 +335,9 @@
                     placeholderText = `本轨未单独指定 (${initialResolved.name || p.default || '默认'} 不存在)`;
                 }
             } else if (isFixedAsset) {
-                if (initialResolved.state === 'ok') {
+                if (isCrossSlotFallback) {
+                    placeholderText = `固定文件名: ${p.default || p.key} (回退使用: ${initialResolved.name})`;
+                } else if (initialResolved.state === 'ok') {
                     placeholderText = `固定文件名 (实际使用: ${initialResolved.name})`;
                 } else if (initialResolved.state === 'blank') {
                     placeholderText = `已关闭 (${initialResolved.name || '透明'})`;
@@ -412,7 +433,9 @@
             const uploadTargetName = isFontGlyph
                 ? (p._fontGlyph.path || p.default)
                 : (isFixedAsset
-                    ? ((initialResolved.state === 'ok' && initialResolved.name) ? initialResolved.name : (p.default || p.key))
+                    ? (typeof getFixedSkinAssetTargetPath === 'function'
+                        ? getFixedSkinAssetTargetPath(p, initialResolved)
+                        : (p.default || p.key))
                     : (rawIniValue || p.default || p.key));
 
             const animationSupported = isTextureAnimationSupported(p.key, p._trackLookup, uploadTargetName);

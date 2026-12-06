@@ -6,6 +6,7 @@
         let startupWorkflowBeatmapReady = false;
         let startupWorkflowSkinReady = false;
         let startupWorkflowBeatmapName = '';
+        let startupWorkflowBeatmapSource = '';
         let startupWorkflowSkinName = '';
         let startupDragDepth = 0;
 
@@ -115,18 +116,29 @@
 
             panel.hidden = isStartupWorkspaceReady();
             const beatmapDesc = document.getElementById('startupBeatmapDesc');
+            const builtinBeatmapDesc = document.getElementById('startupBuiltinBeatmapDesc');
             const skinDesc = document.getElementById('startupSkinDesc');
             const defaultDesc = document.getElementById('startupDefaultDesc');
             const t = window.I18n
                 ? window.I18n.t.bind(window.I18n)
                 : (value, vars = {}) => String(value).replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? `{${key}}`);
+            const localizedBeatmapName = t(startupWorkflowBeatmapName || '谱面');
 
             if (beatmapDesc) {
                 beatmapDesc.textContent = startupWorkflowBeatmapReady
                     ? (startupWorkflowSkinReady
-                        ? t('已载入 {name}，点击可更换', { name: startupWorkflowBeatmapName || '谱面' })
-                        : t('已载入 {name}，等待导入皮肤（点击可更换）', { name: startupWorkflowBeatmapName || '谱面' }))
+                        ? t('已载入 {name}，点击可更换', { name: localizedBeatmapName })
+                        : t('已载入 {name}，等待导入皮肤（点击可更换）', { name: localizedBeatmapName }))
                     : t('点击或拖拽 .osz / .zip / .osu 文件');
+            }
+            if (builtinBeatmapDesc) {
+                builtinBeatmapDesc.textContent = startupWorkflowBeatmapReady
+                    ? (startupWorkflowSkinReady
+                        ? (startupWorkflowBeatmapSource === 'builtin'
+                            ? t('当前已使用编辑器自带谱面')
+                            : t('当前已选择谱面来源'))
+                        : t('谱面来源已就绪，请继续导入或选择皮肤'))
+                    : t('使用内置 1K–10K 示例谱面（默认选择 4K）');
             }
             if (skinDesc) {
                 skinDesc.textContent = startupWorkflowSkinReady
@@ -144,9 +156,10 @@
             }
         }
 
-        function markStartupBeatmapReady(fileName) {
+        function markStartupBeatmapReady(fileName, options = {}) {
             startupWorkflowBeatmapReady = true;
             startupWorkflowBeatmapName = fileName || '';
+            startupWorkflowBeatmapSource = (options && options.sourceType) ? options.sourceType : 'import';
             updateStartupPanelState();
             syncSkinEditingAvailabilityUI();
             syncStartupPlayerControls();
@@ -172,7 +185,9 @@
                 syncStageViewTabsAvailability();
             }
             if (currentBeatmap && typeof syncNotesStateWithTime === 'function') {
-                const currentTimeMs = (audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0;
+                const currentTimeMs = (typeof getPlaybackTimeSeconds === 'function')
+                    ? getPlaybackTimeSeconds() * 1000
+                    : ((audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0);
                 syncNotesStateWithTime(currentTimeMs);
             }
             drawFrame();
@@ -253,6 +268,7 @@
         function initStartupActionsUI() {
             const panel = document.getElementById('startupActions');
             const importBeatmapBtn = document.getElementById('startupImportBeatmapBtn');
+            const builtinBeatmapBtn = document.getElementById('startupUseBuiltinBeatmapBtn');
             const importSkinBtn = document.getElementById('startupImportSkinBtn');
             const defaultSkinBtn = document.getElementById('startupUseDefaultSkinBtn');
             const dropTarget = ui.canvasWrapper || document.getElementById('canvasWrapper');
@@ -262,6 +278,18 @@
 
             if (importBeatmapBtn && ui.osz) {
                 importBeatmapBtn.onclick = () => ui.osz.click();
+            }
+            if (builtinBeatmapBtn) {
+                builtinBeatmapBtn.onclick = async () => {
+                    builtinBeatmapBtn.disabled = true;
+                    try {
+                        if (typeof startFromBuiltinBeatmap === 'function') {
+                            await startFromBuiltinBeatmap();
+                        }
+                    } finally {
+                        builtinBeatmapBtn.disabled = false;
+                    }
+                };
             }
             if (importSkinBtn && ui.osk) {
                 importSkinBtn.onclick = () => ui.osk.click();

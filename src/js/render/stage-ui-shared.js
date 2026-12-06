@@ -429,6 +429,131 @@
         return lines;
     }
 
+    /** 绘制 osu!stable 原生粉色左下角返回按钮（含左侧标签与白色圆底左箭头）。 */
+    function drawNativeBackButton(ctx, bottom, s, hover) {
+        const btnH = 45 * s;
+        const bottomY = bottom - 13 * s;
+        const topY = bottomY - btnH;
+        const slant = 9.5 * s;
+        const topW = (hover ? 104 : 94) * s;
+        const tabTopW = (hover ? 36 : 33) * s;
+        const botW = topW - slant;
+        const tabBotW = tabTopW - slant;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+        ctx.shadowBlur = Math.max(3, 6 * s);
+        ctx.shadowOffsetX = 1.5 * s;
+        ctx.shadowOffsetY = 2 * s;
+        const bodyGrad = ctx.createLinearGradient(0, topY, 0, bottomY);
+        bodyGrad.addColorStop(0, hover ? '#ff59a7' : '#ff3d95');
+        bodyGrad.addColorStop(1, hover ? '#ec2f84' : '#da2276');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, topY);
+        ctx.lineTo(topW, topY);
+        ctx.lineTo(botW, bottomY);
+        ctx.lineTo(0, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = Math.max(2, 4 * s);
+        ctx.shadowOffsetX = 1.5 * s;
+        const tabGrad = ctx.createLinearGradient(0, topY, 0, bottomY);
+        tabGrad.addColorStop(0, hover ? '#ff6fb4' : '#ff55a3');
+        tabGrad.addColorStop(1, hover ? '#f03e90' : '#e62d81');
+        ctx.fillStyle = tabGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, topY);
+        ctx.lineTo(tabTopW, topY);
+        ctx.lineTo(tabBotW, bottomY);
+        ctx.lineTo(0, bottomY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        const cy = (topY + bottomY) / 2;
+        const cx = (tabTopW + tabBotW) * 0.25;
+        const iconR = 10.5 * s;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+        ctx.shadowBlur = Math.max(1, 2 * s);
+        ctx.shadowOffsetY = s;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx, cy, iconR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = hover ? '#f03e90' : '#e62d81';
+        ctx.lineWidth = Math.max(1.5, 2.5 * s);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + 2.2 * s, cy - 4.4 * s);
+        ctx.lineTo(cx - 2.6 * s, cy);
+        ctx.lineTo(cx + 2.2 * s, cy + 4.4 * s);
+        ctx.stroke();
+
+        const textX = (tabTopW + tabBotW) / 2 + (topW - tabTopW) * 0.44;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
+        ctx.shadowBlur = Math.max(1, 2 * s);
+        ctx.shadowOffsetY = s;
+        ctx.fillStyle = '#ffffff';
+        font(ctx, '500', 19 * s, 0, false);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('back', textX, cy + 0.5 * s);
+        ctx.restore();
+
+        return { x: 0, y: topY - 4 * s, w: Math.max(topW, 100 * s), h: btnH + 17 * s };
+    }
+
+    /** 统一绘制选歌与结算页面左下角返回按钮（支持自定义 menu-back、悬停叠加、空白屏蔽与原生回退）。 */
+    function drawMenuBackButton(ctx, options) {
+        const opts = options || {};
+        const bottom = opts.bottom;
+        const s = opts.scale;
+        const footerH = opts.footerH || (90 * s);
+        const hovered = !!opts.hovered;
+        const getTextureFn = opts.getTexture;
+        const back = getTextureFn('menu-back');
+        const backOver = hovered ? (getTextureFn('menu-back-over') || getTextureFn('menu-back-hover')) : null;
+        const backBox = sdBox(back);
+        const backOverflow = backBox && (backBox.w > 420 || backBox.h > 280);
+        const backW = (backBox && !backOverflow ? backBox.w : 140) * s;
+        const backH = (backBox && !backOverflow ? backBox.h : 90) * s;
+
+        if (backBox) {
+            const dw = backBox.w * s;
+            const dh = backBox.h * s;
+            ctx.drawImage(back, 0, bottom - dh, dw, dh);
+            if (hovered) {
+                if (usable(backOver)) {
+                    const overBox = sdBox(backOver);
+                    ctx.drawImage(backOver, 0, bottom - overBox.h * s, overBox.w * s, overBox.h * s);
+                } else if (!backOverflow) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    ctx.globalAlpha = 0.22;
+                    ctx.drawImage(back, 0, bottom - dh, dw, dh);
+                    ctx.restore();
+                }
+            }
+            return { x: 0, y: bottom - Math.min(backH, footerH), w: Math.min(backW, 220 * s), h: Math.min(backH, footerH) };
+        }
+
+        if (!isSuppressedBlank(back)) {
+            return drawNativeBackButton(ctx, bottom, s, hovered);
+        }
+
+        return { x: 0, y: bottom - Math.min(backH, footerH), w: Math.min(backW, 220 * s), h: Math.min(backH, footerH) };
+    }
+
     window.StageUiShared = Object.freeze({
         isImageReady: isImageReady,
         probePixels: probePixels,
@@ -457,6 +582,7 @@
         roundRect: roundRect,
         ellipsis: ellipsis,
         drawCover: drawCover,
-        wrapLines: wrapLines
+        wrapLines: wrapLines,
+        drawMenuBackButton: drawMenuBackButton
     });
 })(window);

@@ -4,13 +4,13 @@
 
 ## 接口
 
-- `initStartupActionsUI()`：绑定启动面板、拖拽区和“从默认皮肤开始”按钮。
+- `initStartupActionsUI()`：绑定启动面板、拖拽区、“从编辑器自带的谱面开始”按钮和“从默认皮肤开始”按钮。
 - `isStartupSkinReady()`：当前是否已经选择默认皮肤或成功导入皮肤。
 - `isStartupBeatmapReady()`：当前是否已经成功导入谱面。
 - `isStartupWorkspaceReady()`：谱面与皮肤来源是否都已就绪。
 - `isSkinEditingWorkspaceReady()`：当前是否允许详细设置与贴图编辑器读写皮肤参数和贴图；必须同时满足谱面与皮肤来源条件。
 - `syncSkinEditingAvailabilityUI()`：根据缺失项切换两个编辑窗口的“请导入谱面 / 请导入皮肤”空状态与对应导入入口。
-- `markStartupBeatmapReady(fileName)`：记录谱面已导入，并刷新启动面板与播放器状态。
+- `markStartupBeatmapReady(fileName, options)`：记录谱面已就绪（区分导入或内置自带谱面），并刷新启动面板与播放器状态。
 - `markStartupSkinReady(sourceLabel)`：记录皮肤来源已选定，关闭启动面板，并恢复处于打开状态的编辑器内容。
 - `shouldDeferSkinRendering()`：谱面已导入但皮肤未选定时返回 `true`。
 - `canPlayWithStartupSelection()`：谱面已成功导入且皮肤来源已选定时返回 `true`。
@@ -30,7 +30,7 @@
 
 ## 依赖模块
 
-- 现有谱面导入与皮肤导入处理器：通过向 `oszInput` / `oskInput` 注入文件并派发 `change` 事件复用解析流程。
+- 现有谱面导入、内置谱面与皮肤导入处理器：通过向 `oszInput` / `oskInput` 注入文件并派发 `change` 事件复用导入流程，或调用 `startFromBuiltinBeatmap()` 载入内置 1K–10K 谱面。
 - `default-skin-workspace`：用户选择“从默认皮肤开始”后激活。
 - `global-skin-state`：读取当前谱面与皮肤工作区状态。
 

@@ -69,7 +69,8 @@
                 'FlipSettings', 'FontCombo', 'ComboOverlap', 'FontScore', 'ScoreOverlap',
                 'UpsideDown', 'SplitStages', 'StageSeparation',
                 'SpecialStyle',
-                '_isDefaultFallback'
+                '_isDefaultFallback',
+                '_useDefaultSkinForUnsetManiaTextures'
             ];
             if (typeof SKIN_INI_PARAM_SCHEMA_MANIA !== 'undefined' && Array.isArray(SKIN_INI_PARAM_SCHEMA_MANIA)) {
                 for (const p of SKIN_INI_PARAM_SCHEMA_MANIA) {
@@ -551,6 +552,10 @@
                 // 6. 重新渲染参数编辑器界面与 ini 预览
                 updateSkinEditorKeyPills();
                 renderSkinEditorParams();
+            if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                typeof textureImageEditorUi.refreshPicker === 'function') {
+                textureImageEditorUi.refreshPicker();
+            }
                 const rawTextarea = document.getElementById('rawIniTextarea');
                 if (rawTextarea) {
                     rawTextarea.value = generateSkinIniText();
@@ -558,12 +563,18 @@
 
                 // 7. 重新同步音符状态与重绘游戏画面
                 if (currentBeatmap) {
-                    const currentTimeMs = (audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0;
+                    const currentTimeMs = (typeof getPlaybackTimeSeconds === 'function')
+                        ? getPlaybackTimeSeconds() * 1000
+                        : ((audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0);
                     syncNotesStateWithTime(currentTimeMs);
                 }
                 drawFrame();
                 if (typeof textureLibraryUi !== 'undefined' && textureLibraryUi) {
                     textureLibraryUi.refresh();
+                }
+                if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                    typeof textureImageEditorUi.refreshPicker === 'function') {
+                    textureImageEditorUi.refreshPicker();
                 }
                 updateSkinInfoDisplay();
                 if (hitsoundReplacementsChanged &&
@@ -704,6 +715,9 @@
             if (isPlaying) {
                 pauseAudioAndBeatmap();
             }
+            if (typeof closeMissingManiaKeyConfigPrompt === 'function') {
+                closeMissingManiaKeyConfigPrompt();
+            }
 
             const keyCount = getActiveKeyCount();
             clearTextureProjectImportState();
@@ -787,12 +801,18 @@
             updateSkinInfoDisplay();
             updateSkinEditorKeyPills();
             renderSkinEditorParams();
+            if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                typeof textureImageEditorUi.refreshPicker === 'function') {
+                textureImageEditorUi.refreshPicker();
+            }
             if (typeof refreshSkinEditorAfterSkinImport === 'function') {
                 refreshSkinEditorAfterSkinImport();
             }
             if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
             if (currentBeatmap) {
-                const currentTimeMs = (audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0;
+                const currentTimeMs = (typeof getPlaybackTimeSeconds === 'function')
+                    ? getPlaybackTimeSeconds() * 1000
+                    : ((audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0);
                 syncNotesStateWithTime(currentTimeMs);
             }
             drawFrame();

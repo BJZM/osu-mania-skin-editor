@@ -368,6 +368,10 @@
                     if (typeof completeTextureReplacement === 'function') {
                         completeTextureReplacement(replacement);
                     }
+                    if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                        typeof textureImageEditorUi.refreshExternalBaseline === 'function') {
+                        textureImageEditorUi.refreshExternalBaseline();
+                    }
                     if (shouldNotify) {
                         const toastMsg = (isTrackNote && trackCol != null)
                             ? `第 ${trackCol + 1} 轨已单独更新为 ${is2x ? '@2x 高清' : '1x 普通'}贴图: ${exportFilename}`

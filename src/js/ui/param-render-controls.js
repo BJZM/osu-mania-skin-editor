@@ -461,10 +461,16 @@
             return input;
         }
 
-        function buildSkinParamCard(p, cfg, keys) {
+        function buildSkinParamCard(p, cfg, keys, options = {}) {
+            const isSharedAlias = !!options.isSharedAlias;
+            const sharedSuffix = options.sharedIdSuffix || 'shared';
             const card = document.createElement('div');
             card.className = 'param-card';
-            card.id = `param-card-${p.key}`;
+            card.id = isSharedAlias
+                ? `param-card-${p.key}--${sharedSuffix}`
+                : `param-card-${p.key}`;
+            card.dataset.paramKey = p.key;
+            if (isSharedAlias) card.dataset.sharedAlias = 'true';
 
             const val = getSkinParamDisplayValue(p, cfg, keys);
 
@@ -511,12 +517,15 @@
                 header.appendChild(actionsArea);
             }
 
-            if (p.notice) {
+            const namesEl = header.querySelector('.param-names');
+            if (p.notice && namesEl) {
                 const notice = document.createElement('span');
                 notice.className = 'param-inline-notice';
                 notice.textContent = p.notice;
-                const names = header.querySelector('.param-names');
-                if (names) names.appendChild(notice);
+                namesEl.appendChild(notice);
+            }
+            if (namesEl && typeof appendPageTextureStatusBadges === 'function') {
+                appendPageTextureStatusBadges(namesEl, p, null, keys);
             }
             card.appendChild(header);
 

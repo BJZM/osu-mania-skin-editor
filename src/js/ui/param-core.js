@@ -294,9 +294,8 @@
             return appliedValue;
         }
 
-        // 6. 实时同步弹窗中的输入控件值
-        function syncParamInputValue(paramKey, value) {
-            const card = document.getElementById(`param-card-${paramKey}`);
+        // 6. 实时同步弹窗中的输入控件值（含共享别名卡片）
+        function syncSingleParamCardValue(card, paramKey, value) {
             if (!card) return;
             const rangeInput = card.querySelector('input[type="range"]');
             const numInput = card.querySelector('input[type="number"]:not(.array-chip-input)');
@@ -367,8 +366,39 @@
                 if (schemaItem) {
                     const keys = getActiveKeyCount();
                     const resolved = resolveTextureParam(keys, schemaItem);
-                    renderTextureThumbnail(previewBox, resolved.img, resolved.state === 'missing' ? '未找到' : '未配置', 44, 32);
+                    const frames = typeof resolveTextureParamFrames === 'function'
+                        ? resolveTextureParamFrames(keys, schemaItem)
+                        : null;
+                    const previewWrap = card.querySelector('.texture-preview-wrap');
+                    renderTextureThumbnail(
+                        previewBox,
+                        resolved.img,
+                        resolved.state === 'missing' ? '未找到' : '未配置',
+                        44,
+                        32,
+                        frames,
+                        previewWrap,
+                        (schemaItem.key === 'StageLight') ? { stageLightPreview: true } : null
+                    );
                 }
+            }
+        }
+
+        function syncParamInputValue(paramKey, value) {
+            const cards = [];
+            const primaryCard = document.getElementById(`param-card-${paramKey}`);
+            if (primaryCard) cards.push(primaryCard);
+            const container = document.getElementById('paramListContainer');
+            if (container) {
+                const sharedCards = container.querySelectorAll('.param-card[data-shared-alias="true"]');
+                sharedCards.forEach((el) => {
+                    if (el.dataset && el.dataset.paramKey === paramKey && !cards.includes(el)) {
+                        cards.push(el);
+                    }
+                });
+            }
+            for (const card of cards) {
+                syncSingleParamCardValue(card, paramKey, value);
             }
         }
 

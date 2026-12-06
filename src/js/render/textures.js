@@ -93,10 +93,19 @@
             return null;
         }
 
+        function shouldUseDefaultSkinOnlyForManiaLookup(keyCount, lookup) {
+            if (typeof maniaSkinConfigurations === 'undefined' || !maniaSkinConfigurations) return false;
+            const cfg = maniaSkinConfigurations.get(keyCount);
+            if (!cfg || !cfg._useDefaultSkinForUnsetManiaTextures) return false;
+            const info = imageLookupToIniPrefixSuffix(lookup);
+            return !!(info && !info.isGlobal);
+        }
+
         function resolveManiaImageLookupSpec(keyCount, lookup, columnIndex) {
             const info = imageLookupToIniPrefixSuffix(lookup);
             if (!info) return null;
 
+            const useDefaultOnlyForUnset = shouldUseDefaultSkinOnlyForManiaLookup(keyCount, lookup);
             let customName = null;
             let explicitlySpecified = false;
             const cfg = getManiaConfigForKeys(keyCount);
@@ -178,6 +187,7 @@
             return {
                 info,
                 explicitlySpecified,
+                useDefaultOnlyForUnset,
                 targetName,
                 allowNestedFallback: lookup !== LML.BottomStageImage
             };
@@ -228,7 +238,9 @@
             }
 
             for (const cand of candidates) {
-                result = getSkinAnimation(cand, spec.allowNestedFallback);
+                result = spec.useDefaultOnlyForUnset
+                    ? getSkinAnimationFromStore(defaultSkinImageStore, cand, spec.allowNestedFallback)
+                    : getSkinAnimation(cand, spec.allowNestedFallback);
                 if (result) break;
             }
             return result;
@@ -264,7 +276,9 @@
 
             const candidates = getDefaultTextureFilenameCandidates(keyCount, lookup, columnIndex, spec.info);
             for (const cand of candidates) {
-                const frames = getSkinAnimationFrames(cand, spec.allowNestedFallback);
+                const frames = spec.useDefaultOnlyForUnset
+                    ? getSkinAnimationFramesFromStore(defaultSkinImageStore, cand, spec.allowNestedFallback)
+                    : getSkinAnimationFrames(cand, spec.allowNestedFallback);
                 if (frames && frames.length > 0) return frames;
             }
             const single = getManiaSkinImage(keyCount, lookup, columnIndex);
@@ -303,6 +317,7 @@
             const cfg = getManiaConfigForKeys(keys);
             let customName = null;
             let explicitlySpecified = false;
+            const useDefaultOnlyForUnset = shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.LightImage);
 
             if (cfg && cfg.ImageLookups) {
                 // 查找顺序统一取自 config.js buildStageLightSearchKeys（唯一真源），
@@ -324,8 +339,8 @@
             }
 
             // 若 skin.ini 显式声明为 blank / none / null / _blank 等，表明皮肤作者有意关闭光效，直接返回 null，不回退默认
-            if (explicitlySpecified && customName) {
-                if (isDummyBlankName(customName)) {
+            if (explicitlySpecified) {
+                if (!customName || isDummyBlankName(customName)) {
                     return null;
                 }
                 // 在用户皮肤库中寻找指定名称
@@ -333,21 +348,30 @@
                 if (frames && frames.length > 0) return frames;
                 const single = getSkinAnimationFromStore(skinImageStore, customName);
                 if (single) return [single];
+                if (useDefaultOnlyForUnset) {
+                    const defCustomFrames = getSkinAnimationFramesFromStore(defaultSkinImageStore, customName);
+                    if (defCustomFrames && defCustomFrames.length > 0) return defCustomFrames;
+                    const defCustomSingle = getSkinAnimationFromStore(defaultSkinImageStore, customName);
+                    if (defCustomSingle) return [defCustomSingle];
+                }
                 // 如果皮肤显式配置了 StageLight，无论找不找得到，都不应该加载默认的 mania-stage-light
                 return null;
             }
 
             // 2. skin.ini 未指定 StageLight，检查用户皮肤是否存在 mania-stage-light 文件
-            let userFrames = getSkinAnimationFramesFromStore(skinImageStore, 'mania-stage-light');
-            if (userFrames && userFrames.length > 0) {
-                return userFrames;
-            }
-            const userSingle = getSkinAnimationFromStore(skinImageStore, 'mania-stage-light');
-            if (userSingle) {
-                return [userSingle];
+            // 若当前键位是按默认皮肤补建的独立配置，未显式配置前严禁读取导入皮肤的同名贴图，需与面板缩略图统一使用默认皮肤。
+            if (!useDefaultOnlyForUnset) {
+                let userFrames = getSkinAnimationFramesFromStore(skinImageStore, 'mania-stage-light');
+                if (userFrames && userFrames.length > 0) {
+                    return userFrames;
+                }
+                const userSingle = getSkinAnimationFromStore(skinImageStore, 'mania-stage-light');
+                if (userSingle) {
+                    return [userSingle];
+                }
             }
 
-            // 3. 用户皮肤完全未包含 mania-stage-light，回退至官方默认皮肤 (defaultSkinImageStore)
+            // 3. 用户皮肤未包含 mania-stage-light（或新建键位严格从默认开始），使用官方默认皮肤 (defaultSkinImageStore)
             let defFrames = getSkinAnimationFramesFromStore(defaultSkinImageStore, 'mania-stage-light');
             if (defFrames && defFrames.length > 0) {
                 return defFrames;

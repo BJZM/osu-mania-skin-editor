@@ -180,7 +180,7 @@
                 });
 
                 if (typeof isDefaultSkinWorkspaceActive === 'function' && isDefaultSkinWorkspaceActive() &&
-                    libraryState.sources.length === 0 &&
+                    typeof isDefaultSkinLoaded !== 'undefined' && !isDefaultSkinLoaded &&
                     typeof loadDefaultSkin === 'function') {
                     loadDefaultSkin().then(() => {
                         if (typeof activeTabId !== 'undefined' && activeTabId === 'texture-library') {

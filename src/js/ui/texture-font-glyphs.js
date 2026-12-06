@@ -30,13 +30,13 @@
             const maniaPrefix = cfg && cfg.FontScore
                 ? String(cfg.FontScore).trim()
                 : '';
-            if (maniaPrefix && maniaPrefix.toLowerCase().includes('score')) {
+            if (maniaPrefix) {
                 return maniaPrefix;
             }
             const globalPrefix = skinFontsConfig && skinFontsConfig.scorePrefix
                 ? String(skinFontsConfig.scorePrefix).trim()
                 : '';
-            if (globalPrefix && globalPrefix.toLowerCase().includes('score')) {
+            if (globalPrefix) {
                 return globalPrefix;
             }
             return 'score';

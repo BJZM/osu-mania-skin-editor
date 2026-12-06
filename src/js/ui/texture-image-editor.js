@@ -267,6 +267,10 @@
                 };
             }
 
+            const pickerSearch = byId('textureImagePickerSearch');
+            if (pickerSearch) {
+                pickerSearch.addEventListener('input', () => renderPicker());
+            }
             updateImageTransformInputs();
             updateImageTransformControlAvailability();
             updateRgbAdjustmentInputs();
@@ -297,8 +301,20 @@
                 canRedo: () => (state && Array.isArray(state.editorRedoStack) && state.editorRedoStack.length > 0) ||
                     (typeof redoStack !== 'undefined' && redoStack.length > 0),
                 refreshAfterSkinImport: refreshTextureImageEditorAfterSkinImport,
+                refreshPicker: () => {
+                    const modal = byId('textureImageEditorModal');
+                    const pickerView = byId('textureImagePickerView');
+                    if (modal && modal.classList.contains('active') &&
+                        pickerView && getComputedStyle(pickerView).display !== 'none' &&
+                        typeof renderPicker === 'function') {
+                        renderPicker();
+                        return true;
+                    }
+                    return false;
+                },
                 focusParams: focusTexturePickerParams,
                 syncExternalFrames,
+                refreshExternalBaseline: refreshExternalBaselineSnapshot,
                 commitExternalChanges: absorbExternalChanges,
                 getLongBodyPreviewCanvas: () => state.longBodyComposer.active
                     ? state.previewFrames[0]

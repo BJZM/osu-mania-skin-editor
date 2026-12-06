@@ -373,27 +373,87 @@
             updateStretchFixUI();
         }
 
+        function matchesTexturePickerQuery(item, catName, query) {
+            if (!query) return true;
+            const translate = (window.I18n && typeof window.I18n.t === 'function')
+                ? window.I18n.t.bind(window.I18n)
+                : (v) => v;
+            const fields = [
+                item && item.key,
+                item && item.zhName,
+                item && item.enName,
+                item && item.desc,
+                item && item.default,
+                catName,
+                item && item.zhName ? translate(item.zhName) : '',
+                item && item.desc ? translate(item.desc) : '',
+                catName ? translate(catName) : ''
+            ];
+            if (item && Array.isArray(item._fallbackCandidates)) {
+                fields.push(...item._fallbackCandidates);
+            }
+            return fields.some((field) =>
+                String(field || '').toLowerCase().includes(query)
+            );
+        }
+
+        function appendPickerGroupItem(groups, catName, item, isSharedAlias) {
+            if (!catName) return;
+            if (!groups.has(catName)) groups.set(catName, []);
+            groups.get(catName).push({
+                p: item,
+                isSharedAlias: !!isSharedAlias
+            });
+        }
+
         function renderPicker() {
             const grid = byId('textureImagePickerGrid');
             const count = byId('textureImagePickerCount');
+            const searchInput = byId('textureImagePickerSearch');
             if (!grid) return;
             grid.innerHTML = '';
             const keys = getActiveKeyCount();
             const items = getTextureTabParams();
-            if (count) count.textContent = `${items.length} 项`;
+            const query = searchInput ? String(searchInput.value || '').trim().toLowerCase() : '';
 
             const groups = new Map();
+            const matchedCanonicalKeys = new Set();
+            // 先按主分类登记，保证分栏顺序（选歌 → 暂停 → 失败 → 结算）稳定
             for (const item of items) {
-                if (!groups.has(item.category)) groups.set(item.category, []);
-                groups.get(item.category).push(item);
+                if (matchesTexturePickerQuery(item, item.category, query)) {
+                    appendPickerGroupItem(groups, item.category, item, false);
+                    matchedCanonicalKeys.add(item.key);
+                }
+            }
+            for (const item of items) {
+                if (!Array.isArray(item._sharedCategories)) continue;
+                for (const sharedCat of item._sharedCategories) {
+                    if (sharedCat === item.category) continue;
+                    if (matchesTexturePickerQuery(item, sharedCat, query)) {
+                        appendPickerGroupItem(groups, sharedCat, item, true);
+                        matchedCanonicalKeys.add(item.key);
+                    }
+                }
+            }
+            if (count) {
+                const visibleCount = query ? matchedCanonicalKeys.size : items.length;
+                count.textContent = `${visibleCount} 项`;
             }
 
-            for (const [catName, catItems] of groups.entries()) {
+            if (groups.size === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'texture-existing-empty';
+                empty.textContent = '未找到匹配的贴图';
+                grid.appendChild(empty);
+                return;
+            }
+
+            for (const [catName, catEntries] of groups.entries()) {
                 const block = document.createElement('div');
                 block.className = 'param-category-block';
 
                 const collapseKey = 'textures::' + catName;
-                const isCollapsed = collapsedParamCategories.has(collapseKey);
+                const isCollapsed = !query && collapsedParamCategories.has(collapseKey);
                 block.dataset.categoryKey = collapseKey;
                 if (isCollapsed) block.classList.add('collapsed');
 
@@ -403,7 +463,7 @@
                 title.title = '点击折叠 / 展开该分类';
                 title.innerHTML = `
                     <svg class="cat-toggle-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    <span>${catName}</span><span class="count-badge">${catItems.length}</span>
+                    <span>${catName}</span><span class="count-badge">${catEntries.length}</span>
                 `;
                 title.onclick = () => {
                     const nowCollapsed = !block.classList.contains('collapsed');
@@ -417,7 +477,8 @@
                 cardsGrid.className = 'param-cards-grid';
 
                 const renderUnits = [];
-                for (const item of catItems) {
+                for (const entry of catEntries) {
+                    const item = entry.p;
                     if (item._trackGroupKey) {
                         const last = renderUnits[renderUnits.length - 1];
                         if (last && last.kind === 'trackGroup' && last.groupKey === item._trackGroupKey) {
@@ -433,7 +494,7 @@
                             });
                         }
                     } else {
-                        renderUnits.push({ kind: 'card', p: item });
+                        renderUnits.push({ kind: 'card', p: item, isSharedAlias: entry.isSharedAlias });
                     }
                 }
 
@@ -449,8 +510,11 @@
 
                     const card = document.createElement('div');
                     card.className = 'param-card texture-image-picker-item';
-                    card.id = `param-card-${p.key}`;
+                    card.id = unit.isSharedAlias
+                        ? `param-card-${p.key}--shared-${groups.size}-${cardsGrid.children.length}`
+                        : `param-card-${p.key}`;
                     card.dataset.paramKey = p.key;
+                    if (unit.isSharedAlias) card.dataset.sharedAlias = 'true';
 
                     if (state.selected && state.selected.p.key === p.key) {
                         card.classList.add('selected');
@@ -485,6 +549,9 @@
                         notice.className = 'param-inline-notice';
                         notice.textContent = p.notice;
                         names.appendChild(notice);
+                    }
+                    if (typeof appendPageTextureStatusBadges === 'function') {
+                        appendPageTextureStatusBadges(names, p, null, keys);
                     }
                     header.appendChild(names);
                     card.appendChild(header);
@@ -530,6 +597,8 @@
             if (keys.length === 0 || !open()) return false;
 
             activateTab('menu', { force: true });
+            const searchInput = byId('textureImagePickerSearch');
+            if (searchInput && searchInput.value) searchInput.value = '';
             renderPicker();
 
             const cards = [];

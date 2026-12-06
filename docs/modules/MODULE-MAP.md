@@ -19,7 +19,9 @@
 | texture-library-view | 渲染全部贴图网格并处理贴图选择，保持与引用界面一致卡片样式且不提供单卡编辑入口 | implemented | texture-existing-picker-view, texture-existing-sources |
 | texture-library-tab | 管理常驻“全部贴图”标签、搜索、副本命名和删除确认流程 | implemented | texture-library-operations, texture-library-view, texture-existing-sources |
 | default-skin-workspace | 在用户选择后建立可编辑默认皮肤工作区，并按谱面键数补齐 Mania 配置 | implemented | mania-config, global-skin-state |
-| startup-actions | 管理启动阶段的谱面/皮肤选择、画布入口、拖拽分流与播放解锁条件 | implemented | beatmap-import, skin-import, default-skin-workspace, global-skin-state |
+| builtin-beatmap | 生成内置 1K–10K 无音频/无音效示例谱面（含普通 note 与长条），并默认载入 4K 难度 | implemented | beatmap-format, zip-timing, beatmap-load, startup-actions |
+| missing-key-config | 当导入皮肤缺少目标键位配置时提示创建，同意后按默认皮肤参数生成配置并插入 `skin.ini` | implemented | mania-config, history, param-core, ini-export |
+| startup-actions | 管理启动阶段的谱面/皮肤选择、画布入口、拖拽分流与播放解锁条件 | implemented | beatmap-import, builtin-beatmap, skin-import, default-skin-workspace, global-skin-state |
 | ui-localization | 管理中英文界面切换、osu!mania 术语表、动态 DOM 翻译、可访问属性与语言偏好持久化 | implemented | 无 |
 | skin-hitsound-assets | 只读识别皮肤归档中的 stable 打击音效、sampleset、custom index 与扩展名优先文件 | implemented | JSZip, texture-project-archive |
 | default-skin-hitsounds | 加载并索引 osu!stable Legacy 默认打击音效，为皮肤音效目录和播放提供最后一级回退 | implemented | default_skin, skin-hitsound-assets, HTTP static assets |
@@ -74,7 +76,15 @@ graph TD
   defaultWorkspace[default-skin-workspace] --> maniaConfig[mania-config]
   defaultWorkspace --> skinState[global-skin-state]
   startup[startup-actions] --> beatmapImport[beatmap-import]
+  startup --> builtinBeatmap[builtin-beatmap]
   startup --> skinImport[skin-import]
+  builtinBeatmap --> beatmapFormat
+  builtinBeatmap --> zipTiming
+  builtinBeatmap --> beatmapLoad
+  missingKeyConfig[missing-key-config] --> maniaConfig
+  missingKeyConfig --> history
+  missingKeyConfig --> paramCore[param-core]
+  missingKeyConfig --> iniExport[ini-export]
   startup --> defaultWorkspace
   startup --> skinState
   skinImport --> hitSounds[skin-hitsound-assets]

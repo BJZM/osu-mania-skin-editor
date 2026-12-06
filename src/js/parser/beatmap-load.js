@@ -36,6 +36,7 @@
             }
 
             // 1. 加载音频文件
+            let loadedAudio = false;
             if (currentOszZip && currentBeatmap && currentBeatmap.general && currentBeatmap.general.audioFilename) {
                 const audioFileName = currentBeatmap.general.audioFilename;
                 const audioKey = findZipEntry(currentOszZip, audioFileName);
@@ -47,11 +48,23 @@
                         if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
                         audioBlobUrl = URL.createObjectURL(audioBlob);
                         audio.src = audioBlobUrl;
+                        loadedAudio = true;
                     } catch (e) {
                         console.warn("加载音频异常:", e);
                     }
                 }
             }
+            if (!loadedAudio) {
+                if (audioBlobUrl) {
+                    try { URL.revokeObjectURL(audioBlobUrl); } catch (_) { }
+                    audioBlobUrl = null;
+                }
+                if (audio.getAttribute('src')) {
+                    audio.removeAttribute('src');
+                    try { audio.load(); } catch (_) { }
+                }
+            }
+            hasBeatmapAudioSource = loadedAudio;
 
             // 2. 加载当前难度背景图 (仅在画布内部渲染，页面整体背景保持统一深灰)
             const bgFileKey = currentOszZip ? getBeatmapBackgroundKey(currentOszZip, bmInfo) : null;
@@ -189,16 +202,23 @@
                 if (loadToken !== activeBeatmapLoadToken) return;
             }
 
-            audio.currentTime = 0;
             clearResumePlaybackPosition();
             judgements = [];
             activeExplosions = [];
             cancelAnimationFrame(animationId);
 
             // 5. 初始化进度条与时间显示
-            const totalDurationSec = (audio.duration && isFinite(audio.duration) && audio.duration > 0)
+            const totalDurationSec = (hasBeatmapAudioSource && audio.duration && isFinite(audio.duration) && audio.duration > 0)
                 ? audio.duration
                 : (bmInfo.stats.lengthMs / 1000);
+            virtualPlaybackDurationSec = totalDurationSec > 0 ? totalDurationSec : 0;
+            if (typeof setPlaybackTimeSeconds === 'function') {
+                setPlaybackTimeSeconds(0);
+            } else {
+                virtualPlaybackTimeSec = 0;
+                virtualPlaybackLastPerfMs = 0;
+                try { audio.currentTime = 0; } catch (_) { }
+            }
             ui.progressRange.max = totalDurationSec > 0 ? totalDurationSec : 100;
             ui.progressRange.value = 0;
             updateTimeLabels(0, totalDurationSec);
@@ -214,6 +234,24 @@
                 ui.playPauseBtn.disabled = false;
             }
 
-            // 7. 绘制初始静止预览帧
+            // 7. 绘制初始静止预览帧并同步动态贴图状态
             drawFrame();
+            if (window.RankingPreview && typeof window.RankingPreview.requestRedraw === 'function') {
+                window.RankingPreview.requestRedraw();
+            }
+            if (window.SongSelectPreview && typeof window.SongSelectPreview.requestRedraw === 'function') {
+                window.SongSelectPreview.requestRedraw();
+            }
+            const skinEditorModal = document.getElementById('skinEditorModal');
+            if (skinEditorModal && skinEditorModal.classList.contains('active') &&
+                typeof renderSkinEditorParams === 'function') {
+                renderSkinEditorParams();
+            }
+            if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                typeof textureImageEditorUi.refreshPicker === 'function') {
+                textureImageEditorUi.refreshPicker();
+            }
+            if (loadToken === activeBeatmapLoadToken && typeof syncMissingManiaKeyConfigPrompt === 'function') {
+                syncMissingManiaKeyConfigPrompt(keys);
+            }
         }
