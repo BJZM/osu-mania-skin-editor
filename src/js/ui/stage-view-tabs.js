@@ -7,6 +7,32 @@
     'use strict';
 
     let currentView = 'gameplay';
+    const NON_GAMEPLAY_DEV_NOTICE_KEY = 'osu-mania-skin-editor.non-gameplay-dev-notice-seen';
+    let hasNotifiedNonGameplayDev = false;
+
+    function hasSeenNonGameplayDevNotice() {
+        if (hasNotifiedNonGameplayDev) return true;
+        try {
+            if (window.localStorage && window.localStorage.getItem(NON_GAMEPLAY_DEV_NOTICE_KEY) === '1') {
+                hasNotifiedNonGameplayDev = true;
+                return true;
+            }
+        } catch (_err) {
+            // 隐私模式或禁用存储时回退为当前会话内存标记
+        }
+        return false;
+    }
+
+    function markNonGameplayDevNoticeSeen() {
+        hasNotifiedNonGameplayDev = true;
+        try {
+            if (window.localStorage) {
+                window.localStorage.setItem(NON_GAMEPLAY_DEV_NOTICE_KEY, '1');
+            }
+        } catch (_err) {
+            // 忽略存储写入异常
+        }
+    }
 
     function syncOverlayCanvasSize(canvasId) {
         const cvs = document.getElementById(canvasId);
@@ -220,6 +246,13 @@
 
         // 触发全局视图切换事件
         window.dispatchEvent(new CustomEvent('stageviewchange', { detail: { view: viewKey, prevView: prevView } }));
+
+        if (viewKey !== 'gameplay' && !hasSeenNonGameplayDevNotice()) {
+            markNonGameplayDevNoticeSeen();
+            if (typeof showToast === 'function') {
+                showToast('提示', '除游戏界面以外的页面编辑部分仍在开发中，目前只有部分功能可用。', 5000);
+            }
+        }
         return true;
     }
 

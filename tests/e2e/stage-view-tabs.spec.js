@@ -252,4 +252,37 @@ test.describe('场景切换选项卡 (Stage View Tabs)', () => {
     });
     expect(afterUndoPx[1]).toBeLessThan(beforeUndoPx[1] - 40);
   });
+
+  test('初次切换到非游戏内界面时弹出开发中提示，后续切换与刷新后不再重复提示', async ({ page }) => {
+    test.setTimeout(90000);
+    await page.goto('/index.html');
+    await page.waitForFunction(() => typeof window.setStageView === 'function' && typeof startFromDefaultSkin === 'function');
+
+    await page.setInputFiles('#oszInput', BEATMAP);
+    await page.waitForFunction(() => isStartupBeatmapReady() && beatmaps.length > 0, null, { timeout: 60000 });
+    await page.click('#startupUseDefaultSkinBtn');
+    await page.waitForFunction(() => isStartupWorkspaceReady());
+
+    const noticeSelector = '#toastContainer .toast';
+    const noticeText = '除游戏界面以外的页面编辑部分仍在开发中，目前只有部分功能可用。';
+    await expect(page.locator(noticeSelector, { hasText: noticeText })).toHaveCount(0);
+
+    await page.click('#tabViewPause');
+    await expect(page.locator(noticeSelector, { hasText: noticeText })).toHaveCount(1);
+    expect(await page.evaluate(() => localStorage.getItem('osu-mania-skin-editor.non-gameplay-dev-notice-seen'))).toBe('1');
+
+    await page.click('#tabViewGameplay');
+    await page.click('#tabViewFail');
+    await expect(page.locator(noticeSelector, { hasText: noticeText })).toHaveCount(1);
+
+    await page.reload();
+    await page.waitForFunction(() => typeof window.setStageView === 'function' && typeof startFromDefaultSkin === 'function');
+    await page.setInputFiles('#oszInput', BEATMAP);
+    await page.waitForFunction(() => isStartupBeatmapReady() && beatmaps.length > 0, null, { timeout: 60000 });
+    await page.click('#startupUseDefaultSkinBtn');
+    await page.waitForFunction(() => isStartupWorkspaceReady());
+
+    await page.click('#tabViewPause');
+    await expect(page.locator(noticeSelector, { hasText: noticeText })).toHaveCount(0);
+  });
 });

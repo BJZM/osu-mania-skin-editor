@@ -115,6 +115,8 @@
                 '失败页面 (失败遮罩与按钮)': 'Fail screen (Fail overlay & buttons)',
                 '结算页面': 'Results',
                 '结算页面 (成绩结算与在线排行)': 'Results screen (Score summary & online ranking)',
+                '提示': 'Notice',
+                '除游戏界面以外的页面编辑部分仍在开发中，目前只有部分功能可用。': 'Editing for screens other than Gameplay is still under development; only some features are currently available.',
                 '作者：{0}': 'Mapped by {0}',
                 '长度：{0}　BPM：{1}　物件数：{2}': 'Length: {0}  BPM: {1}  Objects: {2}',
                 '圈数：{0}　滑条数：{1}　转盘数：{2}': 'Circles: {0}  Sliders: {1}  Spinners: {2}',
