@@ -241,6 +241,7 @@
             for (const tab of tabs) {
                 if (tab.kind === 'texture') clearEditorStateTimers(tab.state);
             }
+            if (typeof closeAllDropdownSelects === 'function') closeAllDropdownSelects();
             finalizeEditorClose({ restoreSnapshot: true });
             return true;
         }
@@ -249,6 +250,7 @@
             if (typeof textureEditorCloseTimer !== 'undefined' && textureEditorCloseTimer) {
                 return true;
             }
+            if (typeof closeAllDropdownSelects === 'function') closeAllDropdownSelects();
             commitActiveTabState();
             const dirtyTabs = tabs.filter(isTabDirty);
             if (dirtyTabs.length === 0) {
@@ -268,7 +270,8 @@
                 });
             if (decision === 'cancel') return false;
             if (decision === 'discard') {
-                finalizeEditorClose({ restoreSnapshot: true });
+                if (typeof closeAllDropdownSelects === 'function') closeAllDropdownSelects();
+            finalizeEditorClose({ restoreSnapshot: true });
                 return true;
             }
 
@@ -291,7 +294,7 @@
         const getEl = typeof byId === 'function' ? byId : (id) => document.getElementById(id);
         const dialog = getEl('textureImageEditorDialog');
         const header = getEl('textureImageEditorHeader');
-        const dockBtn = getEl('dockTextureImageEditorBtn');
+        const pinBtn = getEl('pinTextureImageEditorBtn');
         const collapseBtn = getEl('collapseTextureImageEditorBtn');
 
         if (dialog && header) {
@@ -362,19 +365,15 @@
                 };
             }
 
-            if (dockBtn) {
-                dockBtn.onclick = () => {
-                    dialog.style.left = 'auto';
-                    dialog.style.top = '48px';
-                    dialog.style.right = '24px';
-                    dialog.style.bottom = 'auto';
-                    dialog.style.width = '860px';
-                    dialog.style.height = '84vh';
-                    dialog.classList.remove('is-collapsed');
-                    if (collapseBtn) {
-                        collapseBtn.textContent = '−';
-                        collapseBtn.title = '折叠/展开窗口';
+            if (pinBtn) {
+                pinBtn.onclick = (event) => {
+                    event.stopPropagation();
+                    if (typeof toggleFloatingWindowPin === 'function') {
+                        toggleFloatingWindowPin('texture-editor');
                     }
                 };
+            }
+            if (typeof syncFloatingWindowPinButtons === 'function') {
+                syncFloatingWindowPinButtons();
             }
         }

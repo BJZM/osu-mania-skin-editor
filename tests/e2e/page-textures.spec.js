@@ -343,7 +343,7 @@ test('结算按钮正确回退读取 pause-retry / pause-replay 且编辑与上�
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'page-textures-fallback-'));
   try {
     const pauseFallbackZip = new JSZip();
-    pauseFallbackZip.file('skin.ini', '[General]\nName: PauseFallbackSkin\nVersion: latest\n');
+    pauseFallbackZip.file('skin.ini', '[General]\nName: PauseFallbackSkin\nVersion: latest\n\n[Mania]\nKeys: 4\n');
     pauseFallbackZip.file('pause-retry.png', makeSolidPng(80, 32, [255, 80, 20, 255]));
     pauseFallbackZip.file('pause-retry-hover.png', makeSolidPng(84, 34, [255, 160, 40, 255]));
     pauseFallbackZip.file('pause-replay.png', makeSolidPng(80, 32, [40, 140, 255, 255]));
@@ -775,7 +775,7 @@ test('第二批动态状态徽标：矢量回退、悬停失效、谱面背景�
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'page-textures-badges-'));
   try {
     const fullscreenFrameZip = new JSZip();
-    fullscreenFrameZip.file('skin.ini', '[General]\nName: FullscreenFrameSkin\nVersion: latest\n');
+    fullscreenFrameZip.file('skin.ini', '[General]\nName: FullscreenFrameSkin\nVersion: latest\n\n[Mania]\nKeys: 4\n');
     fullscreenFrameZip.file('selection-mode.png', makeSolidPng(1366, 768, [20, 25, 35, 220]));
     fullscreenFrameZip.file('mode-osu-med.png', makeSolidPng(1366, 768, [30, 30, 40, 220]));
     fullscreenFrameZip.file('pause-retry.png', makeSolidPng(1, 1, [0, 0, 0, 0]));
@@ -973,7 +973,7 @@ test('结算页其余评级、Perfect/Winner 与小号评级支持预览切换�
   expect(badgePixels.winner[2]).toBeGreaterThan(190);
   expect(badgePixels.winner[2]).toBeGreaterThan(badgePixels.winner[0] + 100);
 
-  // 切换到 Page 2 验证小号评级图标同步为 ranking-A-small
+  // 切换到 Page 2 验证当前预览评级保持为 A 且无异常
   await page.evaluate(() => window.RankingPreview.setPage(1));
   await page.waitForFunction(() => window.RankingPreview.getScrollProgress() === 1, null, { timeout: 5000 });
   expect(await page.evaluate(() => window.RankingPreview.getGrade())).toBe('A');

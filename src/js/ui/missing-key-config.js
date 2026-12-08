@@ -151,6 +151,7 @@
             const primaryRadio = document.getElementById('missingKeyConfigModePrimaryRadio');
             const defaultRadio = document.getElementById('missingKeyConfigModeDefaultRadio');
 
+            if (typeof closeAllDropdownSelects === 'function') closeAllDropdownSelects();
             if (modal) modal.style.display = 'none';
             if (yesBtn) yesBtn.onclick = null;
             if (noBtn) noBtn.onclick = null;
@@ -483,14 +484,38 @@
             noBtn.onclick = onCancel;
             if (backdrop) backdrop.onclick = onCancel;
 
+            if (typeof enhanceDropdownSelect === 'function') {
+                if (targetSelect) {
+                    enhanceDropdownSelect(targetSelect, {
+                        wrapperClass: 'is-missing-key-select',
+                        minMenuWidth: 112
+                    });
+                }
+                if (sourceSelect) {
+                    enhanceDropdownSelect(sourceSelect, {
+                        wrapperClass: 'is-missing-key-select',
+                        minMenuWidth: 112
+                    });
+                }
+            }
+
             missingKeyConfigKeyHandler = (event) => {
                 if (event.key === 'Escape') {
+                    if (typeof hasOpenDropdownSelect === 'function' && hasOpenDropdownSelect()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        closeAllDropdownSelects();
+                        return;
+                    }
                     event.preventDefault();
                     event.stopPropagation();
                     onCancel();
                 } else if (event.key === 'Enter') {
                     const active = document.activeElement;
-                    if (active === noBtn || active === targetSelect || active === sourceSelect) return;
+                    if (active === noBtn || active === targetSelect || active === sourceSelect ||
+                        (active && active.closest && (active.closest('.ui-select-wrapper') || active.closest('.ui-select-menu')))) {
+                        return;
+                    }
                     event.preventDefault();
                     event.stopPropagation();
                     onConfirm();

@@ -684,6 +684,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '已恢复原音效': 'Original hitsound restored',
                 'skin.ini文本': 'skin.ini text',
                 'Mania 键位:': 'Mania keys:',
+                'Mania 键位': 'Mania keys',
                 '快速搜索参数名、中文名称或说明 (如: 判定线, ColumnWidth, 402)...': 'Search parameter names or descriptions (for example: judgement line, ColumnWidth, 402)...',
                 '清空搜索': 'Clear search',
                 '请导入谱面和皮肤': 'Import a beatmap and skin',
@@ -711,7 +712,9 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '应用到全部轨道': 'Apply to all columns',
                 '高级应用': 'Advanced apply',
                 '仅更新当前 KeyImage': 'Update current KeyImage only',
+                '仅更新当前 KeyImageD': 'Update current KeyImageD only',
                 '全部轨道仅更新 KeyImage': 'Update KeyImage on all columns only',
+                '全部轨道仅更新 KeyImageD': 'Update KeyImageD on all columns only',
                 '保存到皮肤': 'Save to skin',
                 '不保存': 'Don’t save',
                 '取消': 'Cancel',
@@ -970,6 +973,8 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '折叠/展开窗口': 'Collapse / expand window',
                 '按住拖拽窗口移动位置': 'Drag the header to move the window',
                 '恢复靠右吸附位置': 'Restore docked right position',
+                '置顶窗口': 'Pin window on top',
+                '取消置顶': 'Unpin window',
                 '增加数值 (+1, Shift +5)': 'Increase value (+1, Shift +5)',
                 '减小数值 (-1, Shift -5)': 'Decrease value (-1, Shift -5)',
                 '增加列宽 (+1, Shift +5)': 'Increase column width (+1, Shift +5)',
@@ -1457,21 +1462,21 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '多人胜利 Winner 贴图': 'Multiplayer Winner badge',
                 '多人游戏结算胜出时显示的 Winner 徽章贴图，可在结算预览右上角开启 Winner 开关查看效果 (ranking-winner)。': 'Winner badge texture shown for multiplayer match victories; toggle Winner in the top-right results toolbar to preview it (ranking-winner).',
                 '小号评级 XH 图标': 'Small XH grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号银色 SS (XH) 图标贴图 (ranking-XH-small)。': 'Small silver SS (XH) grade icon shown in page 2 local rankings and song select score rows (ranking-XH-small).',
+                '选歌页面成绩记录中显示的小号银色 SS (XH) 图标贴图 (ranking-XH-small)。': 'Small silver SS (XH) grade icon shown in song select score rows (ranking-XH-small).',
                 '小号评级 X 图标': 'Small X grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号金色 SS (X) 图标贴图 (ranking-X-small)。': 'Small gold SS (X) grade icon shown in page 2 local rankings and song select score rows (ranking-X-small).',
+                '选歌页面成绩记录中显示的小号金色 SS (X) 图标贴图 (ranking-X-small)。': 'Small gold SS (X) grade icon shown in song select score rows (ranking-X-small).',
                 '小号评级 SH 图标': 'Small SH grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号银色 S (SH) 图标贴图 (ranking-SH-small)。': 'Small silver S (SH) grade icon shown in page 2 local rankings and song select score rows (ranking-SH-small).',
+                '选歌页面成绩记录中显示的小号银色 S (SH) 图标贴图 (ranking-SH-small)。': 'Small silver S (SH) grade icon shown in song select score rows (ranking-SH-small).',
                 '小号评级 S 图标': 'Small S grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号 S 图标贴图 (ranking-S-small)。': 'Small S grade icon shown in page 2 local rankings and song select score rows (ranking-S-small).',
+                '选歌页面成绩记录中显示的小号 S 图标贴图 (ranking-S-small)。': 'Small S grade icon shown in song select score rows (ranking-S-small).',
                 '小号评级 A 图标': 'Small A grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号 A 图标贴图 (ranking-A-small)。': 'Small A grade icon shown in page 2 local rankings and song select score rows (ranking-A-small).',
+                '选歌页面成绩记录中显示的小号 A 图标贴图 (ranking-A-small)。': 'Small A grade icon shown in song select score rows (ranking-A-small).',
                 '小号评级 B 图标': 'Small B grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号 B 图标贴图 (ranking-B-small)。': 'Small B grade icon shown in page 2 local rankings and song select score rows (ranking-B-small).',
+                '选歌页面成绩记录中显示的小号 B 图标贴图 (ranking-B-small)。': 'Small B grade icon shown in song select score rows (ranking-B-small).',
                 '小号评级 C 图标': 'Small C grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号 C 图标贴图 (ranking-C-small)。': 'Small C grade icon shown in page 2 local rankings and song select score rows (ranking-C-small).',
+                '选歌页面成绩记录中显示的小号 C 图标贴图 (ranking-C-small)。': 'Small C grade icon shown in song select score rows (ranking-C-small).',
                 '小号评级 D 图标': 'Small D grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号 D 图标贴图 (ranking-D-small)。': 'Small D grade icon shown in page 2 local rankings and song select score rows (ranking-D-small).',
+                '选歌页面成绩记录中显示的小号 D 图标贴图 (ranking-D-small)。': 'Small D grade icon shown in song select score rows (ranking-D-small).',
                 'Max Combo 标签贴图': 'Max Combo label',
                 '结算页面最大连击数上方的标题贴图 (ranking-maxcombo)。': 'Max Combo header texture on the results screen (ranking-maxcombo).',
                 'Accuracy 标签贴图': 'Accuracy label',
@@ -1847,7 +1852,19 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 [/^对应的基础按钮贴图（(.+?)）已被 1×1 透明图屏蔽，悬停贴图不会在画布上显示（仍可提前上传或编辑）。$/, 'The base button texture ($1) is hidden by a 1×1 transparent image, so the hover texture will not appear on the canvas (still uploadable and editable).'],
                 [/^对应的基础按钮贴图（(.+?)）当前缺失，悬停贴图不会在画布上显示（仍可提前上传或编辑）。$/, 'The base button texture ($1) is missing, so the hover texture will not appear on the canvas (still uploadable and editable).'],
                 [/^切换结算预览评级为 (.+)$/, 'Switch results preview grade to $1'],
-                [/^(\d+)星$/, (_full, n) => `${n} ${n === '1' ? 'Star' : 'Stars'}`]
+                [/^(\d+)星$/, (_full, n) => `${n} ${n === '1' ? 'Star' : 'Stars'}`],
+                [
+                    /^本次应用将连带更新 (KeyImageD?)，其贴图(.+?)还被其他 (\d+) 个轨道引用。是否同步替换所有引用？选择“同步替换”将直接覆盖原图；选择“独立创建”仅会为被共享的 (KeyImageD?) 创建独立副本（当前独享的 (KeyImageD?) 仍原地保存）。若不想连带修改 (KeyImageD?)，可取消并在保存按钮右侧菜单选择“(.+?)”。$/,
+                    (_full, pairedKind, names, refCount, _pairedKind2, currentKind, _pairedKind3, onlyLabel) =>
+                        `This apply will also update ${pairedKind}, whose texture ${names.replace(/、/g, ', ')} is referenced by ${refCount} other column(s). Replace all references? Choose “Replace everywhere” to overwrite the original texture directly, or “Create independently” to create an independent copy only for the shared ${pairedKind} (the unshared ${currentKind} will still be saved in place). If you do not want to update ${pairedKind} together, cancel and choose “${window.OSU_I18N_EN.exact[onlyLabel] || onlyLabel}” from the menu next to the Save button.`
+                ],
+                [
+                    /^本次应用将连带更新 (KeyImageD?) 与 (KeyImageD?)，其中 (KeyImageD?) 贴图(.+?)（其他 (\d+) 处引用）与连带的 (KeyImageD?) 贴图(.+?)（其他 (\d+) 处引用）均被其他轨道引用。是否同步替换所有引用？选择“同步替换”将直接覆盖原图；选择“独立创建”将为(当前键位全部轨道|当前轨道)创建独立副本。若只需更新当前贴图，可取消并在保存按钮右侧菜单选择“(.+?)”。$/,
+                    (_full, currentKind, pairedKind, _currentKind2, selectedNames, selectedRefCount, _pairedKind2, pairedNames, pairedRefCount, scopeTarget, onlyLabel) => {
+                        const scopeEn = scopeTarget === '当前键位全部轨道' ? 'all columns for the current key count' : 'the current column';
+                        return `This apply will also update ${currentKind} and ${pairedKind}, where the ${currentKind} texture ${selectedNames.replace(/、/g, ', ')} (${selectedRefCount} other reference(s)) and the paired ${pairedKind} texture ${pairedNames.replace(/、/g, ', ')} (${pairedRefCount} other reference(s)) are both referenced by other columns. Replace all references? Choose “Replace everywhere” to overwrite the original textures directly, or “Create independently” to create independent copies for ${scopeEn}. If you only need to update the current texture, cancel and choose “${window.OSU_I18N_EN.exact[onlyLabel] || onlyLabel}” from the menu next to the Save button.`;
+                    }
+                ]
             ],
             fragments: [
                 ['暂无可撤回的操作', 'Nothing to undo'],
@@ -5201,14 +5218,14 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             createFixedPageTextureSchema('结算页面', 'ranking-D', '结算评级 D 贴图', '结算页面右侧显示的成绩评级字母 D 贴图，可在结算预览右上角切换预览评级查看效果 (ranking-D)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-perfect', '结算全连 Perfect 贴图', '结算页面全连（0 Miss）时在下方叠加显示的 Perfect 徽章贴图，可在结算预览右上角开启 Perfect 开关查看效果 (ranking-perfect)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-winner', '多人胜利 Winner 贴图', '多人游戏结算胜出时显示的 Winner 徽章贴图，可在结算预览右上角开启 Winner 开关查看效果 (ranking-winner)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-XH-small', '小号评级 XH 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号银色 SS (XH) 图标贴图 (ranking-XH-small)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-X-small', '小号评级 X 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号金色 SS (X) 图标贴图 (ranking-X-small)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-SH-small', '小号评级 SH 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号银色 S (SH) 图标贴图 (ranking-SH-small)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-S-small', '小号评级 S 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号 S 图标贴图 (ranking-S-small)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-A-small', '小号评级 A 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号 A 图标贴图 (ranking-A-small)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-B-small', '小号评级 B 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号 B 图标贴图 (ranking-B-small)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-C-small', '小号评级 C 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号 C 图标贴图 (ranking-C-small)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-D-small', '小号评级 D 图标', '结算页面第 2 页本地排行与选歌记录中显示的小号 D 图标贴图 (ranking-D-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-XH-small', '小号评级 XH 图标', '选歌页面成绩记录中显示的小号银色 SS (XH) 图标贴图 (ranking-XH-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-X-small', '小号评级 X 图标', '选歌页面成绩记录中显示的小号金色 SS (X) 图标贴图 (ranking-X-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-SH-small', '小号评级 SH 图标', '选歌页面成绩记录中显示的小号银色 S (SH) 图标贴图 (ranking-SH-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-S-small', '小号评级 S 图标', '选歌页面成绩记录中显示的小号 S 图标贴图 (ranking-S-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-A-small', '小号评级 A 图标', '选歌页面成绩记录中显示的小号 A 图标贴图 (ranking-A-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-B-small', '小号评级 B 图标', '选歌页面成绩记录中显示的小号 B 图标贴图 (ranking-B-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-C-small', '小号评级 C 图标', '选歌页面成绩记录中显示的小号 C 图标贴图 (ranking-C-small)。'),
+            createFixedPageTextureSchema('结算页面', 'ranking-D-small', '小号评级 D 图标', '选歌页面成绩记录中显示的小号 D 图标贴图 (ranking-D-small)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-maxcombo', 'Max Combo 标签贴图', '结算页面最大连击数上方的标题贴图 (ranking-maxcombo)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-accuracy', 'Accuracy 标签贴图', '结算页面准度上方的标题贴图 (ranking-accuracy)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-graph', '表现曲线底图', '结算页面第 1 页下方表现曲线区底框贴图，程序会在该贴图上方叠加绘制绿色准度/生命折线 (ranking-graph)。'),
@@ -20337,61 +20354,6 @@ async function getBeatmapDecoder() {
         }
     }
 
-    function drawPage2LocalScoreRow(ctx, view, s, p2Top, panelInfo) {
-        const sh = Shared();
-        const userCardX = Math.max(24 * s, view.width - 816 * s);
-        const rowW = Math.min(460 * s, userCardX - 42 * s);
-        if (rowW < 180 * s) return;
-
-        const rowX = 24 * s;
-        const rowY = p2Top + 72 * s;
-        const rowH = 44 * s;
-        const gradeKey = normalizeGradeKey(view.grade);
-        const smallTexName = 'ranking-' + gradeKey + '-small';
-        const smallTex = view.getTexture(smallTexName);
-        const hasUserSmall = view.hasUserTexture ? view.hasUserTexture(smallTexName) : false;
-        const smallSuppressed = hasUserSmall && sh.isSuppressedBlank(smallTex);
-        const smallBox = smallSuppressed ? null : sh.sdBox(smallTex);
-
-        ctx.save();
-        if (!panelInfo.isTallPanel) {
-            sh.roundRect(ctx, rowX, rowY, rowW, rowH, 4 * s);
-            ctx.fillStyle = 'rgba(18, 16, 12, 0.56)';
-            ctx.fill();
-        }
-
-        const iconCenterX = rowX + 26 * s;
-        const iconCenterY = rowY + rowH / 2;
-        if (!smallSuppressed) {
-            if (smallBox) {
-                const dh = 30 * s;
-                const dw = (smallBox.w / Math.max(1, smallBox.h)) * dh;
-                ctx.drawImage(smallTex, iconCenterX - dw / 2, iconCenterY - dh / 2, dw, dh);
-            } else {
-                const style = GRADE_FALLBACK_STYLES[gradeKey];
-                sh.font(ctx, '800', 18 * s, 9, false);
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = style.stops[1];
-                ctx.fillText(style.label, iconCenterX, iconCenterY);
-            }
-        }
-
-        const textX = rowX + 52 * s;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        sh.font(ctx, '600', 14.5 * s, 9, false);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText('#1 Guest', textX, rowY + rowH * 0.34);
-
-        sh.font(ctx, '500', 12.5 * s, 8, false);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.80)';
-        const scoreStr = view.stats ? Number(view.stats.score).toLocaleString('en-US') : '950,000';
-        const accStr = view.stats ? view.stats.accuracyText : '98.50';
-        ctx.fillText('Score: ' + scoreStr + ' (' + accStr + '%)', textX, rowY + rowH * 0.72);
-        ctx.restore();
-    }
-
     function drawPage2OnlineRanking(ctx, view, s, panelInfo) {
         const p2Top = PAGE2_TOP_768 * s;
 
@@ -20400,7 +20362,6 @@ async function getBeatmapDecoder() {
         }
 
         drawPage2Checkboxes(ctx, view, s, p2Top, panelInfo);
-        drawPage2LocalScoreRow(ctx, view, s, p2Top, panelInfo);
         drawPage2UserCard(ctx, view, s, p2Top);
         drawPage2ComparisonTable(ctx, view, s, p2Top, panelInfo);
         drawPage2StarRating(ctx, view, s, p2Top, panelInfo);
@@ -20624,14 +20585,6 @@ async function getBeatmapDecoder() {
         'ranking-B': 'assets/default_skin/ranking-B@2x.png',
         'ranking-C': 'assets/default_skin/ranking-C@2x.png',
         'ranking-D': 'assets/default_skin/ranking-D@2x.png',
-        'ranking-XH-small': 'assets/default_skin/ranking-XH-small@2x.png',
-        'ranking-X-small': 'assets/default_skin/ranking-X-small@2x.png',
-        'ranking-SH-small': 'assets/default_skin/ranking-SH-small@2x.png',
-        'ranking-S-small': 'assets/default_skin/ranking-S-small@2x.png',
-        'ranking-A-small': 'assets/default_skin/ranking-A-small@2x.png',
-        'ranking-B-small': 'assets/default_skin/ranking-B-small@2x.png',
-        'ranking-C-small': 'assets/default_skin/ranking-C-small@2x.png',
-        'ranking-D-small': 'assets/default_skin/ranking-D-small@2x.png',
         'ranking-perfect': 'assets/default_skin/ranking-perfect@2x.png',
         'ranking-winner': 'assets/default_skin/ranking-winner@2x.png',
         'ranking-maxcombo': 'assets/default_skin/ranking-maxcombo@2x.png',
@@ -20902,7 +20855,6 @@ async function getBeatmapDecoder() {
             'ranking-panel',
             'ranking-title',
             'ranking-' + previewGrade,
-            'ranking-' + previewGrade + '-small',
             'ranking-perfect',
             'ranking-winner',
             'ranking-retry',
@@ -21286,7 +21238,7 @@ async function getBeatmapDecoder() {
 // 应用元信息，供“关于”弹窗与版本展示使用；与 package.json 保持同步。
 window.APP_INFO = Object.freeze({
     name: 'osu!mania 皮肤编辑器',
-    version: '0.5.0-preview',
+    version: '0.5.1',
     author: 'BJZM',
     year: 2026,
     license: 'MIT'
@@ -21882,6 +21834,479 @@ void primeDefaultSkin();
         }
 
 // --- END ui/feedback.js ---
+
+// --- BEGIN ui/dropdown-select.js ---
+// ============================================================================
+// dropdown-select.js - 统一自定义下拉选择框（对齐顶部难度选择器样式）
+// 依赖：无（可选协同 core/i18n.js）
+// ============================================================================
+
+        const dropdownSelectControllers = new Set();
+        let activeDropdownSelectCtrl = null;
+        let dropdownSelectGlobalListenersBound = false;
+
+        function resolveDropdownSelectOptionText(option) {
+            const raw = option && typeof option.textContent === 'string'
+                ? option.textContent.trim()
+                : '';
+            if (!raw) return '';
+            if (option && option.hasAttribute('data-i18n-ignore')) return raw;
+            if (window.I18n &&
+                typeof window.I18n.getLanguage === 'function' &&
+                window.I18n.getLanguage() === 'en' &&
+                typeof window.I18n.t === 'function') {
+                return window.I18n.t(raw);
+            }
+            return raw;
+        }
+
+        function closeAllDropdownSelects(exceptCtrl = null) {
+            if (activeDropdownSelectCtrl && activeDropdownSelectCtrl !== exceptCtrl) {
+                activeDropdownSelectCtrl.close();
+            }
+        }
+
+        function hasOpenDropdownSelect() {
+            return Boolean(activeDropdownSelectCtrl && activeDropdownSelectCtrl.isOpen());
+        }
+
+        function syncAllDropdownSelects() {
+            for (const ctrl of Array.from(dropdownSelectControllers)) {
+                if (!ctrl.wrapper.isConnected && !ctrl.select.isConnected) {
+                    ctrl.destroy();
+                    continue;
+                }
+                ctrl.sync();
+            }
+        }
+
+        function ensureDropdownSelectGlobalListeners() {
+            if (dropdownSelectGlobalListenersBound) return;
+            dropdownSelectGlobalListenersBound = true;
+
+            document.addEventListener('pointerdown', (event) => {
+                if (!activeDropdownSelectCtrl) return;
+                const target = event.target;
+                if (activeDropdownSelectCtrl.wrapper.contains(target) ||
+                    activeDropdownSelectCtrl.menu.contains(target)) {
+                    return;
+                }
+                activeDropdownSelectCtrl.close();
+            }, true);
+
+            window.addEventListener('resize', () => {
+                if (activeDropdownSelectCtrl) activeDropdownSelectCtrl.reposition();
+            });
+
+            window.addEventListener('scroll', (event) => {
+                if (!activeDropdownSelectCtrl) return;
+                const target = event.target;
+                if (target && activeDropdownSelectCtrl.menu.contains(target)) return;
+                if (target === document || target === window ||
+                    (target && target.contains && target.contains(activeDropdownSelectCtrl.wrapper))) {
+                    activeDropdownSelectCtrl.reposition();
+                }
+            }, true);
+
+            document.addEventListener('keydown', (event) => {
+                if (!activeDropdownSelectCtrl) return;
+                const ctrl = activeDropdownSelectCtrl;
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    ctrl.close({ restoreFocus: true });
+                    return;
+                }
+                if (event.key === 'Tab') {
+                    ctrl.close();
+                    return;
+                }
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp' ||
+                    event.key === 'Home' || event.key === 'End') {
+                    const items = Array.from(ctrl.menu.querySelectorAll('.ui-select-option:not(:disabled)'));
+                    if (items.length === 0) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const focusedIdx = items.indexOf(document.activeElement);
+                    let nextIdx = focusedIdx;
+                    if (event.key === 'Home') {
+                        nextIdx = 0;
+                    } else if (event.key === 'End') {
+                        nextIdx = items.length - 1;
+                    } else if (event.key === 'ArrowDown') {
+                        nextIdx = focusedIdx < 0 ? 0 : (focusedIdx + 1) % items.length;
+                    } else if (event.key === 'ArrowUp') {
+                        nextIdx = focusedIdx < 0 ? items.length - 1 : (focusedIdx - 1 + items.length) % items.length;
+                    }
+                    items[nextIdx].focus();
+                    items[nextIdx].scrollIntoView({ block: 'nearest' });
+                }
+            }, true);
+
+            window.addEventListener('app-language-changed', () => {
+                syncAllDropdownSelects();
+            });
+        }
+
+        function enhanceDropdownSelect(select, options = {}) {
+            if (!select || select.tagName !== 'SELECT') return null;
+            if (select._dropdownSelectCtrl) {
+                select._dropdownSelectCtrl.sync();
+                return select._dropdownSelectCtrl;
+            }
+
+            ensureDropdownSelectGlobalListeners();
+
+            const align = options.align === 'right' ? 'right' : 'left';
+            const minMenuWidth = Number.isFinite(options.minMenuWidth) ? options.minMenuWidth : 112;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'dropdown-wrapper ui-select-wrapper';
+            if (options.wrapperClass) {
+                for (const cls of String(options.wrapperClass).split(/\s+/).filter(Boolean)) {
+                    wrapper.classList.add(cls);
+                }
+            }
+
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'ui-select-trigger';
+            if (options.triggerClass) {
+                for (const cls of String(options.triggerClass).split(/\s+/).filter(Boolean)) {
+                    trigger.classList.add(cls);
+                }
+            }
+            trigger.setAttribute('aria-haspopup', 'listbox');
+            trigger.setAttribute('aria-expanded', 'false');
+
+            const labelEl = document.createElement('span');
+            labelEl.className = 'ui-select-label';
+            labelEl.setAttribute('data-i18n-ignore', '');
+
+            const caretEl = document.createElement('span');
+            caretEl.className = 'ui-select-caret';
+            caretEl.setAttribute('aria-hidden', 'true');
+            caretEl.textContent = '▾';
+
+            trigger.appendChild(labelEl);
+            trigger.appendChild(caretEl);
+
+            const menu = document.createElement('div');
+            menu.className = 'dropdown-menu ui-select-menu';
+            if (options.menuClass) {
+                for (const cls of String(options.menuClass).split(/\s+/).filter(Boolean)) {
+                    menu.classList.add(cls);
+                }
+            }
+            menu.setAttribute('role', 'listbox');
+
+            const parent = select.parentNode;
+            if (parent) {
+                parent.insertBefore(wrapper, select);
+            }
+            wrapper.appendChild(trigger);
+            wrapper.appendChild(select);
+
+            select.classList.add('ui-select-native');
+            select.tabIndex = -1;
+            select.setAttribute('aria-hidden', 'true');
+
+            const nativeValueDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+            const nativeSelectedIndexDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+            let isOpenState = false;
+            let observer = null;
+
+            const isOpen = () => isOpenState;
+
+            const positionMenu = () => {
+                if (!isOpenState) return;
+                if (!trigger.isConnected) {
+                    close();
+                    return;
+                }
+                const rect = trigger.getBoundingClientRect();
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                if (rect.width === 0 && rect.height === 0) {
+                    close();
+                    return;
+                }
+                if (rect.bottom <= 0 || rect.top >= vh || rect.right <= 0 || rect.left >= vw) {
+                    close();
+                    return;
+                }
+                const gap = 6;
+                const margin = 12;
+
+                menu.style.minWidth = `${Math.max(Math.round(rect.width), minMenuWidth)}px`;
+                menu.style.maxHeight = `${Math.min(320, Math.max(96, vh - margin * 2))}px`;
+
+                const initialRect = menu.getBoundingClientRect();
+                const spaceBelow = vh - rect.bottom - gap - margin;
+                const spaceAbove = rect.top - gap - margin;
+                const openUp = initialRect.height > spaceBelow && spaceAbove > spaceBelow;
+                const availableVertical = Math.max(96, openUp ? spaceAbove : spaceBelow);
+                const finalMaxHeight = Math.min(320, availableVertical);
+                menu.style.maxHeight = `${Math.floor(finalMaxHeight)}px`;
+                menu.classList.toggle('opens-up', openUp);
+
+                const finalRect = menu.getBoundingClientRect();
+                let top = openUp
+                    ? rect.top - gap - finalRect.height
+                    : rect.bottom + gap;
+                top = Math.max(margin, Math.min(top, vh - finalRect.height - margin));
+
+                let left = align === 'right'
+                    ? rect.right - finalRect.width
+                    : rect.left;
+                if (left + finalRect.width > vw - margin) {
+                    left = rect.right - finalRect.width;
+                }
+                left = Math.max(margin, Math.min(left, vw - finalRect.width - margin));
+
+                menu.style.top = `${Math.round(top)}px`;
+                menu.style.left = `${Math.round(left)}px`;
+            };
+
+            const renderMenuOptions = () => {
+                menu.innerHTML = '';
+                const opts = Array.from(select.options);
+                const selectedIdx = select.selectedIndex;
+
+                opts.forEach((opt, idx) => {
+                    const itemBtn = document.createElement('button');
+                    itemBtn.type = 'button';
+                    const isSelected = idx === selectedIdx || (selectedIdx < 0 && opt.selected);
+                    itemBtn.className = `dropdown-item ui-select-option${isSelected ? ' active' : ''}`;
+                    itemBtn.setAttribute('role', 'option');
+                    itemBtn.setAttribute('aria-selected', String(isSelected));
+                    itemBtn.dataset.value = opt.value;
+                    itemBtn.disabled = !!opt.disabled;
+
+                    const itemText = document.createElement('span');
+                    itemText.className = 'item-text';
+
+                    const title = document.createElement('span');
+                    title.className = 'title';
+                    title.setAttribute('data-i18n-ignore', '');
+                    title.textContent = resolveDropdownSelectOptionText(opt);
+
+                    itemText.appendChild(title);
+                    itemBtn.appendChild(itemText);
+
+                    itemBtn.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (opt.disabled) return;
+                        const prevValue = nativeValueDesc ? nativeValueDesc.get.call(select) : select.value;
+                        const prevIdx = nativeSelectedIndexDesc ? nativeSelectedIndexDesc.get.call(select) : select.selectedIndex;
+                        if (nativeSelectedIndexDesc && nativeSelectedIndexDesc.set) {
+                            nativeSelectedIndexDesc.set.call(select, idx);
+                        } else {
+                            select.selectedIndex = idx;
+                        }
+                        close({ restoreFocus: true });
+                        sync();
+                        const nextValue = nativeValueDesc ? nativeValueDesc.get.call(select) : select.value;
+                        if (nextValue !== prevValue || idx !== prevIdx) {
+                            select.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                    });
+
+                    menu.appendChild(itemBtn);
+                });
+            };
+
+            const sync = () => {
+                const isDisabled = !!select.disabled;
+                trigger.disabled = isDisabled;
+                trigger.setAttribute('aria-disabled', String(isDisabled));
+                wrapper.classList.toggle('is-disabled', isDisabled);
+
+                const ariaLabel = select.getAttribute('aria-label');
+                if (ariaLabel) trigger.setAttribute('aria-label', ariaLabel);
+                else trigger.removeAttribute('aria-label');
+
+                const title = select.getAttribute('title') || '';
+                if (title) {
+                    wrapper.setAttribute('title', title);
+                    trigger.setAttribute('title', title);
+                } else {
+                    wrapper.removeAttribute('title');
+                    trigger.removeAttribute('title');
+                }
+
+                const selectedOpt = select.options[select.selectedIndex] || select.options[0] || null;
+                labelEl.textContent = selectedOpt ? resolveDropdownSelectOptionText(selectedOpt) : '';
+
+                if (isOpenState) {
+                    if (isDisabled || !trigger.isConnected) {
+                        close();
+                    } else {
+                        renderMenuOptions();
+                        positionMenu();
+                    }
+                }
+            };
+
+            const open = () => {
+                if (select.disabled || !trigger.isConnected) return;
+                closeAllDropdownSelects(ctrl);
+                isOpenState = true;
+                wrapper.classList.add('open');
+                trigger.setAttribute('aria-expanded', 'true');
+                renderMenuOptions();
+                if (menu.parentNode !== document.body) {
+                    document.body.appendChild(menu);
+                }
+                positionMenu();
+                activeDropdownSelectCtrl = ctrl;
+                const activeItem = menu.querySelector('.ui-select-option.active');
+                if (activeItem && menu.scrollHeight > menu.clientHeight) {
+                    const itemTop = activeItem.offsetTop;
+                    const itemBottom = itemTop + activeItem.offsetHeight;
+                    if (itemTop < menu.scrollTop) {
+                        menu.scrollTop = itemTop;
+                    } else if (itemBottom > menu.scrollTop + menu.clientHeight) {
+                        menu.scrollTop = itemBottom - menu.clientHeight;
+                    }
+                }
+            };
+
+            const close = ({ restoreFocus = false } = {}) => {
+                if (!isOpenState && !menu.parentNode) return;
+                isOpenState = false;
+                wrapper.classList.remove('open');
+                trigger.setAttribute('aria-expanded', 'false');
+                menu.classList.remove('opens-up');
+                if (menu.parentNode) {
+                    menu.parentNode.removeChild(menu);
+                }
+                if (activeDropdownSelectCtrl === ctrl) {
+                    activeDropdownSelectCtrl = null;
+                }
+                if (restoreFocus && trigger.isConnected && !trigger.disabled) {
+                    trigger.focus();
+                }
+            };
+
+            const destroy = () => {
+                close();
+                if (observer) {
+                    observer.disconnect();
+                    observer = null;
+                }
+                dropdownSelectControllers.delete(ctrl);
+            };
+
+            trigger.addEventListener('pointerdown', (event) => {
+                event.stopPropagation();
+            });
+
+            trigger.addEventListener('mousedown', (event) => {
+                event.stopPropagation();
+            });
+
+            trigger.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (isOpenState) close();
+                else open();
+            });
+
+            trigger.addEventListener('keydown', (event) => {
+                if (select.disabled) return;
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp' ||
+                    event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (!isOpenState) {
+                        open();
+                        const targetItem = menu.querySelector('.ui-select-option.active:not(:disabled)') ||
+                            menu.querySelector('.ui-select-option:not(:disabled)');
+                        if (targetItem) targetItem.focus();
+                    } else if (event.key === 'Enter' || event.key === ' ') {
+                        close();
+                    }
+                }
+            });
+
+            menu.addEventListener('pointerdown', (event) => {
+                event.stopPropagation();
+            });
+
+            menu.addEventListener('mousedown', (event) => {
+                event.stopPropagation();
+            });
+
+            menu.addEventListener('click', (event) => {
+                event.stopPropagation();
+            });
+
+            select.addEventListener('change', sync);
+            select.addEventListener('focus', () => {
+                if (!select.disabled && trigger.isConnected) {
+                    trigger.focus();
+                }
+            });
+
+            if (nativeValueDesc && nativeValueDesc.configurable) {
+                Object.defineProperty(select, 'value', {
+                    configurable: true,
+                    get() {
+                        return nativeValueDesc.get.call(this);
+                    },
+                    set(nextVal) {
+                        nativeValueDesc.set.call(this, nextVal);
+                        sync();
+                    }
+                });
+            }
+
+            if (nativeSelectedIndexDesc && nativeSelectedIndexDesc.configurable) {
+                Object.defineProperty(select, 'selectedIndex', {
+                    configurable: true,
+                    get() {
+                        return nativeSelectedIndexDesc.get.call(this);
+                    },
+                    set(nextIdx) {
+                        nativeSelectedIndexDesc.set.call(this, nextIdx);
+                        sync();
+                    }
+                });
+            }
+
+            if (typeof MutationObserver !== 'undefined') {
+                observer = new MutationObserver(() => {
+                    sync();
+                });
+                observer.observe(select, {
+                    childList: true,
+                    subtree: true,
+                    characterData: true,
+                    attributes: true,
+                    attributeFilter: ['disabled', 'title', 'aria-label']
+                });
+            }
+
+            const ctrl = {
+                select,
+                wrapper,
+                trigger,
+                menu,
+                isOpen,
+                open,
+                close,
+                sync,
+                reposition: positionMenu,
+                destroy
+            };
+
+            select._dropdownSelectCtrl = ctrl;
+            dropdownSelectControllers.add(ctrl);
+            sync();
+            return ctrl;
+        }
+// --- END ui/dropdown-select.js ---
 
 // --- BEGIN ui/startup-actions.js ---
 // ============================================================================
@@ -23204,7 +23629,9 @@ void primeDefaultSkin();
         }
 
         function maniaHitsoundLookaheadOpen() {
-            return !!isPlaying && !isSeeking && !!audio && !audio.paused;
+            if (!isPlaying || isSeeking) return false;
+            if (typeof hasBeatmapAudioSource !== 'undefined' && !hasBeatmapAudioSource) return true;
+            return !!audio && !audio.paused;
         }
 
         function reconcileManiaHitsoundCues(currentTimeMs) {
@@ -25415,10 +25842,10 @@ void primeDefaultSkin();
             }
         }
 
-        // 动态刷新 Mania 键位切换胶囊按钮 (仅展示实际从 skin.ini 中读取到的键位配置)
+        // 动态刷新 Mania 键位选择下拉框 (仅展示实际从 skin.ini 中读取到的键位配置)
         function updateSkinEditorKeyPills() {
-            const keyPillsContainer = document.getElementById('keyPillsContainer');
-            if (!keyPillsContainer) return;
+            const select = document.getElementById('maniaKeyConfigSelect');
+            if (!select) return;
 
             // 获取从 skin.ini 中实际读取到的所有 Mania 键位配置
             const readKeys = [...maniaSkinConfigurations.keys()]
@@ -25437,36 +25864,56 @@ void primeDefaultSkin();
                 }
             }
 
-            keyPillsContainer.innerHTML = '';
+            if (select.dataset.keySelectBound !== '1') {
+                select.dataset.keySelectBound = '1';
+                select.addEventListener('change', () => {
+                    const k = parseInt(select.value, 10);
+                    if (!Number.isFinite(k) || k <= 0 || !maniaSkinConfigurations.has(k)) return;
+                    activeEditorKeyCount = k;
+                    const tabLabel = document.getElementById('activeKeyCountTabLabel');
+                    if (tabLabel) tabLabel.textContent = `${k}K`;
+                    const currentReadKeys = [...maniaSkinConfigurations.keys()]
+                        .map(key => parseInt(key, 10))
+                        .filter(key => !isNaN(key) && key > 0)
+                        .sort((a, b) => a - b);
+                    syncKeyPillActionButtons(currentReadKeys);
+                    renderSkinEditorParams();
+                    if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                        typeof textureImageEditorUi.refreshPicker === 'function') {
+                        textureImageEditorUi.refreshPicker();
+                    }
+                    drawFrame();
+                });
+            }
+
+            select.innerHTML = '';
 
             if (readKeys.length === 0) {
-                const emptyHint = document.createElement('span');
-                emptyHint.className = 'key-pills-empty';
-                emptyHint.textContent = '(未读取到配置)';
-                keyPillsContainer.appendChild(emptyHint);
+                const emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.textContent = '(未读取到配置)';
+                emptyOpt.disabled = true;
+                emptyOpt.selected = true;
+                select.appendChild(emptyOpt);
+                select.disabled = true;
             } else {
                 for (const k of readKeys) {
-                    const pill = document.createElement('button');
-                    pill.type = 'button';
-                    pill.className = `key-pill ${k === activeEditorKeyCount ? 'active' : ''}`;
-                    pill.textContent = `${k}K`;
-                    pill.onclick = () => {
-                        activeEditorKeyCount = k;
-                        const allPills = keyPillsContainer.querySelectorAll('.key-pill');
-                        allPills.forEach(p => p.classList.remove('active'));
-                        pill.classList.add('active');
-                        const tabLabel = document.getElementById('activeKeyCountTabLabel');
-                        if (tabLabel) tabLabel.textContent = `${k}K`;
-                        syncKeyPillActionButtons(readKeys);
-                        renderSkinEditorParams();
-                        if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
-                            typeof textureImageEditorUi.refreshPicker === 'function') {
-                            textureImageEditorUi.refreshPicker();
-                        }
-                        drawFrame();
-                    };
-                    keyPillsContainer.appendChild(pill);
+                    const opt = document.createElement('option');
+                    opt.value = String(k);
+                    opt.textContent = `${k}K`;
+                    opt.setAttribute('data-i18n-ignore', '');
+                    select.appendChild(opt);
                 }
+                select.disabled = false;
+                select.value = String(activeEditorKeyCount);
+            }
+
+            if (typeof enhanceDropdownSelect === 'function') {
+                enhanceDropdownSelect(select, {
+                    wrapperClass: 'is-mania-key-select',
+                    align: 'right',
+                    minMenuWidth: 96
+                });
             }
 
             const tabLabel = document.getElementById('activeKeyCountTabLabel');
@@ -25501,8 +25948,6 @@ void primeDefaultSkin();
                     ? window.I18n.t('搜索皮肤音效或谱面音效...')
                     : window.I18n.t('快速搜索参数名、中文名称或说明 (如: 判定线, ColumnWidth, 402)...');
             }
-            const resetBtn = document.getElementById('resetSkinParamsBtn');
-            if (resetBtn) resetBtn.style.display = tabName === 'hitsounds' ? 'none' : '';
 
             if (!isSkinEditingWorkspaceReady()) {
                 syncSkinEditingAvailabilityUI();
@@ -32580,6 +33025,13 @@ void primeDefaultSkin();
                 null,
                 p.key === 'ComboBurstStyle' ? { force: true } : {}
             );
+            if (typeof enhanceDropdownSelect === 'function') {
+                const ctrl = enhanceDropdownSelect(select, {
+                    wrapperClass: 'is-param-select',
+                    minMenuWidth: 160
+                });
+                if (ctrl) return ctrl.wrapper;
+            }
             return select;
         }
 
@@ -34670,7 +35122,6 @@ void primeDefaultSkin();
         function updateUndoButtonState() {
             const redoBtn = document.getElementById('canvasRedoBtn');
             const undoBtn = document.getElementById('canvasUndoBtn');
-            const modalUndoBtn = document.getElementById('modalUndoBtn');
             const count = undoStack.length;
             const redoCount = redoStack.length;
             const redoDesc = window.I18n.t(redoStack[redoStack.length - 1]?.desc || '已撤回的操作');
@@ -34693,12 +35144,6 @@ void primeDefaultSkin();
                 undoBtn.style.opacity = (count === 0) ? '0.45' : '1';
                 undoBtn.style.cursor = (count === 0) ? 'not-allowed' : 'pointer';
                 undoBtn.title = title;
-            }
-            if (modalUndoBtn) {
-                modalUndoBtn.disabled = (count === 0);
-                modalUndoBtn.style.opacity = (count === 0) ? '0.45' : '1';
-                modalUndoBtn.style.cursor = (count === 0) ? 'not-allowed' : 'pointer';
-                modalUndoBtn.title = title;
             }
             const textureEditorModal = document.getElementById('textureImageEditorModal');
             if (textureEditorModal && textureEditorModal.classList.contains('active') &&
@@ -35945,6 +36390,11 @@ void primeDefaultSkin();
 // ============================================================================
 
         let activeFloatingWindow = null;
+        const floatingWindowPins = {
+            'skin-editor': false,
+            'texture-editor': false
+        };
+        let floatingWindowPinLangBound = false;
         let skinEditorCloseTimer = null;
         let skinEditorCloseToken = 0;
 
@@ -35954,6 +36404,9 @@ void primeDefaultSkin();
             if (!modal) return false;
 
             if (typeof stopHitsoundPreview === 'function') stopHitsoundPreview();
+            if (typeof closeAllDropdownSelects === 'function') closeAllDropdownSelects();
+
+            setFloatingWindowPin('skin-editor', false);
 
             if (activeFloatingWindow === 'skin-editor') {
                 const textureModal = document.getElementById('textureImageEditorModal');
@@ -35961,6 +36414,7 @@ void primeDefaultSkin();
                     bringFloatingWindowToFront('texture-editor');
                 } else {
                     activeFloatingWindow = null;
+                    syncFloatingWindowZOrder();
                 }
             }
 
@@ -36010,19 +36464,62 @@ void primeDefaultSkin();
             return true;
         }
 
-        function bringFloatingWindowToFront(windowName) {
+        function resolveFloatingPinLabel(text) {
+            return (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(text) : text;
+        }
+
+        function syncFloatingWindowPinButtons() {
+            const entries = [
+                { windowName: 'skin-editor', id: 'pinSkinEditorBtn' },
+                { windowName: 'texture-editor', id: 'pinTextureImageEditorBtn' }
+            ];
+            for (const entry of entries) {
+                const btn = document.getElementById(entry.id);
+                if (!btn) continue;
+                const pinned = !!floatingWindowPins[entry.windowName];
+                const label = resolveFloatingPinLabel(pinned ? '取消置顶' : '置顶窗口');
+                btn.classList.toggle('is-pinned', pinned);
+                btn.setAttribute('aria-pressed', String(pinned));
+                btn.title = label;
+                btn.setAttribute('aria-label', label);
+            }
+        }
+
+        function syncFloatingWindowZOrder() {
             const skinModal = document.getElementById('skinEditorModal');
             const textureModal = document.getElementById('textureImageEditorModal');
+            const computeZ = (windowName) => {
+                const pinned = !!floatingWindowPins[windowName];
+                const isActive = activeFloatingWindow === windowName;
+                if (pinned) return isActive ? '2450' : '2400';
+                return isActive ? '2100' : '2000';
+            };
+            if (skinModal) skinModal.style.zIndex = computeZ('skin-editor');
+            if (textureModal) textureModal.style.zIndex = computeZ('texture-editor');
+        }
 
-            if (windowName === 'skin-editor') {
-                if (skinModal) skinModal.style.zIndex = '2400';
-                if (textureModal) textureModal.style.zIndex = '2000';
-                activeFloatingWindow = 'skin-editor';
-            } else if (windowName === 'texture-editor') {
-                if (textureModal) textureModal.style.zIndex = '2400';
-                if (skinModal) skinModal.style.zIndex = '2000';
-                activeFloatingWindow = 'texture-editor';
+        function setFloatingWindowPin(windowName, pinned) {
+            if (!Object.prototype.hasOwnProperty.call(floatingWindowPins, windowName)) return false;
+            floatingWindowPins[windowName] = !!pinned;
+            syncFloatingWindowPinButtons();
+            syncFloatingWindowZOrder();
+            return floatingWindowPins[windowName];
+        }
+
+        function toggleFloatingWindowPin(windowName) {
+            if (!Object.prototype.hasOwnProperty.call(floatingWindowPins, windowName)) return false;
+            const nextPinned = !floatingWindowPins[windowName];
+            if (nextPinned) {
+                activeFloatingWindow = windowName;
             }
+            return setFloatingWindowPin(windowName, nextPinned);
+        }
+
+        function bringFloatingWindowToFront(windowName) {
+            if (windowName === 'skin-editor' || windowName === 'texture-editor') {
+                activeFloatingWindow = windowName;
+            }
+            syncFloatingWindowZOrder();
         }
 
         function openSkinEditorDialog() {
@@ -36067,10 +36564,10 @@ void primeDefaultSkin();
                 backdrop.onclick = closeSkinEditor;
             }
 
-            // 绑定可拖拽窗口及折叠/复位行为
+            // 绑定可拖拽窗口及折叠/置顶行为
             const dialog = document.getElementById('skinEditorDialog');
             const header = document.getElementById('skinEditorHeader');
-            const dockBtn = document.getElementById('dockSkinEditorBtn');
+            const pinBtn = document.getElementById('pinSkinEditorBtn');
             if (dialog) {
                 dialog.addEventListener('mousedown', () => {
                     bringFloatingWindowToFront('skin-editor');
@@ -36150,21 +36647,17 @@ void primeDefaultSkin();
                     };
                 }
 
-                // 恢复靠右停靠默认位置
-                if (dockBtn) {
-                    dockBtn.onclick = () => {
-                        dialog.style.left = 'auto';
-                        dialog.style.top = '48px';
-                        dialog.style.right = '24px';
-                        dialog.style.bottom = 'auto';
-                        dialog.style.width = '680px';
-                        dialog.style.height = '84vh';
-                        dialog.classList.remove('is-collapsed');
-                        if (collapseBtn) {
-                            collapseBtn.textContent = '−';
-                            collapseBtn.title = '折叠/展开窗口';
-                        }
+                // 置顶切换按钮
+                if (pinBtn) {
+                    pinBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        toggleFloatingWindowPin('skin-editor');
                     };
+                }
+                syncFloatingWindowPinButtons();
+                if (!floatingWindowPinLangBound) {
+                    floatingWindowPinLangBound = true;
+                    window.addEventListener('app-language-changed', syncFloatingWindowPinButtons);
                 }
             }
 
@@ -36227,8 +36720,6 @@ void primeDefaultSkin();
             const otherMenuBtn = document.getElementById('otherMenuBtn');
             const exportOskBtn = document.getElementById('exportOskBtn');
             const exportZipBtn = document.getElementById('exportZipBtn');
-            const modalExportOskBtn = document.getElementById('modalExportOskBtn');
-            const modalExportZipBtn = document.getElementById('modalExportZipBtn');
 
             const topbarDropdowns = [
                 { button: fileMenuBtn, wrapper: fileDropdown },
@@ -36241,6 +36732,9 @@ void primeDefaultSkin();
                 topbarDropdowns.forEach(({ wrapper }) => {
                     if (wrapper !== exceptWrapper) wrapper.classList.remove('open');
                 });
+                if (typeof closeAllDropdownSelects === 'function') {
+                    closeAllDropdownSelects();
+                }
             };
 
             topbarDropdowns.forEach(({ button, wrapper }) => {
@@ -36254,13 +36748,21 @@ void primeDefaultSkin();
 
             window.addEventListener('click', () => closeTopbarDropdowns());
 
+            if (typeof enhanceDropdownSelect === 'function') {
+                document.querySelectorAll('[data-language-select]').forEach((select) => {
+                    enhanceDropdownSelect(select, {
+                        wrapperClass: 'is-language-select',
+                        align: 'right',
+                        minMenuWidth: 128
+                    });
+                });
+            }
+
             // 初始化谱面难度下拉列表
             renderDiffDropdownMenu();
 
             if (exportOskBtn) exportOskBtn.onclick = () => requestAndExportSkin('osk');
             if (exportZipBtn) exportZipBtn.onclick = () => requestAndExportSkin('zip');
-            if (modalExportOskBtn) modalExportOskBtn.onclick = () => requestAndExportSkin('osk');
-            if (modalExportZipBtn) modalExportZipBtn.onclick = () => requestAndExportSkin('zip');
             const useDefaultSkinBtn = document.getElementById('useDefaultSkinBtn');
             if (useDefaultSkinBtn) useDefaultSkinBtn.onclick = () => startFromDefaultSkin();
 
@@ -36292,33 +36794,17 @@ void primeDefaultSkin();
             // 动态初始化键数切换按钮 (仅展示实际从 skin.ini 中读取到的键位配置)
             updateSkinEditorKeyPills();
 
-            // 重做、撤回与恢复初始皮肤按钮 (顶部编辑菜单与详细设置弹窗底部)
+            // 重做、撤回与恢复初始皮肤按钮 (顶部编辑菜单)
             const canvasRedoBtn = document.getElementById('canvasRedoBtn');
             const canvasUndoBtn = document.getElementById('canvasUndoBtn');
-            const modalUndoBtn = document.getElementById('modalUndoBtn');
             if (canvasRedoBtn) canvasRedoBtn.onclick = () => performSkinRedo();
             if (canvasUndoBtn) canvasUndoBtn.onclick = () => performSkinUndo();
-            if (modalUndoBtn) modalUndoBtn.onclick = () => performSkinUndo();
             updateUndoButtonState();
 
             const sidebarRevertBtn = document.getElementById('sidebarRevertSkinBtn');
-            const modalRevertBtn = document.getElementById('modalRevertSkinBtn');
             if (sidebarRevertBtn) sidebarRevertBtn.onclick = () => revertSkinToInitial();
-            if (modalRevertBtn) modalRevertBtn.onclick = () => revertSkinToInitial();
 
-            // 重置当前组默认值与复制 raw skin.ini
-            const resetBtn = document.getElementById('resetSkinParamsBtn');
-            if (resetBtn) {
-                resetBtn.onclick = () => {
-                    if (confirm(window.I18n.t('确定要将当前分类下的所有参数恢复为推荐默认值吗？'))) {
-                        recordSkinUndoBeforeChange('恢复分类默认值');
-                        const items = SKIN_INI_PARAM_SCHEMA.filter(p => p.tab === activeEditorTab && !p.virtual);
-                        for (const p of items) onParamChange(p.key, p.default);
-                        continuousActionActive = false;
-                        renderSkinEditorParams();
-                    }
-                };
-            }
+            // 复制 raw skin.ini
 
             const copyRawBtn = document.getElementById('copyRawIniBtn');
             if (copyRawBtn) {
@@ -38164,14 +38650,14 @@ void primeDefaultSkin();
             });
         }
 
-        async function requestSharedTextureReferenceDecision(displayPath, otherReferences) {
+        async function requestSharedTextureReferenceDecision(displayPath, otherReferences, options = {}) {
             if (!Array.isArray(otherReferences) || otherReferences.length === 0) return 'all';
             if (typeof requestLongBodyApplyScope !== 'function') return 'all';
             return requestLongBodyApplyScope({
-                title: '贴图被多处引用',
-                text: `“${displayPath}”还被其他 ${otherReferences.length} 个轨道引用。是否同步替换所有引用？选择“同步替换”将直接覆盖原图；选择“独立创建”将为当前轨道独立创建贴图。`,
-                currentLabel: '独立创建',
-                allLabel: '同步替换'
+                title: options.title || '贴图被多处引用',
+                text: options.text || `“${displayPath}”还被其他 ${otherReferences.length} 个轨道引用。是否同步替换所有引用？选择“同步替换”将直接覆盖原图；选择“独立创建”将为当前轨道独立创建贴图。`,
+                currentLabel: options.currentLabel || '独立创建',
+                allLabel: options.allLabel || '同步替换'
             });
         }
 // --- END ui/texture-image-editor-state.js ---
@@ -40126,6 +40612,10 @@ void primeDefaultSkin();
             const modal = byId('textureImageEditorModal');
             const dialog = byId('textureImageEditorDialog');
 
+            if (typeof setFloatingWindowPin === 'function') {
+                setFloatingWindowPin('texture-editor', false);
+            }
+
             if (typeof activeFloatingWindow !== 'undefined' && activeFloatingWindow === 'texture-editor') {
                 const skinModal = document.getElementById('skinEditorModal');
                 if (skinModal && skinModal.classList.contains('active') && !skinModal.classList.contains('is-closing')) {
@@ -40134,6 +40624,9 @@ void primeDefaultSkin();
                     }
                 } else {
                     activeFloatingWindow = null;
+                    if (typeof syncFloatingWindowZOrder === 'function') {
+                        syncFloatingWindowZOrder();
+                    }
                 }
             }
 
@@ -44564,8 +45057,10 @@ void primeDefaultSkin();
             const prepared = [];
             const usedBases = new Set();
             const mode = options.mode || 'overwrite';
+            const groupModes = options.groupModes || null;
 
             for (const group of groups) {
+                const groupMode = (groupModes && groupModes.get(group)) || mode;
                 const representative = group.entries.find((entry) => entry.isSelected) ||
                     group.entries[0];
                 const rawSource = (representative.reference && !representative.reference.startsWith('missing:'))
@@ -44575,9 +45070,9 @@ void primeDefaultSkin();
                        representative.p.key);
                 const sourcePath = normalizeTextureLookupPath(rawSource);
                 let base;
-                if (mode === 'overwrite' && !usedBases.has(sourcePath.toLowerCase())) {
+                if (groupMode === 'overwrite' && !usedBases.has(sourcePath.toLowerCase())) {
                     base = normalizeTextureLookupPath(sourcePath);
-                } else if (mode === 'independent' || usedBases.has(sourcePath.toLowerCase())) {
+                } else if (groupMode === 'independent' || usedBases.has(sourcePath.toLowerCase())) {
                     base = createIndependentTexturePath(sourcePath, representative.p.key);
                 } else {
                     base = chooseKeyImageGroupBase(group, usedBases);
@@ -44589,7 +45084,7 @@ void primeDefaultSkin();
                     applyRgbAdjustmentToCanvas(frame, group.rgbAdjustment)
                 );
                 const serialized = await serializeFrames(base, frames);
-                prepared.push({ group, base, frames, serialized, sourcePath });
+                prepared.push({ group, base, frames, serialized, sourcePath, groupMode });
             }
 
             for (const item of prepared) {
@@ -44630,7 +45125,10 @@ void primeDefaultSkin();
                 const createdRef = item.sourcePath || item.group.reference;
                 if (typeof hasCreatedTextureParams === 'function' &&
                     hasCreatedTextureParams(createdRef)) {
-                    if (mode === 'independent') {
+                    const effectiveGroupMode = item.groupMode || mode;
+                    const pathChanged = normalizeTextureLookupPath(item.base).toLowerCase() !==
+                        normalizeTextureLookupPath(createdRef).toLowerCase();
+                    if (effectiveGroupMode === 'independent' || pathChanged) {
                         cloneCreatedTextureParams(createdRef, item.base);
                     }
                     if (typeof saveCreatedTextureGeneralEditParams === 'function') {
@@ -45408,60 +45906,150 @@ void primeDefaultSkin();
 
             const targetKeys = (state.selected && state.selected.keys)
                 || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
-            let forceIndependentDefaultIsolation = false;
+            const resolveEntryPaths = (entry) => {
+                const rawSource = (entry.reference && !entry.reference.startsWith('missing:'))
+                    ? entry.reference
+                    : ((entry.target.resolved && entry.target.resolved.name) ||
+                       entry.target.base ||
+                       entry.p.key);
+                const sourcePath = normalizeTextureLookupPath(rawSource);
+                const displayRaw = (entry.target && entry.target.resolved && entry.target.resolved.name)
+                    || (entry.target && entry.target.base)
+                    || rawSource;
+                const displayPath = normalizeTextureLookupPath(displayRaw) || sourcePath;
+                return { sourcePath, displayPath };
+            };
+
+            const groupModes = new Map();
+            const sharedGroupInfos = [];
+            const explicitMode = (options && options.mode) || null;
+
             for (const group of groups) {
+                let needsDefaultIsolation = false;
                 for (const entry of group.entries) {
                     if (typeof shouldUseDefaultSkinOnlyForTextureParam === 'function' &&
                         shouldUseDefaultSkinOnlyForTextureParam(targetKeys, entry.p)) {
                         const out = {};
                         getManiaNoteTextureName(targetKeys, entry.p._trackLookup, entry.column, out);
-                        const rawSource = (entry.reference && !entry.reference.startsWith('missing:'))
-                            ? entry.reference
-                            : ((entry.target.resolved && entry.target.resolved.name) ||
-                               entry.target.base ||
-                               entry.p.key);
-                        const sourcePath = normalizeTextureLookupPath(rawSource);
+                        const { sourcePath } = resolveEntryPaths(entry);
                         if (!out.explicit && sourcePath && getSkinAnimationFromStore(skinImageStore, sourcePath, true)) {
-                            forceIndependentDefaultIsolation = true;
+                            needsDefaultIsolation = true;
                             break;
                         }
                     }
                 }
-                if (forceIndependentDefaultIsolation) break;
-            }
+                if (explicitMode) {
+                    groupModes.set(group, explicitMode);
+                    continue;
+                }
+                if (needsDefaultIsolation) {
+                    groupModes.set(group, 'independent');
+                    continue;
+                }
 
-            let keyImageMode = (options && options.mode) || (forceIndependentDefaultIsolation ? 'independent' : 'overwrite');
-            if (!options.mode && !forceIndependentDefaultIsolation) {
-                const otherReferences = [];
-                const sourcePaths = new Set();
-                for (const group of groups) {
-                    for (const entry of group.entries) {
-                        const rawSource = (entry.reference && !entry.reference.startsWith('missing:'))
-                            ? entry.reference
-                            : ((entry.target.resolved && entry.target.resolved.name) ||
-                               entry.target.base ||
-                               entry.p.key);
-                        const sourcePath = normalizeTextureLookupPath(rawSource);
-                        if (!sourcePath || sourcePaths.has(sourcePath)) continue;
-                        sourcePaths.add(sourcePath);
-                        const refs = collectTexturePathReferences(sourcePath, { allKeyCounts: true, caseInsensitive: true }).filter((p) => {
-                            if (p._refKeys != null && p._refKeys !== targetKeys) return true;
-                            if (keyImageApplyScope === 'all') return false;
-                            const track = getParamTrackIndex(p);
-                            return track != null && track !== entry.column;
-                        });
-                        for (const ref of refs) {
-                            if (!otherReferences.some((r) => r.key === ref.key && r._refKeys === ref._refKeys)) {
-                                otherReferences.push(ref);
-                            }
+                const groupOtherRefs = [];
+                const groupSourcePaths = new Set();
+                const groupDisplayPaths = [];
+                for (const entry of group.entries) {
+                    const { sourcePath, displayPath } = resolveEntryPaths(entry);
+                    if (!sourcePath || groupSourcePaths.has(sourcePath.toLowerCase())) continue;
+                    groupSourcePaths.add(sourcePath.toLowerCase());
+                    const refs = collectTexturePathReferences(sourcePath, { allKeyCounts: true, caseInsensitive: true }).filter((p) => {
+                        if (p._refKeys != null && p._refKeys !== targetKeys) return true;
+                        if (keyImageApplyScope === 'all') return false;
+                        const track = getParamTrackIndex(p);
+                        return track != null && track !== entry.column;
+                    });
+                    if (refs.length > 0 && displayPath && !groupDisplayPaths.includes(displayPath)) {
+                        groupDisplayPaths.push(displayPath);
+                    }
+                    for (const ref of refs) {
+                        if (!groupOtherRefs.some((r) => r.key === ref.key && r._refKeys === ref._refKeys)) {
+                            groupOtherRefs.push(ref);
                         }
                     }
                 }
-                if (otherReferences.length > 0) {
-                    const primarySource = Array.from(sourcePaths)[0] || (effParam && effParam.key) || 'KeyImage';
-                    const decision = await requestSharedTextureReferenceDecision(primarySource, otherReferences);
-                    if (!decision) return false;
-                    keyImageMode = (decision === 'all') ? 'overwrite' : 'independent';
+                groupModes.set(group, 'overwrite');
+                if (groupOtherRefs.length > 0) {
+                    sharedGroupInfos.push({
+                        group,
+                        kind: group.kind,
+                        displayPaths: groupDisplayPaths,
+                        otherReferences: groupOtherRefs
+                    });
+                }
+            }
+
+            if (!explicitMode && sharedGroupInfos.length > 0) {
+                const selectedShared = sharedGroupInfos.filter((info) => info.kind === selectedKeyImageKind);
+                const pairedShared = sharedGroupInfos.filter((info) => info.kind !== selectedKeyImageKind);
+                const allOtherRefs = [];
+                for (const info of sharedGroupInfos) {
+                    for (const ref of info.otherReferences) {
+                        if (!allOtherRefs.some((r) => r.key === ref.key && r._refKeys === ref._refKeys)) {
+                            allOtherRefs.push(ref);
+                        }
+                    }
+                }
+                const collectNames = (infos) => {
+                    const names = [];
+                    for (const info of infos) {
+                        for (const p of info.displayPaths) {
+                            if (p && !names.includes(p)) names.push(p);
+                        }
+                    }
+                    return names;
+                };
+                const countUniqueRefs = (infos) => {
+                    const uniq = [];
+                    for (const info of infos) {
+                        for (const ref of info.otherReferences) {
+                            if (!uniq.some((r) => r.key === ref.key && r._refKeys === ref._refKeys)) {
+                                uniq.push(ref);
+                            }
+                        }
+                    }
+                    return uniq.length;
+                };
+                const formatNames = (names, fallback) => {
+                    const list = names.length > 0 ? names : [fallback];
+                    return list.map((name) => `“${name}”`).join('、');
+                };
+
+                const currentKindLabel = selectedKeyImageKind === 'down' ? 'KeyImageD' : 'KeyImage';
+                const pairedKindLabel = selectedKeyImageKind === 'down' ? 'KeyImage' : 'KeyImageD';
+                const onlyMenuLabel = keyImageApplyScope === 'all'
+                    ? `全部轨道仅更新 ${currentKindLabel}`
+                    : `仅更新当前 ${currentKindLabel}`;
+                const scopeTargetLabel = keyImageApplyScope === 'all' ? '当前键位全部轨道' : '当前轨道';
+
+                let decision;
+                if (syncKeyImagePair && pairedShared.length > 0 && selectedShared.length === 0) {
+                    const pairedNames = collectNames(pairedShared);
+                    const pairedRefCount = countUniqueRefs(pairedShared);
+                    const primaryPaired = pairedNames[0] || pairedKindLabel;
+                    decision = await requestSharedTextureReferenceDecision(primaryPaired, allOtherRefs, {
+                        text: `本次应用将连带更新 ${pairedKindLabel}，其贴图${formatNames(pairedNames, pairedKindLabel)}还被其他 ${pairedRefCount} 个轨道引用。是否同步替换所有引用？选择“同步替换”将直接覆盖原图；选择“独立创建”仅会为被共享的 ${pairedKindLabel} 创建独立副本（当前独享的 ${currentKindLabel} 仍原地保存）。若不想连带修改 ${pairedKindLabel}，可取消并在保存按钮右侧菜单选择“${onlyMenuLabel}”。`
+                    });
+                } else if (syncKeyImagePair && pairedShared.length > 0 && selectedShared.length > 0) {
+                    const selectedNames = collectNames(selectedShared);
+                    const pairedNames = collectNames(pairedShared);
+                    const selectedRefCount = countUniqueRefs(selectedShared);
+                    const pairedRefCount = countUniqueRefs(pairedShared);
+                    const primarySelected = selectedNames[0] || currentKindLabel;
+                    decision = await requestSharedTextureReferenceDecision(primarySelected, allOtherRefs, {
+                        text: `本次应用将连带更新 ${currentKindLabel} 与 ${pairedKindLabel}，其中 ${currentKindLabel} 贴图${formatNames(selectedNames, currentKindLabel)}（其他 ${selectedRefCount} 处引用）与连带的 ${pairedKindLabel} 贴图${formatNames(pairedNames, pairedKindLabel)}（其他 ${pairedRefCount} 处引用）均被其他轨道引用。是否同步替换所有引用？选择“同步替换”将直接覆盖原图；选择“独立创建”将为${scopeTargetLabel}创建独立副本。若只需更新当前贴图，可取消并在保存按钮右侧菜单选择“${onlyMenuLabel}”。`
+                    });
+                } else {
+                    const selectedNames = collectNames(selectedShared);
+                    const primarySelected = selectedNames[0] || (effParam && effParam.key) || currentKindLabel;
+                    decision = await requestSharedTextureReferenceDecision(primarySelected, allOtherRefs);
+                }
+
+                if (!decision) return false;
+                const sharedMode = (decision === 'all') ? 'overwrite' : 'independent';
+                for (const info of sharedGroupInfos) {
+                    groupModes.set(info.group, sharedMode);
                 }
             }
 
@@ -45472,24 +46060,29 @@ void primeDefaultSkin();
             const scopeLabel = keyImageApplyScope === 'all' ? '全部轨道' : '当前轨道';
             recordUndoForApply(`贴图编辑: ${stateLabel}（${scopeLabel}）`);
             const prepared = await persistKeyImageEditGroups(groups, params, {
-                mode: keyImageMode,
+                mode: explicitMode || 'overwrite',
+                groupModes,
                 scope: keyImageApplyScope
             });
             if (!prepared) throw new Error('KeyImage 贴图未能写入皮肤');
             rememberPreparedKeyImageEditRecipes(prepared, params);
-            if (keyImageMode === 'independent' && state.selected && state.selected.kind === 'library') {
+            if (state.selected && state.selected.kind === 'library') {
                 const repItem = prepared.find((item) => item.group.entries.some((entry) => entry.isSelected)) || prepared[0];
-                if (repItem && repItem.base) {
+                if (repItem && repItem.groupMode === 'independent' && repItem.base) {
                     state.selected.base = repItem.base;
                     state.selected.libraryPath = repItem.base;
                     state.selected.libraryStoreKey = repItem.base;
                 }
             }
+            const hasIndependentGroup = prepared.some((item) => item.groupMode === 'independent');
+            const hasOverwriteGroup = prepared.some((item) => item.groupMode !== 'independent');
             showToast(
                 '贴图编辑成功',
-                keyImageMode === 'independent'
-                    ? `已更新${scopeLabel}的 ${stateLabel}，已为当前轨道创建独立贴图。`
-                    : `已更新${scopeLabel}的 ${stateLabel}，已直接覆盖原图。`
+                hasIndependentGroup && hasOverwriteGroup
+                    ? `已更新${scopeLabel}的 ${stateLabel}，独享贴图已原地保存，共享贴图已创建独立副本。`
+                    : (hasIndependentGroup
+                        ? `已更新${scopeLabel}的 ${stateLabel}，已为当前轨道创建独立贴图。`
+                        : `已更新${scopeLabel}的 ${stateLabel}，已直接覆盖原图。`)
             );
             return completeSavedTab(options);
         }
@@ -46060,6 +46653,7 @@ void primeDefaultSkin();
             for (const tab of tabs) {
                 if (tab.kind === 'texture') clearEditorStateTimers(tab.state);
             }
+            if (typeof closeAllDropdownSelects === 'function') closeAllDropdownSelects();
             finalizeEditorClose({ restoreSnapshot: true });
             return true;
         }
@@ -46068,6 +46662,7 @@ void primeDefaultSkin();
             if (typeof textureEditorCloseTimer !== 'undefined' && textureEditorCloseTimer) {
                 return true;
             }
+            if (typeof closeAllDropdownSelects === 'function') closeAllDropdownSelects();
             commitActiveTabState();
             const dirtyTabs = tabs.filter(isTabDirty);
             if (dirtyTabs.length === 0) {
@@ -46087,7 +46682,8 @@ void primeDefaultSkin();
                 });
             if (decision === 'cancel') return false;
             if (decision === 'discard') {
-                finalizeEditorClose({ restoreSnapshot: true });
+                if (typeof closeAllDropdownSelects === 'function') closeAllDropdownSelects();
+            finalizeEditorClose({ restoreSnapshot: true });
                 return true;
             }
 
@@ -46110,7 +46706,7 @@ void primeDefaultSkin();
         const getEl = typeof byId === 'function' ? byId : (id) => document.getElementById(id);
         const dialog = getEl('textureImageEditorDialog');
         const header = getEl('textureImageEditorHeader');
-        const dockBtn = getEl('dockTextureImageEditorBtn');
+        const pinBtn = getEl('pinTextureImageEditorBtn');
         const collapseBtn = getEl('collapseTextureImageEditorBtn');
 
         if (dialog && header) {
@@ -46181,20 +46777,16 @@ void primeDefaultSkin();
                 };
             }
 
-            if (dockBtn) {
-                dockBtn.onclick = () => {
-                    dialog.style.left = 'auto';
-                    dialog.style.top = '48px';
-                    dialog.style.right = '24px';
-                    dialog.style.bottom = 'auto';
-                    dialog.style.width = '860px';
-                    dialog.style.height = '84vh';
-                    dialog.classList.remove('is-collapsed');
-                    if (collapseBtn) {
-                        collapseBtn.textContent = '−';
-                        collapseBtn.title = '折叠/展开窗口';
+            if (pinBtn) {
+                pinBtn.onclick = (event) => {
+                    event.stopPropagation();
+                    if (typeof toggleFloatingWindowPin === 'function') {
+                        toggleFloatingWindowPin('texture-editor');
                     }
                 };
+            }
+            if (typeof syncFloatingWindowPinButtons === 'function') {
+                syncFloatingWindowPinButtons();
             }
         }
 // --- END ui/texture-image-editor-window.js ---
@@ -46232,6 +46824,12 @@ void primeDefaultSkin();
         const longBodyFade = byId('textureImageLongBodyFade');
         const longBodyPreset = byId('textureImageLongBodyPreset');
         const longBodyPresetHeight = byId('textureImageLongBodyPresetHeight');
+        if (longBodyPreset && typeof enhanceDropdownSelect === 'function') {
+            enhanceDropdownSelect(longBodyPreset, {
+                wrapperClass: 'is-texture-editor-select',
+                minMenuWidth: 120
+            });
+        }
         const liveInputIds = [
             'textureImageCropLeft',
             'textureImageCropRight',
@@ -49016,6 +49614,7 @@ void primeDefaultSkin();
             const primaryRadio = document.getElementById('missingKeyConfigModePrimaryRadio');
             const defaultRadio = document.getElementById('missingKeyConfigModeDefaultRadio');
 
+            if (typeof closeAllDropdownSelects === 'function') closeAllDropdownSelects();
             if (modal) modal.style.display = 'none';
             if (yesBtn) yesBtn.onclick = null;
             if (noBtn) noBtn.onclick = null;
@@ -49348,14 +49947,38 @@ void primeDefaultSkin();
             noBtn.onclick = onCancel;
             if (backdrop) backdrop.onclick = onCancel;
 
+            if (typeof enhanceDropdownSelect === 'function') {
+                if (targetSelect) {
+                    enhanceDropdownSelect(targetSelect, {
+                        wrapperClass: 'is-missing-key-select',
+                        minMenuWidth: 112
+                    });
+                }
+                if (sourceSelect) {
+                    enhanceDropdownSelect(sourceSelect, {
+                        wrapperClass: 'is-missing-key-select',
+                        minMenuWidth: 112
+                    });
+                }
+            }
+
             missingKeyConfigKeyHandler = (event) => {
                 if (event.key === 'Escape') {
+                    if (typeof hasOpenDropdownSelect === 'function' && hasOpenDropdownSelect()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        closeAllDropdownSelects();
+                        return;
+                    }
                     event.preventDefault();
                     event.stopPropagation();
                     onCancel();
                 } else if (event.key === 'Enter') {
                     const active = document.activeElement;
-                    if (active === noBtn || active === targetSelect || active === sourceSelect) return;
+                    if (active === noBtn || active === targetSelect || active === sourceSelect ||
+                        (active && active.closest && (active.closest('.ui-select-wrapper') || active.closest('.ui-select-menu')))) {
+                        return;
+                    }
                     event.preventDefault();
                     event.stopPropagation();
                     onConfirm();

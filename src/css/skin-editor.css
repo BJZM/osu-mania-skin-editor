@@ -294,13 +294,11 @@
 
         .skin-editor-dialog.is-collapsed .skin-editor-toolbar,
         .skin-editor-dialog.is-collapsed .skin-editor-tabs,
-        .skin-editor-dialog.is-collapsed .skin-editor-body,
-        .skin-editor-dialog.is-collapsed .skin-editor-footer {
+        .skin-editor-dialog.is-collapsed .skin-editor-body {
             display: none !important;
         }
 
-        .skin-editor-dialog.is-skin-source-missing .skin-editor-toolbar,
-        .skin-editor-dialog.is-skin-source-missing .skin-editor-footer {
+        .skin-editor-dialog.is-skin-source-missing .skin-editor-toolbar {
             display: none !important;
         }
 
@@ -379,6 +377,21 @@
             gap: 5px;
         }
 
+        .floating-window-pin-btn svg {
+            transition: transform 0.16s ease;
+            transform: rotate(45deg);
+        }
+
+        .floating-window-pin-btn.is-pinned {
+            background: var(--btn-hover-bg);
+            color: var(--btn-hover-text);
+            border: none;
+        }
+
+        .floating-window-pin-btn.is-pinned svg {
+            transform: rotate(0deg);
+        }
+
         /* 搜索栏与键位选择工具栏 */
         .skin-editor-toolbar {
             display: flex;
@@ -448,6 +461,8 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            flex-shrink: 0;
+            white-space: nowrap;
         }
 
         .key-selector-group .key-label {
@@ -456,11 +471,17 @@
             font-weight: 600;
         }
 
-        .key-pills {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 4px;
+        .dropdown-wrapper.ui-select-wrapper.is-mania-key-select {
+            width: auto;
+            min-width: 74px;
+            flex: 0 0 auto;
+        }
+
+        .dropdown-wrapper.ui-select-wrapper.is-mania-key-select .ui-select-trigger {
+            height: 28px;
+            padding: 0 9px;
+            font-size: 0.76rem;
+            font-weight: 600;
         }
 
         .key-pill-actions {
@@ -475,33 +496,6 @@
             font-size: 0.9rem;
             font-weight: 700;
             line-height: 1;
-        }
-
-        .key-pill {
-            padding: 3px 8px;
-            background: var(--btn-bg-subtle);
-            border: none;
-            border-radius: 5px;
-            color: rgba(255, 255, 255, 0.85);
-            font-size: 0.74rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .key-pill.active {
-            background: var(--btn-hover-bg);
-            color: var(--btn-hover-text);
-            box-shadow: none;
-        }
-
-        .key-pills-empty {
-            font-size: 0.7rem;
-            color: rgba(255, 255, 255, 0.4);
-            padding: 2px 5px;
-            font-style: italic;
-            white-space: nowrap;
-            align-self: center;
         }
 
         /* 标签页导航 */

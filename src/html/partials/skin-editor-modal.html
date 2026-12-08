@@ -16,7 +16,12 @@
                     </div>
                 </div>
                 <div class="skin-editor-header-actions">
-                    <button type="button" class="btn-icon" id="dockSkinEditorBtn" title="恢复靠右吸附位置">⤺</button>
+                    <button type="button" class="btn-icon floating-window-pin-btn" id="pinSkinEditorBtn" title="置顶窗口" aria-label="置顶窗口" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
+                            <path d="M12 17v5"></path>
+                            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+                        </svg>
+                    </button>
                     <button type="button" class="btn-icon" id="collapseSkinEditorBtn" title="折叠/展开窗口">−</button>
                     <button type="button" class="btn-icon" id="closeSkinEditorBtn" title="关闭面板 (Esc)">✕</button>
                 </div>
@@ -33,9 +38,7 @@
                 </div>
                 <div class="key-selector-group" id="keySelectorGroup">
                     <span class="key-label">Mania 键位:</span>
-                    <div class="key-pills" id="keyPillsContainer">
-                        <!-- 动态生成的 4K, 7K 等键数按钮 -->
-                    </div>
+                    <select id="maniaKeyConfigSelect" class="mania-key-config-select" aria-label="Mania 键位"></select>
                     <div class="key-pill-actions" id="keyPillActions">
                         <button type="button" class="btn-icon key-pill-action-btn" id="addManiaKeyConfigBtn" title="添加键位配置" aria-label="添加键位配置">+</button>
                         <button type="button" class="btn-icon key-pill-action-btn key-pill-delete-btn" id="deleteManiaKeyConfigBtn" title="删除当前键位配置" aria-label="删除当前键位配置" style="display: none;">
@@ -92,17 +95,5 @@
             </div>
 
             <input type="file" id="hitsoundReplaceInput" accept=".wav,.mp3,.ogg,audio/wav,audio/mpeg,audio/ogg" hidden>
-
-            <!-- 底部操作栏 -->
-            <div class="skin-editor-footer">
-                <div class="footer-left"></div>
-                <div class="footer-right">
-                    <button type="button" class="footer-btn" id="modalUndoBtn" title="撤回上一步操作 (快捷键 Ctrl+Z)" style="opacity: 0.45; cursor: not-allowed;">撤回 (Ctrl+Z)</button>
-                    <button type="button" class="footer-btn" id="modalRevertSkinBtn" title="将所有修改过的参数和贴图复原为导入时的原始状态">复原初始皮肤</button>
-                    <button type="button" class="footer-btn" id="resetSkinParamsBtn">恢复此组默认值</button>
-                    <button type="button" class="footer-btn" id="modalExportOskBtn">导出为 .osk</button>
-                    <button type="button" class="footer-btn" id="modalExportZipBtn">导出为 .zip</button>
-                </div>
-            </div>
         </div>
     </div>

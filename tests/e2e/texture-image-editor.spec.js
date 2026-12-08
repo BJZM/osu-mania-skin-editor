@@ -1854,7 +1854,7 @@ test('拉伸修复按舞台边框固定高度等比缩放', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
-test('贴图编辑窗口支持拖动、折叠和恢复停靠位置', async ({ page }) => {
+test('贴图编辑窗口支持拖动、折叠和置顶切换', async ({ page }) => {
   const errors = await boot(page);
   await page.click('#openTextureImageEditorBtn');
   await page.waitForFunction(() => document.getElementById('textureImageEditorModal').classList.contains('active'));
@@ -1874,20 +1874,57 @@ test('贴图编辑窗口支持拖动、折叠和恢复停靠位置', async ({ pa
   expect(dragged.right).toBe('auto');
   expect(Number.parseFloat(dragged.top)).toBeGreaterThan(48);
 
-  await page.click('#dockTextureImageEditorBtn');
-  const docked = await page.evaluate(() => {
-    const dialog = document.getElementById('textureImageEditorDialog');
-    return { left: dialog.style.left, right: dialog.style.right, top: dialog.style.top, width: dialog.style.width };
-  });
-  expect(docked.left).toBe('auto');
-  expect(docked.right).toBe('24px');
-  expect(docked.top).toBe('48px');
-  expect(docked.width).toBe('860px');
-
   await page.click('#collapseTextureImageEditorBtn');
   expect(await page.evaluate(() => document.getElementById('textureImageEditorDialog').classList.contains('is-collapsed'))).toBe(true);
   await page.click('#collapseTextureImageEditorBtn');
   expect(await page.evaluate(() => document.getElementById('textureImageEditorDialog').classList.contains('is-collapsed'))).toBe(false);
+
+  // 打开详细设置窗口，验证贴图编辑器的置顶按钮、层叠顺序与关闭重置
+  await page.click('#openSkinEditorBtn');
+  await page.waitForFunction(() => document.getElementById('skinEditorModal').classList.contains('active'));
+  await page.evaluate(() => {
+    const skinDialog = document.getElementById('skinEditorDialog');
+    skinDialog.style.left = '10px';
+    skinDialog.style.right = 'auto';
+    skinDialog.style.width = '480px';
+
+    const textureDialog = document.getElementById('textureImageEditorDialog');
+    textureDialog.style.left = '520px';
+    textureDialog.style.right = 'auto';
+    textureDialog.style.width = '700px';
+  });
+
+  await page.click('#pinTextureImageEditorBtn');
+  await expect(page.locator('#pinTextureImageEditorBtn')).toHaveClass(/is-pinned/);
+  await expect(page.locator('#pinTextureImageEditorBtn')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.click('#skinEditorHeader');
+  const pinnedState = await page.evaluate(() => ({
+    skinZ: parseInt(document.getElementById('skinEditorModal').style.zIndex || '0', 10),
+    textureZ: parseInt(document.getElementById('textureImageEditorModal').style.zIndex || '0', 10),
+    activeWindow: activeFloatingWindow
+  }));
+  expect(pinnedState.textureZ).toBeGreaterThan(pinnedState.skinZ);
+  expect(pinnedState.activeWindow).toBe('skin-editor');
+
+  await page.click('#pinTextureImageEditorBtn');
+  await expect(page.locator('#pinTextureImageEditorBtn')).not.toHaveClass(/is-pinned/);
+  await expect(page.locator('#pinTextureImageEditorBtn')).toHaveAttribute('aria-pressed', 'false');
+
+  await page.click('#skinEditorHeader');
+  const unpinnedState = await page.evaluate(() => ({
+    skinZ: parseInt(document.getElementById('skinEditorModal').style.zIndex || '0', 10),
+    textureZ: parseInt(document.getElementById('textureImageEditorModal').style.zIndex || '0', 10)
+  }));
+  expect(unpinnedState.skinZ).toBeGreaterThan(unpinnedState.textureZ);
+
+  await page.click('#pinTextureImageEditorBtn');
+  await expect(page.locator('#pinTextureImageEditorBtn')).toHaveClass(/is-pinned/);
+  await page.click('#textureImageEditorCloseBtn');
+  await page.waitForFunction(() => !document.getElementById('textureImageEditorModal').classList.contains('active'));
+  await expect(page.locator('#pinTextureImageEditorBtn')).not.toHaveClass(/is-pinned/);
+  await expect(page.locator('#pinTextureImageEditorBtn')).toHaveAttribute('aria-pressed', 'false');
+
   expect(errors).toEqual([]);
 });
 

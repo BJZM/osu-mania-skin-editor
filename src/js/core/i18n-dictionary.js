@@ -306,6 +306,7 @@
                 '已恢复原音效': 'Original hitsound restored',
                 'skin.ini文本': 'skin.ini text',
                 'Mania 键位:': 'Mania keys:',
+                'Mania 键位': 'Mania keys',
                 '快速搜索参数名、中文名称或说明 (如: 判定线, ColumnWidth, 402)...': 'Search parameter names or descriptions (for example: judgement line, ColumnWidth, 402)...',
                 '清空搜索': 'Clear search',
                 '请导入谱面和皮肤': 'Import a beatmap and skin',
@@ -333,7 +334,9 @@
                 '应用到全部轨道': 'Apply to all columns',
                 '高级应用': 'Advanced apply',
                 '仅更新当前 KeyImage': 'Update current KeyImage only',
+                '仅更新当前 KeyImageD': 'Update current KeyImageD only',
                 '全部轨道仅更新 KeyImage': 'Update KeyImage on all columns only',
+                '全部轨道仅更新 KeyImageD': 'Update KeyImageD on all columns only',
                 '保存到皮肤': 'Save to skin',
                 '不保存': 'Don’t save',
                 '取消': 'Cancel',
@@ -592,6 +595,8 @@
                 '折叠/展开窗口': 'Collapse / expand window',
                 '按住拖拽窗口移动位置': 'Drag the header to move the window',
                 '恢复靠右吸附位置': 'Restore docked right position',
+                '置顶窗口': 'Pin window on top',
+                '取消置顶': 'Unpin window',
                 '增加数值 (+1, Shift +5)': 'Increase value (+1, Shift +5)',
                 '减小数值 (-1, Shift -5)': 'Decrease value (-1, Shift -5)',
                 '增加列宽 (+1, Shift +5)': 'Increase column width (+1, Shift +5)',
@@ -1079,21 +1084,21 @@
                 '多人胜利 Winner 贴图': 'Multiplayer Winner badge',
                 '多人游戏结算胜出时显示的 Winner 徽章贴图，可在结算预览右上角开启 Winner 开关查看效果 (ranking-winner)。': 'Winner badge texture shown for multiplayer match victories; toggle Winner in the top-right results toolbar to preview it (ranking-winner).',
                 '小号评级 XH 图标': 'Small XH grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号银色 SS (XH) 图标贴图 (ranking-XH-small)。': 'Small silver SS (XH) grade icon shown in page 2 local rankings and song select score rows (ranking-XH-small).',
+                '选歌页面成绩记录中显示的小号银色 SS (XH) 图标贴图 (ranking-XH-small)。': 'Small silver SS (XH) grade icon shown in song select score rows (ranking-XH-small).',
                 '小号评级 X 图标': 'Small X grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号金色 SS (X) 图标贴图 (ranking-X-small)。': 'Small gold SS (X) grade icon shown in page 2 local rankings and song select score rows (ranking-X-small).',
+                '选歌页面成绩记录中显示的小号金色 SS (X) 图标贴图 (ranking-X-small)。': 'Small gold SS (X) grade icon shown in song select score rows (ranking-X-small).',
                 '小号评级 SH 图标': 'Small SH grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号银色 S (SH) 图标贴图 (ranking-SH-small)。': 'Small silver S (SH) grade icon shown in page 2 local rankings and song select score rows (ranking-SH-small).',
+                '选歌页面成绩记录中显示的小号银色 S (SH) 图标贴图 (ranking-SH-small)。': 'Small silver S (SH) grade icon shown in song select score rows (ranking-SH-small).',
                 '小号评级 S 图标': 'Small S grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号 S 图标贴图 (ranking-S-small)。': 'Small S grade icon shown in page 2 local rankings and song select score rows (ranking-S-small).',
+                '选歌页面成绩记录中显示的小号 S 图标贴图 (ranking-S-small)。': 'Small S grade icon shown in song select score rows (ranking-S-small).',
                 '小号评级 A 图标': 'Small A grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号 A 图标贴图 (ranking-A-small)。': 'Small A grade icon shown in page 2 local rankings and song select score rows (ranking-A-small).',
+                '选歌页面成绩记录中显示的小号 A 图标贴图 (ranking-A-small)。': 'Small A grade icon shown in song select score rows (ranking-A-small).',
                 '小号评级 B 图标': 'Small B grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号 B 图标贴图 (ranking-B-small)。': 'Small B grade icon shown in page 2 local rankings and song select score rows (ranking-B-small).',
+                '选歌页面成绩记录中显示的小号 B 图标贴图 (ranking-B-small)。': 'Small B grade icon shown in song select score rows (ranking-B-small).',
                 '小号评级 C 图标': 'Small C grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号 C 图标贴图 (ranking-C-small)。': 'Small C grade icon shown in page 2 local rankings and song select score rows (ranking-C-small).',
+                '选歌页面成绩记录中显示的小号 C 图标贴图 (ranking-C-small)。': 'Small C grade icon shown in song select score rows (ranking-C-small).',
                 '小号评级 D 图标': 'Small D grade icon',
-                '结算页面第 2 页本地排行与选歌记录中显示的小号 D 图标贴图 (ranking-D-small)。': 'Small D grade icon shown in page 2 local rankings and song select score rows (ranking-D-small).',
+                '选歌页面成绩记录中显示的小号 D 图标贴图 (ranking-D-small)。': 'Small D grade icon shown in song select score rows (ranking-D-small).',
                 'Max Combo 标签贴图': 'Max Combo label',
                 '结算页面最大连击数上方的标题贴图 (ranking-maxcombo)。': 'Max Combo header texture on the results screen (ranking-maxcombo).',
                 'Accuracy 标签贴图': 'Accuracy label',
@@ -1469,7 +1474,19 @@
                 [/^对应的基础按钮贴图（(.+?)）已被 1×1 透明图屏蔽，悬停贴图不会在画布上显示（仍可提前上传或编辑）。$/, 'The base button texture ($1) is hidden by a 1×1 transparent image, so the hover texture will not appear on the canvas (still uploadable and editable).'],
                 [/^对应的基础按钮贴图（(.+?)）当前缺失，悬停贴图不会在画布上显示（仍可提前上传或编辑）。$/, 'The base button texture ($1) is missing, so the hover texture will not appear on the canvas (still uploadable and editable).'],
                 [/^切换结算预览评级为 (.+)$/, 'Switch results preview grade to $1'],
-                [/^(\d+)星$/, (_full, n) => `${n} ${n === '1' ? 'Star' : 'Stars'}`]
+                [/^(\d+)星$/, (_full, n) => `${n} ${n === '1' ? 'Star' : 'Stars'}`],
+                [
+                    /^本次应用将连带更新 (KeyImageD?)，其贴图(.+?)还被其他 (\d+) 个轨道引用。是否同步替换所有引用？选择“同步替换”将直接覆盖原图；选择“独立创建”仅会为被共享的 (KeyImageD?) 创建独立副本（当前独享的 (KeyImageD?) 仍原地保存）。若不想连带修改 (KeyImageD?)，可取消并在保存按钮右侧菜单选择“(.+?)”。$/,
+                    (_full, pairedKind, names, refCount, _pairedKind2, currentKind, _pairedKind3, onlyLabel) =>
+                        `This apply will also update ${pairedKind}, whose texture ${names.replace(/、/g, ', ')} is referenced by ${refCount} other column(s). Replace all references? Choose “Replace everywhere” to overwrite the original texture directly, or “Create independently” to create an independent copy only for the shared ${pairedKind} (the unshared ${currentKind} will still be saved in place). If you do not want to update ${pairedKind} together, cancel and choose “${window.OSU_I18N_EN.exact[onlyLabel] || onlyLabel}” from the menu next to the Save button.`
+                ],
+                [
+                    /^本次应用将连带更新 (KeyImageD?) 与 (KeyImageD?)，其中 (KeyImageD?) 贴图(.+?)（其他 (\d+) 处引用）与连带的 (KeyImageD?) 贴图(.+?)（其他 (\d+) 处引用）均被其他轨道引用。是否同步替换所有引用？选择“同步替换”将直接覆盖原图；选择“独立创建”将为(当前键位全部轨道|当前轨道)创建独立副本。若只需更新当前贴图，可取消并在保存按钮右侧菜单选择“(.+?)”。$/,
+                    (_full, currentKind, pairedKind, _currentKind2, selectedNames, selectedRefCount, _pairedKind2, pairedNames, pairedRefCount, scopeTarget, onlyLabel) => {
+                        const scopeEn = scopeTarget === '当前键位全部轨道' ? 'all columns for the current key count' : 'the current column';
+                        return `This apply will also update ${currentKind} and ${pairedKind}, where the ${currentKind} texture ${selectedNames.replace(/、/g, ', ')} (${selectedRefCount} other reference(s)) and the paired ${pairedKind} texture ${pairedNames.replace(/、/g, ', ')} (${pairedRefCount} other reference(s)) are both referenced by other columns. Replace all references? Choose “Replace everywhere” to overwrite the original textures directly, or “Create independently” to create independent copies for ${scopeEn}. If you only need to update the current texture, cancel and choose “${window.OSU_I18N_EN.exact[onlyLabel] || onlyLabel}” from the menu next to the Save button.`;
+                    }
+                ]
             ],
             fragments: [
                 ['暂无可撤回的操作', 'Nothing to undo'],

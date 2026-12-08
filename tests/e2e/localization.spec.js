@@ -48,11 +48,14 @@ test.describe('Chinese and English interface', () => {
     await expect(page.locator('#openSkinEditorBtn')).toContainText('详细设置');
 
     await page.locator('#otherMenuBtn').click();
-    await expect(page.locator('.language-select-wrap')).toBeVisible();
-    await expect(page.locator('.language-select-chevron')).toBeVisible();
-    await expect(page.locator('[data-language-select]')).toHaveCSS('appearance', 'none');
-    await expect(page.locator('[data-language-select]')).toHaveCSS('border-top-style', 'none');
-    await page.locator('[data-language-select]').selectOption('en');
+    const langTrigger = page.locator('#otherMenu .is-language-select .ui-select-trigger');
+    await expect(langTrigger).toBeVisible();
+    await expect(langTrigger).toContainText('中文');
+    await expect(langTrigger).toHaveCSS('border-top-style', 'none');
+    await langTrigger.click();
+    await expect(page.locator('.dropdown-menu.ui-select-menu .ui-select-option.active')).toContainText('中文');
+    await page.locator('.dropdown-menu.ui-select-menu .ui-select-option[data-value="en"]').click();
+    await expect(page.locator('[data-language-select]')).toHaveValue('en');
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('#openSkinEditorBtn')).toContainText('Detailed settings');
@@ -65,7 +68,9 @@ test.describe('Chinese and English interface', () => {
     await expect(page.locator('#openSkinEditorBtn')).toContainText('Detailed settings');
 
     await page.locator('#otherMenuBtn').click();
-    await page.locator('[data-language-select]').selectOption('zh-CN');
+    await page.locator('#otherMenu .is-language-select .ui-select-trigger').click();
+    await page.locator('.dropdown-menu.ui-select-menu .ui-select-option[data-value="zh-CN"]').click();
+    await expect(page.locator('[data-language-select]')).toHaveValue('zh-CN');
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
     await expect(page.locator('#openSkinEditorBtn')).toContainText('详细设置');
     await page.click('#topHelpBtn');
@@ -368,6 +373,10 @@ test.describe('Chinese and English interface', () => {
     await page.waitForFunction(() => textureImageEditorUi.getState().selectedKey === 'KeyImage0');
     await page.click('#textureImageApplyBtn');
     expect(await collectVisibleHan(page)).toEqual([]);
+    if (await page.locator('#textureImageApplyScopeModal').isVisible()) {
+      await page.click('#textureImageApplyScopeCancelBtn');
+      await expect(page.locator('#textureImageApplyScopeModal')).toBeHidden();
+    }
     await page.click('#textureImageStretchFixBtn');
     expect(await collectVisibleHan(page)).toEqual([]);
     await page.click('#textureImageResetBtn');

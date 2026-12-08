@@ -480,6 +480,10 @@
             const modal = byId('textureImageEditorModal');
             const dialog = byId('textureImageEditorDialog');
 
+            if (typeof setFloatingWindowPin === 'function') {
+                setFloatingWindowPin('texture-editor', false);
+            }
+
             if (typeof activeFloatingWindow !== 'undefined' && activeFloatingWindow === 'texture-editor') {
                 const skinModal = document.getElementById('skinEditorModal');
                 if (skinModal && skinModal.classList.contains('active') && !skinModal.classList.contains('is-closing')) {
@@ -488,6 +492,9 @@
                     }
                 } else {
                     activeFloatingWindow = null;
+                    if (typeof syncFloatingWindowZOrder === 'function') {
+                        syncFloatingWindowZOrder();
+                    }
                 }
             }
 

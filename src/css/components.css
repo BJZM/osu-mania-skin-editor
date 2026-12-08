@@ -24,6 +24,11 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        @keyframes uiSelectFadeInUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         /* ===== 统一通用按钮规范 (Flat Minimalist Buttons) ===== */
         .btn,
         .btn-primary,
@@ -74,7 +79,6 @@
         .btn-icon,
         .topbar-btn,
         .tool-btn,
-        .footer-btn,
         .copy-raw-btn,
         .play-pause-btn,
         .fullscreen-btn,
@@ -89,7 +93,6 @@
         .texture-anim-upload-btn,
         .anim-move-btn,
         .anim-spec-btn,
-        .key-pill,
         .help-tab-btn,
         .help-footer-btn,
         .texture-export-mode-cancel,
@@ -98,7 +101,8 @@
         .texture-image-shape-btn,
         .texture-spec-card,
         .startup-action,
-        .ranking-preview-pill {
+        .ranking-preview-pill,
+        .ui-select-trigger {
             border: none;
             box-shadow: none;
         }
@@ -110,7 +114,6 @@
         .btn-icon:not(:disabled):not([style*="not-allowed"]):hover,
         .topbar-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .tool-btn:not(:disabled):not([style*="not-allowed"]):hover,
-        .footer-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .copy-raw-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .play-pause-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .fullscreen-btn:not(:disabled):not([style*="not-allowed"]):hover,
@@ -125,7 +128,6 @@
         .texture-anim-upload-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .anim-move-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .anim-spec-btn:not(:disabled):not([style*="not-allowed"]):hover,
-        .key-pill:not(:disabled):not([style*="not-allowed"]):hover,
         .help-tab-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .help-footer-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .texture-export-mode-cancel:not(:disabled):not([style*="not-allowed"]):hover,
@@ -134,7 +136,8 @@
         .texture-image-shape-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .texture-spec-card:hover,
         .startup-action:not(:disabled):hover,
-        .ranking-preview-pill:not(:disabled):hover {
+        .ranking-preview-pill:not(:disabled):hover,
+        .ui-select-trigger:not(:disabled):hover {
             background: var(--btn-hover-bg) !important;
             color: var(--btn-hover-text) !important;
             border: none;
@@ -149,7 +152,6 @@
         .btn-icon:not(:disabled):not([style*="not-allowed"]):active,
         .topbar-btn:not(:disabled):not([style*="not-allowed"]):active,
         .tool-btn:not(:disabled):not([style*="not-allowed"]):active,
-        .footer-btn:not(:disabled):not([style*="not-allowed"]):active,
         .copy-raw-btn:not(:disabled):not([style*="not-allowed"]):active,
         .play-pause-btn:not(:disabled):not([style*="not-allowed"]):active,
         .fullscreen-btn:not(:disabled):not([style*="not-allowed"]):active,
@@ -164,7 +166,6 @@
         .texture-anim-upload-btn:not(:disabled):not([style*="not-allowed"]):active,
         .anim-move-btn:not(:disabled):not([style*="not-allowed"]):active,
         .anim-spec-btn:not(:disabled):not([style*="not-allowed"]):active,
-        .key-pill:not(:disabled):not([style*="not-allowed"]):active,
         .help-tab-btn:not(:disabled):not([style*="not-allowed"]):active,
         .help-footer-btn:not(:disabled):not([style*="not-allowed"]):active,
         .texture-export-mode-cancel:not(:disabled):not([style*="not-allowed"]):active,
@@ -173,7 +174,8 @@
         .texture-image-shape-btn:not(:disabled):not([style*="not-allowed"]):active,
         .texture-spec-card:active,
         .startup-action:not(:disabled):active,
-        .ranking-preview-pill:not(:disabled):active {
+        .ranking-preview-pill:not(:disabled):active,
+        .ui-select-trigger:not(:disabled):active {
             transform: scale(0.96) !important;
             background: var(--btn-active-bg) !important;
             color: var(--btn-hover-text) !important;
@@ -191,11 +193,10 @@
         .topbar-btn:disabled,
         .tool-btn:disabled,
         .tool-btn[style*="not-allowed"],
-        .footer-btn:disabled,
-        .footer-btn[style*="not-allowed"],
         .anim-move-btn:disabled,
         .texture-upload-main-btn:disabled,
-        .texture-image-save-menu-btn:disabled {
+        .texture-image-save-menu-btn:disabled,
+        .ui-select-trigger:disabled {
             opacity: 0.45 !important;
             cursor: not-allowed !important;
             pointer-events: none !important;
@@ -207,6 +208,7 @@
 
         /* ===== 统一细长滚动条 ===== */
         #diffMenu::-webkit-scrollbar,
+        .dropdown-menu.ui-select-menu::-webkit-scrollbar,
         .left-info-panel::-webkit-scrollbar,
         .skin-editor-body::-webkit-scrollbar,
         .texture-image-picker-grid::-webkit-scrollbar,
@@ -227,6 +229,7 @@
         }
 
         #diffMenu::-webkit-scrollbar-thumb,
+        .dropdown-menu.ui-select-menu::-webkit-scrollbar-thumb,
         .left-info-panel::-webkit-scrollbar-thumb,
         .skin-editor-body::-webkit-scrollbar-thumb,
         .texture-image-picker-grid::-webkit-scrollbar-thumb,
@@ -408,4 +411,121 @@
         .ios-switch input {
             width: 0;
             height: 0;
+        }
+
+        /* ===== 统一下拉选择框（对齐顶部难度选择器 #diffDropdownWrapper / #diffMenu） ===== */
+        .dropdown-wrapper.ui-select-wrapper {
+            position: relative;
+            display: inline-flex;
+            flex: 0 0 auto;
+            min-width: 0;
+            align-items: center;
+        }
+
+        .dropdown-wrapper.ui-select-wrapper.is-disabled {
+            cursor: not-allowed;
+        }
+
+        .ui-select-native {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            overflow: hidden !important;
+            clip-path: inset(50%);
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .ui-select-trigger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            width: 100%;
+            height: 30px;
+            padding: 0 10px;
+            border: none;
+            border-radius: 6px;
+            background: var(--btn-bg);
+            color: rgba(255, 255, 255, 0.9);
+            font-family: var(--font-clean);
+            font-size: 0.8rem;
+            font-weight: 500;
+            line-height: 1.2;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.15s ease;
+            user-select: none;
+            white-space: nowrap;
+            box-sizing: border-box;
+        }
+
+        .dropdown-wrapper.ui-select-wrapper.open .ui-select-trigger {
+            background: var(--btn-hover-bg);
+            color: var(--btn-hover-text);
+            box-shadow: none;
+        }
+
+        .ui-select-trigger:focus-visible {
+            box-shadow: 0 0 0 2px var(--primary-glow) !important;
+        }
+
+        .ui-select-label {
+            min-width: 0;
+            flex: 1 1 auto;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: left;
+        }
+
+        .ui-select-caret {
+            flex: 0 0 auto;
+            font-size: 0.85em;
+            line-height: 1;
+            opacity: 0.85;
+        }
+
+        .dropdown-menu.ui-select-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: auto;
+            bottom: auto;
+            display: flex;
+            flex-direction: column;
+            width: max-content;
+            min-width: 112px;
+            max-width: min(360px, calc(100vw - 24px));
+            max-height: min(320px, calc(100vh - 24px));
+            overflow-y: auto;
+            z-index: 10000;
+        }
+
+        .dropdown-menu.ui-select-menu.opens-up {
+            animation: uiSelectFadeInUp 0.18s ease-out;
+        }
+
+        .dropdown-menu.ui-select-menu .dropdown-item.ui-select-option {
+            padding: 8px 10px;
+            min-height: 32px;
+            box-sizing: border-box;
+        }
+
+        .dropdown-menu.ui-select-menu .dropdown-item.ui-select-option:focus-visible {
+            outline: none;
+            background: rgba(224, 84, 139, 0.24);
+        }
+
+        .dropdown-menu.ui-select-menu .dropdown-item.ui-select-option .title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1.35;
+            white-space: normal;
+            word-break: break-word;
         }

@@ -230,7 +230,7 @@ test('打击音效按歌曲时钟提前排程以抵消输出延迟', async ({ pa
   expect(timing.ahead).toBeCloseTo(0.08 - timing.lead, 2);
 
   await page.click('#playPauseBtn');
-  await page.waitForFunction(() => isPlaying && !audio.paused);
+  await page.waitForFunction(() => isPlaying && (!hasBeatmapAudioSource || !audio.paused));
 
   const scheduled = await page.evaluate(() => {
     const note = activeNotes.find((item) =>
@@ -241,7 +241,7 @@ test('打击音效按歌曲时钟提前排程以抵消输出延迟', async ({ pa
     const leadMs = getManiaHitsoundLeadSeconds(getManiaHitsoundAudioContext()) * 1000;
     const aheadMs = Math.round(leadMs) + 30;
     const mediaNowMs = note.startTime - aheadMs;
-    audio.currentTime = mediaNowMs / 1000;
+    setPlaybackTimeSeconds(mediaNowMs / 1000);
     reconcileManiaHitsoundCues(mediaNowMs);
     const before = getManiaHitsoundDebugSnapshot().triggerCount;
     scheduleManiaHitsounds(mediaNowMs);

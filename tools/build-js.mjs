@@ -73,6 +73,7 @@ export const modules = [
   'core/bootstrap.js',
   'cursor.js',
   'ui/feedback.js',
+  'ui/dropdown-select.js',
   'ui/startup-actions.js',
   'ui/layout.js',
   'ui/transport.js',

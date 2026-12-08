@@ -196,8 +196,10 @@
             const prepared = [];
             const usedBases = new Set();
             const mode = options.mode || 'overwrite';
+            const groupModes = options.groupModes || null;
 
             for (const group of groups) {
+                const groupMode = (groupModes && groupModes.get(group)) || mode;
                 const representative = group.entries.find((entry) => entry.isSelected) ||
                     group.entries[0];
                 const rawSource = (representative.reference && !representative.reference.startsWith('missing:'))
@@ -207,9 +209,9 @@
                        representative.p.key);
                 const sourcePath = normalizeTextureLookupPath(rawSource);
                 let base;
-                if (mode === 'overwrite' && !usedBases.has(sourcePath.toLowerCase())) {
+                if (groupMode === 'overwrite' && !usedBases.has(sourcePath.toLowerCase())) {
                     base = normalizeTextureLookupPath(sourcePath);
-                } else if (mode === 'independent' || usedBases.has(sourcePath.toLowerCase())) {
+                } else if (groupMode === 'independent' || usedBases.has(sourcePath.toLowerCase())) {
                     base = createIndependentTexturePath(sourcePath, representative.p.key);
                 } else {
                     base = chooseKeyImageGroupBase(group, usedBases);
@@ -221,7 +223,7 @@
                     applyRgbAdjustmentToCanvas(frame, group.rgbAdjustment)
                 );
                 const serialized = await serializeFrames(base, frames);
-                prepared.push({ group, base, frames, serialized, sourcePath });
+                prepared.push({ group, base, frames, serialized, sourcePath, groupMode });
             }
 
             for (const item of prepared) {
@@ -262,7 +264,10 @@
                 const createdRef = item.sourcePath || item.group.reference;
                 if (typeof hasCreatedTextureParams === 'function' &&
                     hasCreatedTextureParams(createdRef)) {
-                    if (mode === 'independent') {
+                    const effectiveGroupMode = item.groupMode || mode;
+                    const pathChanged = normalizeTextureLookupPath(item.base).toLowerCase() !==
+                        normalizeTextureLookupPath(createdRef).toLowerCase();
+                    if (effectiveGroupMode === 'independent' || pathChanged) {
                         cloneCreatedTextureParams(createdRef, item.base);
                     }
                     if (typeof saveCreatedTextureGeneralEditParams === 'function') {

@@ -118,7 +118,9 @@
         }
 
         function maniaHitsoundLookaheadOpen() {
-            return !!isPlaying && !isSeeking && !!audio && !audio.paused;
+            if (!isPlaying || isSeeking) return false;
+            if (typeof hasBeatmapAudioSource !== 'undefined' && !hasBeatmapAudioSource) return true;
+            return !!audio && !audio.paused;
         }
 
         function reconcileManiaHitsoundCues(currentTimeMs) {

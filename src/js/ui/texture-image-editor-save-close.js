@@ -234,60 +234,150 @@
 
             const targetKeys = (state.selected && state.selected.keys)
                 || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
-            let forceIndependentDefaultIsolation = false;
+            const resolveEntryPaths = (entry) => {
+                const rawSource = (entry.reference && !entry.reference.startsWith('missing:'))
+                    ? entry.reference
+                    : ((entry.target.resolved && entry.target.resolved.name) ||
+                       entry.target.base ||
+                       entry.p.key);
+                const sourcePath = normalizeTextureLookupPath(rawSource);
+                const displayRaw = (entry.target && entry.target.resolved && entry.target.resolved.name)
+                    || (entry.target && entry.target.base)
+                    || rawSource;
+                const displayPath = normalizeTextureLookupPath(displayRaw) || sourcePath;
+                return { sourcePath, displayPath };
+            };
+
+            const groupModes = new Map();
+            const sharedGroupInfos = [];
+            const explicitMode = (options && options.mode) || null;
+
             for (const group of groups) {
+                let needsDefaultIsolation = false;
                 for (const entry of group.entries) {
                     if (typeof shouldUseDefaultSkinOnlyForTextureParam === 'function' &&
                         shouldUseDefaultSkinOnlyForTextureParam(targetKeys, entry.p)) {
                         const out = {};
                         getManiaNoteTextureName(targetKeys, entry.p._trackLookup, entry.column, out);
-                        const rawSource = (entry.reference && !entry.reference.startsWith('missing:'))
-                            ? entry.reference
-                            : ((entry.target.resolved && entry.target.resolved.name) ||
-                               entry.target.base ||
-                               entry.p.key);
-                        const sourcePath = normalizeTextureLookupPath(rawSource);
+                        const { sourcePath } = resolveEntryPaths(entry);
                         if (!out.explicit && sourcePath && getSkinAnimationFromStore(skinImageStore, sourcePath, true)) {
-                            forceIndependentDefaultIsolation = true;
+                            needsDefaultIsolation = true;
                             break;
                         }
                     }
                 }
-                if (forceIndependentDefaultIsolation) break;
-            }
+                if (explicitMode) {
+                    groupModes.set(group, explicitMode);
+                    continue;
+                }
+                if (needsDefaultIsolation) {
+                    groupModes.set(group, 'independent');
+                    continue;
+                }
 
-            let keyImageMode = (options && options.mode) || (forceIndependentDefaultIsolation ? 'independent' : 'overwrite');
-            if (!options.mode && !forceIndependentDefaultIsolation) {
-                const otherReferences = [];
-                const sourcePaths = new Set();
-                for (const group of groups) {
-                    for (const entry of group.entries) {
-                        const rawSource = (entry.reference && !entry.reference.startsWith('missing:'))
-                            ? entry.reference
-                            : ((entry.target.resolved && entry.target.resolved.name) ||
-                               entry.target.base ||
-                               entry.p.key);
-                        const sourcePath = normalizeTextureLookupPath(rawSource);
-                        if (!sourcePath || sourcePaths.has(sourcePath)) continue;
-                        sourcePaths.add(sourcePath);
-                        const refs = collectTexturePathReferences(sourcePath, { allKeyCounts: true, caseInsensitive: true }).filter((p) => {
-                            if (p._refKeys != null && p._refKeys !== targetKeys) return true;
-                            if (keyImageApplyScope === 'all') return false;
-                            const track = getParamTrackIndex(p);
-                            return track != null && track !== entry.column;
-                        });
-                        for (const ref of refs) {
-                            if (!otherReferences.some((r) => r.key === ref.key && r._refKeys === ref._refKeys)) {
-                                otherReferences.push(ref);
-                            }
+                const groupOtherRefs = [];
+                const groupSourcePaths = new Set();
+                const groupDisplayPaths = [];
+                for (const entry of group.entries) {
+                    const { sourcePath, displayPath } = resolveEntryPaths(entry);
+                    if (!sourcePath || groupSourcePaths.has(sourcePath.toLowerCase())) continue;
+                    groupSourcePaths.add(sourcePath.toLowerCase());
+                    const refs = collectTexturePathReferences(sourcePath, { allKeyCounts: true, caseInsensitive: true }).filter((p) => {
+                        if (p._refKeys != null && p._refKeys !== targetKeys) return true;
+                        if (keyImageApplyScope === 'all') return false;
+                        const track = getParamTrackIndex(p);
+                        return track != null && track !== entry.column;
+                    });
+                    if (refs.length > 0 && displayPath && !groupDisplayPaths.includes(displayPath)) {
+                        groupDisplayPaths.push(displayPath);
+                    }
+                    for (const ref of refs) {
+                        if (!groupOtherRefs.some((r) => r.key === ref.key && r._refKeys === ref._refKeys)) {
+                            groupOtherRefs.push(ref);
                         }
                     }
                 }
-                if (otherReferences.length > 0) {
-                    const primarySource = Array.from(sourcePaths)[0] || (effParam && effParam.key) || 'KeyImage';
-                    const decision = await requestSharedTextureReferenceDecision(primarySource, otherReferences);
-                    if (!decision) return false;
-                    keyImageMode = (decision === 'all') ? 'overwrite' : 'independent';
+                groupModes.set(group, 'overwrite');
+                if (groupOtherRefs.length > 0) {
+                    sharedGroupInfos.push({
+                        group,
+                        kind: group.kind,
+                        displayPaths: groupDisplayPaths,
+                        otherReferences: groupOtherRefs
+                    });
+                }
+            }
+
+            if (!explicitMode && sharedGroupInfos.length > 0) {
+                const selectedShared = sharedGroupInfos.filter((info) => info.kind === selectedKeyImageKind);
+                const pairedShared = sharedGroupInfos.filter((info) => info.kind !== selectedKeyImageKind);
+                const allOtherRefs = [];
+                for (const info of sharedGroupInfos) {
+                    for (const ref of info.otherReferences) {
+                        if (!allOtherRefs.some((r) => r.key === ref.key && r._refKeys === ref._refKeys)) {
+                            allOtherRefs.push(ref);
+                        }
+                    }
+                }
+                const collectNames = (infos) => {
+                    const names = [];
+                    for (const info of infos) {
+                        for (const p of info.displayPaths) {
+                            if (p && !names.includes(p)) names.push(p);
+                        }
+                    }
+                    return names;
+                };
+                const countUniqueRefs = (infos) => {
+                    const uniq = [];
+                    for (const info of infos) {
+                        for (const ref of info.otherReferences) {
+                            if (!uniq.some((r) => r.key === ref.key && r._refKeys === ref._refKeys)) {
+                                uniq.push(ref);
+                            }
+                        }
+                    }
+                    return uniq.length;
+                };
+                const formatNames = (names, fallback) => {
+                    const list = names.length > 0 ? names : [fallback];
+                    return list.map((name) => `“${name}”`).join('、');
+                };
+
+                const currentKindLabel = selectedKeyImageKind === 'down' ? 'KeyImageD' : 'KeyImage';
+                const pairedKindLabel = selectedKeyImageKind === 'down' ? 'KeyImage' : 'KeyImageD';
+                const onlyMenuLabel = keyImageApplyScope === 'all'
+                    ? `全部轨道仅更新 ${currentKindLabel}`
+                    : `仅更新当前 ${currentKindLabel}`;
+                const scopeTargetLabel = keyImageApplyScope === 'all' ? '当前键位全部轨道' : '当前轨道';
+
+                let decision;
+                if (syncKeyImagePair && pairedShared.length > 0 && selectedShared.length === 0) {
+                    const pairedNames = collectNames(pairedShared);
+                    const pairedRefCount = countUniqueRefs(pairedShared);
+                    const primaryPaired = pairedNames[0] || pairedKindLabel;
+                    decision = await requestSharedTextureReferenceDecision(primaryPaired, allOtherRefs, {
+                        text: `本次应用将连带更新 ${pairedKindLabel}，其贴图${formatNames(pairedNames, pairedKindLabel)}还被其他 ${pairedRefCount} 个轨道引用。是否同步替换所有引用？选择“同步替换”将直接覆盖原图；选择“独立创建”仅会为被共享的 ${pairedKindLabel} 创建独立副本（当前独享的 ${currentKindLabel} 仍原地保存）。若不想连带修改 ${pairedKindLabel}，可取消并在保存按钮右侧菜单选择“${onlyMenuLabel}”。`
+                    });
+                } else if (syncKeyImagePair && pairedShared.length > 0 && selectedShared.length > 0) {
+                    const selectedNames = collectNames(selectedShared);
+                    const pairedNames = collectNames(pairedShared);
+                    const selectedRefCount = countUniqueRefs(selectedShared);
+                    const pairedRefCount = countUniqueRefs(pairedShared);
+                    const primarySelected = selectedNames[0] || currentKindLabel;
+                    decision = await requestSharedTextureReferenceDecision(primarySelected, allOtherRefs, {
+                        text: `本次应用将连带更新 ${currentKindLabel} 与 ${pairedKindLabel}，其中 ${currentKindLabel} 贴图${formatNames(selectedNames, currentKindLabel)}（其他 ${selectedRefCount} 处引用）与连带的 ${pairedKindLabel} 贴图${formatNames(pairedNames, pairedKindLabel)}（其他 ${pairedRefCount} 处引用）均被其他轨道引用。是否同步替换所有引用？选择“同步替换”将直接覆盖原图；选择“独立创建”将为${scopeTargetLabel}创建独立副本。若只需更新当前贴图，可取消并在保存按钮右侧菜单选择“${onlyMenuLabel}”。`
+                    });
+                } else {
+                    const selectedNames = collectNames(selectedShared);
+                    const primarySelected = selectedNames[0] || (effParam && effParam.key) || currentKindLabel;
+                    decision = await requestSharedTextureReferenceDecision(primarySelected, allOtherRefs);
+                }
+
+                if (!decision) return false;
+                const sharedMode = (decision === 'all') ? 'overwrite' : 'independent';
+                for (const info of sharedGroupInfos) {
+                    groupModes.set(info.group, sharedMode);
                 }
             }
 
@@ -298,24 +388,29 @@
             const scopeLabel = keyImageApplyScope === 'all' ? '全部轨道' : '当前轨道';
             recordUndoForApply(`贴图编辑: ${stateLabel}（${scopeLabel}）`);
             const prepared = await persistKeyImageEditGroups(groups, params, {
-                mode: keyImageMode,
+                mode: explicitMode || 'overwrite',
+                groupModes,
                 scope: keyImageApplyScope
             });
             if (!prepared) throw new Error('KeyImage 贴图未能写入皮肤');
             rememberPreparedKeyImageEditRecipes(prepared, params);
-            if (keyImageMode === 'independent' && state.selected && state.selected.kind === 'library') {
+            if (state.selected && state.selected.kind === 'library') {
                 const repItem = prepared.find((item) => item.group.entries.some((entry) => entry.isSelected)) || prepared[0];
-                if (repItem && repItem.base) {
+                if (repItem && repItem.groupMode === 'independent' && repItem.base) {
                     state.selected.base = repItem.base;
                     state.selected.libraryPath = repItem.base;
                     state.selected.libraryStoreKey = repItem.base;
                 }
             }
+            const hasIndependentGroup = prepared.some((item) => item.groupMode === 'independent');
+            const hasOverwriteGroup = prepared.some((item) => item.groupMode !== 'independent');
             showToast(
                 '贴图编辑成功',
-                keyImageMode === 'independent'
-                    ? `已更新${scopeLabel}的 ${stateLabel}，已为当前轨道创建独立贴图。`
-                    : `已更新${scopeLabel}的 ${stateLabel}，已直接覆盖原图。`
+                hasIndependentGroup && hasOverwriteGroup
+                    ? `已更新${scopeLabel}的 ${stateLabel}，独享贴图已原地保存，共享贴图已创建独立副本。`
+                    : (hasIndependentGroup
+                        ? `已更新${scopeLabel}的 ${stateLabel}，已为当前轨道创建独立贴图。`
+                        : `已更新${scopeLabel}的 ${stateLabel}，已直接覆盖原图。`)
             );
             return completeSavedTab(options);
         }

@@ -229,8 +229,12 @@ test('自建贴图进入通用编辑支持拉伸修复，按 stable 列宽规则
     return preview && preview.width === expectedW;
   }, targetW);
 
-  // 应用保存
+  // 应用保存（连带的 KeyImageD 被其他轨道共享，选择独立创建以原地保存独享的 KeyImage0）
   await page.click('#textureImageApplyBtn');
+  const scopeModal = page.locator('#textureImageApplyScopeModal');
+  await expect(scopeModal).toBeVisible();
+  await page.click('#textureImageApplyScopeCurrentBtn');
+  await expect(scopeModal).toBeHidden();
   await page.waitForFunction(() => textureImageEditorUi.getState().dirtyTabCount === 0);
 
   // 验证贴图尺寸和自建贴图参数已更新

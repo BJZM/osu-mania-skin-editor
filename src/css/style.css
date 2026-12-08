@@ -298,6 +298,11 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        @keyframes uiSelectFadeInUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         /* ===== 统一通用按钮规范 (Flat Minimalist Buttons) ===== */
         .btn,
         .btn-primary,
@@ -348,7 +353,6 @@
         .btn-icon,
         .topbar-btn,
         .tool-btn,
-        .footer-btn,
         .copy-raw-btn,
         .play-pause-btn,
         .fullscreen-btn,
@@ -363,7 +367,6 @@
         .texture-anim-upload-btn,
         .anim-move-btn,
         .anim-spec-btn,
-        .key-pill,
         .help-tab-btn,
         .help-footer-btn,
         .texture-export-mode-cancel,
@@ -372,7 +375,8 @@
         .texture-image-shape-btn,
         .texture-spec-card,
         .startup-action,
-        .ranking-preview-pill {
+        .ranking-preview-pill,
+        .ui-select-trigger {
             border: none;
             box-shadow: none;
         }
@@ -384,7 +388,6 @@
         .btn-icon:not(:disabled):not([style*="not-allowed"]):hover,
         .topbar-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .tool-btn:not(:disabled):not([style*="not-allowed"]):hover,
-        .footer-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .copy-raw-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .play-pause-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .fullscreen-btn:not(:disabled):not([style*="not-allowed"]):hover,
@@ -399,7 +402,6 @@
         .texture-anim-upload-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .anim-move-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .anim-spec-btn:not(:disabled):not([style*="not-allowed"]):hover,
-        .key-pill:not(:disabled):not([style*="not-allowed"]):hover,
         .help-tab-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .help-footer-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .texture-export-mode-cancel:not(:disabled):not([style*="not-allowed"]):hover,
@@ -408,7 +410,8 @@
         .texture-image-shape-btn:not(:disabled):not([style*="not-allowed"]):hover,
         .texture-spec-card:hover,
         .startup-action:not(:disabled):hover,
-        .ranking-preview-pill:not(:disabled):hover {
+        .ranking-preview-pill:not(:disabled):hover,
+        .ui-select-trigger:not(:disabled):hover {
             background: var(--btn-hover-bg) !important;
             color: var(--btn-hover-text) !important;
             border: none;
@@ -423,7 +426,6 @@
         .btn-icon:not(:disabled):not([style*="not-allowed"]):active,
         .topbar-btn:not(:disabled):not([style*="not-allowed"]):active,
         .tool-btn:not(:disabled):not([style*="not-allowed"]):active,
-        .footer-btn:not(:disabled):not([style*="not-allowed"]):active,
         .copy-raw-btn:not(:disabled):not([style*="not-allowed"]):active,
         .play-pause-btn:not(:disabled):not([style*="not-allowed"]):active,
         .fullscreen-btn:not(:disabled):not([style*="not-allowed"]):active,
@@ -438,7 +440,6 @@
         .texture-anim-upload-btn:not(:disabled):not([style*="not-allowed"]):active,
         .anim-move-btn:not(:disabled):not([style*="not-allowed"]):active,
         .anim-spec-btn:not(:disabled):not([style*="not-allowed"]):active,
-        .key-pill:not(:disabled):not([style*="not-allowed"]):active,
         .help-tab-btn:not(:disabled):not([style*="not-allowed"]):active,
         .help-footer-btn:not(:disabled):not([style*="not-allowed"]):active,
         .texture-export-mode-cancel:not(:disabled):not([style*="not-allowed"]):active,
@@ -447,7 +448,8 @@
         .texture-image-shape-btn:not(:disabled):not([style*="not-allowed"]):active,
         .texture-spec-card:active,
         .startup-action:not(:disabled):active,
-        .ranking-preview-pill:not(:disabled):active {
+        .ranking-preview-pill:not(:disabled):active,
+        .ui-select-trigger:not(:disabled):active {
             transform: scale(0.96) !important;
             background: var(--btn-active-bg) !important;
             color: var(--btn-hover-text) !important;
@@ -465,11 +467,10 @@
         .topbar-btn:disabled,
         .tool-btn:disabled,
         .tool-btn[style*="not-allowed"],
-        .footer-btn:disabled,
-        .footer-btn[style*="not-allowed"],
         .anim-move-btn:disabled,
         .texture-upload-main-btn:disabled,
-        .texture-image-save-menu-btn:disabled {
+        .texture-image-save-menu-btn:disabled,
+        .ui-select-trigger:disabled {
             opacity: 0.45 !important;
             cursor: not-allowed !important;
             pointer-events: none !important;
@@ -481,6 +482,7 @@
 
         /* ===== 统一细长滚动条 ===== */
         #diffMenu::-webkit-scrollbar,
+        .dropdown-menu.ui-select-menu::-webkit-scrollbar,
         .left-info-panel::-webkit-scrollbar,
         .skin-editor-body::-webkit-scrollbar,
         .texture-image-picker-grid::-webkit-scrollbar,
@@ -501,6 +503,7 @@
         }
 
         #diffMenu::-webkit-scrollbar-thumb,
+        .dropdown-menu.ui-select-menu::-webkit-scrollbar-thumb,
         .left-info-panel::-webkit-scrollbar-thumb,
         .skin-editor-body::-webkit-scrollbar-thumb,
         .texture-image-picker-grid::-webkit-scrollbar-thumb,
@@ -682,6 +685,123 @@
         .ios-switch input {
             width: 0;
             height: 0;
+        }
+
+        /* ===== 统一下拉选择框（对齐顶部难度选择器 #diffDropdownWrapper / #diffMenu） ===== */
+        .dropdown-wrapper.ui-select-wrapper {
+            position: relative;
+            display: inline-flex;
+            flex: 0 0 auto;
+            min-width: 0;
+            align-items: center;
+        }
+
+        .dropdown-wrapper.ui-select-wrapper.is-disabled {
+            cursor: not-allowed;
+        }
+
+        .ui-select-native {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            overflow: hidden !important;
+            clip-path: inset(50%);
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .ui-select-trigger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            width: 100%;
+            height: 30px;
+            padding: 0 10px;
+            border: none;
+            border-radius: 6px;
+            background: var(--btn-bg);
+            color: rgba(255, 255, 255, 0.9);
+            font-family: var(--font-clean);
+            font-size: 0.8rem;
+            font-weight: 500;
+            line-height: 1.2;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.15s ease;
+            user-select: none;
+            white-space: nowrap;
+            box-sizing: border-box;
+        }
+
+        .dropdown-wrapper.ui-select-wrapper.open .ui-select-trigger {
+            background: var(--btn-hover-bg);
+            color: var(--btn-hover-text);
+            box-shadow: none;
+        }
+
+        .ui-select-trigger:focus-visible {
+            box-shadow: 0 0 0 2px var(--primary-glow) !important;
+        }
+
+        .ui-select-label {
+            min-width: 0;
+            flex: 1 1 auto;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: left;
+        }
+
+        .ui-select-caret {
+            flex: 0 0 auto;
+            font-size: 0.85em;
+            line-height: 1;
+            opacity: 0.85;
+        }
+
+        .dropdown-menu.ui-select-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: auto;
+            bottom: auto;
+            display: flex;
+            flex-direction: column;
+            width: max-content;
+            min-width: 112px;
+            max-width: min(360px, calc(100vw - 24px));
+            max-height: min(320px, calc(100vh - 24px));
+            overflow-y: auto;
+            z-index: 10000;
+        }
+
+        .dropdown-menu.ui-select-menu.opens-up {
+            animation: uiSelectFadeInUp 0.18s ease-out;
+        }
+
+        .dropdown-menu.ui-select-menu .dropdown-item.ui-select-option {
+            padding: 8px 10px;
+            min-height: 32px;
+            box-sizing: border-box;
+        }
+
+        .dropdown-menu.ui-select-menu .dropdown-item.ui-select-option:focus-visible {
+            outline: none;
+            background: rgba(224, 84, 139, 0.24);
+        }
+
+        .dropdown-menu.ui-select-menu .dropdown-item.ui-select-option .title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1.35;
+            white-space: normal;
+            word-break: break-word;
         }
 
 
@@ -1495,74 +1615,14 @@
             flex: 1 1 auto;
         }
 
-        .language-select-wrap {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            flex: 0 0 auto;
-            border-radius: 8px;
-            box-shadow: none;
-        }
-
-        .language-select-wrap:focus-within {
-            box-shadow: 0 0 0 2px var(--primary-glow);
-        }
-
-        .language-select {
-            appearance: none;
-            -webkit-appearance: none;
-            flex: 0 0 auto;
+        .dropdown-wrapper.ui-select-wrapper.is-language-select {
             min-width: 108px;
+        }
+
+        .dropdown-wrapper.ui-select-wrapper.is-language-select .ui-select-trigger {
             height: 30px;
-            padding: 0 30px 0 11px;
-            border: none;
-            border-radius: 8px;
-            outline: none;
-            background: var(--btn-bg);
-            color: var(--text-main);
-            font: inherit;
-            font-size: 0.74rem;
+            font-size: 0.76rem;
             font-weight: 600;
-            cursor: pointer;
-            box-shadow: none;
-            color-scheme: dark;
-            transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-        }
-
-        .language-select:hover,
-        .language-select:focus-visible {
-            background: var(--btn-hover-bg);
-            color: var(--btn-hover-text);
-            box-shadow: none;
-        }
-
-        .language-select:active {
-            transform: scale(0.96);
-            background: var(--btn-active-bg);
-        }
-
-        .language-select-chevron {
-            position: absolute;
-            right: 9px;
-            width: 13px;
-            height: 13px;
-            color: var(--text-muted);
-            pointer-events: none;
-            transition: color 0.15s ease, transform 0.15s ease;
-        }
-
-        .language-select-wrap:hover .language-select-chevron,
-        .language-select-wrap:focus-within .language-select-chevron {
-            color: var(--btn-hover-text);
-        }
-
-        .language-select-wrap:active .language-select-chevron {
-            transform: scale(0.92);
-        }
-
-        .language-select option {
-            background: var(--bg-dark-secondary);
-            color: var(--text-main);
         }
 
         .canvas-top-switch {
@@ -2770,16 +2830,14 @@
             margin-top: 10px;
         }
 
-        .missing-key-config-select {
-            padding: 5px 10px;
-            border: none;
-            border-radius: 6px;
-            background: rgba(12, 11, 18, 0.85);
-            color: var(--text-main);
+        .dropdown-wrapper.ui-select-wrapper.is-missing-key-select {
+            min-width: 88px;
+        }
+
+        .dropdown-wrapper.ui-select-wrapper.is-missing-key-select .ui-select-trigger {
+            height: 30px;
             font-size: 0.8rem;
             font-weight: 600;
-            cursor: pointer;
-            outline: none;
         }
 
         .missing-key-config-modes {
@@ -3176,13 +3234,11 @@
 
         .skin-editor-dialog.is-collapsed .skin-editor-toolbar,
         .skin-editor-dialog.is-collapsed .skin-editor-tabs,
-        .skin-editor-dialog.is-collapsed .skin-editor-body,
-        .skin-editor-dialog.is-collapsed .skin-editor-footer {
+        .skin-editor-dialog.is-collapsed .skin-editor-body {
             display: none !important;
         }
 
-        .skin-editor-dialog.is-skin-source-missing .skin-editor-toolbar,
-        .skin-editor-dialog.is-skin-source-missing .skin-editor-footer {
+        .skin-editor-dialog.is-skin-source-missing .skin-editor-toolbar {
             display: none !important;
         }
 
@@ -3261,6 +3317,21 @@
             gap: 5px;
         }
 
+        .floating-window-pin-btn svg {
+            transition: transform 0.16s ease;
+            transform: rotate(45deg);
+        }
+
+        .floating-window-pin-btn.is-pinned {
+            background: var(--btn-hover-bg);
+            color: var(--btn-hover-text);
+            border: none;
+        }
+
+        .floating-window-pin-btn.is-pinned svg {
+            transform: rotate(0deg);
+        }
+
         /* 搜索栏与键位选择工具栏 */
         .skin-editor-toolbar {
             display: flex;
@@ -3330,6 +3401,8 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            flex-shrink: 0;
+            white-space: nowrap;
         }
 
         .key-selector-group .key-label {
@@ -3338,11 +3411,17 @@
             font-weight: 600;
         }
 
-        .key-pills {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 4px;
+        .dropdown-wrapper.ui-select-wrapper.is-mania-key-select {
+            width: auto;
+            min-width: 74px;
+            flex: 0 0 auto;
+        }
+
+        .dropdown-wrapper.ui-select-wrapper.is-mania-key-select .ui-select-trigger {
+            height: 28px;
+            padding: 0 9px;
+            font-size: 0.76rem;
+            font-weight: 600;
         }
 
         .key-pill-actions {
@@ -3357,33 +3436,6 @@
             font-size: 0.9rem;
             font-weight: 700;
             line-height: 1;
-        }
-
-        .key-pill {
-            padding: 3px 8px;
-            background: var(--btn-bg-subtle);
-            border: none;
-            border-radius: 5px;
-            color: rgba(255, 255, 255, 0.85);
-            font-size: 0.74rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .key-pill.active {
-            background: var(--btn-hover-bg);
-            color: var(--btn-hover-text);
-            box-shadow: none;
-        }
-
-        .key-pills-empty {
-            font-size: 0.7rem;
-            color: rgba(255, 255, 255, 0.4);
-            padding: 2px 5px;
-            font-style: italic;
-            white-space: nowrap;
-            align-self: center;
         }
 
         /* 标签页导航 */
@@ -4080,45 +4132,15 @@
             box-shadow: 0 0 0 1px var(--primary);
         }
 
-        /* 下拉选择框 */
-        .param-select {
-            flex: 1;
-            height: 26px;
-            appearance: none;
-            -webkit-appearance: none;
-            padding: 3px 24px 3px 8px;
-            background-color: rgba(0, 0, 0, 0.35);
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.7)' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-            background-repeat: no-repeat !important;
-            background-position: right 8px center !important;
-            background-size: 11px !important;
-            border: 1px solid var(--border-subtle);
-            border-radius: 5px;
-            color: var(--text-main);
-            font-size: 0.78rem;
-            outline: none;
-            cursor: pointer;
-            text-align: left;
-            text-align-last: left;
-            transition: all 0.15s ease;
+        /* 下拉选择框（统一自定义下拉样式） */
+        .dropdown-wrapper.ui-select-wrapper.is-param-select {
+            flex: 1 1 auto;
+            width: 100%;
         }
 
-        .param-select:hover {
-            background-color: var(--btn-bg-subtle);
-            color: var(--text-main);
-        }
-
-        .param-select:focus {
-            background-color: rgba(0, 0, 0, 0.5);
-            color: var(--text-main);
-            border-color: var(--primary);
-            box-shadow: 0 0 0 1px var(--primary);
-        }
-
-        .param-select option {
-            background-color: var(--bg-dialog);
-            color: var(--text-main);
-            padding: 6px 10px;
+        .dropdown-wrapper.ui-select-wrapper.is-param-select .ui-select-trigger {
+            height: 28px;
+            padding: 0 10px;
             font-size: 0.78rem;
         }
 
@@ -4440,42 +4462,6 @@
             outline: none;
             resize: none;
             user-select: text;
-        }
-
-        /* 弹窗底部操作栏 */
-        .skin-editor-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 16px;
-            background: var(--bg-dialog);
-            border-top: 1px solid var(--border-subtle);
-            flex-shrink: 0;
-        }
-
-        .status-tip {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
-
-        .footer-right {
-            display: flex;
-            gap: 6px;
-        }
-
-        .footer-btn {
-            padding: 5px 12px;
-            border-radius: 5px;
-            font-size: 0.78rem;
-            font-weight: 500;
-            cursor: pointer;
-            border: none;
-            background: var(--btn-bg);
-            color: rgba(255, 255, 255, 0.9);
-            transition: all 0.15s ease;
-            user-select: none;
-            white-space: nowrap;
-            box-shadow: none;
         }
 
 
@@ -6801,20 +6787,21 @@
         }
 
         .texture-image-tabs {
-            min-height: 45px;
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 18px;
+            padding: 0 16px;
+            background: var(--bg-stage);
             border-bottom: 1px solid var(--border-subtle);
-            background: rgba(255, 255, 255, 0.015);
+            flex-shrink: 0;
             box-sizing: border-box;
         }
 
         .texture-image-tab-list {
             min-width: 0;
             display: flex;
-            align-items: center;
+            align-items: stretch;
+            align-self: stretch;
             gap: 4px;
             flex: 1 1 auto;
             overflow-x: auto;
@@ -6826,22 +6813,24 @@
         }
 
         .texture-image-tab {
-            min-width: 108px;
             max-width: 220px;
-            height: 32px;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            flex: 0 1 auto;
-            padding: 0 9px 0 12px;
+            gap: 6px;
+            flex: 0 0 auto;
+            padding: 8px 14px;
             color: var(--text-muted);
-            background: rgba(255, 255, 255, 0.05);
+            background: transparent;
             border: none;
-            border-radius: 7px 7px 0 0;
+            border-bottom: 2px solid transparent;
+            border-radius: 6px 6px 0 0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
             box-sizing: border-box;
             cursor: pointer;
             user-select: none;
-            transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+            transition: all 0.15s ease;
         }
 
         .texture-image-tab:hover {
@@ -6854,10 +6843,15 @@
             background: var(--btn-active-bg);
         }
 
+        .texture-image-tab:focus,
+        .texture-image-tab:focus-visible {
+            outline: none;
+        }
+
         .texture-image-tab.is-active {
             color: var(--text-main);
-            background: var(--bg-dark-secondary);
-            box-shadow: inset 0 2px 0 rgba(255, 102, 170, 0.72);
+            background: rgba(255, 255, 255, 0.06);
+            border-bottom: 2px solid var(--primary);
         }
 
         .texture-image-tab.is-active:hover {
@@ -6875,7 +6869,7 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            font-size: 0.72rem;
+            font-size: 0.8rem;
             font-weight: 600;
         }
 
@@ -6890,6 +6884,7 @@
         .texture-image-tab-close {
             width: 18px;
             height: 18px;
+            margin-right: -4px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -6912,19 +6907,19 @@
         }
 
         .texture-image-tab-add {
-            width: 32px;
-            height: 32px;
+            width: 26px;
+            height: 26px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            flex: 0 0 32px;
+            flex: 0 0 26px;
             padding: 0;
             appearance: none;
             -webkit-appearance: none;
             color: var(--text-secondary);
             background: var(--btn-bg);
             border: none;
-            border-radius: 8px;
+            border-radius: 5px;
             cursor: pointer;
             transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
         }
@@ -7983,8 +7978,7 @@
             font-size: 0.69rem;
         }
 
-        .texture-image-number-grid input,
-        .texture-image-number-grid select {
+        .texture-image-number-grid input {
             width: 100%;
             height: 30px;
             padding: 0 8px;
@@ -7999,21 +7993,24 @@
             font-variant-numeric: tabular-nums;
         }
 
-        .texture-image-number-grid input:focus,
-        .texture-image-number-grid select:focus {
+        .texture-image-number-grid input:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 2px rgba(255, 102, 170, 0.08);
         }
 
-        .texture-image-number-grid select option {
-            background: var(--bg-dark);
-            color: var(--text-main);
-        }
-
-        .texture-image-number-grid input:disabled,
-        .texture-image-number-grid select:disabled {
+        .texture-image-number-grid input:disabled {
             opacity: 0.45;
             cursor: not-allowed;
+        }
+
+        .texture-image-number-grid .dropdown-wrapper.ui-select-wrapper.is-texture-editor-select {
+            width: 100%;
+        }
+
+        .texture-image-number-grid .dropdown-wrapper.ui-select-wrapper.is-texture-editor-select .ui-select-trigger {
+            height: 30px;
+            padding: 0 10px;
+            font-size: 0.76rem;
         }
 
         .texture-image-rgb-grid {

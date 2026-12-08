@@ -67,7 +67,7 @@ test.beforeAll(async () => {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'song-select-matching-'));
 
   const v1Zip = new JSZip();
-  v1Zip.file('skin.ini', '[General]\nName: LegacyV1\nVersion: 1.0\nAnimationFramerate: -1\n[Colours]\nSongSelectActiveText: 255,220,100\nSongSelectInactiveText: 180,220,255\n');
+  v1Zip.file('skin.ini', '[General]\nName: LegacyV1\nVersion: 1.0\nAnimationFramerate: -1\n[Colours]\nSongSelectActiveText: 255,220,100\nSongSelectInactiveText: 180,220,255\n[Mania]\nKeys: 4\n');
   v1Zip.file('selection-mode.png', makeSolidPng(92, 87, [40, 220, 80, 255]));
   v1Zip.file('menu-back-0.png', makeSolidPng(200, 90, [255, 0, 0, 255]));
   v1Zip.file('menu-back-1.png', makeSolidPng(200, 90, [0, 255, 0, 255]));
@@ -76,7 +76,7 @@ test.beforeAll(async () => {
   fs.writeFileSync(v1SkinPath, await v1Zip.generateAsync({ type: 'nodebuffer' }));
 
   const sqZip = new JSZip();
-  sqZip.file('skin.ini', '[General]\nName: Opaque1x1\nVersion: 2.5\n');
+  sqZip.file('skin.ini', '[General]\nName: Opaque1x1\nVersion: 2.5\n[Mania]\nKeys: 4\n');
   sqZip.file('menu-back.png', makeSolidPng(1, 1, [0, 0, 0, 255]));
   sqZip.file('selection-tab.png', makeSolidPng(1, 1, [0, 0, 0, 255]));
   sqZip.file('songselect-bottom.png', makeSolidPng(1, 1, [0, 0, 0, 255]));

@@ -149,8 +149,7 @@
             font-size: 0.69rem;
         }
 
-        .texture-image-number-grid input,
-        .texture-image-number-grid select {
+        .texture-image-number-grid input {
             width: 100%;
             height: 30px;
             padding: 0 8px;
@@ -165,21 +164,24 @@
             font-variant-numeric: tabular-nums;
         }
 
-        .texture-image-number-grid input:focus,
-        .texture-image-number-grid select:focus {
+        .texture-image-number-grid input:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 2px rgba(255, 102, 170, 0.08);
         }
 
-        .texture-image-number-grid select option {
-            background: var(--bg-dark);
-            color: var(--text-main);
-        }
-
-        .texture-image-number-grid input:disabled,
-        .texture-image-number-grid select:disabled {
+        .texture-image-number-grid input:disabled {
             opacity: 0.45;
             cursor: not-allowed;
+        }
+
+        .texture-image-number-grid .dropdown-wrapper.ui-select-wrapper.is-texture-editor-select {
+            width: 100%;
+        }
+
+        .texture-image-number-grid .dropdown-wrapper.ui-select-wrapper.is-texture-editor-select .ui-select-trigger {
+            height: 30px;
+            padding: 0 10px;
+            font-size: 0.76rem;
         }
 
         .texture-image-rgb-grid {

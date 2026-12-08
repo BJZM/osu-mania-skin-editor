@@ -923,61 +923,6 @@
         }
     }
 
-    function drawPage2LocalScoreRow(ctx, view, s, p2Top, panelInfo) {
-        const sh = Shared();
-        const userCardX = Math.max(24 * s, view.width - 816 * s);
-        const rowW = Math.min(460 * s, userCardX - 42 * s);
-        if (rowW < 180 * s) return;
-
-        const rowX = 24 * s;
-        const rowY = p2Top + 72 * s;
-        const rowH = 44 * s;
-        const gradeKey = normalizeGradeKey(view.grade);
-        const smallTexName = 'ranking-' + gradeKey + '-small';
-        const smallTex = view.getTexture(smallTexName);
-        const hasUserSmall = view.hasUserTexture ? view.hasUserTexture(smallTexName) : false;
-        const smallSuppressed = hasUserSmall && sh.isSuppressedBlank(smallTex);
-        const smallBox = smallSuppressed ? null : sh.sdBox(smallTex);
-
-        ctx.save();
-        if (!panelInfo.isTallPanel) {
-            sh.roundRect(ctx, rowX, rowY, rowW, rowH, 4 * s);
-            ctx.fillStyle = 'rgba(18, 16, 12, 0.56)';
-            ctx.fill();
-        }
-
-        const iconCenterX = rowX + 26 * s;
-        const iconCenterY = rowY + rowH / 2;
-        if (!smallSuppressed) {
-            if (smallBox) {
-                const dh = 30 * s;
-                const dw = (smallBox.w / Math.max(1, smallBox.h)) * dh;
-                ctx.drawImage(smallTex, iconCenterX - dw / 2, iconCenterY - dh / 2, dw, dh);
-            } else {
-                const style = GRADE_FALLBACK_STYLES[gradeKey];
-                sh.font(ctx, '800', 18 * s, 9, false);
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = style.stops[1];
-                ctx.fillText(style.label, iconCenterX, iconCenterY);
-            }
-        }
-
-        const textX = rowX + 52 * s;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        sh.font(ctx, '600', 14.5 * s, 9, false);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText('#1 Guest', textX, rowY + rowH * 0.34);
-
-        sh.font(ctx, '500', 12.5 * s, 8, false);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.80)';
-        const scoreStr = view.stats ? Number(view.stats.score).toLocaleString('en-US') : '950,000';
-        const accStr = view.stats ? view.stats.accuracyText : '98.50';
-        ctx.fillText('Score: ' + scoreStr + ' (' + accStr + '%)', textX, rowY + rowH * 0.72);
-        ctx.restore();
-    }
-
     function drawPage2OnlineRanking(ctx, view, s, panelInfo) {
         const p2Top = PAGE2_TOP_768 * s;
 
@@ -986,7 +931,6 @@
         }
 
         drawPage2Checkboxes(ctx, view, s, p2Top, panelInfo);
-        drawPage2LocalScoreRow(ctx, view, s, p2Top, panelInfo);
         drawPage2UserCard(ctx, view, s, p2Top);
         drawPage2ComparisonTable(ctx, view, s, p2Top, panelInfo);
         drawPage2StarRating(ctx, view, s, p2Top, panelInfo);

@@ -61,7 +61,7 @@ function makePng(width, height, rgba) {
 test.beforeAll(async () => {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'song-select-mods-'));
   const zip = new JSZip();
-  zip.file('skin.ini', '[General]\nName: BlankMods\nVersion: latest\n');
+  zip.file('skin.ini', '[General]\nName: BlankMods\nVersion: latest\n\n[Mania]\nKeys: 4\n');
   zip.file('selection-mod-easy.png', makePng(1, 1, [0, 0, 0, 0]));
   zip.file('button-middle.png', makePng(1, 1, [0, 0, 0, 0]));
   blankModSkinPath = path.join(tmpDir, 'blank-mods.osk');

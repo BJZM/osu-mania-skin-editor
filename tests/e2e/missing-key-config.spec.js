@@ -157,9 +157,10 @@ test('导入皮肤缺少对应 K 时提示创建，选“否”展示非阻塞�
   expect(extractManiaSection(afterCreate.exported, 6)).not.toBe('');
   expect(extractManiaSection(afterCreate.exported, 7)).not.toBe('');
 
-  // 详细设置：键位胶囊与 skin.ini 文本均已更新
+  // 详细设置：键位下拉框与 skin.ini 文本均已更新
   await page.click('#openSkinEditorBtn');
-  await expect(page.locator('#keyPillsContainer .key-pill.active')).toHaveText('5K');
+  await expect(page.locator('.is-mania-key-select .ui-select-label')).toHaveText('5K');
+  await expect(page.locator('#maniaKeyConfigSelect')).toHaveValue('5');
   await page.click('#skinEditorTabs .tab-btn[data-tab="raw"]');
   const rawIni = await page.locator('#rawIniTextarea').inputValue();
   expect(extractManiaSection(rawIni, 5)).toContain('ColumnWidth: 30,30,30,30,30');
@@ -182,7 +183,7 @@ test('导入皮肤缺少对应 K 时提示创建，选“否”展示非阻塞�
   const rawAfterUndo = await page.locator('#rawIniTextarea').inputValue();
   expect(await page.evaluate(() => maniaSkinConfigurations.has(5))).toBe(false);
   expect(extractManiaSection(rawAfterUndo, 5)).toBe('');
-  await expect(page.locator('#keyPillsContainer .key-pill', { hasText: '5K' })).toHaveCount(0);
+  await expect(page.locator('#maniaKeyConfigSelect option[value="5"]')).toHaveCount(0);
   await expect(banner).toBeVisible();
 
   // 重做：恢复创建的 5K 配置与 ini 段落，提示条消失
@@ -499,12 +500,15 @@ test('详细设置 + 新增与删除 K 配置，支持导出隔离与撤回重�
   await page.selectOption('#missingKeyConfigSourceSelect', '4');
   await page.click('#missingKeyConfigYesBtn');
   await expect(page.locator('#missingKeyConfigModal')).toBeHidden();
-  await expect(page.locator('#keyPillsContainer .key-pill.active')).toHaveText('8K');
+  await expect(page.locator('.is-mania-key-select .ui-select-label')).toHaveText('8K');
+  await expect(page.locator('#maniaKeyConfigSelect')).toHaveValue('8');
   expect(await page.evaluate(() => maniaSkinConfigurations.has(8))).toBe(true);
 
   // 切换到原本导入的 6K 并删除，确认导出 ini 中不再复活 6K，且撤回可恢复原 6K 属性
-  await page.locator('#keyPillsContainer .key-pill', { hasText: '6K' }).click();
-  await expect(page.locator('#keyPillsContainer .key-pill.active')).toHaveText('6K');
+  await page.locator('.is-mania-key-select .ui-select-trigger').click();
+  await page.locator('body > .dropdown-menu.ui-select-menu .ui-select-option[data-value="6"]').click();
+  await expect(page.locator('.is-mania-key-select .ui-select-label')).toHaveText('6K');
+  await expect(page.locator('#maniaKeyConfigSelect')).toHaveValue('6');
   await page.click('#deleteManiaKeyConfigBtn');
 
   const afterDelete = await page.evaluate(() => ({
@@ -513,7 +517,7 @@ test('详细设置 + 新增与删除 K 配置，支持导出隔离与撤回重�
   }));
   expect(afterDelete.has6K).toBe(false);
   expect(extractManiaSection(afterDelete.exported, 6)).toBe('');
-  await expect(page.locator('#keyPillsContainer .key-pill', { hasText: '6K' })).toHaveCount(0);
+  await expect(page.locator('#maniaKeyConfigSelect option[value="6"]')).toHaveCount(0);
 
   // 撤回：恢复 6K 及其原有特性
   await page.click('#canvasUndoBtn');
@@ -531,11 +535,13 @@ test('详细设置 + 新增与删除 K 配置，支持导出隔离与撤回重�
   expect(await page.evaluate(() => maniaSkinConfigurations.has(6))).toBe(false);
 
   // 连续删除直到只剩 1 个 K 时，删除按钮隐藏
-  await page.locator('#keyPillsContainer .key-pill', { hasText: '8K' }).click();
+  await page.locator('.is-mania-key-select .ui-select-trigger').click();
+  await page.locator('body > .dropdown-menu.ui-select-menu .ui-select-option[data-value="8"]').click();
   await page.click('#deleteManiaKeyConfigBtn');
-  await page.locator('#keyPillsContainer .key-pill', { hasText: '7K' }).click();
+  await page.locator('.is-mania-key-select .ui-select-trigger').click();
+  await page.locator('body > .dropdown-menu.ui-select-menu .ui-select-option[data-value="7"]').click();
   await page.click('#deleteManiaKeyConfigBtn');
-  await expect(page.locator('#keyPillsContainer .key-pill')).toHaveCount(1);
+  await expect(page.locator('#maniaKeyConfigSelect option:not([disabled])')).toHaveCount(1);
   await expect(page.locator('#deleteManiaKeyConfigBtn')).toBeHidden();
 
   expect(errors).toEqual([]);
@@ -719,7 +725,8 @@ test('4K 谱面下在详细设置切到 5K 胶囊并修改参数与上传贴图�
     await page.click('#addManiaKeyConfigBtn');
     await page.selectOption('#missingKeyConfigTargetSelect', '5');
     await page.click('#missingKeyConfigYesBtn');
-    await expect(page.locator('#keyPillsContainer .key-pill.active')).toHaveText('5K');
+    await expect(page.locator('.is-mania-key-select .ui-select-label')).toHaveText('5K');
+    await expect(page.locator('#maniaKeyConfigSelect')).toHaveValue('5');
 
     // 在 4K 谱面下：画布 K 仍为 4，编辑器 K 为 5
     const keySplit = await page.evaluate(() => ({
@@ -981,7 +988,8 @@ test('跨 K 贴图隔离：在 5K 上传 StageLeft/StageLight/动态贴图/同�
 
     await page.click('#openSkinEditorBtn');
     for (const k of [4, 5]) {
-      await page.locator('#keyPillsContainer .key-pill', { hasText: `${k}K` }).click();
+      await page.locator('.is-mania-key-select .ui-select-trigger').click();
+      await page.locator(`body > .dropdown-menu.ui-select-menu .ui-select-option[data-value="${k}"]`).click();
       await page.click('#openTextureImageEditorBtn');
       await page.click('#textureImagePickerGrid [data-param-key="NoteImage0L"]');
       await page.waitForFunction(() => textureImageEditorUi.getState().selectedKey === 'NoteImage0L');

@@ -437,7 +437,7 @@ test('B1 导入含 skin.ini 的 .osk：配置、键位、皮肤信息全部生�
   const state = await page.evaluate(() => ({
     version: globalSkinVersion,
     configs: Array.from(maniaSkinConfigurations.keys()).sort((a, b) => a - b),
-    pills: Array.from(document.querySelectorAll('#keyPillsContainer .key-pill')).map((p) => p.textContent.trim()),
+    pills: Array.from(document.querySelectorAll('#maniaKeyConfigSelect option:not([disabled])')).map((o) => o.textContent.trim()),
     images: skinImageStore.size,
     skinName: document.getElementById('infoSkinName').textContent.trim()
   }));
@@ -676,7 +676,8 @@ test('C4 键位数切换（4K/6K/7K）同步画布与标签', async ({ page }) =
     currentBeatmap = { keys: 7, difficulty: { circleSize: 7 }, hitObjects: [], timingPoints: [] };
   });
 
-  await page.click('#keyPillsContainer .key-pill:has-text("7K")');
+  await page.locator('.is-mania-key-select .ui-select-trigger').click();
+  await page.locator('body > .dropdown-menu.ui-select-menu .ui-select-option[data-value="7"]').click();
   await page.waitForTimeout(300);
   const seven = await page.evaluate(() => ({
     editorKeys: activeEditorKeyCount,
@@ -685,7 +686,8 @@ test('C4 键位数切换（4K/6K/7K）同步画布与标签', async ({ page }) =
   expect(seven.editorKeys).toBe(7);
   expect(seven.label).toBe('7K');
 
-  await page.click('#keyPillsContainer .key-pill:has-text("4K")');
+  await page.locator('.is-mania-key-select .ui-select-trigger').click();
+  await page.locator('body > .dropdown-menu.ui-select-menu .ui-select-option[data-value="4"]').click();
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => activeEditorKeyCount)).toBe(4);
   expect(errors).toEqual([]);
@@ -1962,28 +1964,68 @@ test('I2 全屏按钮进入 / 退出全屏', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('I3 「恢复靠右吸附位置」按钮复位编辑器窗口', async ({ page }) => {
+test('I3 详细设置窗口置顶按钮与底部操作栏移除验证', async ({ page }) => {
   const errors = await boot(page);
   await importSkinAndBeatmap(page);
   await page.click('#openSkinEditorBtn');
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => document.getElementById('skinEditorModal').classList.contains('active'));
 
+  // 验证底部操作栏及其 5 个按钮已完全移除
+  await expect(page.locator('.skin-editor-footer')).toHaveCount(0);
+  for (const removedId of ['modalUndoBtn', 'modalRevertSkinBtn', 'resetSkinParamsBtn', 'modalExportOskBtn', 'modalExportZipBtn']) {
+    await expect(page.locator(`#${removedId}`)).toHaveCount(0);
+  }
+
+  await page.click('#openTextureImageEditorBtn');
+  await page.waitForFunction(() => document.getElementById('textureImageEditorModal').classList.contains('active'));
+
+  // 并排摆放两个悬浮窗，便于独立点击
   await page.evaluate(() => {
-    const d = document.getElementById('skinEditorDialog');
-    d.style.left = '20px';
-    d.style.right = 'auto';
-    d.style.top = '200px';
-  });
-  await page.click('#dockSkinEditorBtn');
-  await page.waitForTimeout(300);
+    const skinDialog = document.getElementById('skinEditorDialog');
+    skinDialog.style.left = '10px';
+    skinDialog.style.right = 'auto';
+    skinDialog.style.width = '480px';
 
-  const style = await page.evaluate(() => {
-    const d = document.getElementById('skinEditorDialog');
-    return { right: d.style.right, top: d.style.top, left: d.style.left };
+    const textureDialog = document.getElementById('textureImageEditorDialog');
+    textureDialog.style.left = '520px';
+    textureDialog.style.right = 'auto';
+    textureDialog.style.width = '700px';
   });
-  expect(style.right).toBe('24px');
-  expect(style.top).toBe('48px');
-  expect(style.left).toBe('auto');
+
+  // 置顶详细设置窗口后，点击贴图编辑器仍保持详细设置在上层，但 activeFloatingWindow 切至 texture-editor
+  await page.click('#pinSkinEditorBtn');
+  await expect(page.locator('#pinSkinEditorBtn')).toHaveClass(/is-pinned/);
+  await expect(page.locator('#pinSkinEditorBtn')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.click('#textureImageEditorDialog');
+  const pinnedState = await page.evaluate(() => ({
+    skinZ: parseInt(document.getElementById('skinEditorModal').style.zIndex || '0', 10),
+    textureZ: parseInt(document.getElementById('textureImageEditorModal').style.zIndex || '0', 10),
+    activeWindow: activeFloatingWindow
+  }));
+  expect(pinnedState.skinZ).toBeGreaterThan(pinnedState.textureZ);
+  expect(pinnedState.activeWindow).toBe('texture-editor');
+
+  // 取消置顶后，点击贴图编辑器可将其带回上层
+  await page.click('#pinSkinEditorBtn');
+  await expect(page.locator('#pinSkinEditorBtn')).not.toHaveClass(/is-pinned/);
+  await expect(page.locator('#pinSkinEditorBtn')).toHaveAttribute('aria-pressed', 'false');
+
+  await page.click('#textureImageEditorDialog');
+  const unpinnedState = await page.evaluate(() => ({
+    skinZ: parseInt(document.getElementById('skinEditorModal').style.zIndex || '0', 10),
+    textureZ: parseInt(document.getElementById('textureImageEditorModal').style.zIndex || '0', 10)
+  }));
+  expect(unpinnedState.textureZ).toBeGreaterThan(unpinnedState.skinZ);
+
+  // 置顶后关闭详细设置应重置置顶状态
+  await page.click('#pinSkinEditorBtn');
+  await expect(page.locator('#pinSkinEditorBtn')).toHaveClass(/is-pinned/);
+  await page.click('#closeSkinEditorBtn');
+  await page.waitForFunction(() => !document.getElementById('skinEditorModal').classList.contains('active'));
+  await expect(page.locator('#pinSkinEditorBtn')).not.toHaveClass(/is-pinned/);
+  await expect(page.locator('#pinSkinEditorBtn')).toHaveAttribute('aria-pressed', 'false');
+
   expect(errors).toEqual([]);
 });
 

@@ -30,6 +30,12 @@
         const longBodyFade = byId('textureImageLongBodyFade');
         const longBodyPreset = byId('textureImageLongBodyPreset');
         const longBodyPresetHeight = byId('textureImageLongBodyPresetHeight');
+        if (longBodyPreset && typeof enhanceDropdownSelect === 'function') {
+            enhanceDropdownSelect(longBodyPreset, {
+                wrapperClass: 'is-texture-editor-select',
+                minMenuWidth: 120
+            });
+        }
         const liveInputIds = [
             'textureImageCropLeft',
             'textureImageCropRight',

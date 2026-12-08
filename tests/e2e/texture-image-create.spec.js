@@ -584,7 +584,30 @@ test('逐轨引用自建贴图保存通用设置后仍保留生成设置入口',
   await modeMenu.locator('[data-edit-mode="general"]').click();
   await page.fill('#textureImageCropBottom', '-4');
   await page.click('#textureImageApplyBtn');
+  await page.waitForFunction(() =>
+    document.getElementById('textureImageApplyScopeModal').style.display === 'flex'
+  );
+  const scopeText = await page.textContent('#textureImageApplyScopeText');
+  expect(scopeText).toContain('连带更新 KeyImageD');
+  expect(scopeText).toContain('4K/keyD');
+  expect(scopeText).toContain('仅更新当前 KeyImage');
+  expect(scopeText).not.toContain('“per-track-created-texture”还被其他');
+  await page.click('#textureImageApplyScopeCurrentBtn');
+  await page.waitForFunction(() =>
+    document.getElementById('textureImageApplyScopeModal').style.display !== 'flex'
+  );
   await page.waitForFunction(() => textureImageEditorUi.getState().dirtyTabCount === 0);
+
+  const trackStateAfterSave = await page.evaluate(() => {
+    const keys = getActiveKeyCount();
+    return {
+      normal0: getManiaNoteTextureName(keys, LML.KeyImage, 0),
+      down0: getManiaNoteTextureName(keys, LML.KeyImageDown, 0),
+      down1: getManiaNoteTextureName(keys, LML.KeyImageDown, 1)
+    };
+  });
+  expect(trackStateAfterSave.normal0).toBe('per-track-created-texture');
+  expect(trackStateAfterSave.down0.toLowerCase()).not.toBe(trackStateAfterSave.down1.toLowerCase());
 
   await page.click('.texture-image-tab[data-tab-id="menu"]');
   const editButton = page.locator(
@@ -600,6 +623,34 @@ test('逐轨引用自建贴图保存通用设置后仍保留生成设置入口',
     height: 40,
     generalEditParams: { cropBottom: -4 }
   });
+
+  await page.evaluate(() => performSkinUndo());
+  const trackStateAfterUndo = await page.evaluate(() => {
+    const keys = getActiveKeyCount();
+    return {
+      normal0: getManiaNoteTextureName(keys, LML.KeyImage, 0),
+      down0: getManiaNoteTextureName(keys, LML.KeyImageDown, 0),
+      down1: getManiaNoteTextureName(keys, LML.KeyImageDown, 1),
+      params: getCreatedTextureParams('per-track-created-texture')
+    };
+  });
+  expect(trackStateAfterUndo.normal0).toBe('per-track-created-texture');
+  expect(trackStateAfterUndo.down0.toLowerCase()).toBe(trackStateAfterUndo.down1.toLowerCase());
+  expect(trackStateAfterUndo.params.generalEditParams || null).toBeNull();
+
+  await page.evaluate(() => performSkinRedo());
+  const trackStateAfterRedo = await page.evaluate(() => {
+    const keys = getActiveKeyCount();
+    return {
+      normal0: getManiaNoteTextureName(keys, LML.KeyImage, 0),
+      down0: getManiaNoteTextureName(keys, LML.KeyImageDown, 0),
+      down1: getManiaNoteTextureName(keys, LML.KeyImageDown, 1),
+      params: getCreatedTextureParams('per-track-created-texture')
+    };
+  });
+  expect(trackStateAfterRedo.normal0).toBe('per-track-created-texture');
+  expect(trackStateAfterRedo.down0).toBe(trackStateAfterSave.down0);
+  expect(trackStateAfterRedo.params.generalEditParams).toMatchObject({ cropBottom: -4 });
   expect(errors).toEqual([]);
 });
 

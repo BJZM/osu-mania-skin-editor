@@ -463,10 +463,10 @@
             }
         }
 
-        // 动态刷新 Mania 键位切换胶囊按钮 (仅展示实际从 skin.ini 中读取到的键位配置)
+        // 动态刷新 Mania 键位选择下拉框 (仅展示实际从 skin.ini 中读取到的键位配置)
         function updateSkinEditorKeyPills() {
-            const keyPillsContainer = document.getElementById('keyPillsContainer');
-            if (!keyPillsContainer) return;
+            const select = document.getElementById('maniaKeyConfigSelect');
+            if (!select) return;
 
             // 获取从 skin.ini 中实际读取到的所有 Mania 键位配置
             const readKeys = [...maniaSkinConfigurations.keys()]
@@ -485,36 +485,56 @@
                 }
             }
 
-            keyPillsContainer.innerHTML = '';
+            if (select.dataset.keySelectBound !== '1') {
+                select.dataset.keySelectBound = '1';
+                select.addEventListener('change', () => {
+                    const k = parseInt(select.value, 10);
+                    if (!Number.isFinite(k) || k <= 0 || !maniaSkinConfigurations.has(k)) return;
+                    activeEditorKeyCount = k;
+                    const tabLabel = document.getElementById('activeKeyCountTabLabel');
+                    if (tabLabel) tabLabel.textContent = `${k}K`;
+                    const currentReadKeys = [...maniaSkinConfigurations.keys()]
+                        .map(key => parseInt(key, 10))
+                        .filter(key => !isNaN(key) && key > 0)
+                        .sort((a, b) => a - b);
+                    syncKeyPillActionButtons(currentReadKeys);
+                    renderSkinEditorParams();
+                    if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                        typeof textureImageEditorUi.refreshPicker === 'function') {
+                        textureImageEditorUi.refreshPicker();
+                    }
+                    drawFrame();
+                });
+            }
+
+            select.innerHTML = '';
 
             if (readKeys.length === 0) {
-                const emptyHint = document.createElement('span');
-                emptyHint.className = 'key-pills-empty';
-                emptyHint.textContent = '(未读取到配置)';
-                keyPillsContainer.appendChild(emptyHint);
+                const emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.textContent = '(未读取到配置)';
+                emptyOpt.disabled = true;
+                emptyOpt.selected = true;
+                select.appendChild(emptyOpt);
+                select.disabled = true;
             } else {
                 for (const k of readKeys) {
-                    const pill = document.createElement('button');
-                    pill.type = 'button';
-                    pill.className = `key-pill ${k === activeEditorKeyCount ? 'active' : ''}`;
-                    pill.textContent = `${k}K`;
-                    pill.onclick = () => {
-                        activeEditorKeyCount = k;
-                        const allPills = keyPillsContainer.querySelectorAll('.key-pill');
-                        allPills.forEach(p => p.classList.remove('active'));
-                        pill.classList.add('active');
-                        const tabLabel = document.getElementById('activeKeyCountTabLabel');
-                        if (tabLabel) tabLabel.textContent = `${k}K`;
-                        syncKeyPillActionButtons(readKeys);
-                        renderSkinEditorParams();
-                        if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
-                            typeof textureImageEditorUi.refreshPicker === 'function') {
-                            textureImageEditorUi.refreshPicker();
-                        }
-                        drawFrame();
-                    };
-                    keyPillsContainer.appendChild(pill);
+                    const opt = document.createElement('option');
+                    opt.value = String(k);
+                    opt.textContent = `${k}K`;
+                    opt.setAttribute('data-i18n-ignore', '');
+                    select.appendChild(opt);
                 }
+                select.disabled = false;
+                select.value = String(activeEditorKeyCount);
+            }
+
+            if (typeof enhanceDropdownSelect === 'function') {
+                enhanceDropdownSelect(select, {
+                    wrapperClass: 'is-mania-key-select',
+                    align: 'right',
+                    minMenuWidth: 96
+                });
             }
 
             const tabLabel = document.getElementById('activeKeyCountTabLabel');
@@ -549,8 +569,6 @@
                     ? window.I18n.t('搜索皮肤音效或谱面音效...')
                     : window.I18n.t('快速搜索参数名、中文名称或说明 (如: 判定线, ColumnWidth, 402)...');
             }
-            const resetBtn = document.getElementById('resetSkinParamsBtn');
-            if (resetBtn) resetBtn.style.display = tabName === 'hitsounds' ? 'none' : '';
 
             if (!isSkinEditingWorkspaceReady()) {
                 syncSkinEditingAvailabilityUI();

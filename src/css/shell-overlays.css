@@ -891,16 +891,14 @@
             margin-top: 10px;
         }
 
-        .missing-key-config-select {
-            padding: 5px 10px;
-            border: none;
-            border-radius: 6px;
-            background: rgba(12, 11, 18, 0.85);
-            color: var(--text-main);
+        .dropdown-wrapper.ui-select-wrapper.is-missing-key-select {
+            min-width: 88px;
+        }
+
+        .dropdown-wrapper.ui-select-wrapper.is-missing-key-select .ui-select-trigger {
+            height: 30px;
             font-size: 0.8rem;
             font-weight: 600;
-            cursor: pointer;
-            outline: none;
         }
 
         .missing-key-config-modes {

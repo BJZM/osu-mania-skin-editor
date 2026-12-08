@@ -404,13 +404,13 @@
             });
         }
 
-        async function requestSharedTextureReferenceDecision(displayPath, otherReferences) {
+        async function requestSharedTextureReferenceDecision(displayPath, otherReferences, options = {}) {
             if (!Array.isArray(otherReferences) || otherReferences.length === 0) return 'all';
             if (typeof requestLongBodyApplyScope !== 'function') return 'all';
             return requestLongBodyApplyScope({
-                title: '贴图被多处引用',
-                text: `“${displayPath}”还被其他 ${otherReferences.length} 个轨道引用。是否同步替换所有引用？选择“同步替换”将直接覆盖原图；选择“独立创建”将为当前轨道独立创建贴图。`,
-                currentLabel: '独立创建',
-                allLabel: '同步替换'
+                title: options.title || '贴图被多处引用',
+                text: options.text || `“${displayPath}”还被其他 ${otherReferences.length} 个轨道引用。是否同步替换所有引用？选择“同步替换”将直接覆盖原图；选择“独立创建”将为当前轨道独立创建贴图。`,
+                currentLabel: options.currentLabel || '独立创建',
+                allLabel: options.allLabel || '同步替换'
             });
         }

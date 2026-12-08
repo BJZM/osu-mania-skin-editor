@@ -135,7 +135,6 @@
         function updateUndoButtonState() {
             const redoBtn = document.getElementById('canvasRedoBtn');
             const undoBtn = document.getElementById('canvasUndoBtn');
-            const modalUndoBtn = document.getElementById('modalUndoBtn');
             const count = undoStack.length;
             const redoCount = redoStack.length;
             const redoDesc = window.I18n.t(redoStack[redoStack.length - 1]?.desc || '已撤回的操作');
@@ -158,12 +157,6 @@
                 undoBtn.style.opacity = (count === 0) ? '0.45' : '1';
                 undoBtn.style.cursor = (count === 0) ? 'not-allowed' : 'pointer';
                 undoBtn.title = title;
-            }
-            if (modalUndoBtn) {
-                modalUndoBtn.disabled = (count === 0);
-                modalUndoBtn.style.opacity = (count === 0) ? '0.45' : '1';
-                modalUndoBtn.style.cursor = (count === 0) ? 'not-allowed' : 'pointer';
-                modalUndoBtn.title = title;
             }
             const textureEditorModal = document.getElementById('textureImageEditorModal');
             if (textureEditorModal && textureEditorModal.classList.contains('active') &&

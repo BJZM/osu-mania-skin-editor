@@ -144,7 +144,8 @@ test('参数只出现在 Mania 不常用设置，样式按 K 独立而随机设�
 
   await expect(page.locator('#param-card-ComboBurstStyle select')).toHaveValue('0');
   await page.selectOption('#param-card-ComboBurstStyle select', '2');
-  await page.locator('#keyPillsContainer .key-pill').filter({ hasText: '7K' }).click();
+  await page.locator('.is-mania-key-select .ui-select-trigger').click();
+  await page.locator('body > .dropdown-menu.ui-select-menu .ui-select-option[data-value="7"]').click();
   await expect(page.locator('#param-card-ComboBurstStyle select')).toHaveValue('1');
   await page.selectOption('#param-card-ComboBurstStyle select', '0');
   await page.locator('#param-card-ComboBurstRandom .ios-switch').click();

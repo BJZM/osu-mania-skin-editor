@@ -227,7 +227,8 @@ test('自带谱面 1K-10K 均可切换预览、播放、编辑与撤回/重做',
 
   await page.click('#openSkinEditorBtn');
   await page.waitForSelector('#paramListContainer .param-card', { state: 'visible' });
-  await expect(page.locator('#keyPillsContainer .key-pill.active')).toHaveText('10K');
+  await expect(page.locator('.is-mania-key-select .ui-select-label')).toHaveText('10K');
+  await expect(page.locator('#maniaKeyConfigSelect')).toHaveValue('10');
 
   await page.click('#canvasUndoBtn');
   expect(await page.evaluate(() => maniaSkinConfigurations.has(10))).toBe(false);

@@ -66,45 +66,15 @@
             box-shadow: 0 0 0 1px var(--primary);
         }
 
-        /* 下拉选择框 */
-        .param-select {
-            flex: 1;
-            height: 26px;
-            appearance: none;
-            -webkit-appearance: none;
-            padding: 3px 24px 3px 8px;
-            background-color: rgba(0, 0, 0, 0.35);
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.7)' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-            background-repeat: no-repeat !important;
-            background-position: right 8px center !important;
-            background-size: 11px !important;
-            border: 1px solid var(--border-subtle);
-            border-radius: 5px;
-            color: var(--text-main);
-            font-size: 0.78rem;
-            outline: none;
-            cursor: pointer;
-            text-align: left;
-            text-align-last: left;
-            transition: all 0.15s ease;
+        /* 下拉选择框（统一自定义下拉样式） */
+        .dropdown-wrapper.ui-select-wrapper.is-param-select {
+            flex: 1 1 auto;
+            width: 100%;
         }
 
-        .param-select:hover {
-            background-color: var(--btn-bg-subtle);
-            color: var(--text-main);
-        }
-
-        .param-select:focus {
-            background-color: rgba(0, 0, 0, 0.5);
-            color: var(--text-main);
-            border-color: var(--primary);
-            box-shadow: 0 0 0 1px var(--primary);
-        }
-
-        .param-select option {
-            background-color: var(--bg-dialog);
-            color: var(--text-main);
-            padding: 6px 10px;
+        .dropdown-wrapper.ui-select-wrapper.is-param-select .ui-select-trigger {
+            height: 28px;
+            padding: 0 10px;
             font-size: 0.78rem;
         }
 
@@ -426,40 +396,4 @@
             outline: none;
             resize: none;
             user-select: text;
-        }
-
-        /* 弹窗底部操作栏 */
-        .skin-editor-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 16px;
-            background: var(--bg-dialog);
-            border-top: 1px solid var(--border-subtle);
-            flex-shrink: 0;
-        }
-
-        .status-tip {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
-
-        .footer-right {
-            display: flex;
-            gap: 6px;
-        }
-
-        .footer-btn {
-            padding: 5px 12px;
-            border-radius: 5px;
-            font-size: 0.78rem;
-            font-weight: 500;
-            cursor: pointer;
-            border: none;
-            background: var(--btn-bg);
-            color: rgba(255, 255, 255, 0.9);
-            transition: all 0.15s ease;
-            user-select: none;
-            white-space: nowrap;
-            box-shadow: none;
         }

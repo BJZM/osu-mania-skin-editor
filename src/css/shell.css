@@ -257,74 +257,14 @@
             flex: 1 1 auto;
         }
 
-        .language-select-wrap {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            flex: 0 0 auto;
-            border-radius: 8px;
-            box-shadow: none;
-        }
-
-        .language-select-wrap:focus-within {
-            box-shadow: 0 0 0 2px var(--primary-glow);
-        }
-
-        .language-select {
-            appearance: none;
-            -webkit-appearance: none;
-            flex: 0 0 auto;
+        .dropdown-wrapper.ui-select-wrapper.is-language-select {
             min-width: 108px;
+        }
+
+        .dropdown-wrapper.ui-select-wrapper.is-language-select .ui-select-trigger {
             height: 30px;
-            padding: 0 30px 0 11px;
-            border: none;
-            border-radius: 8px;
-            outline: none;
-            background: var(--btn-bg);
-            color: var(--text-main);
-            font: inherit;
-            font-size: 0.74rem;
+            font-size: 0.76rem;
             font-weight: 600;
-            cursor: pointer;
-            box-shadow: none;
-            color-scheme: dark;
-            transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-        }
-
-        .language-select:hover,
-        .language-select:focus-visible {
-            background: var(--btn-hover-bg);
-            color: var(--btn-hover-text);
-            box-shadow: none;
-        }
-
-        .language-select:active {
-            transform: scale(0.96);
-            background: var(--btn-active-bg);
-        }
-
-        .language-select-chevron {
-            position: absolute;
-            right: 9px;
-            width: 13px;
-            height: 13px;
-            color: var(--text-muted);
-            pointer-events: none;
-            transition: color 0.15s ease, transform 0.15s ease;
-        }
-
-        .language-select-wrap:hover .language-select-chevron,
-        .language-select-wrap:focus-within .language-select-chevron {
-            color: var(--btn-hover-text);
-        }
-
-        .language-select-wrap:active .language-select-chevron {
-            transform: scale(0.92);
-        }
-
-        .language-select option {
-            background: var(--bg-dark-secondary);
-            color: var(--text-main);
         }
 
         .canvas-top-switch {

@@ -4,6 +4,11 @@
 // ============================================================================
 
         let activeFloatingWindow = null;
+        const floatingWindowPins = {
+            'skin-editor': false,
+            'texture-editor': false
+        };
+        let floatingWindowPinLangBound = false;
         let skinEditorCloseTimer = null;
         let skinEditorCloseToken = 0;
 
@@ -13,6 +18,9 @@
             if (!modal) return false;
 
             if (typeof stopHitsoundPreview === 'function') stopHitsoundPreview();
+            if (typeof closeAllDropdownSelects === 'function') closeAllDropdownSelects();
+
+            setFloatingWindowPin('skin-editor', false);
 
             if (activeFloatingWindow === 'skin-editor') {
                 const textureModal = document.getElementById('textureImageEditorModal');
@@ -20,6 +28,7 @@
                     bringFloatingWindowToFront('texture-editor');
                 } else {
                     activeFloatingWindow = null;
+                    syncFloatingWindowZOrder();
                 }
             }
 
@@ -69,19 +78,62 @@
             return true;
         }
 
-        function bringFloatingWindowToFront(windowName) {
+        function resolveFloatingPinLabel(text) {
+            return (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(text) : text;
+        }
+
+        function syncFloatingWindowPinButtons() {
+            const entries = [
+                { windowName: 'skin-editor', id: 'pinSkinEditorBtn' },
+                { windowName: 'texture-editor', id: 'pinTextureImageEditorBtn' }
+            ];
+            for (const entry of entries) {
+                const btn = document.getElementById(entry.id);
+                if (!btn) continue;
+                const pinned = !!floatingWindowPins[entry.windowName];
+                const label = resolveFloatingPinLabel(pinned ? '取消置顶' : '置顶窗口');
+                btn.classList.toggle('is-pinned', pinned);
+                btn.setAttribute('aria-pressed', String(pinned));
+                btn.title = label;
+                btn.setAttribute('aria-label', label);
+            }
+        }
+
+        function syncFloatingWindowZOrder() {
             const skinModal = document.getElementById('skinEditorModal');
             const textureModal = document.getElementById('textureImageEditorModal');
+            const computeZ = (windowName) => {
+                const pinned = !!floatingWindowPins[windowName];
+                const isActive = activeFloatingWindow === windowName;
+                if (pinned) return isActive ? '2450' : '2400';
+                return isActive ? '2100' : '2000';
+            };
+            if (skinModal) skinModal.style.zIndex = computeZ('skin-editor');
+            if (textureModal) textureModal.style.zIndex = computeZ('texture-editor');
+        }
 
-            if (windowName === 'skin-editor') {
-                if (skinModal) skinModal.style.zIndex = '2400';
-                if (textureModal) textureModal.style.zIndex = '2000';
-                activeFloatingWindow = 'skin-editor';
-            } else if (windowName === 'texture-editor') {
-                if (textureModal) textureModal.style.zIndex = '2400';
-                if (skinModal) skinModal.style.zIndex = '2000';
-                activeFloatingWindow = 'texture-editor';
+        function setFloatingWindowPin(windowName, pinned) {
+            if (!Object.prototype.hasOwnProperty.call(floatingWindowPins, windowName)) return false;
+            floatingWindowPins[windowName] = !!pinned;
+            syncFloatingWindowPinButtons();
+            syncFloatingWindowZOrder();
+            return floatingWindowPins[windowName];
+        }
+
+        function toggleFloatingWindowPin(windowName) {
+            if (!Object.prototype.hasOwnProperty.call(floatingWindowPins, windowName)) return false;
+            const nextPinned = !floatingWindowPins[windowName];
+            if (nextPinned) {
+                activeFloatingWindow = windowName;
             }
+            return setFloatingWindowPin(windowName, nextPinned);
+        }
+
+        function bringFloatingWindowToFront(windowName) {
+            if (windowName === 'skin-editor' || windowName === 'texture-editor') {
+                activeFloatingWindow = windowName;
+            }
+            syncFloatingWindowZOrder();
         }
 
         function openSkinEditorDialog() {
@@ -126,10 +178,10 @@
                 backdrop.onclick = closeSkinEditor;
             }
 
-            // 绑定可拖拽窗口及折叠/复位行为
+            // 绑定可拖拽窗口及折叠/置顶行为
             const dialog = document.getElementById('skinEditorDialog');
             const header = document.getElementById('skinEditorHeader');
-            const dockBtn = document.getElementById('dockSkinEditorBtn');
+            const pinBtn = document.getElementById('pinSkinEditorBtn');
             if (dialog) {
                 dialog.addEventListener('mousedown', () => {
                     bringFloatingWindowToFront('skin-editor');
@@ -209,21 +261,17 @@
                     };
                 }
 
-                // 恢复靠右停靠默认位置
-                if (dockBtn) {
-                    dockBtn.onclick = () => {
-                        dialog.style.left = 'auto';
-                        dialog.style.top = '48px';
-                        dialog.style.right = '24px';
-                        dialog.style.bottom = 'auto';
-                        dialog.style.width = '680px';
-                        dialog.style.height = '84vh';
-                        dialog.classList.remove('is-collapsed');
-                        if (collapseBtn) {
-                            collapseBtn.textContent = '−';
-                            collapseBtn.title = '折叠/展开窗口';
-                        }
+                // 置顶切换按钮
+                if (pinBtn) {
+                    pinBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        toggleFloatingWindowPin('skin-editor');
                     };
+                }
+                syncFloatingWindowPinButtons();
+                if (!floatingWindowPinLangBound) {
+                    floatingWindowPinLangBound = true;
+                    window.addEventListener('app-language-changed', syncFloatingWindowPinButtons);
                 }
             }
 
@@ -286,8 +334,6 @@
             const otherMenuBtn = document.getElementById('otherMenuBtn');
             const exportOskBtn = document.getElementById('exportOskBtn');
             const exportZipBtn = document.getElementById('exportZipBtn');
-            const modalExportOskBtn = document.getElementById('modalExportOskBtn');
-            const modalExportZipBtn = document.getElementById('modalExportZipBtn');
 
             const topbarDropdowns = [
                 { button: fileMenuBtn, wrapper: fileDropdown },
@@ -300,6 +346,9 @@
                 topbarDropdowns.forEach(({ wrapper }) => {
                     if (wrapper !== exceptWrapper) wrapper.classList.remove('open');
                 });
+                if (typeof closeAllDropdownSelects === 'function') {
+                    closeAllDropdownSelects();
+                }
             };
 
             topbarDropdowns.forEach(({ button, wrapper }) => {
@@ -313,13 +362,21 @@
 
             window.addEventListener('click', () => closeTopbarDropdowns());
 
+            if (typeof enhanceDropdownSelect === 'function') {
+                document.querySelectorAll('[data-language-select]').forEach((select) => {
+                    enhanceDropdownSelect(select, {
+                        wrapperClass: 'is-language-select',
+                        align: 'right',
+                        minMenuWidth: 128
+                    });
+                });
+            }
+
             // 初始化谱面难度下拉列表
             renderDiffDropdownMenu();
 
             if (exportOskBtn) exportOskBtn.onclick = () => requestAndExportSkin('osk');
             if (exportZipBtn) exportZipBtn.onclick = () => requestAndExportSkin('zip');
-            if (modalExportOskBtn) modalExportOskBtn.onclick = () => requestAndExportSkin('osk');
-            if (modalExportZipBtn) modalExportZipBtn.onclick = () => requestAndExportSkin('zip');
             const useDefaultSkinBtn = document.getElementById('useDefaultSkinBtn');
             if (useDefaultSkinBtn) useDefaultSkinBtn.onclick = () => startFromDefaultSkin();
 
@@ -351,33 +408,17 @@
             // 动态初始化键数切换按钮 (仅展示实际从 skin.ini 中读取到的键位配置)
             updateSkinEditorKeyPills();
 
-            // 重做、撤回与恢复初始皮肤按钮 (顶部编辑菜单与详细设置弹窗底部)
+            // 重做、撤回与恢复初始皮肤按钮 (顶部编辑菜单)
             const canvasRedoBtn = document.getElementById('canvasRedoBtn');
             const canvasUndoBtn = document.getElementById('canvasUndoBtn');
-            const modalUndoBtn = document.getElementById('modalUndoBtn');
             if (canvasRedoBtn) canvasRedoBtn.onclick = () => performSkinRedo();
             if (canvasUndoBtn) canvasUndoBtn.onclick = () => performSkinUndo();
-            if (modalUndoBtn) modalUndoBtn.onclick = () => performSkinUndo();
             updateUndoButtonState();
 
             const sidebarRevertBtn = document.getElementById('sidebarRevertSkinBtn');
-            const modalRevertBtn = document.getElementById('modalRevertSkinBtn');
             if (sidebarRevertBtn) sidebarRevertBtn.onclick = () => revertSkinToInitial();
-            if (modalRevertBtn) modalRevertBtn.onclick = () => revertSkinToInitial();
 
-            // 重置当前组默认值与复制 raw skin.ini
-            const resetBtn = document.getElementById('resetSkinParamsBtn');
-            if (resetBtn) {
-                resetBtn.onclick = () => {
-                    if (confirm(window.I18n.t('确定要将当前分类下的所有参数恢复为推荐默认值吗？'))) {
-                        recordSkinUndoBeforeChange('恢复分类默认值');
-                        const items = SKIN_INI_PARAM_SCHEMA.filter(p => p.tab === activeEditorTab && !p.virtual);
-                        for (const p of items) onParamChange(p.key, p.default);
-                        continuousActionActive = false;
-                        renderSkinEditorParams();
-                    }
-                };
-            }
+            // 复制 raw skin.ini
 
             const copyRawBtn = document.getElementById('copyRawIniBtn');
             if (copyRawBtn) {

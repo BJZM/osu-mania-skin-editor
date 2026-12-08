@@ -145,6 +145,13 @@
                 null,
                 p.key === 'ComboBurstStyle' ? { force: true } : {}
             );
+            if (typeof enhanceDropdownSelect === 'function') {
+                const ctrl = enhanceDropdownSelect(select, {
+                    wrapperClass: 'is-param-select',
+                    minMenuWidth: 160
+                });
+                if (ctrl) return ctrl.wrapper;
+            }
             return select;
         }
 
