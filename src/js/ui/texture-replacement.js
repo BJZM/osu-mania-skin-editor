@@ -77,7 +77,7 @@
                 return null;
             }
 
-            const keyCount = keys || getActiveKeyCount();
+            const keyCount = keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
             const oldPath = getEffectiveTextureReplacementPath(p, keyCount);
             const oldIdentity = normalizeTextureReplacementIdentity(oldPath);
             const newIdentity = normalizeTextureReplacementIdentity(newPath);

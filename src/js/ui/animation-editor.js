@@ -254,7 +254,7 @@
                 drawAnimPreviewFrame();
             }
 
-            openAnimTextureEditor = function(param1, param2 = null, param3 = null, defaultSpec = '1x') {
+            openAnimTextureEditor = function(param1, param2 = null, param3 = null, defaultSpec = '1x', targetKeys = null) {
                 stopAnimPreview();
 
                 if (animEditorState.frames && animEditorState.frames.length > 0) {
@@ -288,6 +288,7 @@
                     targetParamKey: targetParamKey || null,
                     targetKey: targetKey || null,
                     targetFilename: targetFilename || null,
+                    targetKeys: (targetKeys != null && Number.isFinite(Number(targetKeys))) ? Number(targetKeys) : null,
                     cleanRawBase: cleanBase,
                     targetBase: cleanBase.toLowerCase(),
                     spec: (defaultSpec === '2x') ? '2x' : '1x',
@@ -429,19 +430,80 @@
                 }
 
                 const is2x = (animEditorState.spec === '2x');
-                const cleanRawBase = animEditorState.cleanRawBase;
-                const targetBase = animEditorState.targetBase;
+                let cleanRawBase = animEditorState.cleanRawBase;
+                let targetBase = animEditorState.targetBase;
                 const pKey = animEditorState.targetParamKey || animEditorState.targetKey;
                 const appliedCount = animEditorState.frames.length;
+                const curKeys = animEditorState.targetKeys != null
+                    ? animEditorState.targetKeys
+                    : (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+                const parsedTrackKey = (pKey && typeof parseManiaTextureParamKey === 'function')
+                    ? parseManiaTextureParamKey(pKey)
+                    : null;
+                const isTrackNoteParam = !!(parsedTrackKey && parsedTrackKey.column != null);
+                const lookupInfo = (pKey && typeof getTextureParamLookupInfo === 'function')
+                    ? getTextureParamLookupInfo(pKey)
+                    : null;
+                const isGlobalMania = !!(lookupInfo && lookupInfo.isGlobal);
+                const isPerKManiaNonTrack = !isTrackNoteParam && !!(lookupInfo && !isGlobalMania);
+                const schemaEntry = (typeof SKIN_INI_PARAM_SCHEMA !== 'undefined' && pKey)
+                    ? SKIN_INI_PARAM_SCHEMA.find(x => x.key === pKey)
+                    : null;
+                const needsManiaCfg = !!(
+                    pKey &&
+                    pKey !== 'ScorePrefix' &&
+                    pKey !== 'ComboPrefix' &&
+                    !pKey.startsWith('Font_') &&
+                    !pKey.startsWith('scorebar-') &&
+                    !(schemaEntry && schemaEntry._fixedSkinAsset)
+                );
+                if (needsManiaCfg && !maniaSkinConfigurations.has(curKeys) &&
+                    !(typeof isEditableDefaultSkinWorkspaceActive === 'function' && isEditableDefaultSkinWorkspaceActive())) {
+                    if (typeof requireEditableManiaConfigForKeys === 'function') {
+                        requireEditableManiaConfigForKeys(curKeys);
+                    }
+                    return;
+                }
+
+                if (isTrackNoteParam) {
+                    const col = parsedTrackKey.column;
+                    const noteType = parsedTrackKey.kind;
+                    const colRegex = new RegExp(`(?:col|track|轨)[-_]?${col + 1}\\b`, 'i');
+                    let base = cleanRawBase;
+                    if (!colRegex.test(base)) {
+                        if (noteType === 'head' && !base.toLowerCase().endsWith('h')) base = `${base}_col${col + 1}H`;
+                        else if (noteType === 'body' && !base.toLowerCase().endsWith('l')) base = `${base}_col${col + 1}L`;
+                        else if (noteType === 'tail' && !base.toLowerCase().endsWith('t')) base = `${base}_col${col + 1}T`;
+                        else if (noteType === 'keydown' && !base.toLowerCase().endsWith('d')) base = `${base}_col${col + 1}D`;
+                        else base = `${base}_col${col + 1}`;
+                    }
+                    if (typeof resolveIsolatedPerTrackTextureBase === 'function') {
+                        base = resolveIsolatedPerTrackTextureBase(base, curKeys, col, noteType, parsedTrackKey.aliases);
+                    }
+                    cleanRawBase = base;
+                    targetBase = base.toLowerCase();
+                } else if (isPerKManiaNonTrack && typeof resolveIsolatedPerKTextureBase === 'function') {
+                    const isolated = resolveIsolatedPerKTextureBase(cleanRawBase, curKeys, pKey);
+                    cleanRawBase = isolated.base;
+                    targetBase = cleanRawBase.toLowerCase();
+                }
 
                 recordSkinUndoBeforeChange(`替换动态贴图: ${cleanRawBase} (${appliedCount} 帧)`);
                 continuousActionActive = false;
+                if (needsManiaCfg && !maniaSkinConfigurations.has(curKeys)) {
+                    const createdCfg = typeof requireEditableManiaConfigForKeys === 'function'
+                        ? requireEditableManiaConfigForKeys(curKeys, { recordUndo: false })
+                        : ensureManiaConfigForKeys(curKeys);
+                    if (!createdCfg) return;
+                }
 
                 const curExt = is2x ? '@2x.png' : '.png';
                 const oppExt = is2x ? '.png' : '@2x.png';
 
-                // 获取该贴图参数的所有标准 osu! mania 别名与变体
-                const allAliases = getTextureKeyAliases(targetBase, pKey);
+                // 获取该贴图参数的写入目标别名：按 K 隔离的 Mania 贴图仅写当前目标基名，不覆盖公共默认别名
+                const allAliases = isTrackNoteParam
+                    ? Array.from(new Set([targetBase, ...parsedTrackKey.aliases.map((a) => a.toLowerCase())]))
+                    : (isPerKManiaNonTrack ? [targetBase] : getTextureKeyAliases(targetBase, pKey));
 
                 // 1. 对所有别名统一重置与注入贴图资产表
                 for (const alias of allAliases) {
@@ -506,35 +568,49 @@
                         skinFallbackImageStore.delete(`${alias}-${i}`);
                         userReplacedTextures.delete(`${alias}-${i}.png`);
                         userReplacedTextures.delete(`${alias}-${i}@2x.png`);
-                        if (currentSkinZip) {
+                        if (currentSkinZip && !isPerKManiaNonTrack && !isTrackNoteParam) {
                             currentSkinZip.remove(`${alias}-${i}.png`);
                             currentSkinZip.remove(`${alias}-${i}@2x.png`);
                         }
                     }
                     userReplacedTextures.delete(`${cleanRawBase}-${i}.png`);
                     userReplacedTextures.delete(`${cleanRawBase}-${i}@2x.png`);
-                    if (currentSkinZip) {
+                    if (currentSkinZip && !isPerKManiaNonTrack && !isTrackNoteParam) {
                         currentSkinZip.remove(`${cleanRawBase}-${i}.png`);
                         currentSkinZip.remove(`${cleanRawBase}-${i}@2x.png`);
                     }
                 }
 
                 // 4. 更新 skin.ini 配置
-                if (pKey) {
+                if (pKey && needsManiaCfg) {
                     const finalBase = cleanRawBase || targetBase;
-                    const curKeys = getActiveKeyCount();
-                    let primaryCfg = maniaSkinConfigurations.get(curKeys);
-                    if (!primaryCfg) {
-                        primaryCfg = ensureManiaConfigForKeys(curKeys);
-                        maniaSkinConfigurations.set(curKeys, primaryCfg);
-                    }
-                    const isTrackNoteParam = /^(NoteImage|HoldNoteHeadImage|HoldNoteBodyImage|HoldNoteTailImage|KeyImageDown|KeyImage)(\d+)/i.test(pKey);
+                    let primaryCfg = maniaSkinConfigurations.get(curKeys) ||
+                        (typeof requireEditableManiaConfigForKeys === 'function'
+                            ? requireEditableManiaConfigForKeys(curKeys, { recordUndo: false })
+                            : ensureManiaConfigForKeys(curKeys));
+                    if (!primaryCfg) return;
                     if (isTrackNoteParam) {
                         if (!primaryCfg.ImageLookups) primaryCfg.ImageLookups = new Map();
+                        for (const alias of parsedTrackKey.aliases) {
+                            primaryCfg[alias] = finalBase;
+                            primaryCfg.ImageLookups.set(alias, finalBase);
+                            primaryCfg.ImageLookups.set(alias.toLowerCase(), finalBase);
+                        }
+                    } else if (isPerKManiaNonTrack) {
+                        if (!primaryCfg.ImageLookups) primaryCfg.ImageLookups = new Map();
+                        if (typeof getTextureParamAliases === 'function') {
+                            for (const alias of getTextureParamAliases(pKey, curKeys)) {
+                                if (alias !== pKey && (primaryCfg.ImageLookups.has(alias) || primaryCfg.ImageLookups.has(alias.toLowerCase()) || primaryCfg[alias] !== undefined)) {
+                                    primaryCfg[alias] = finalBase;
+                                    primaryCfg.ImageLookups.set(alias, finalBase);
+                                    primaryCfg.ImageLookups.set(alias.toLowerCase(), finalBase);
+                                }
+                            }
+                        }
                         primaryCfg[pKey] = finalBase;
                         primaryCfg.ImageLookups.set(pKey, finalBase);
                         primaryCfg.ImageLookups.set(pKey.toLowerCase(), finalBase);
-                    } else {
+                    } else if (isGlobalMania) {
                         for (const [, cfgItem] of maniaSkinConfigurations) {
                             if (!cfgItem.ImageLookups) cfgItem.ImageLookups = new Map();
                             cfgItem[pKey] = finalBase;

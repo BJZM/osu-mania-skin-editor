@@ -121,12 +121,30 @@
         let currentTrackDragMode = 'auto'; // 'auto' | 'width' | 'spacing'
         let activeEditorTab = 'mania';
         let activeEditorKeyCount = 4;
-        function getActiveKeyCount() {
+        function getCanvasKeyCount() {
             if (currentBeatmap && currentBeatmap.keys) return currentBeatmap.keys;
             if (currentBeatmap && currentBeatmap.difficulty && currentBeatmap.difficulty.circleSize) return Math.round(currentBeatmap.difficulty.circleSize);
             if (activeEditorKeyCount) return activeEditorKeyCount;
             if (maniaSkinConfigurations.size > 0) return maniaSkinConfigurations.keys().next().value || 4;
             return 4;
+        }
+        function isKeyCountModalActive() {
+            if (typeof document === 'undefined') return false;
+            const skinModal = document.getElementById('skinEditorModal');
+            const textureModal = document.getElementById('textureImageEditorModal');
+            return !!(
+                (skinModal && skinModal.classList.contains('active') && !skinModal.classList.contains('is-closing')) ||
+                (textureModal && textureModal.classList.contains('active') && !textureModal.classList.contains('is-closing'))
+            );
+        }
+        function getEditorKeyCount() {
+            if (isKeyCountModalActive() && activeEditorKeyCount) {
+                return activeEditorKeyCount;
+            }
+            return getCanvasKeyCount();
+        }
+        function getActiveKeyCount() {
+            return getCanvasKeyCount();
         }
         let paramSearchQuery = '';
         let isFontsAdvancedExpanded = false;
@@ -136,6 +154,7 @@
         let targetTextureUploadFilename = null;
         let targetTextureUploadParamKey = null;
         let targetTextureUploadColIndex = null;
+        let targetTextureUploadKeyCount = null;
         let openAnimTextureEditor = null;
         let closeAnimTextureEditor = null;
         let textureUploadUi = null;

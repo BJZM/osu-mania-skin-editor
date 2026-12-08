@@ -6,12 +6,16 @@
         // ===== 皮肤快照与复原系统 (Skin Snapshot & Restore System) =====
         function cloneSkinAssetEntry(entry) {
             if (!entry) return null;
-            return {
+            const cloned = {
                 anim2x: Array.isArray(entry.anim2x) ? [...entry.anim2x] : [],
                 anim1x: Array.isArray(entry.anim1x) ? [...entry.anim1x] : [],
                 static2x: entry.static2x,
                 static1x: entry.static1x
             };
+            if (entry._materializedDefaultExportPath) {
+                cloned._materializedDefaultExportPath = entry._materializedDefaultExportPath;
+            }
+            return cloned;
         }
 
         function cloneSkinImageStore(store) {
@@ -552,6 +556,9 @@
                 // 6. 重新渲染参数编辑器界面与 ini 预览
                 updateSkinEditorKeyPills();
                 renderSkinEditorParams();
+                if (typeof syncMissingManiaKeyBanner === 'function') {
+                    syncMissingManiaKeyBanner();
+                }
             if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
                 typeof textureImageEditorUi.refreshPicker === 'function') {
                 textureImageEditorUi.refreshPicker();

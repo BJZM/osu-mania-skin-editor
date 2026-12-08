@@ -215,23 +215,26 @@ test('自带谱面 1K-10K 均可切换预览、播放、编辑与撤回/重做',
 
   for (let i = 0; i < 10; i++) {
     expect(diffResults[i].keys).toBe(i + 1);
-    expect(diffResults[i].activeEditorKeyCount).toBe(i + 1);
-    expect(diffResults[i].hasConfig).toBe(true);
+    expect(diffResults[i].hasConfig).toBe(i + 1 === 4);
     expect(diffResults[i].litPixels).toBeGreaterThan(20);
   }
 
-  // 3. 在 10K 难度下修改参数并验证撤回/重做链路一致
-  await page.click('#openSkinEditorBtn');
-  await page.waitForSelector('#paramListContainer .param-card', { state: 'visible' });
-
+  // 3. 在 10K 难度下通过实际编辑懒创建 10K 并验证撤回/重做链路一致
   const beforeHitPos = await page.evaluate(() => getManiaConfigForKeys(10).HitPosition);
-  await page.evaluate(() => onParamChange('HitPosition', 360));
+  await page.evaluate(() => onParamChange('HitPosition', 360, null, { keys: 10 }));
+  expect(await page.evaluate(() => maniaSkinConfigurations.has(10))).toBe(true);
   expect(await page.evaluate(() => getManiaConfigForKeys(10).HitPosition)).toBe(360);
 
+  await page.click('#openSkinEditorBtn');
+  await page.waitForSelector('#paramListContainer .param-card', { state: 'visible' });
+  await expect(page.locator('#keyPillsContainer .key-pill.active')).toHaveText('10K');
+
   await page.click('#canvasUndoBtn');
+  expect(await page.evaluate(() => maniaSkinConfigurations.has(10))).toBe(false);
   expect(await page.evaluate(() => getManiaConfigForKeys(10).HitPosition)).toBe(beforeHitPos);
 
   await page.click('#canvasRedoBtn');
+  expect(await page.evaluate(() => maniaSkinConfigurations.has(10))).toBe(true);
   expect(await page.evaluate(() => getManiaConfigForKeys(10).HitPosition)).toBe(360);
 
   // 4. 验证选歌预览页面可正常列出全部 10 个自带难度

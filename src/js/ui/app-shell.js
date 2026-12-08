@@ -285,8 +285,8 @@
             if (targetTab === 'fonts' && schema && schema.category === '字体排版') {
                 isFontsAdvancedExpanded = true;
             }
-            if (targetTab === 'mania') {
-                const curKeys = getActiveKeyCount();
+            if (targetTab === 'mania' || targetTab === 'textures') {
+                const curKeys = typeof getCanvasKeyCount === 'function' ? getCanvasKeyCount() : getActiveKeyCount();
                 activeEditorKeyCount = curKeys;
                 updateSkinEditorKeyPills();
             }

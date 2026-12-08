@@ -30,7 +30,8 @@
         }
 
         function collectKeyImageEditGroups(scope, options = {}) {
-            const keys = getActiveKeyCount();
+            const keys = (state && state.selected && state.selected.keys)
+                || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
             const effParam = (typeof getEffectiveParamForTarget === 'function')
                 ? getEffectiveParamForTarget(state.selected)
                 : (state.selected && state.selected.p);
@@ -161,12 +162,12 @@
         }
 
         function pointKeyImageParamToBase(p, base) {
-            const keys = getActiveKeyCount();
-            let cfg = maniaSkinConfigurations.get(keys);
-            if (!cfg) {
-                cfg = ensureManiaConfigForKeys(keys);
-                maniaSkinConfigurations.set(keys, cfg);
-            }
+            const keys = (state && state.selected && state.selected.keys)
+                || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+            const cfg = typeof requireEditableManiaConfigForKeys === 'function'
+                ? requireEditableManiaConfigForKeys(keys, { recordUndo: false })
+                : ensureManiaConfigForKeys(keys);
+            if (!cfg) return;
             if (!cfg.ImageLookups) cfg.ImageLookups = new Map();
             for (const alias of getTextureParamAliases(p.key, keys)) {
                 cfg[alias] = base;
@@ -238,8 +239,13 @@
                     pointKeyImageParamToBase(entry.p, item.base);
                 }
                 if (options.scope === 'all') {
-                    const curKeys = getActiveKeyCount();
-                    let curCfg = maniaSkinConfigurations.get(curKeys) || ensureManiaConfigForKeys(curKeys);
+                    const curKeys = (state && state.selected && state.selected.keys)
+                        || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+                    const curCfg = maniaSkinConfigurations.get(curKeys) ||
+                        (typeof requireEditableManiaConfigForKeys === 'function'
+                            ? requireEditableManiaConfigForKeys(curKeys, { recordUndo: false })
+                            : ensureManiaConfigForKeys(curKeys));
+                    if (!curCfg) return false;
                     if (!curCfg.ImageLookups) curCfg.ImageLookups = new Map();
                     if (item.group.kind === 'normal') {
                         curCfg['KeyImage'] = item.base;

@@ -63,7 +63,9 @@
 
         function setScorePercentPaddingWidth(value, keyCount = null) {
             const width = clampScorePercentPaddingWidth(value);
-            const keys = (keyCount != null) ? keyCount : getActiveKeyCount();
+            const keys = (keyCount != null)
+                ? keyCount
+                : (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
             const textureName = getScorePercentTextureName(keys);
 
             // 覆盖透明垫片前保留原始贴图，供“显示百分号”开关恢复。
@@ -78,7 +80,9 @@
         }
 
         function restoreOriginalScorePercentTexture(keyCount = null) {
-            const keys = (keyCount != null) ? keyCount : getActiveKeyCount();
+            const keys = (keyCount != null)
+                ? keyCount
+                : (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
             const textureName = getScorePercentTextureName(keys);
             const source = getScorePercentVisibleGlyphSource(keys, textureName);
 

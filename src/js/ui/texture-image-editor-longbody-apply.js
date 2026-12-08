@@ -28,14 +28,23 @@
             return normalized ? `name:${normalized}` : getLongBodySourceFrameKey(frame);
         }
 
-        function getLongBodyParamForTrack(lookup, column) {
-            return getTextureTabParams().find((p) =>
+        function getLongBodyParamForTrack(lookup, column, keysOverride = null) {
+            const keys = keysOverride || getLongBodyTargetKeyCount();
+            const params = typeof getTextureTabParamsForKeys === 'function'
+                ? getTextureTabParamsForKeys(keys)
+                : getTextureTabParams();
+            return params.find((p) =>
                 p._trackLookup === lookup && Number(p._trackCol) === Number(column)
             ) || null;
         }
 
+        function getLongBodyTargetKeyCount() {
+            return (state && state.selected && state.selected.keys)
+                || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+        }
+
         function readLongBodyTrackSource(column) {
-            const keys = getActiveKeyCount();
+            const keys = getLongBodyTargetKeyCount();
             const bodyParam = getLongBodyParamForTrack(LML.HoldNoteBodyImage, column);
             const tailParam = getLongBodyParamForTrack(LML.HoldNoteTailImage, column);
             const bodyResolved = bodyParam ? resolveTextureParam(keys, bodyParam) : null;
@@ -145,7 +154,7 @@
         function getLongBodyApplyPlan(column, selectedColumn, selectedSource) {
             const session = column === selectedColumn
                 ? null
-                : longBodyComposerSessions.get(`${getActiveKeyCount()}|NoteImage${column}L`);
+                : longBodyComposerSessions.get(`${getLongBodyTargetKeyCount()}|NoteImage${column}L`);
             const source = column === selectedColumn
                 ? getLongBodyComposerSource()
                 : (session && session.baseFrames && session.baseFrames.length > 0
@@ -202,18 +211,48 @@
             );
         }
 
-        function getLongBodyGeneratedBaseName(column) {
-            return `longbody-body_col${Number(column) + 1}l`;
+        function getLongBodyGeneratedBaseName(column, keysOverride = null) {
+            const keys = keysOverride || getLongBodyTargetKeyCount();
+            const colNum = Number(column) + 1;
+            const plainBase = `longbody-body_col${colNum}l`;
+            const namespacedBase = `longbody-body_${keys}k_col${colNum}l`;
+            const usedByOtherKeyCount = typeof isTextureBaseReferencedByOtherKeyCount === 'function'
+                ? isTextureBaseReferencedByOtherKeyCount(plainBase, keys)
+                : false;
+            const currentSession = typeof longBodyComposerSessions !== 'undefined'
+                ? longBodyComposerSessions.get(`${keys}|NoteImage${column}L`)
+                : null;
+            const cfg = typeof maniaSkinConfigurations !== 'undefined'
+                ? maniaSkinConfigurations.get(keys)
+                : null;
+            let ownedByCurrentK = !!currentSession;
+            if (!ownedByCurrentK && cfg && cfg.ImageLookups) {
+                for (let c = 0; c < keys; c++) {
+                    const val = cfg.ImageLookups.get(`NoteImage${c}L`) ||
+                        cfg.ImageLookups.get(`noteimage${c}l`) ||
+                        cfg[`NoteImage${c}L`];
+                    if (val && normalizeTextureLookupPath(val).toLowerCase() === plainBase) {
+                        ownedByCurrentK = true;
+                        break;
+                    }
+                }
+            }
+            const existsInSkin = typeof doesTexturePathExistInSkin === 'function'
+                ? doesTexturePathExistInSkin(plainBase)
+                : false;
+            if (usedByOtherKeyCount || (existsInSkin && !ownedByCurrentK)) {
+                return namespacedBase;
+            }
+            return plainBase;
         }
 
         function setLongBodyTrackReference(column, base) {
             if (!base) return false;
-            const keys = getActiveKeyCount();
-            let cfg = maniaSkinConfigurations.get(keys);
-            if (!cfg) {
-                cfg = ensureManiaConfigForKeys(keys);
-                maniaSkinConfigurations.set(keys, cfg);
-            }
+            const keys = getLongBodyTargetKeyCount();
+            const cfg = typeof requireEditableManiaConfigForKeys === 'function'
+                ? requireEditableManiaConfigForKeys(keys, { recordUndo: false })
+                : ensureManiaConfigForKeys(keys);
+            if (!cfg) return false;
             if (!cfg.ImageLookups) cfg.ImageLookups = new Map();
             for (const alias of getTextureParamAliases(`NoteImage${column}L`, keys)) {
                 cfg[alias] = base;
@@ -238,7 +277,7 @@
         }
 
         function createLongBodyRestoreItems(scope) {
-            const keys = getActiveKeyCount();
+            const keys = getLongBodyTargetKeyCount();
             const selectedColumn = getSelectedTrackIndex();
             const columns = scope === 'all'
                 ? Array.from({ length: keys }, (_, column) => column)
@@ -247,7 +286,7 @@
             for (const column of columns) {
                 const session = longBodyComposerSessions.get(`${keys}|NoteImage${column}L`);
                 if (!session) continue;
-                const bodyParam = getTextureTabParams().find(
+                const bodyParam = getTextureTabParamsForKeys(keys).find(
                     (item) => item.key === `NoteImage${column}L`
                 );
                 const resolved = bodyParam
@@ -280,7 +319,7 @@
         }
 
         function hasAllTrackLongBodySessions(session) {
-            const keys = getActiveKeyCount();
+            const keys = getLongBodyTargetKeyCount();
             if (keys <= 1) return false;
             if (session && session.appliedScope === 'all') return true;
             if (session && session.appliedScope === 'current') return false;
@@ -293,9 +332,9 @@
         }
 
         function setLongBodyTrackParamSource(column, suffix, sourceName) {
-            const keys = getActiveKeyCount();
+            const keys = getLongBodyTargetKeyCount();
             const paramKey = `NoteImage${column}${suffix}`;
-            const param = getTextureTabParams().find((item) => item.key === paramKey);
+            const param = getTextureTabParamsForKeys(keys).find((item) => item.key === paramKey);
             if (!param) return false;
             const sourcePath = normalizeTextureLookupPath(sourceName);
             if (sourcePath) {
@@ -400,16 +439,27 @@
         }
 
         function collectLongBodyReferencedBases() {
-            const keys = getActiveKeyCount();
+            const targetKeys = getLongBodyTargetKeyCount();
+            const keyCounts = new Set([targetKeys]);
+            if (typeof maniaSkinConfigurations !== 'undefined' && maniaSkinConfigurations) {
+                for (const k of maniaSkinConfigurations.keys()) {
+                    keyCounts.add(k);
+                }
+            }
             const references = new Set();
-            for (let column = 0; column < keys; column++) {
-                for (const suffix of ['L', 'T']) {
-                    const param = getTextureTabParams().find(
-                        (item) => item.key === `NoteImage${column}${suffix}`
-                    );
-                    const resolved = param ? resolveTextureParam(keys, param) : null;
-                    const name = resolved ? normalizeTextureLookupPath(resolved.name) : '';
-                    if (name) references.add(name);
+            for (const keys of keyCounts) {
+                const params = typeof getTextureTabParamsForKeys === 'function'
+                    ? getTextureTabParamsForKeys(keys)
+                    : getTextureTabParams();
+                for (let column = 0; column < keys; column++) {
+                    for (const suffix of ['L', 'T']) {
+                        const param = params.find(
+                            (item) => item.key === `NoteImage${column}${suffix}`
+                        );
+                        const resolved = param ? resolveTextureParam(keys, param) : null;
+                        const name = resolved ? normalizeTextureLookupPath(resolved.name) : '';
+                        if (name) references.add(name);
+                    }
                 }
             }
             return references;
@@ -446,7 +496,7 @@
             if (!Array.isArray(items) || items.length === 0) {
                 return false;
             }
-            const keys = getActiveKeyCount();
+            const keys = getLongBodyTargetKeyCount();
             applyLongBodyRestoreItems(items);
             const generatedBases = new Set();
             for (const item of items) {
@@ -458,7 +508,7 @@
                 generatedBases.add(getLongBodyGeneratedBaseName(item.column));
             }
             for (const base of generatedBases) {
-                if (base && collectTexturePathReferences(base).length === 0) {
+                if (base && collectTexturePathReferences(base, { allKeyCounts: true, caseInsensitive: true }).length === 0) {
                     deleteLongBodyGeneratedTexture(base);
                 }
             }
@@ -646,7 +696,7 @@
 
         function persistLongBodyComposerSessions(plans, settings, appliedScope = 'current') {
             if (!plans || plans.length === 0 || !settings) return;
-            const keys = getActiveKeyCount();
+            const keys = getLongBodyTargetKeyCount();
             for (const plan of plans) {
                 if (!plan || !plan.baseFrames || plan.baseFrames.length === 0) continue;
                 longBodyComposerSessions.set(`${keys}|NoteImage${plan.column}L`, {
@@ -671,9 +721,9 @@
 
         function persistLongBodyGeneratedBody(serialized, base, column) {
             if (!serialized || !serialized.img || !base || column == null) return false;
-            const keys = getActiveKeyCount();
+            const keys = getLongBodyTargetKeyCount();
             const paramKey = `NoteImage${column}L`;
-            const param = getTextureTabParams().find((item) => item.key === paramKey);
+            const param = getTextureTabParamsForKeys(keys).find((item) => item.key === paramKey);
             if (!param) return false;
 
             installTextureLibraryFramesToStores([serialized.img], {
@@ -773,12 +823,13 @@
             userReplacedTextures.delete(`${base}@2x.png`);
             deletedSkinTexturePaths.delete(`${base}.png`);
 
-            const keys = getActiveKeyCount();
+            const keys = getLongBodyTargetKeyCount();
             const targetColumns = columns.length > 0 ? columns : [getSelectedTrackIndex()].filter((v) => v != null);
+            const params = getTextureTabParamsForKeys(keys);
             for (let index = 0; index < targetColumns.length; index++) {
                 const column = targetColumns[index];
                 const pKey = `NoteImage${column}T`;
-                const param = getTextureTabParams().find((item) => item.key === pKey);
+                const param = params.find((item) => item.key === pKey);
                 if (!param) return false;
                 assignTextureParamLookup(keys, param, base);
                 syncParamInputValue(pKey, base);

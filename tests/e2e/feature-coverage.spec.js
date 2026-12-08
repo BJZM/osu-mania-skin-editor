@@ -1553,13 +1553,13 @@ test('G3a 详细设置已选规格后直接导入，不再询问导入类型', a
   await page.evaluate(() => triggerTextureUpload('mania-stage-light', LML.LightImage, 'StageLight', null, '2x'));
   await page.setInputFiles('#textureReplaceInput', file);
   await page.waitForFunction(
-    () => userReplacedTextures.has('mania-stage-light@2x.png'),
+    () => userReplacedTextures.has('4k_mania-stage-light@2x.png'),
     null,
     { timeout: 15000 }
   );
 
   const result = await page.evaluate(() => {
-    const frames = getSkinAnimationFramesFromStore(skinImageStore, 'mania-stage-light');
+    const frames = getSkinAnimationFramesFromStore(skinImageStore, '4k_mania-stage-light');
     const image = frames ? frames[0] : null;
     return {
       modalDisplay: document.getElementById('textureUploadModal').style.display,
@@ -1569,7 +1569,7 @@ test('G3a 详细设置已选规格后直接导入，不再询问导入类型', a
   });
 
   expect(result.modalDisplay).toBe('none');
-  expect(result.exportKeys).toContain('mania-stage-light@2x.png');
+  expect(result.exportKeys).toContain('4k_mania-stage-light@2x.png');
   expect(result.is2x).toBe(true);
   expect(errors).toEqual([]);
 });

@@ -339,6 +339,13 @@
                 <button type="button" class="ranking-preview-pill" id="rankingWinnerToggleBtn" aria-pressed="false" title="显示多人胜利 Winner 徽章 (ranking-winner)">Winner</button>
             </div>
 
+            <!-- 缺失当前谱面键位配置时的画布非阻塞提示条 -->
+            <div class="missing-key-banner" id="missingKeyConfigBanner" style="display: none;">
+                <span class="missing-key-banner-text" id="missingKeyConfigBannerText">当前皮肤无 4K 配置</span>
+                <span class="missing-key-banner-sep" aria-hidden="true">·</span>
+                <button type="button" class="btn btn-secondary missing-key-banner-btn" id="missingKeyConfigBannerBtn">创建</button>
+            </div>
+
             <!-- 启动面板：谱面、皮肤来源与拖拽入口 -->
             <div class="startup-actions" id="startupActions" aria-label="选择开始方式">
                 <div class="startup-actions-content">
@@ -1759,7 +1766,31 @@
         <div class="missing-key-config-dialog" id="missingKeyConfigDialog" role="dialog" aria-modal="true" aria-labelledby="missingKeyConfigTitle">
             <h3 id="missingKeyConfigTitle">未找到对应键位配置</h3>
             <p id="missingKeyConfigMessage">该皮肤内不存在对应 K 的配置，是否创建？</p>
-            <p class="missing-key-config-sub" id="missingKeyConfigSub">选择“是”将按 osu!stable 默认皮肤参数创建该配置，并插入 skin.ini。</p>
+            <div class="missing-key-config-target-row" id="missingKeyConfigTargetRow" style="display: none;">
+                <label for="missingKeyConfigTargetSelect" id="missingKeyConfigTargetLabel">目标键位</label>
+                <select id="missingKeyConfigTargetSelect" class="missing-key-config-select"></select>
+            </div>
+            <div class="missing-key-config-modes" id="missingKeyConfigModes">
+                <label class="missing-key-config-option is-selected" id="missingKeyConfigModePrimaryOption" for="missingKeyConfigModePrimaryRadio">
+                    <input type="radio" name="missingKeyConfigMode" id="missingKeyConfigModePrimaryRadio" value="clone" checked>
+                    <div class="missing-key-config-option-body">
+                        <div class="missing-key-config-option-title" id="missingKeyConfigModePrimaryTitle">复制并适配已有键位</div>
+                        <div class="missing-key-config-option-desc" id="missingKeyConfigModePrimaryDesc">继承参考键位的判定线、布局、底色与贴图路径，按对称规则适配列数（不占用 Default 目录）。</div>
+                        <div class="missing-key-config-source-row" id="missingKeyConfigSourceWrap">
+                            <label for="missingKeyConfigSourceSelect" id="missingKeyConfigSourceLabel">参考键位</label>
+                            <select id="missingKeyConfigSourceSelect" class="missing-key-config-select"></select>
+                        </div>
+                    </div>
+                </label>
+                <label class="missing-key-config-option" id="missingKeyConfigModeDefaultOption" for="missingKeyConfigModeDefaultRadio">
+                    <input type="radio" name="missingKeyConfigMode" id="missingKeyConfigModeDefaultRadio" value="default">
+                    <div class="missing-key-config-option-body">
+                        <div class="missing-key-config-option-title" id="missingKeyConfigModeDefaultTitle">从 osu!stable 默认皮肤创建</div>
+                        <div class="missing-key-config-option-desc" id="missingKeyConfigModeDefaultDesc">使用 osu!stable 官方默认参数与默认贴图，与当前皮肤根目录同名贴图隔离（导出时写入 Default_&lt;K&gt;K/）。</div>
+                    </div>
+                </label>
+            </div>
+            <p class="missing-key-config-sub" id="missingKeyConfigSub"></p>
             <div class="missing-key-config-actions">
                 <button type="button" class="btn btn-secondary" id="missingKeyConfigNoBtn">否</button>
                 <button type="button" class="btn btn-primary" id="missingKeyConfigYesBtn">是</button>
@@ -1803,6 +1834,18 @@
                     <span class="key-label">Mania 键位:</span>
                     <div class="key-pills" id="keyPillsContainer">
                         <!-- 动态生成的 4K, 7K 等键数按钮 -->
+                    </div>
+                    <div class="key-pill-actions" id="keyPillActions">
+                        <button type="button" class="btn-icon key-pill-action-btn" id="addManiaKeyConfigBtn" title="添加键位配置" aria-label="添加键位配置">+</button>
+                        <button type="button" class="btn-icon key-pill-action-btn key-pill-delete-btn" id="deleteManiaKeyConfigBtn" title="删除当前键位配置" aria-label="删除当前键位配置" style="display: none;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                <path d="M10 11v6"></path>
+                                <path d="M14 11v6"></path>
+                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                            </svg>
+                        </button>
                     </div>
                 </div>
             </div>

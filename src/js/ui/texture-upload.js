@@ -77,6 +77,7 @@
                     try { URL.revokeObjectURL(pendingTextureUpload.blobUrl); } catch (_) { }
                 }
                 pendingTextureUpload = null;
+                targetTextureUploadKeyCount = null;
                 const input = document.getElementById('textureReplaceInput');
                 if (input) input.value = '';
             }
@@ -95,7 +96,8 @@
                     p.targetFilename,
                     p.targetKey,
                     p.targetParamKey,
-                    p.targetColIndex
+                    p.targetColIndex,
+                    { keyCount: p.targetKeyCount }
                 );
             }
 
@@ -106,7 +108,11 @@
                 try {
                     img._is2x = is2x;
 
-                    const curKeys = getActiveKeyCount();
+                    const curKeys = (options && options.keyCount != null)
+                        ? options.keyCount
+                        : (targetTextureUploadKeyCount != null
+                            ? targetTextureUploadKeyCount
+                            : (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount()));
                     let trackCol = (targetColIndex != null && !isNaN(targetColIndex)) ? parseInt(targetColIndex, 10) : null;
                     let isTrackNote = false;
                     let noteType = 'note'; // 'note' | 'head' | 'body' | 'tail' | 'key' | 'keydown'
@@ -161,9 +167,29 @@
                         }
                     }
 
+                    const lookupInfo = typeof getTextureParamLookupInfo === 'function'
+                        ? getTextureParamLookupInfo(canonicalParamKey || targetKey)
+                        : null;
+                    const isGlobalMania = !!(lookupInfo && lookupInfo.isGlobal);
+                    const isPerKManiaNonTrack = !isTrackNote && !!(lookupInfo && !isGlobalMania);
                     const rawFileBase = file.name.replace(/\.[^/.]+$/, '').replace(/@2x/i, '');
                     let cleanRawBase;
                     let targetBase;
+                    const needsManiaCfg = (isTrackNote && trackCol != null) || (
+                        pKey &&
+                        pKey !== 'ScorePrefix' &&
+                        pKey !== 'ComboPrefix' &&
+                        !pKey.startsWith('Font_') &&
+                        !pKey.startsWith('scorebar-') &&
+                        !(schemaEntry && schemaEntry._fixedSkinAsset)
+                    );
+                    if (needsManiaCfg && !maniaSkinConfigurations.has(curKeys) &&
+                        !(typeof isEditableDefaultSkinWorkspaceActive === 'function' && isEditableDefaultSkinWorkspaceActive())) {
+                        if (typeof requireEditableManiaConfigForKeys === 'function') {
+                            requireEditableManiaConfigForKeys(curKeys);
+                        }
+                        return false;
+                    }
 
                     if (isTrackNote && trackCol != null) {
                         // 轨道贴图隔离核心逻辑:
@@ -185,11 +211,18 @@
                                 base = `${base}_col${trackCol + 1}`;
                             }
                         }
+                        if (typeof resolveIsolatedPerTrackTextureBase === 'function') {
+                            base = resolveIsolatedPerTrackTextureBase(base, curKeys, trackCol, noteType, paramAliases);
+                        }
                         cleanRawBase = base;
                         targetBase = base.toLowerCase();
                     } else {
                         const targetRawName = targetFilename || file.name;
                         cleanRawBase = targetRawName.replace(/\.[^/.]+$/, '').replace(/@2x/i, '');
+                        if (isPerKManiaNonTrack && typeof resolveIsolatedPerKTextureBase === 'function') {
+                            const isolated = resolveIsolatedPerKTextureBase(cleanRawBase, curKeys, pKey || targetKey);
+                            cleanRawBase = isolated.base;
+                        }
                         targetBase = cleanRawBase.toLowerCase();
                     }
 
@@ -210,6 +243,12 @@
                         recordSkinUndoBeforeChange(`替换贴图: ${exportFilename}`, { force: true });
                         continuousActionActive = false;
                     }
+                    if (needsManiaCfg && !maniaSkinConfigurations.has(curKeys)) {
+                        const createdCfg = typeof requireEditableManiaConfigForKeys === 'function'
+                            ? requireEditableManiaConfigForKeys(curKeys, { recordUndo: false })
+                            : ensureManiaConfigForKeys(curKeys);
+                        if (!createdCfg) return false;
+                    }
                     if (isTrackNote && trackCol != null && noteType === 'key') {
                         preserveTrackKeyImageDownBeforeKeyImageEdit(curKeys, trackCol, { syncInput: true });
                     }
@@ -227,7 +266,7 @@
                         for (const a of paramAliases) {
                             keysToUpdate.add(a.toLowerCase());
                         }
-                    } else {
+                    } else if (!isPerKManiaNonTrack) {
                         if (targetFilename) {
                             keysToUpdate.add(targetFilename.replace(/\.[^/.]+$/, '').replace(/@2x/i, '').toLowerCase());
                         }
@@ -238,29 +277,8 @@
                             keysToUpdate.add(String(targetParamKey).toLowerCase());
                         }
 
-                        // 特殊映射与别名 (StageLeft / StageRight / StageBottom / StageHint / StageLight 等)
-                        if (pKey === 'StageLeft' || targetBase === 'mania-stage-left' || targetBase === 'stageleft') {
-                            keysToUpdate.add('mania-stage-left');
-                            keysToUpdate.add('stageleft');
-                            keysToUpdate.add('stage_left');
-                            for (let k = 0; k < 18; k++) keysToUpdate.add(`stageleft${k}`);
-                        } else if (pKey === 'StageRight' || targetBase === 'mania-stage-right' || targetBase === 'stageright') {
-                            keysToUpdate.add('mania-stage-right');
-                            keysToUpdate.add('stageright');
-                            keysToUpdate.add('stage_right');
-                            for (let k = 0; k < 18; k++) keysToUpdate.add(`stageright${k}`);
-                        } else if (pKey === 'StageBottom' || targetBase === 'mania-stage-bottom' || targetBase === 'stagebottom') {
-                            keysToUpdate.add('mania-stage-bottom');
-                            keysToUpdate.add('stagebottom');
-                            keysToUpdate.add('stage_bottom');
-                        } else if (pKey === 'StageHint' || targetBase === 'mania-stage-hint' || targetBase === 'stagehint') {
-                            keysToUpdate.add('mania-stage-hint');
-                            keysToUpdate.add('stagehint');
-                            keysToUpdate.add('hittarget');
-                        } else if (pKey === 'StageLight' || targetBase === 'mania-stage-light' || targetBase === 'stagelight') {
-                            keysToUpdate.add('mania-stage-light');
-                            keysToUpdate.add('stagelight');
-                        } else if ((pKey === 'ScorePrefix' || pKey === 'ComboPrefix' ||
+                        // 特殊映射与别名 (仅全局判定贴图与字体/通用界面资产使用)
+                        if ((pKey === 'ScorePrefix' || pKey === 'ComboPrefix' ||
                             pKey.startsWith('FontGlyph') || pKey.startsWith('Font_')) &&
                             targetBase.includes('-') && !targetBase.startsWith('scorebar-')) {
                             const parts = targetBase.split('-');
@@ -269,11 +287,12 @@
                             keysToUpdate.add(`default-${suffix}`);
                         }
 
-                        // 同步检查当前皮肤配置中的自定义映射别名
-                        for (const [, cfgItem] of maniaSkinConfigurations) {
-                            if (cfgItem && cfgItem.ImageLookups && pKey) {
-                                const customLookup = cfgItem.ImageLookups.get(pKey) || cfgItem.ImageLookups.get(pKey.toLowerCase());
-                                if (customLookup) keysToUpdate.add(String(customLookup).toLowerCase());
+                        if (isGlobalMania) {
+                            for (const [, cfgItem] of maniaSkinConfigurations) {
+                                if (cfgItem && cfgItem.ImageLookups && pKey) {
+                                    const customLookup = cfgItem.ImageLookups.get(pKey) || cfgItem.ImageLookups.get(pKey.toLowerCase());
+                                    if (customLookup) keysToUpdate.add(String(customLookup).toLowerCase());
+                                }
                             }
                         }
                     }
@@ -296,42 +315,13 @@
                     userReplacedTextures.delete(`${cleanRawBase}${oppExt}`);
                     userReplacedTextures.delete(`${targetBase}${oppExt}`);
 
-                    if (!isTrackNote) {
-                        if (pKey === 'StageLeft' || targetBase === 'mania-stage-left' || targetBase === 'stageleft') {
-                            userReplacedTextures.set(`mania-stage-left${curExt}`, arrayBuffer);
-                            userReplacedTextures.set(`StageLeft${curExt}`, arrayBuffer);
-                            userReplacedTextures.delete(`mania-stage-left${oppExt}`);
-                            userReplacedTextures.delete(`StageLeft${oppExt}`);
-                        } else if (pKey === 'StageRight' || targetBase === 'mania-stage-right' || targetBase === 'stageright') {
-                            userReplacedTextures.set(`mania-stage-right${curExt}`, arrayBuffer);
-                            userReplacedTextures.set(`StageRight${curExt}`, arrayBuffer);
-                            userReplacedTextures.delete(`mania-stage-right${oppExt}`);
-                            userReplacedTextures.delete(`StageRight${oppExt}`);
-                        } else if (pKey === 'StageBottom' || targetBase === 'mania-stage-bottom' || targetBase === 'stagebottom') {
-                            userReplacedTextures.set(`stagebottom${curExt}`, arrayBuffer);
-                            userReplacedTextures.delete(`stagebottom${oppExt}`);
-                            userReplacedTextures.delete(`mania-stage-bottom${oppExt}`);
-                            userReplacedTextures.delete(`StageBottom${oppExt}`);
-                        } else if (pKey === 'StageHint' || targetBase === 'mania-stage-hint' || targetBase === 'stagehint') {
-                            userReplacedTextures.set(`mania-stage-hint${curExt}`, arrayBuffer);
-                            userReplacedTextures.set(`StageHint${curExt}`, arrayBuffer);
-                            userReplacedTextures.delete(`mania-stage-hint${oppExt}`);
-                            userReplacedTextures.delete(`StageHint${oppExt}`);
-                        } else if (pKey === 'StageLight' || targetBase === 'mania-stage-light' || targetBase === 'stagelight') {
-                            userReplacedTextures.set(`mania-stage-light${curExt}`, arrayBuffer);
-                            userReplacedTextures.set(`StageLight${curExt}`, arrayBuffer);
-                            userReplacedTextures.delete(`mania-stage-light${oppExt}`);
-                            userReplacedTextures.delete(`StageLight${oppExt}`);
-                        }
-                    }
-
                     // 更新 ini 配置与 ImageLookups
                     if (isTrackNote && trackCol != null) {
-                        let primaryCfg = maniaSkinConfigurations.get(curKeys);
-                        if (!primaryCfg) {
-                            primaryCfg = ensureManiaConfigForKeys(curKeys);
-                            maniaSkinConfigurations.set(curKeys, primaryCfg);
-                        }
+                        let primaryCfg = maniaSkinConfigurations.get(curKeys) ||
+                            (typeof requireEditableManiaConfigForKeys === 'function'
+                                ? requireEditableManiaConfigForKeys(curKeys, { recordUndo: false })
+                                : ensureManiaConfigForKeys(curKeys));
+                        if (!primaryCfg) return false;
                         if (!primaryCfg.ImageLookups) primaryCfg.ImageLookups = new Map();
 
                         for (const alias of paramAliases) {
@@ -347,20 +337,36 @@
                         !pKey.startsWith('scorebar-') &&
                         !(schemaEntry && schemaEntry._fixedSkinAsset)
                     ) {
-                        let primaryCfg = maniaSkinConfigurations.get(curKeys);
-                        if (!primaryCfg) {
-                            primaryCfg = ensureManiaConfigForKeys(curKeys);
-                            maniaSkinConfigurations.set(curKeys, primaryCfg);
-                        }
-                        for (const [, cfgItem] of maniaSkinConfigurations) {
-                            if (!cfgItem.ImageLookups) cfgItem.ImageLookups = new Map();
-                            cfgItem[pKey] = targetBase;
-                            cfgItem.ImageLookups.set(pKey, targetBase);
-                            cfgItem.ImageLookups.set(pKey.toLowerCase(), targetBase);
-                        }
-                        if (globalSkinImageLookups) {
-                            globalSkinImageLookups.set(pKey, targetBase);
-                            globalSkinImageLookups.set(pKey.toLowerCase(), targetBase);
+                        let primaryCfg = maniaSkinConfigurations.get(curKeys) ||
+                            (typeof requireEditableManiaConfigForKeys === 'function'
+                                ? requireEditableManiaConfigForKeys(curKeys, { recordUndo: false })
+                                : ensureManiaConfigForKeys(curKeys));
+                        if (!primaryCfg) return false;
+                        if (isGlobalMania) {
+                            for (const [, cfgItem] of maniaSkinConfigurations) {
+                                if (!cfgItem.ImageLookups) cfgItem.ImageLookups = new Map();
+                                cfgItem[pKey] = targetBase;
+                                cfgItem.ImageLookups.set(pKey, targetBase);
+                                cfgItem.ImageLookups.set(pKey.toLowerCase(), targetBase);
+                            }
+                            if (globalSkinImageLookups) {
+                                globalSkinImageLookups.set(pKey, targetBase);
+                                globalSkinImageLookups.set(pKey.toLowerCase(), targetBase);
+                            }
+                        } else {
+                            if (!primaryCfg.ImageLookups) primaryCfg.ImageLookups = new Map();
+                            if (typeof getTextureParamAliases === 'function') {
+                                for (const alias of getTextureParamAliases(pKey, curKeys)) {
+                                    if (alias !== pKey && (primaryCfg.ImageLookups.has(alias) || primaryCfg.ImageLookups.has(alias.toLowerCase()) || primaryCfg[alias] !== undefined)) {
+                                        primaryCfg[alias] = targetBase;
+                                        primaryCfg.ImageLookups.set(alias, targetBase);
+                                        primaryCfg.ImageLookups.set(alias.toLowerCase(), targetBase);
+                                    }
+                                }
+                            }
+                            primaryCfg[pKey] = targetBase;
+                            primaryCfg.ImageLookups.set(pKey, targetBase);
+                            primaryCfg.ImageLookups.set(pKey.toLowerCase(), targetBase);
                         }
                         syncParamInputValue(pKey, targetBase);
                     }
@@ -438,9 +444,10 @@
                         return;
                     }
                     const spec = (selectedTextureSpec === '2x') ? '2x' : '1x';
+                    const targetKeyCount = p ? p.targetKeyCount : null;
                     closeTextureUploadModal();
                     if (typeof openAnimTextureEditor === 'function') {
-                        openAnimTextureEditor(texName, texKey, pKey, spec);
+                        openAnimTextureEditor(texName, texKey, pKey, spec, targetKeyCount);
                     }
                 };
             }
@@ -484,6 +491,8 @@
                         // 只有画布入口未指定规格时，才打开规格确认弹窗。
                         const requestedSpec = preferredTextureUploadSpec;
                         preferredTextureUploadSpec = null;
+                        const capturedKeyCount = targetTextureUploadKeyCount;
+                        targetTextureUploadKeyCount = null;
 
                         if (requestedSpec === '1x' || requestedSpec === '2x') {
                             try {
@@ -496,7 +505,8 @@
                                     targetTextureUploadFilename,
                                     targetTextureUploadKey,
                                     targetTextureUploadParamKey,
-                                    targetTextureUploadColIndex
+                                    targetTextureUploadColIndex,
+                                    { keyCount: capturedKeyCount }
                                 );
                             } finally {
                                 if (textureInput) textureInput.value = '';
@@ -518,6 +528,7 @@
                             targetKey: targetTextureUploadKey,
                             targetParamKey: targetTextureUploadParamKey,
                             targetColIndex: targetTextureUploadColIndex,
+                            targetKeyCount: capturedKeyCount,
                             targetBase,
                             cleanRawBase
                         };

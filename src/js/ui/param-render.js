@@ -193,11 +193,15 @@
             }
 
             const keys = activeEditorKeyCount;
-            const cfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4) || {};
+            const cfg = getManiaConfigForKeys(keys) || {};
             const q = paramSearchQuery.trim().toLowerCase();
 
             // 若在 Mania 标签页但未读取到任何 Mania 键位配置
             if (activeEditorTab === 'mania' && maniaSkinConfigurations.size === 0) {
+                const targetKeys = Math.max(1, (typeof getActiveKeyCount === 'function' ? getActiveKeyCount() : keys) || 4);
+                const t = (window.I18n && typeof window.I18n.t === 'function')
+                    ? window.I18n.t.bind(window.I18n)
+                    : (value, vars = {}) => String(value).replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? `{${key}}`);
                 container.innerHTML = `
                     <div style="text-align:center; padding: 48px 20px; color: rgba(255,255,255,0.65); font-size: 0.88rem;">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="36" height="36" style="margin-bottom: 12px; opacity: 0.45;">
@@ -209,8 +213,19 @@
                         <div style="font-size: 0.78rem; color: rgba(255,255,255,0.45); max-width: 320px; margin: 0 auto; line-height: 1.5;">
                             当前导入的皮肤 skin.ini 中不包含 [Mania] 键位区块。请导入包含 Mania 键位配置的皮肤以进行可视化调整。
                         </div>
+                        <button type="button" class="btn btn-primary" id="emptyManiaCreateKeyConfigBtn" style="margin-top: 16px;">${t('创建 {keys}K 配置', { keys: targetKeys })}</button>
                     </div>
                 `;
+                const createBtn = document.getElementById('emptyManiaCreateKeyConfigBtn');
+                if (createBtn) {
+                    createBtn.onclick = () => {
+                        if (typeof openAddManiaKeyConfigModal === 'function') {
+                            openAddManiaKeyConfigModal(targetKeys);
+                        } else if (typeof syncMissingManiaKeyConfigPrompt === 'function') {
+                            syncMissingManiaKeyConfigPrompt(targetKeys);
+                        }
+                    };
+                }
                 return;
             }
 

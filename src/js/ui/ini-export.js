@@ -159,6 +159,7 @@
                 const slot = sectionSlotId(section);
                 const pairs = originalPairsInOrder(section);
                 if (!slot || !generatedBySlot.has(slot)) {
+                    if (slot && slot.startsWith('Mania:')) continue;
                     if (pairs.length > 0) extraSections.push({ name: section.name, pairs });
                     continue;
                 }
@@ -396,7 +397,21 @@
                 }
 
                 // 5. 自定义贴图路径 (Custom Images & Textures)
-                if (cfg.ImageLookups && cfg.ImageLookups.size > 0) {
+                const effectiveImageLookups = cfg.ImageLookups ? new Map(cfg.ImageLookups) : new Map();
+                if (cfg._useDefaultSkinForUnsetManiaTextures &&
+                    typeof computeDefaultOnlyExportLookupOverrides === 'function') {
+                    const previewZip = typeof currentSkinZip !== 'undefined' ? currentSkinZip : null;
+                    const overrides = computeDefaultOnlyExportLookupOverrides(previewZip, cfg, k, {
+                        includeLiveOverlays: true
+                    });
+                    for (const item of overrides) {
+                        if (!effectiveImageLookups.has(item.iniKey) &&
+                            !effectiveImageLookups.has(item.iniKey.toLowerCase())) {
+                            effectiveImageLookups.set(item.iniKey, item.value);
+                        }
+                    }
+                }
+                if (effectiveImageLookups.size > 0) {
                     const written = new Set();
                     const keyImgs = [];
                     const noteImgs = [];
@@ -404,7 +419,7 @@
                     const judgeImgs = [];
                     const otherImgs = [];
 
-                    for (const [kLookup, vLookup] of cfg.ImageLookups.entries()) {
+                    for (const [kLookup, vLookup] of effectiveImageLookups.entries()) {
                         if (!vLookup) continue;
                         const canonical = canonicalizeImageKey(kLookup);
                         if (!canonical || !isOfficialManiaImageKey(canonical)) continue;

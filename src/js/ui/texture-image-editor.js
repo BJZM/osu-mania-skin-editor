@@ -271,6 +271,31 @@
             if (pickerSearch) {
                 pickerSearch.addEventListener('input', () => renderPicker());
             }
+            const pickerGrid = byId('textureImagePickerGrid');
+            if (pickerGrid) {
+                let pickerScrollTimer = null;
+                let lastPickerScrollTs = -Infinity;
+                const clearPickerScrolling = () => {
+                    if (pickerScrollTimer) {
+                        clearTimeout(pickerScrollTimer);
+                        pickerScrollTimer = null;
+                    }
+                    lastPickerScrollTs = -Infinity;
+                    pickerGrid.classList.remove('is-scrolling');
+                };
+                pickerGrid.addEventListener('scroll', () => {
+                    const now = performance.now();
+                    if (now - lastPickerScrollTs < 100) {
+                        if (!pickerGrid.classList.contains('is-scrolling')) {
+                            pickerGrid.classList.add('is-scrolling');
+                        }
+                        if (pickerScrollTimer) clearTimeout(pickerScrollTimer);
+                        pickerScrollTimer = setTimeout(clearPickerScrolling, 120);
+                    }
+                    lastPickerScrollTs = now;
+                }, { passive: true });
+                pickerGrid.addEventListener('pointerdown', clearPickerScrolling, { passive: true });
+            }
             updateImageTransformInputs();
             updateImageTransformControlAvailability();
             updateRgbAdjustmentInputs();

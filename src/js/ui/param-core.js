@@ -37,16 +37,19 @@
 
         // 5. 参数修改响应回调
         function onParamChange(key, value, changedIndex = null, options = {}) {
-            recordSkinUndoBeforeChange(`修改参数 ${key}`, options.force ? { force: true } : {});
             const schema = SKIN_INI_PARAM_SCHEMA.find(p => p.key === key);
             if (!schema) return;
+            const undoDesc = `修改参数 ${key}`;
+            const undoOpts = options.force ? { force: true } : {};
             // 本次实际写入 cfg 的值（数组类参数可能因超限被收敛或拒绝），供调用方回写界面控件
             let appliedValue;
 
             // ScorePercentWidth 是编辑器虚拟参数：它不写入 skin.ini，而是直接生成/替换
             // score-percent.png。stable 仍通过贴图宽度决定准度与进度饼图的位置。
             if (schema.virtual && key === 'ScorePercentWidth') {
-                appliedValue = setScorePercentPaddingWidth(value, activeEditorKeyCount);
+                const editorKeys = typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : activeEditorKeyCount;
+                recordSkinUndoBeforeChange(undoDesc, undoOpts);
+                appliedValue = setScorePercentPaddingWidth(value, editorKeys);
                 syncParamInputValue(key, appliedValue);
                 // 调整宽度即进入透明垫片模式，自动关闭“显示百分号”。
                 syncParamInputValue('ScorePercentVisible', false);
@@ -58,15 +61,17 @@
             }
 
             if (schema.virtual && key === 'ScorePercentVisible') {
+                const editorKeys = typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : activeEditorKeyCount;
+                recordSkinUndoBeforeChange(undoDesc, undoOpts);
                 appliedValue = !!value;
                 if (appliedValue) {
-                    restoreOriginalScorePercentTexture(activeEditorKeyCount);
+                    restoreOriginalScorePercentTexture(editorKeys);
                 } else {
-                    const currentWidth = getScorePercentPaddingWidth(activeEditorKeyCount);
-                    setScorePercentPaddingWidth(currentWidth, activeEditorKeyCount);
+                    const currentWidth = getScorePercentPaddingWidth(editorKeys);
+                    setScorePercentPaddingWidth(currentWidth, editorKeys);
                 }
                 syncParamInputValue(key, appliedValue);
-                syncParamInputValue('ScorePercentWidth', getScorePercentPaddingWidth(activeEditorKeyCount));
+                syncParamInputValue('ScorePercentWidth', getScorePercentPaddingWidth(editorKeys));
                 drawFrame();
                 if (selectedCanvasElement && selectedCanvasElement.paramKey === key) {
                     syncCanvasSelectedCard(selectedCanvasElement);
@@ -75,6 +80,7 @@
             }
 
             if (key === 'ComboBurstRandom') {
+                recordSkinUndoBeforeChange(undoDesc, undoOpts);
                 if (!currentSkinMetadata.general) currentSkinMetadata.general = {};
                 currentSkinMetadata.general.ComboBurstRandom = value ? 1 : 0;
                 appliedValue = currentSkinMetadata.general.ComboBurstRandom;
@@ -86,11 +92,15 @@
             }
 
             if (schema.tab === 'mania') {
-                const keys = activeEditorKeyCount;
-                // 必须用 ensureManiaConfigForKeys 兜底：手写一份「不完整」的默认配置写回
-                // maniaSkinConfigurations 后，getManiaSkinConfig 读 cfg.ColumnWidth.length 会直接抛
-                // TypeError，整个 drawFrame 崩掉（详见 config.js createDefaultManiaSkinConfiguration 注释）。
-                const cfg = ensureManiaConfigForKeys(keys);
+                const keys = options.keys || activeEditorKeyCount;
+                const hadExisting = maniaSkinConfigurations.has(keys);
+                const cfg = typeof requireEditableManiaConfigForKeys === 'function'
+                    ? requireEditableManiaConfigForKeys(keys, { undoDesc, undoOptions: undoOpts })
+                    : ensureManiaConfigForKeys(keys);
+                if (!cfg) return;
+                if (hadExisting) {
+                    recordSkinUndoBeforeChange(undoDesc, undoOpts);
+                }
 
                 if (schema.type === 'number') {
                     const num = parseFloat(value);
@@ -194,6 +204,7 @@
                     cfg.UpsideDown = !!value;
                 }
             } else if (schema.tab === 'fonts') {
+                recordSkinUndoBeforeChange(undoDesc, undoOpts);
                 if (key === 'ScorePrefix') {
                     const v = value ? String(value).trim() : '';
                     skinFontsConfig.scorePrefix = v;
@@ -249,6 +260,7 @@
                     skinFontsConfig.hitCircleOverlap = appliedValue;
                 }
             } else if (schema.tab === 'general') {
+                recordSkinUndoBeforeChange(undoDesc, undoOpts);
                 if (!currentSkinMetadata.general) currentSkinMetadata.general = {};
                 if (schema.type === 'number') {
                     const num = parseFloat(value);
@@ -259,6 +271,7 @@
                 }
                 if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
             } else if (schema.tab === 'colours') {
+                recordSkinUndoBeforeChange(undoDesc, undoOpts);
                 if (!currentSkinMetadata.colours) currentSkinMetadata.colours = {};
                 currentSkinMetadata.colours[key] = value;
             }
@@ -364,7 +377,7 @@
             if (previewBox && typeof SKIN_INI_PARAM_SCHEMA !== 'undefined') {
                 const schemaItem = SKIN_INI_PARAM_SCHEMA.find(it => it.key === paramKey);
                 if (schemaItem) {
-                    const keys = getActiveKeyCount();
+                    const keys = typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount();
                     const resolved = resolveTextureParam(keys, schemaItem);
                     const frames = typeof resolveTextureParamFrames === 'function'
                         ? resolveTextureParamFrames(keys, schemaItem)
@@ -399,6 +412,54 @@
             }
             for (const card of cards) {
                 syncSingleParamCardValue(card, paramKey, value);
+            }
+        }
+
+        function syncKeyPillActionButtons(readKeys) {
+            const addBtn = document.getElementById('addManiaKeyConfigBtn');
+            const deleteBtn = document.getElementById('deleteManiaKeyConfigBtn');
+            const t = (window.I18n && typeof window.I18n.t === 'function')
+                ? window.I18n.t.bind(window.I18n)
+                : (value, vars = {}) => String(value).replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? `{${key}}`);
+
+            if (addBtn) {
+                let hasMissing = false;
+                for (let k = 1; k <= 18; k++) {
+                    if (!maniaSkinConfigurations.has(k)) {
+                        hasMissing = true;
+                        break;
+                    }
+                }
+                addBtn.disabled = !hasMissing;
+                addBtn.onclick = () => {
+                    if (typeof openAddManiaKeyConfigModal === 'function') {
+                        const canvasKeys = typeof getCanvasKeyCount === 'function' ? getCanvasKeyCount() : null;
+                        const preferred = (canvasKeys && !maniaSkinConfigurations.has(canvasKeys))
+                            ? canvasKeys
+                            : (typeof getEditorKeyCount === 'function'
+                                ? getEditorKeyCount()
+                                : (typeof getActiveKeyCount === 'function' ? getActiveKeyCount() : activeEditorKeyCount));
+                        openAddManiaKeyConfigModal(preferred);
+                    }
+                };
+            }
+
+            if (deleteBtn) {
+                const keysList = Array.isArray(readKeys) ? readKeys : [];
+                const canDelete = keysList.length >= 2 && keysList.includes(activeEditorKeyCount);
+                deleteBtn.style.display = canDelete ? 'inline-flex' : 'none';
+                if (canDelete) {
+                    const label = t('删除 {keys}K 配置', { keys: activeEditorKeyCount });
+                    deleteBtn.title = label;
+                    deleteBtn.setAttribute('aria-label', label);
+                    deleteBtn.onclick = () => {
+                        if (typeof deleteManiaKeyConfig === 'function') {
+                            deleteManiaKeyConfig(activeEditorKeyCount);
+                        }
+                    };
+                } else {
+                    deleteBtn.onclick = null;
+                }
             }
         }
 
@@ -444,7 +505,12 @@
                         pill.classList.add('active');
                         const tabLabel = document.getElementById('activeKeyCountTabLabel');
                         if (tabLabel) tabLabel.textContent = `${k}K`;
+                        syncKeyPillActionButtons(readKeys);
                         renderSkinEditorParams();
+                        if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+                            typeof textureImageEditorUi.refreshPicker === 'function') {
+                            textureImageEditorUi.refreshPicker();
+                        }
                         drawFrame();
                     };
                     keyPillsContainer.appendChild(pill);
@@ -455,6 +521,7 @@
             if (tabLabel) {
                 tabLabel.textContent = (readKeys.length > 0) ? `${activeEditorKeyCount}K` : '未读取';
             }
+            syncKeyPillActionButtons(readKeys);
         }
 
         // 8. 切换编辑器 Tab 标签

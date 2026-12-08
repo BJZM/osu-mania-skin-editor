@@ -35,6 +35,13 @@
                 <button type="button" class="ranking-preview-pill" id="rankingWinnerToggleBtn" aria-pressed="false" title="显示多人胜利 Winner 徽章 (ranking-winner)">Winner</button>
             </div>
 
+            <!-- 缺失当前谱面键位配置时的画布非阻塞提示条 -->
+            <div class="missing-key-banner" id="missingKeyConfigBanner" style="display: none;">
+                <span class="missing-key-banner-text" id="missingKeyConfigBannerText">当前皮肤无 4K 配置</span>
+                <span class="missing-key-banner-sep" aria-hidden="true">·</span>
+                <button type="button" class="btn btn-secondary missing-key-banner-btn" id="missingKeyConfigBannerBtn">创建</button>
+            </div>
+
             <!-- 启动面板：谱面、皮肤来源与拖拽入口 -->
             <div class="startup-actions" id="startupActions" aria-label="选择开始方式">
                 <div class="startup-actions-content">

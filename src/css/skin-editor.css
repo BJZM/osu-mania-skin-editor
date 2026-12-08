@@ -458,7 +458,23 @@
 
         .key-pills {
             display: flex;
+            flex-wrap: wrap;
+            align-items: center;
             gap: 4px;
+        }
+
+        .key-pill-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .key-pill-action-btn {
+            width: 24px;
+            height: 24px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1;
         }
 
         .key-pill {

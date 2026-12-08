@@ -184,12 +184,8 @@
                         syncCanvasSelectedCard(hit);
                         if (hit.dragAxis || keyImageHeightHandleHit) {
                             isDraggingCanvasElement = true;
-                            const keys = getActiveKeyCount();
-                            let cfg = maniaSkinConfigurations.get(keys);
-                            if (!cfg) {
-                                cfg = ensureManiaConfigForKeys(keys);
-                                maniaSkinConfigurations.set(keys, cfg);
-                            }
+                            const keys = typeof getCanvasKeyCount === 'function' ? getCanvasKeyCount() : getActiveKeyCount();
+                            const cfg = getManiaConfigForKeys(keys) || {};
                             let initialVal;
                             let resolvedDragType = keyImageHeightHandleHit ? 'key_image_height' : hit.dragType;
                             // 打击特效宽度：记录本次抓取的是左边缘还是右边缘（向外拖 = 放大，向内拖 = 缩小）
@@ -290,16 +286,33 @@
                     const scale48 = canvas.height / 480;
 
                     if (isDraggingCanvasElement && canvasDragState) {
-                        if (!canvasDragState.hasMoved) {
-                            canvasDragState.hasMoved = true;
-                            recordSkinUndoBeforeChange(`画布拖拽: ${canvasDragState.element.name || canvasDragState.dragType}`);
-                        }
                         const elem = canvasDragState.element;
-                        let cfg = maniaSkinConfigurations.get(canvasDragState.keys);
-                        if (!cfg) {
-                            // 只导入谱面（内置默认皮肤）时这里会走到：必须补一份**完整**配置，
-                            // 否则残缺配置写回后 getManiaSkinConfig 读 cfg.ColumnWidth.length 会崩。
-                            cfg = ensureManiaConfigForKeys(canvasDragState.keys);
+                        const dragKeys = canvasDragState.keys;
+                        const dragDesc = `画布拖拽: ${elem.name || canvasDragState.dragType}`;
+                        const isScorePercentDrag = canvasDragState.dragType === 'score_percent_width';
+                        let cfg = maniaSkinConfigurations.get(dragKeys);
+                        if (!canvasDragState.hasMoved) {
+                            if (!isScorePercentDrag) {
+                                const hadExisting = maniaSkinConfigurations.has(dragKeys);
+                                cfg = typeof requireEditableManiaConfigForKeys === 'function'
+                                    ? requireEditableManiaConfigForKeys(dragKeys, { undoDesc: dragDesc })
+                                    : ensureManiaConfigForKeys(dragKeys);
+                                if (!cfg) {
+                                    isDraggingCanvasElement = false;
+                                    canvasDragState = null;
+                                    const tooltip = document.getElementById('canvasDragTooltip');
+                                    if (tooltip) tooltip.style.display = 'none';
+                                    return;
+                                }
+                                if (hadExisting) {
+                                    recordSkinUndoBeforeChange(dragDesc);
+                                }
+                            } else {
+                                recordSkinUndoBeforeChange(dragDesc);
+                            }
+                            canvasDragState.hasMoved = true;
+                        } else if (!cfg && !isScorePercentDrag) {
+                            return;
                         }
 
                         const tooltip = document.getElementById('canvasDragTooltip');

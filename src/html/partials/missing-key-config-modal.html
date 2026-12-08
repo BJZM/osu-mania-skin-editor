@@ -3,7 +3,31 @@
         <div class="missing-key-config-dialog" id="missingKeyConfigDialog" role="dialog" aria-modal="true" aria-labelledby="missingKeyConfigTitle">
             <h3 id="missingKeyConfigTitle">未找到对应键位配置</h3>
             <p id="missingKeyConfigMessage">该皮肤内不存在对应 K 的配置，是否创建？</p>
-            <p class="missing-key-config-sub" id="missingKeyConfigSub">选择“是”将按 osu!stable 默认皮肤参数创建该配置，并插入 skin.ini。</p>
+            <div class="missing-key-config-target-row" id="missingKeyConfigTargetRow" style="display: none;">
+                <label for="missingKeyConfigTargetSelect" id="missingKeyConfigTargetLabel">目标键位</label>
+                <select id="missingKeyConfigTargetSelect" class="missing-key-config-select"></select>
+            </div>
+            <div class="missing-key-config-modes" id="missingKeyConfigModes">
+                <label class="missing-key-config-option is-selected" id="missingKeyConfigModePrimaryOption" for="missingKeyConfigModePrimaryRadio">
+                    <input type="radio" name="missingKeyConfigMode" id="missingKeyConfigModePrimaryRadio" value="clone" checked>
+                    <div class="missing-key-config-option-body">
+                        <div class="missing-key-config-option-title" id="missingKeyConfigModePrimaryTitle">复制并适配已有键位</div>
+                        <div class="missing-key-config-option-desc" id="missingKeyConfigModePrimaryDesc">继承参考键位的判定线、布局、底色与贴图路径，按对称规则适配列数（不占用 Default 目录）。</div>
+                        <div class="missing-key-config-source-row" id="missingKeyConfigSourceWrap">
+                            <label for="missingKeyConfigSourceSelect" id="missingKeyConfigSourceLabel">参考键位</label>
+                            <select id="missingKeyConfigSourceSelect" class="missing-key-config-select"></select>
+                        </div>
+                    </div>
+                </label>
+                <label class="missing-key-config-option" id="missingKeyConfigModeDefaultOption" for="missingKeyConfigModeDefaultRadio">
+                    <input type="radio" name="missingKeyConfigMode" id="missingKeyConfigModeDefaultRadio" value="default">
+                    <div class="missing-key-config-option-body">
+                        <div class="missing-key-config-option-title" id="missingKeyConfigModeDefaultTitle">从 osu!stable 默认皮肤创建</div>
+                        <div class="missing-key-config-option-desc" id="missingKeyConfigModeDefaultDesc">使用 osu!stable 官方默认参数与默认贴图，与当前皮肤根目录同名贴图隔离（导出时写入 Default_&lt;K&gt;K/）。</div>
+                    </div>
+                </label>
+            </div>
+            <p class="missing-key-config-sub" id="missingKeyConfigSub"></p>
             <div class="missing-key-config-actions">
                 <button type="button" class="btn btn-secondary" id="missingKeyConfigNoBtn">否</button>
                 <button type="button" class="btn btn-primary" id="missingKeyConfigYesBtn">是</button>

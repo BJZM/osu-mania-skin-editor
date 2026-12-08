@@ -4,16 +4,24 @@
 // ============================================================================
 
         let editableDefaultSkinWorkspaceActive = false;
+        const fallbackManiaSkinConfigurationsCache = new Map();
 
         function getManiaConfigForKeys(keyCount) {
-            if (maniaSkinConfigurations.size === 0) return null;
-            if (maniaSkinConfigurations.has(keyCount)) return maniaSkinConfigurations.get(keyCount);
-            let bestKeys = null, bestDelta = Infinity;
-            for (const k of maniaSkinConfigurations.keys()) {
-                const d = Math.abs(k - keyCount);
-                if (d < bestDelta) { bestDelta = d; bestKeys = k; }
+            const parsed = parseInt(keyCount, 10);
+            const keys = Math.max(1, Number.isFinite(parsed) ? parsed : 4);
+            if (typeof maniaSkinConfigurations !== 'undefined' && maniaSkinConfigurations && maniaSkinConfigurations.has(keys)) {
+                return maniaSkinConfigurations.get(keys);
             }
-            return bestKeys !== null ? maniaSkinConfigurations.get(bestKeys) : null;
+            const version = (typeof globalSkinVersion === 'number' && Number.isFinite(globalSkinVersion))
+                ? globalSkinVersion
+                : 2.7;
+            const cacheKey = `${keys}|${version}`;
+            if (!fallbackManiaSkinConfigurationsCache.has(cacheKey)) {
+                const fallbackCfg = createDefaultManiaSkinConfiguration(keys, { skinVersion: version });
+                fallbackCfg._isReadOnlyFallback = true;
+                fallbackManiaSkinConfigurationsCache.set(cacheKey, fallbackCfg);
+            }
+            return fallbackManiaSkinConfigurationsCache.get(cacheKey);
         }
 
         // 构造一份「完整的」默认 mania 配置（字段与 parseSkinIniLazer 内部的 createConfig 对齐）。
@@ -84,8 +92,273 @@
             const keys = Math.max(1, keyCount | 0);
             const existing = maniaSkinConfigurations.get(keys);
             if (existing) return existing;
-            const cfg = createDefaultManiaSkinConfiguration(keys);
+            const version = (typeof globalSkinVersion === 'number' && Number.isFinite(globalSkinVersion))
+                ? globalSkinVersion
+                : 2.7;
+            const cfg = createDefaultManiaSkinConfiguration(keys, { skinVersion: version });
             maniaSkinConfigurations.set(cfg.Keys, cfg);
+            if (typeof syncColumnRightFromLayout === 'function') {
+                syncColumnRightFromLayout(cfg, keys);
+            }
+            return cfg;
+        }
+
+        function requireEditableManiaConfigForKeys(keyCount, options = {}) {
+            const parsed = parseInt(keyCount, 10);
+            const keys = Math.max(1, Number.isFinite(parsed) ? parsed : 4);
+            if (typeof maniaSkinConfigurations === 'undefined' || !maniaSkinConfigurations) return null;
+
+            const existing = maniaSkinConfigurations.get(keys);
+            if (existing) return existing;
+
+            if (typeof isEditableDefaultSkinWorkspaceActive === 'function' && isEditableDefaultSkinWorkspaceActive()) {
+                if (options.recordUndo !== false && typeof recordSkinUndoBeforeChange === 'function') {
+                    recordSkinUndoBeforeChange(
+                        options.undoDesc || `创建 ${keys}K 默认配置`,
+                        options.undoOptions || {}
+                    );
+                }
+                const cfg = ensureManiaConfigForKeys(keys);
+                if (options.syncActiveEditorKeyCount !== false && typeof activeEditorKeyCount !== 'undefined') {
+                    activeEditorKeyCount = keys;
+                }
+                if (typeof updateSkinEditorKeyPills === 'function') {
+                    updateSkinEditorKeyPills();
+                }
+                const rawTextarea = (typeof document !== 'undefined') ? document.getElementById('rawIniTextarea') : null;
+                if (rawTextarea && rawTextarea.offsetParent !== null && typeof generateSkinIniText === 'function') {
+                    rawTextarea.value = generateSkinIniText();
+                }
+                return cfg;
+            }
+
+            if (options.openPrompt !== false) {
+                if (!(typeof syncMissingManiaKeyConfigPrompt === 'function' && syncMissingManiaKeyConfigPrompt(keys)) &&
+                    typeof openMissingKeyConfigDialog === 'function') {
+                    openMissingKeyConfigDialog({ mode: 'prompt', targetKeys: keys });
+                }
+            }
+            return null;
+        }
+
+        function mapColumnIndex(targetKeys, sourceKeys, col) {
+            const tKeys = Math.max(1, targetKeys | 0);
+            const sKeys = Math.max(1, sourceKeys | 0);
+            const c = Math.max(0, Math.min(tKeys - 1, col | 0));
+            if (sKeys === 1) return 0;
+            if (tKeys % 2 === 1 && c === Math.floor(tKeys / 2)) {
+                return sKeys % 2 === 1
+                    ? Math.floor(sKeys / 2)
+                    : Math.max(0, Math.floor(sKeys / 2) - 1);
+            }
+            const d = Math.min(c, tKeys - 1 - c);
+            const maxHalfDist = Math.max(0, Math.floor((sKeys - 1) / 2));
+            const mappedDist = Math.min(d, maxHalfDist);
+            const isLeftHalf = c < tKeys / 2;
+            return isLeftHalf ? mappedDist : (sKeys - 1 - mappedDist);
+        }
+
+        function cloneColorObject(color, fallback) {
+            if (color && typeof color === 'object') {
+                return {
+                    r: color.r != null ? color.r : fallback.r,
+                    g: color.g != null ? color.g : fallback.g,
+                    b: color.b != null ? color.b : fallback.b,
+                    ...(color.a !== undefined ? { a: color.a } : (fallback.a !== undefined ? { a: fallback.a } : {}))
+                };
+            }
+            return { ...fallback };
+        }
+
+        function createManiaKeyConfigFromExisting(targetKeys, sourceKeys, options = {}) {
+            const tKeys = Math.max(1, parseInt(targetKeys, 10) || 4);
+            const sKeys = Math.max(1, parseInt(sourceKeys, 10) || 4);
+            const sourceCfg = (typeof maniaSkinConfigurations !== 'undefined' && maniaSkinConfigurations)
+                ? maniaSkinConfigurations.get(sKeys)
+                : null;
+            const fallbackSkinVersion = (typeof globalSkinVersion === 'number' && Number.isFinite(globalSkinVersion))
+                ? globalSkinVersion
+                : 2.7;
+
+            if (!sourceCfg) {
+                const fallbackCfg = createDefaultManiaSkinConfiguration(tKeys, {
+                    skinVersion: options.skinVersion != null ? options.skinVersion : fallbackSkinVersion,
+                    omitDefaultFallbackFlag: true
+                });
+                fallbackCfg._useDefaultSkinForUnsetManiaTextures = false;
+                if (typeof syncColumnRightFromLayout === 'function') {
+                    syncColumnRightFromLayout(fallbackCfg, tKeys);
+                }
+                return fallbackCfg;
+            }
+
+            const cfg = createDefaultManiaSkinConfiguration(tKeys, {
+                skinVersion: sourceCfg.SkinVersion != null ? sourceCfg.SkinVersion : fallbackSkinVersion,
+                keysUnderNotes: sourceCfg.KeysUnderNotes !== undefined ? sourceCfg.KeysUnderNotes : 0,
+                omitDefaultFallbackFlag: true
+            });
+
+            // 1. 标量与样式字段
+            const scalarFields = [
+                'HitPosition', 'ScorePosition', 'ComboPosition', 'LightPosition',
+                'BarLineHeight', 'ShowJudgementLine', 'KeysUnderNotes', 'LightFramePerSecond',
+                'ComboBurstStyle', 'NoteBodyStyle', 'WidthForNoteHeightScale', 'UpsideDown',
+                'StageSeparation', 'FontCombo', 'ComboOverlap', 'FontScore', 'ScoreOverlap',
+                'SkinVersion'
+            ];
+            for (const field of scalarFields) {
+                if (sourceCfg[field] !== undefined) {
+                    cfg[field] = sourceCfg[field];
+                }
+            }
+            if (sourceCfg.ColourBarline) {
+                cfg.ColourBarline = cloneColorObject(sourceCfg.ColourBarline, { r: 255, g: 255, b: 255, a: 255 });
+            }
+            if (sourceCfg.ColourHold) {
+                cfg.ColourHold = cloneColorObject(sourceCfg.ColourHold, { r: 255, g: 191, b: 51, a: 255 });
+            }
+            if (sourceCfg.ComboBreakColour) {
+                cfg.ComboBreakColour = cloneColorObject(sourceCfg.ComboBreakColour, { r: 255, g: 0, b: 0 });
+            }
+            if (sourceCfg.GlobalColourLight) {
+                cfg.GlobalColourLight = cloneColorObject(sourceCfg.GlobalColourLight, { r: 255, g: 255, b: 255, a: 255 });
+            }
+            if (sourceCfg.CustomColours && typeof sourceCfg.CustomColours === 'object') {
+                try {
+                    cfg.CustomColours = JSON.parse(JSON.stringify(sourceCfg.CustomColours));
+                } catch (_) {
+                    cfg.CustomColours = { ...sourceCfg.CustomColours };
+                }
+            }
+
+            // 2. 逐列数组按对称列映射
+            const defaultColColour = { r: 0, g: 0, b: 0, a: 255 };
+            const defaultLightColour = sourceCfg.GlobalColourLight || { r: 255, g: 255, b: 255, a: 255 };
+            for (let col = 0; col < tKeys; col++) {
+                const srcCol = mapColumnIndex(tKeys, sKeys, col);
+                const srcW = (Array.isArray(sourceCfg.ColumnWidth) && sourceCfg.ColumnWidth[srcCol] > 0)
+                    ? sourceCfg.ColumnWidth[srcCol]
+                    : 30;
+                cfg.ColumnWidth[col] = srcW;
+                cfg.ColumnColour[col] = cloneColorObject(
+                    Array.isArray(sourceCfg.ColumnColour) ? sourceCfg.ColumnColour[srcCol] : null,
+                    defaultColColour
+                );
+                cfg.ColourLight[col] = cloneColorObject(
+                    Array.isArray(sourceCfg.ColourLight) ? sourceCfg.ColourLight[srcCol] : null,
+                    defaultLightColour
+                );
+                cfg.ExplosionWidth[col] = (Array.isArray(sourceCfg.ExplosionWidth) && sourceCfg.ExplosionWidth[srcCol] != null)
+                    ? sourceCfg.ExplosionWidth[srcCol]
+                    : 0;
+                cfg.HoldNoteLightWidth[col] = (Array.isArray(sourceCfg.HoldNoteLightWidth) && sourceCfg.HoldNoteLightWidth[srcCol] != null)
+                    ? sourceCfg.HoldNoteLightWidth[srcCol]
+                    : 0;
+                if (Array.isArray(sourceCfg.NoteBodyStyles)) {
+                    cfg.NoteBodyStyles[col] = sourceCfg.NoteBodyStyles[srcCol] !== undefined
+                        ? sourceCfg.NoteBodyStyles[srcCol]
+                        : null;
+                }
+            }
+
+            // 3. ColumnSpacing (长度 targetKeys - 1)
+            const targetSpacingCount = Math.max(0, tKeys - 1);
+            const srcSpacings = Array.isArray(sourceCfg.ColumnSpacing) ? sourceCfg.ColumnSpacing : [];
+            const srcSpacingCount = Math.max(0, sKeys - 1);
+            cfg.ColumnSpacing = new Array(targetSpacingCount).fill(0);
+            if (targetSpacingCount > 0 && srcSpacingCount > 0 && srcSpacings.length > 0) {
+                for (let i = 0; i < targetSpacingCount; i++) {
+                    const srcGapIdx = mapColumnIndex(targetSpacingCount, srcSpacingCount, i);
+                    cfg.ColumnSpacing[i] = srcSpacings[srcGapIdx] != null ? srcSpacings[srcGapIdx] : 0;
+                }
+            }
+
+            // 4. ColumnLineWidth (长度 targetKeys + 1)：保留左右外框，内部分隔线从源内部映射
+            const srcLines = Array.isArray(sourceCfg.ColumnLineWidth) ? sourceCfg.ColumnLineWidth : [];
+            cfg.ColumnLineWidth = new Array(tKeys + 1).fill(2);
+            if (srcLines.length > 0) {
+                if (srcLines[0] != null) cfg.ColumnLineWidth[0] = srcLines[0];
+                const lastSrcLine = srcLines.length > sKeys ? srcLines[sKeys] : srcLines[srcLines.length - 1];
+                if (lastSrcLine != null) cfg.ColumnLineWidth[tKeys] = lastSrcLine;
+                const srcInnerCount = Math.max(0, sKeys - 1);
+                const targetInnerCount = Math.max(0, tKeys - 1);
+                if (srcInnerCount > 0 && targetInnerCount > 0) {
+                    for (let i = 1; i < tKeys; i++) {
+                        const mappedInner = mapColumnIndex(targetInnerCount, srcInnerCount, i - 1) + 1;
+                        if (srcLines[mappedInner] != null) {
+                            cfg.ColumnLineWidth[i] = srcLines[mappedInner];
+                        }
+                    }
+                }
+            }
+
+            // 5. 保持舞台水平中心与源键位对齐，并在右侧溢出时收敛 ColumnStart，然后重算 ColumnRight
+            const computeOccupied = typeof computeLayoutOccupiedWidth === 'function'
+                ? computeLayoutOccupiedWidth
+                : (c, k) => {
+                    let sum = 0;
+                    for (let i = 0; i < k; i++) {
+                        sum += (c.ColumnWidth && c.ColumnWidth[i] > 0) ? c.ColumnWidth[i] : 30;
+                        if (i < k - 1) sum += (c.ColumnSpacing && c.ColumnSpacing[i] != null) ? c.ColumnSpacing[i] : 0;
+                    }
+                    return sum;
+                };
+            const sourceStart = sourceCfg.ColumnStart != null ? sourceCfg.ColumnStart : 136;
+            const sourceWidth = computeOccupied(sourceCfg, sKeys);
+            const sourceCenterX = sourceStart + sourceWidth / 2;
+            const targetWidth = computeOccupied(cfg, tKeys);
+            const virtualW = typeof getManiaCanvasWidth480 === 'function' ? getManiaCanvasWidth480() : 853.3;
+            const maxStart = Math.max(0, Math.floor(virtualW - targetWidth));
+            const centeredStart = Math.round(sourceCenterX - targetWidth / 2);
+            cfg.ColumnStart = Math.max(0, Math.min(maxStart, centeredStart));
+            if (typeof syncColumnRightFromLayout === 'function') {
+                syncColumnRightFromLayout(cfg, tKeys);
+            } else {
+                cfg.ColumnRight = Math.max(0, Math.round(virtualW - cfg.ColumnStart - targetWidth));
+            }
+
+            // 6. 复制舞台与判定光效非逐轨贴图路径（仅引用已有路径，不复制图片）
+            const stageMappings = [
+                ['StageLeft', ['StageLeft', 'Stage_Left', 'LeftStageImage', 'StageLeft0']],
+                ['StageRight', ['StageRight', 'Stage_Right', 'RightStageImage', 'StageRight0']],
+                ['StageBottom', ['StageBottom', 'Stage_Bottom', 'BottomStageImage']],
+                ['StageHint', ['StageHint', 'HitTarget', 'StageHint0', 'HitTarget0']],
+                ['StageLight', ['StageLight', 'mania-stage-light', 'StageLight0']],
+                ['LightingN', ['LightingN']],
+                ['LightingL', ['LightingL']],
+                ['WarningArrow', ['WarningArrow']]
+            ];
+            for (const [canonicalKey, searchKeys] of stageMappings) {
+                const hit = findExplicitImageLookupValue(sourceCfg, searchKeys);
+                if (hit && hit.value != null && String(hit.value).trim() !== '') {
+                    cfg.ImageLookups.set(canonicalKey, String(hit.value).trim());
+                }
+            }
+
+            // 7. 映射逐轨贴图（NoteImage* / NoteImage*H/L/T / KeyImage* / KeyImage*D）
+            const trackLookups = [
+                { lookup: LML.NoteImage, prefix: 'NoteImage', suffix: '' },
+                { lookup: LML.HoldNoteHeadImage, prefix: 'NoteImage', suffix: 'H' },
+                { lookup: LML.HoldNoteBodyImage, prefix: 'NoteImage', suffix: 'L' },
+                { lookup: LML.HoldNoteTailImage, prefix: 'NoteImage', suffix: 'T' },
+                { lookup: LML.KeyImage, prefix: 'KeyImage', suffix: '' },
+                { lookup: LML.KeyImageDown, prefix: 'KeyImage', suffix: 'D' }
+            ];
+            for (let col = 0; col < tKeys; col++) {
+                const srcCol = mapColumnIndex(tKeys, sKeys, col);
+                for (const item of trackLookups) {
+                    const effectivePath = typeof getEffectiveTextureSourceName === 'function'
+                        ? getEffectiveTextureSourceName(sKeys, item.lookup, srcCol)
+                        : (typeof getManiaNoteTextureName === 'function'
+                            ? getManiaNoteTextureName(sKeys, item.lookup, srcCol)
+                            : '');
+                    if (effectivePath && String(effectivePath).trim() !== '') {
+                        cfg.ImageLookups.set(`${item.prefix}${col}${item.suffix}`, String(effectivePath).trim());
+                    }
+                }
+            }
+
+            cfg._useDefaultSkinForUnsetManiaTextures = false;
             return cfg;
         }
 

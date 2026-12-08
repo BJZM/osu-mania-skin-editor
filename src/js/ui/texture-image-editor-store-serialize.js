@@ -16,11 +16,28 @@
                 : (stripTextureName(selected.base) || 'texture');
             const fallbackBase = base.split('/').pop();
             const { aliases, isPerTrack } = getSelectedAliases(selected);
-            const keys = selected.keys || getActiveKeyCount();
+            const keys = selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+            const isFixedAsset = typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(p);
+            const isFontGlyph = typeof isFontGlyphTextureParam === 'function' && isFontGlyphTextureParam(p);
+            const needsManiaCfg = !isFixedAsset && !isFontGlyph;
+
+            if (needsManiaCfg && !maniaSkinConfigurations.has(keys) &&
+                !(typeof isEditableDefaultSkinWorkspaceActive === 'function' && isEditableDefaultSkinWorkspaceActive())) {
+                if (options.persist && typeof requireEditableManiaConfigForKeys === 'function') {
+                    requireEditableManiaConfigForKeys(keys);
+                }
+                return null;
+            }
 
             if (options.persist) {
                 recordSkinUndoBeforeChange(`编辑贴图: ${base} (${frames.length} 帧)`);
                 continuousActionActive = false;
+            }
+            if (needsManiaCfg && !maniaSkinConfigurations.has(keys)) {
+                const createdCfg = typeof requireEditableManiaConfigForKeys === 'function'
+                    ? requireEditableManiaConfigForKeys(keys, { recordUndo: false })
+                    : ensureManiaConfigForKeys(keys);
+                if (!createdCfg) return null;
             }
             preserveHoldHeadsBeforeNoteEdit(keys, p, { syncInput: !!options.persist });
 
@@ -74,16 +91,20 @@
                 fallbackEntry.anim1x = frames.slice();
             }
 
-            const isFixedAsset = typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(p);
-            if (!isFixedAsset) {
-                let primaryCfg = maniaSkinConfigurations.get(keys);
-                if (!primaryCfg) {
-                    primaryCfg = ensureManiaConfigForKeys(keys);
-                    maniaSkinConfigurations.set(keys, primaryCfg);
-                }
+            if (!isFixedAsset && !isFontGlyph) {
+                const primaryCfg = maniaSkinConfigurations.get(keys) ||
+                    (typeof requireEditableManiaConfigForKeys === 'function'
+                        ? requireEditableManiaConfigForKeys(keys, { recordUndo: false })
+                        : ensureManiaConfigForKeys(keys));
+                if (!primaryCfg) return null;
                 if (!primaryCfg.ImageLookups) primaryCfg.ImageLookups = new Map();
 
-                if (isPerTrack) {
+                const lookupInfo = typeof getTextureParamLookupInfo === 'function'
+                    ? getTextureParamLookupInfo(p)
+                    : null;
+                const isGlobalMania = !!(lookupInfo && lookupInfo.isGlobal);
+
+                if (isPerTrack || (lookupInfo && !isGlobalMania)) {
                     for (const alias of aliases) {
                         primaryCfg[alias] = base;
                         primaryCfg.ImageLookups.set(alias, base);
@@ -98,7 +119,7 @@
                             cfg.ImageLookups.set(alias.toLowerCase(), base);
                         }
                     }
-                    if (globalSkinImageLookups) {
+                    if (isGlobalMania && globalSkinImageLookups) {
                         for (const alias of aliases) {
                             globalSkinImageLookups.set(alias, base);
                             globalSkinImageLookups.set(alias.toLowerCase(), base);

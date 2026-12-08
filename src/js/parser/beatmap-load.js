@@ -26,11 +26,12 @@
             updateStatsDisplay();
             renderDiffDropdownMenu();
             if (keys) {
-                if (isEditableDefaultSkinWorkspaceActive()) {
-                    activateEditableDefaultSkinWorkspace(keys);
-                }
                 if (maniaSkinConfigurations.has(keys)) {
                     activeEditorKeyCount = keys;
+                    updateSkinEditorKeyPills();
+                } else if (isEditableDefaultSkinWorkspaceActive()) {
+                    // 默认工作区切换难度时不提前写入 maniaSkinConfigurations，
+                    // 仅刷新键位胶囊与预览；首次实际编辑时再按撤回事务懒创建。
                     updateSkinEditorKeyPills();
                 }
             }

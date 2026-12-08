@@ -156,6 +156,7 @@
             // 同时也作为 cleanKey 本身的静态槽位存储（支持精确按全名检索，如 score-0, combo-1 等）
             const directEntry = getOrCreateSkinAssetEntry(storeMap, cleanKey);
             if (force) {
+                delete directEntry._materializedDefaultExportPath;
                 directEntry.anim1x = [];
                 directEntry.anim2x = [];
                 if (isHighRes) {

@@ -86,13 +86,11 @@
             border-radius: 8px;
             cursor: pointer;
             box-sizing: border-box;
-            transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+            transition: background-color 0.15s ease;
         }
 
         .texture-image-picker-item:hover:not(:disabled) {
             background: rgba(255, 255, 255, 0.06);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
         }
 
         .texture-image-picker-item.selected {
@@ -185,12 +183,16 @@
             border-radius: 8px;
             cursor: default;
             box-sizing: border-box;
+            contain: style;
+            transition: background-color 0.15s ease;
         }
 
         .texture-image-picker-grid .param-card.texture-image-picker-item:hover {
             background: rgba(255, 255, 255, 0.06);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        }
+
+        .texture-image-picker-grid.is-scrolling .param-card {
+            pointer-events: none;
         }
 
         .texture-image-picker-grid .param-card.texture-image-picker-item.selected {

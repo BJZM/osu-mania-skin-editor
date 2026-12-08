@@ -162,7 +162,7 @@
                 if (posStepper) posStepper.style.display = 'none';
                 if (quickStepper) quickStepper.style.display = 'flex';
                 if (widthStepper) widthStepper.style.display = 'flex';
-                const lightCfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4) || {};
+                const lightCfg = getManiaConfigForKeys(keys) || {};
                 const lightArr = Array.isArray(lightCfg[elem.paramKey]) ? lightCfg[elem.paramKey] : [];
                 const rawCwRes = getManiaSkinConfig(keys, LML.ColumnWidth, elem.colIndex);
                 const rawCw = (rawCwRes && rawCwRes.value > 0) ? rawCwRes.value : 30;

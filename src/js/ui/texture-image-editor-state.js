@@ -366,17 +366,35 @@
 
         function collectOtherTrackTextureReferences(sourcePath, paramKey) {
             if (!sourcePath || typeof collectTexturePathReferences !== 'function') return [];
-            const currentParam = paramKey && typeof getTextureTabParams === 'function'
-                ? getTextureTabParams().find((p) => p.key === paramKey)
+            const currentKeys = typeof getEditorKeyCount === 'function'
+                ? getEditorKeyCount()
+                : (typeof getActiveKeyCount === 'function' ? getActiveKeyCount() : 4);
+            const currentParams = typeof getTextureTabParamsForKeys === 'function'
+                ? getTextureTabParamsForKeys(currentKeys)
+                : (typeof getTextureTabParams === 'function' ? getTextureTabParams() : []);
+            const currentParam = paramKey
+                ? currentParams.find((p) => p.key === paramKey)
                 : null;
             const currentTrack = currentParam && typeof getParamTrackIndex === 'function'
                 ? getParamTrackIndex(currentParam)
                 : null;
-            if (currentTrack == null) return [];
+            const lookupInfo = paramKey && typeof getTextureParamLookupInfo === 'function'
+                ? getTextureParamLookupInfo(currentParam || paramKey)
+                : null;
+
+            if (currentTrack == null) {
+                if (!lookupInfo || lookupInfo.isGlobal) return [];
+                return collectTexturePathReferences(sourcePath, { allKeyCounts: true, caseInsensitive: true }).filter((p) => {
+                    if (p._refKeys != null && p._refKeys !== currentKeys) return true;
+                    return !!(p.key && paramKey && p.key !== paramKey);
+                });
+            }
+
             const currentKind = typeof getKeyImageParamKind === 'function'
                 ? getKeyImageParamKind(currentParam)
                 : null;
-            return collectTexturePathReferences(sourcePath).filter((p) => {
+            return collectTexturePathReferences(sourcePath, { allKeyCounts: true, caseInsensitive: true }).filter((p) => {
+                if (p._refKeys != null && p._refKeys !== currentKeys) return true;
                 if (p.key === paramKey) return false;
                 const track = typeof getParamTrackIndex === 'function' ? getParamTrackIndex(p) : null;
                 if (track == null) return false;

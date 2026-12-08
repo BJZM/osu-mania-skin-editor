@@ -6,6 +6,19 @@
         /* ===== 分类区块与卡片 ===== */
         .param-category-block {
             margin-bottom: 18px;
+            content-visibility: auto;
+            contain-intrinsic-size: auto 360px;
+        }
+
+        .param-category-block:has(.texture-upload-dropdown:hover),
+        .param-category-block:has(.texture-upload-dropdown.is-open),
+        .param-category-block:has(.texture-upload-menu:hover),
+        .param-category-block:has(.texture-edit-dropdown.is-open),
+        .param-category-block:has(.param-info-trigger:hover),
+        .param-category-block:has(.param-info-trigger:focus-within) {
+            content-visibility: visible;
+            position: relative;
+            z-index: 50;
         }
 
         .param-category-title {
@@ -237,14 +250,13 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            transition: all 0.18s ease;
+            transition: background-color 0.15s ease;
             position: relative;
+            contain: style;
         }
 
         .param-card:hover {
             background: rgba(255, 255, 255, 0.06);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
             z-index: 30;
         }
 

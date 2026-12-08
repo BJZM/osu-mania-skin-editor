@@ -84,7 +84,7 @@
             `;
             mainBtn.onclick = (event) => {
                 event.stopPropagation();
-                triggerTextureUpload(uploadTargetName, targetKey, paramKey, null, '1x');
+                triggerTextureUpload(uploadTargetName, targetKey, paramKey, null, '1x', keys);
             };
 
             const menu = document.createElement('div');
@@ -100,7 +100,7 @@
             `;
             item1x.onclick = (event) => {
                 event.stopPropagation();
-                triggerTextureUpload(uploadTargetName, targetKey, paramKey, null, '1x');
+                triggerTextureUpload(uploadTargetName, targetKey, paramKey, null, '1x', keys);
             };
 
             const item2x = document.createElement('button');
@@ -113,7 +113,7 @@
             `;
             item2x.onclick = (event) => {
                 event.stopPropagation();
-                triggerTextureUpload(uploadTargetName, targetKey, paramKey, null, '2x');
+                triggerTextureUpload(uploadTargetName, targetKey, paramKey, null, '2x', keys);
             };
 
             menu.appendChild(item1x);
@@ -146,7 +146,7 @@
                 `;
                 itemAnim.onclick = (event) => {
                     event.stopPropagation();
-                    openAnimTextureEditor(uploadTargetName, targetKey, paramKey, '1x');
+                    openAnimTextureEditor(uploadTargetName, targetKey, paramKey, '1x', keys);
                 };
                 menu.appendChild(itemAnim);
             }
@@ -194,7 +194,7 @@
             const initialResolved = resolveLiveTexture();
             paintPreview(initialResolved, resolveTextureParamFrames(keys, p));
 
-            const mCfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4) || {};
+            const mCfg = getManiaConfigForKeys(keys) || {};
             const isCrossSlotFallback = isFixedAsset &&
                 typeof isFixedSkinAssetCrossSlotFallback === 'function' &&
                 isFixedSkinAssetCrossSlotFallback(p, initialResolved);
@@ -370,10 +370,22 @@
             pathInput.onchange = (e) => {
                 if (isFontGlyph || isFixedAsset) return;
                 const rawVal = e.target.value.trim();
+                const hadExisting = typeof maniaSkinConfigurations !== 'undefined' && maniaSkinConfigurations.has(keys);
+                const editableCfg = typeof requireEditableManiaConfigForKeys === 'function'
+                    ? requireEditableManiaConfigForKeys(keys, {
+                        undoDesc: `修改 ${p.zhName || p.key} 贴图路径`
+                    })
+                    : ensureManiaConfigForKeys(keys);
+                if (!editableCfg) {
+                    e.target.value = rawIniValue;
+                    return;
+                }
                 const replacement = typeof prepareTextureReplacement === 'function'
                     ? prepareTextureReplacement(p, keys, rawVal)
                     : null;
-                recordSkinUndoBeforeChange(`修改 ${p.zhName || p.key} 贴图路径`);
+                if (hadExisting) {
+                    recordSkinUndoBeforeChange(`修改 ${p.zhName || p.key} 贴图路径`);
+                }
                 if (!rawVal) {
                     if (typeof clearTextureParamLookup === 'function') {
                         clearTextureParamLookup(keys, p);

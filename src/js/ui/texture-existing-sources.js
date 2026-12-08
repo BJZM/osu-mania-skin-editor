@@ -152,7 +152,7 @@
             for (const [key, entry] of targetStore.entries()) {
                 if (!key || !entry) continue;
 
-                const path = originalPaths.get(key) || key;
+                const path = originalPaths.get(key) || (entry && entry._materializedDefaultExportPath) || key;
                 if (isExistingTextureSourceDeleted(key, path)) continue;
 
                 // 动画帧条目会同时以 base 和 base-N 出现，列表中只保留有效动画的 base；自建贴图不作为帧被剔除。

@@ -20,7 +20,8 @@
                 return `library|${normalizeSkinKey(target.libraryPath)}`;
             }
             if (!target.p || !target.p.key) return null;
-            return `${getActiveKeyCount()}|${target.p.key}`;
+            const keys = target.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+            return `${keys}|${target.p.key}`;
         }
 
         function removeTextureEditRecipe(targetOrTab) {
@@ -369,9 +370,11 @@
             if (!externalChangesPending || !editorBaseSnapshot) return false;
             const activeTab = getActiveTab();
             const preservedRecipes = new Map();
+            const editorKeys = typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount();
             for (const update of externalFrameUpdates.values()) {
+                const updateKeys = (update.target && update.target.keys) || editorKeys;
                 for (const paramKey of (update.target && update.target.paramKeys) || []) {
-                    const recipeKey = `${getActiveKeyCount()}|${paramKey}`;
+                    const recipeKey = `${updateKeys}|${paramKey}`;
                     if (textureEditRecipes.has(recipeKey)) {
                         preservedRecipes.set(recipeKey, textureEditRecipes.get(recipeKey));
                     }

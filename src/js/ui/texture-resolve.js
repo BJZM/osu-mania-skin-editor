@@ -111,10 +111,55 @@
             return configuredName;
         }
 
+        // 将默认皮肤贴图同步物化到 Default_<K>K/ 隔离路径并登记至 skinImageStore，
+        // 由导出阶段统一编码写入 ZIP，避免异步编码与撤回/导出产生竞态。
+        function materializeIsolatedDefaultTexture(keys, lookup, textureName) {
+            if (!textureName) return { isolatedPath: textureName, missingDefault: false };
+            if (typeof shouldUseDefaultSkinOnlyForManiaLookup !== 'function' ||
+                !shouldUseDefaultSkinOnlyForManiaLookup(keys, lookup) ||
+                !getSkinAnimationFromStore(skinImageStore, textureName, true)) {
+                return { isolatedPath: textureName, missingDefault: false };
+            }
+            const defImg = getSkinAnimationFromStore(defaultSkinImageStore, textureName, true);
+            if (!defImg) {
+                return { isolatedPath: null, missingDefault: true };
+            }
+
+            const cleanBase = String(textureName)
+                .replace(/\\/g, '/')
+                .replace(/^\/+/, '')
+                .replace(/@2x/gi, '');
+            const isolatedPath = `Default_${keys}K/${cleanBase}`;
+            const targetStoreKey = normalizeSkinAssetStoreKey(isolatedPath);
+            const defEntry = (typeof defaultSkinImageStore !== 'undefined' && defaultSkinImageStore)
+                ? defaultSkinImageStore.get(normalizeSkinAssetStoreKey(cleanBase))
+                : null;
+
+            const entry = getOrCreateSkinAssetEntry(skinImageStore, targetStoreKey);
+            entry._materializedDefaultExportPath = isolatedPath;
+            if (defEntry) {
+                entry.anim1x = Array.isArray(defEntry.anim1x) ? defEntry.anim1x.slice() : [];
+                entry.anim2x = Array.isArray(defEntry.anim2x) ? defEntry.anim2x.slice() : [];
+                entry.static1x = defEntry.static1x || null;
+                entry.static2x = defEntry.static2x || null;
+            } else {
+                entry.anim1x = [];
+                entry.anim2x = [];
+                if (defImg._is2x) {
+                    entry.static2x = defImg;
+                    entry.static1x = null;
+                } else {
+                    entry.static1x = defImg;
+                    entry.static2x = null;
+                }
+            }
+            return { isolatedPath, missingDefault: false };
+        }
+
         // 长条头没有专属键时会按 stable 规则回退到同轨单键。编辑单键前必须把
         // 当前长条头的实际贴图源固定下来，否则单键换到新文件后，长条头会跟着一起换。
         function preserveTrackHoldHeadBeforeNoteEdit(keys, columnIndex, options = {}) {
-            const cfg = maniaSkinConfigurations.get(keys) || getManiaConfigForKeys(keys);
+            const cfg = maniaSkinConfigurations.get(keys);
             if (!cfg || columnIndex == null) return false;
             if (!cfg.ImageLookups) cfg.ImageLookups = new Map();
 
@@ -133,23 +178,9 @@
             let headName = getEffectiveTextureSourceName(keys, LML.HoldNoteHeadImage, columnIndex);
             if (!headName) return false;
 
-            if (typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.HoldNoteHeadImage) &&
-                getSkinAnimationFromStore(skinImageStore, headName, true)) {
-                const defImg = getSkinAnimationFromStore(defaultSkinImageStore, headName, true);
-                if (!defImg) return false;
-                const cleanBase = String(headName).replace(/\\/g, '/').replace(/^\/+/, '');
-                const isolatedPath = `default_${keys}k/${cleanBase}`;
-                registerSkinImage(isolatedPath, defImg);
-                if (typeof textureProjectCanvasToBlob === 'function') {
-                    const writePath = defImg._is2x ? `${isolatedPath}@2x.png` : `${isolatedPath}.png`;
-                    void textureProjectCanvasToBlob(defImg).then(async (blob) => {
-                        const bytes = new Uint8Array(await blob.arrayBuffer());
-                        userReplacedTextures.set(writePath, bytes);
-                    }).catch(() => {});
-                }
-                headName = isolatedPath;
-            }
+            const materialized = materializeIsolatedDefaultTexture(keys, LML.HoldNoteHeadImage, headName);
+            if (materialized.missingDefault) return false;
+            headName = materialized.isolatedPath;
 
             const headParamKey = `NoteImage${columnIndex}H`;
             cfg[headParamKey] = headName;
@@ -186,7 +217,7 @@
         // 修改普通 KeyImage 前先把按下态当前实际使用的默认贴图写成显式映射，
         // 否则默认皮肤中的 KeyImageD 会跟着 KeyImage 一起换图。
         function preserveTrackKeyImageDownBeforeKeyImageEdit(keys, columnIndex, options = {}) {
-            const cfg = maniaSkinConfigurations.get(keys) || getManiaConfigForKeys(keys);
+            const cfg = maniaSkinConfigurations.get(keys);
             if (!cfg || columnIndex == null) return false;
             if (!cfg.ImageLookups) cfg.ImageLookups = new Map();
 
@@ -206,23 +237,9 @@
             let downName = getEffectiveTextureSourceName(keys, LML.KeyImageDown, columnIndex);
             if (!downName) return false;
 
-            if (typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown) &&
-                getSkinAnimationFromStore(skinImageStore, downName, true)) {
-                const defImg = getSkinAnimationFromStore(defaultSkinImageStore, downName, true);
-                if (!defImg) return false;
-                const cleanBase = String(downName).replace(/\\/g, '/').replace(/^\/+/, '');
-                const isolatedPath = `default_${keys}k/${cleanBase}`;
-                registerSkinImage(isolatedPath, defImg);
-                if (typeof textureProjectCanvasToBlob === 'function') {
-                    const writePath = defImg._is2x ? `${isolatedPath}@2x.png` : `${isolatedPath}.png`;
-                    void textureProjectCanvasToBlob(defImg).then(async (blob) => {
-                        const bytes = new Uint8Array(await blob.arrayBuffer());
-                        userReplacedTextures.set(writePath, bytes);
-                    }).catch(() => {});
-                }
-                downName = isolatedPath;
-            }
+            const materialized = materializeIsolatedDefaultTexture(keys, LML.KeyImageDown, downName);
+            if (materialized.missingDefault) return false;
+            downName = materialized.isolatedPath;
 
             const downParamKey = `KeyImage${columnIndex}D`;
             cfg[downParamKey] = downName;
@@ -324,7 +341,7 @@
             if (isFontGlyphTextureParam(p)) {
                 return p._fontGlyph.path || p.default || '';
             }
-            const mCfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4) || {};
+            const mCfg = getManiaConfigForKeys(keys) || {};
             const aliases = getTextureParamAliases(p.key, keys || 4);
             const useDefaultOnly = shouldUseDefaultSkinOnlyForTextureParam(keys, p);
 
@@ -353,8 +370,10 @@
                 }
             }
 
-            // 3. 检查全局 skin.ini 字典（新建的默认键位独立贴图不继承导入皮肤的全局字典）
-            if (!useDefaultOnly && globalSkinImageLookups) {
+            const isGlobalLookup = typeof isGlobalManiaLookupParam === 'function' && isGlobalManiaLookupParam(p);
+
+            // 3. 检查全局 skin.ini 字典（仅全局判定资源允许读取，且新建默认键位独立贴图不继承）
+            if (isGlobalLookup && !useDefaultOnly && globalSkinImageLookups) {
                 for (const alias of aliases) {
                     const v = checkMap(globalSkinImageLookups, alias);
                     if (v !== null && v !== undefined && String(v).trim().length > 0) {
@@ -380,7 +399,7 @@
                         return String(mCfg[ck]).trim();
                     }
                 }
-                if (!useDefaultOnly && globalSkinImageLookups) {
+                if (isGlobalLookup && !useDefaultOnly && globalSkinImageLookups) {
                     for (const ck of columnKeys) {
                         const v = checkMap(globalSkinImageLookups, ck);
                         if (v !== null && v !== undefined && String(v).trim().length > 0) {

@@ -192,6 +192,12 @@
             }
             if (!skinEditingReady) return true;
 
+            const skinModal = byId('skinEditorModal');
+            const skinModalActive = !!(skinModal && skinModal.classList.contains('active') && !skinModal.classList.contains('is-closing'));
+            if (!skinModalActive && typeof currentBeatmap !== 'undefined' && currentBeatmap && typeof activeEditorKeyCount !== 'undefined') {
+                activeEditorKeyCount = typeof getCanvasKeyCount === 'function' ? getCanvasKeyCount() : getActiveKeyCount();
+            }
+
             editorBaseSnapshot = createSkinSnapshot('贴图编辑基线');
             menuState.previewSnapshot = editorBaseSnapshot;
             const pickerSearch = byId('textureImagePickerSearch');

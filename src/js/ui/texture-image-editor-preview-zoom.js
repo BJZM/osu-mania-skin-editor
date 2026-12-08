@@ -182,7 +182,7 @@
                     bodyHeight
                 };
             }
-            const keys = selected.keys || getActiveKeyCount();
+            const keys = selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
             const nameInfo = {};
             getManiaNoteTextureName(keys, LML.HoldNoteTailImage, column, nameInfo);
             const resolved = resolveTextureParam(keys, tailParam);
@@ -209,7 +209,8 @@
 
         function getLongBodySessionKey(selected = state.selected) {
             if (!selected || !selected.p) return null;
-            return `${getActiveKeyCount()}|${selected.p.key}`;
+            const keys = selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+            return `${keys}|${selected.p.key}`;
         }
 
         function updateLongBodyControlValues() {
@@ -293,23 +294,31 @@
 
         function setNoteBodyStyleOne(recordUndo = false, applyAll = true) {
             if (!state.selected) return;
-            const keys = state.selected.keys || getActiveKeyCount();
-            const cfg = getManiaConfigForKeys(keys);
-            if (!cfg) return;
+            const keys = state.selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+            const previewCfg = getManiaConfigForKeys(keys);
+            if (!previewCfg) return;
             if (!state.longBodyComposer.previousNoteBodyStyle) {
                 const column = getSelectedTrackIndex();
                 state.longBodyComposer.previousNoteBodyStyle = {
-                    global: cfg.NoteBodyStyle,
+                    global: previewCfg.NoteBodyStyle,
                     column,
-                    columnValue: column != null && Array.isArray(cfg.NoteBodyStyles)
-                        ? cfg.NoteBodyStyles[column]
+                    columnValue: column != null && Array.isArray(previewCfg.NoteBodyStyles)
+                        ? previewCfg.NoteBodyStyles[column]
                         : null,
-                    columns: Array.isArray(cfg.NoteBodyStyles)
-                        ? cfg.NoteBodyStyles.slice()
+                    columns: Array.isArray(previewCfg.NoteBodyStyles)
+                        ? previewCfg.NoteBodyStyles.slice()
                         : null
                 };
             }
-            if (recordUndo) recordSkinUndoBeforeChange('一键投皮: NoteBodyStyle = 1');
+            const hadExisting = maniaSkinConfigurations.has(keys);
+            const cfg = typeof requireEditableManiaConfigForKeys === 'function'
+                ? requireEditableManiaConfigForKeys(keys, {
+                    recordUndo,
+                    undoDesc: '一键投皮: NoteBodyStyle = 1'
+                })
+                : ensureManiaConfigForKeys(keys);
+            if (!cfg) return;
+            if (recordUndo && hadExisting) recordSkinUndoBeforeChange('一键投皮: NoteBodyStyle = 1');
             cfg.NoteBodyStyle = 1;
             if (!Array.isArray(cfg.NoteBodyStyles)) cfg.NoteBodyStyles = [];
             if (applyAll) {
@@ -331,8 +340,8 @@
         function restoreNoteBodyStyle() {
             const previous = state.longBodyComposer.previousNoteBodyStyle;
             if (!previous || !state.selected) return;
-            const keys = state.selected.keys || getActiveKeyCount();
-            const cfg = getManiaConfigForKeys(keys);
+            const keys = state.selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+            const cfg = maniaSkinConfigurations.get(keys);
             if (!cfg) return;
             cfg.NoteBodyStyle = previous.global;
             if (previous.columns) {

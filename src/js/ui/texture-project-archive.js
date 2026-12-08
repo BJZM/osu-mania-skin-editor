@@ -350,10 +350,24 @@
                 }
             }
 
+            const defaultOnlyManiaKeys = [];
+            if (typeof maniaSkinConfigurations !== 'undefined' && maniaSkinConfigurations) {
+                for (const [keyCount, cfg] of maniaSkinConfigurations.entries()) {
+                    if (cfg && cfg._useDefaultSkinForUnsetManiaTextures) {
+                        const parsedKey = parseInt(keyCount, 10);
+                        if (Number.isFinite(parsedKey) && parsedKey > 0) {
+                            defaultOnlyManiaKeys.push(parsedKey);
+                        }
+                    }
+                }
+                defaultOnlyManiaKeys.sort((a, b) => a - b);
+            }
+
             const manifest = {
                 format: TEXTURE_PROJECT_FORMAT,
                 version: TEXTURE_PROJECT_VERSION,
                 createdAt: new Date().toISOString(),
+                defaultOnlyManiaKeys,
                 createdTextures,
                 editedTextures,
                 longBodies
@@ -562,12 +576,27 @@
                 );
                 if (!manifest) return null;
                 const cache = new Map();
+                const restoredDefaultOnlyKeys = [];
+                if (Array.isArray(manifest.defaultOnlyManiaKeys) &&
+                    typeof maniaSkinConfigurations !== 'undefined' &&
+                    maniaSkinConfigurations) {
+                    for (const rawKey of manifest.defaultOnlyManiaKeys) {
+                        const k = parseInt(rawKey, 10);
+                        if (!Number.isFinite(k) || k <= 0) continue;
+                        const cfg = maniaSkinConfigurations.get(k);
+                        if (cfg) {
+                            cfg._useDefaultSkinForUnsetManiaTextures = true;
+                            restoredDefaultOnlyKeys.push(k);
+                        }
+                    }
+                }
                 const created = await restoreTextureProjectCreated(zip, manifest, cache);
                 const recipes = await restoreTextureProjectRecipes(zip, manifest, cache);
                 const longBodies = await restoreTextureProjectLongBodies(zip, manifest, cache);
                 activeTextureProjectImport = true;
                 return {
                     version: manifest.version,
+                    defaultOnlyManiaKeys: restoredDefaultOnlyKeys,
                     createdCount: created.length,
                     recipeCount: recipes.length,
                     longBodyCount: longBodies.length,

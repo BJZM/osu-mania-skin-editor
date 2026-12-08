@@ -412,7 +412,7 @@
             const searchInput = byId('textureImagePickerSearch');
             if (!grid) return;
             grid.innerHTML = '';
-            const keys = getActiveKeyCount();
+            const keys = typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount();
             const items = getTextureTabParams();
             const query = searchInput ? String(searchInput.value || '').trim().toLowerCase() : '';
 

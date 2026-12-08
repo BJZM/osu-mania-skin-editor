@@ -170,6 +170,12 @@
                 refreshSkinEditorAfterSkinImport();
             }
             drawFrame();
+            if (isStartupWorkspaceReady() && currentBeatmap && typeof syncMissingManiaKeyConfigPrompt === 'function') {
+                const activeKeys = (typeof getCanvasKeyCount === 'function')
+                    ? getCanvasKeyCount()
+                    : ((currentBeatmap.difficulty && Math.round(currentBeatmap.difficulty.circleSize)) || currentBeatmap.keys || 4);
+                syncMissingManiaKeyConfigPrompt(activeKeys);
+            }
         }
 
         function markStartupSkinReady(sourceLabel) {

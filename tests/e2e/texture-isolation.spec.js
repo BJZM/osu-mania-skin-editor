@@ -35,28 +35,33 @@ test('StageLight 上传不会按源文件名覆盖 LightingN', async ({ page }) 
   });
   await page.waitForFunction(() => document.getElementById('textureUploadModal').style.display === 'flex');
   await page.click('#textureUploadConfirmBtn');
-  await page.waitForFunction(() => Array.from(userReplacedTextures.keys()).some((key) => /stage/i.test(key)));
-  await page.waitForFunction(() => Array.from(userReplacedTextures.keys()).some((key) => /stage/i.test(key)));
+  await page.waitForFunction(() => Array.from(userReplacedTextures.keys()).some((key) => /4k_mania-stage-light/i.test(key)));
 
   const result = await page.evaluate(() => {
     const get = (name) => {
       const frames = getSkinAnimationFramesFromStore(skinImageStore, name);
       return frames ? frames[0] : null;
     };
+    const stageLookup = getManiaConfigForKeys(getActiveKeyCount()).ImageLookups.get('StageLight');
     return {
-      stageLight: get('stagelight'),
+      stageLight: get(stageLookup),
       maniaStageLight: get('mania-stage-light'),
       lightingN: get('lightingN'),
       lightingNUnchanged: get('lightingN') === window._beforeLightingN,
-      stageLightReplaced: get('mania-stage-light') !== window._beforeStage,
+      stageLightReplaced: getManiaSkinImage(getActiveKeyCount(), LML.LightImage, 0) !== window._beforeStage,
+      rootStageLightUnchanged: get('mania-stage-light') === window._beforeStage,
+      otherKeyStageLightUnchanged: getManiaSkinImage(6, LML.LightImage, 0) === window._beforeStage,
       exportKeys: Array.from(userReplacedTextures.keys()).sort(),
-      stageLookup: getManiaConfigForKeys(getActiveKeyCount()).ImageLookups.get('StageLight'),
+      stageLookup,
       lightNLookup: getManiaConfigForKeys(getActiveKeyCount()).ImageLookups.get('LightingN')
     };
   });
 
   expect(result.lightingNUnchanged).toBe(true);
   expect(result.stageLightReplaced).toBe(true);
+  expect(result.rootStageLightUnchanged).toBe(true);
+  expect(result.otherKeyStageLightUnchanged).toBe(true);
+  expect(result.stageLookup).toBe('4k_mania-stage-light');
   expect(result.exportKeys.some((key) => /^lightingN\.png$/i.test(key))).toBe(false);
 });
 test('默认皮肤替换 KeyImage 不会同步替换 KeyImageD', async ({ page }) => {

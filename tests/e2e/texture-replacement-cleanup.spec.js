@@ -96,7 +96,7 @@ async function replacementState(page, oldPath) {
 test('existing picker keeps shared sources until the final reference leaves, with undo and redo', async ({ page }) => {
   await loadWorkspace(page);
   const setup = await prepareSharedReplacement(page, true);
-  expect(setup.initialReferences).toBeGreaterThan(3);
+  expect(setup.initialReferences).toBe(3);
   const undoBefore = await page.evaluate(() => undoStack.length);
 
   await openExistingPickerFor(page, 'StageHint');

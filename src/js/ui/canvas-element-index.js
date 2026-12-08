@@ -77,7 +77,7 @@
                 // 精准获取对应列的贴图文件名 (用于状态显示和贴图上传替换)
                 const fc = computeFallbackColumnIndex(keys, col);
                 let currentTexName = null;
-                const mCfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4);
+                const mCfg = getManiaConfigForKeys(keys);
                 if (mCfg && mCfg.ImageLookups) {
                     currentTexName = mCfg.ImageLookups.get(`KeyImage${col}`) ||
                                      mCfg.ImageLookups.get(`keyimage${col}`) ||
@@ -130,7 +130,7 @@
                 isTexture: false,
                 dragAxis: 'y',
                 valFormatter: () => {
-                    const cfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4);
+                    const cfg = getManiaConfigForKeys(keys);
                     return `${cfg && cfg.HitPosition != null ? Math.round(cfg.HitPosition) : 402}`;
                 }
             });
@@ -150,7 +150,7 @@
                 textureKey: null,
                 dragAxis: 'y',
                 valFormatter: () => {
-                    const cfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4);
+                    const cfg = getManiaConfigForKeys(keys);
                     return `${cfg && cfg.ComboPosition != null ? Math.round(cfg.ComboPosition) : 111}`;
                 }
             });
@@ -175,7 +175,7 @@
                 textureKey: LML.Hit300g,
                 dragAxis: 'y',
                 valFormatter: () => {
-                    const cfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4);
+                    const cfg = getManiaConfigForKeys(keys);
                     return `${cfg && cfg.ScorePosition != null ? Math.round(cfg.ScorePosition) : 300}`;
                 }
             });
@@ -237,7 +237,7 @@
                 openAnimOnReplace: true,
                 dragAxis: 'y',
                 valFormatter: () => {
-                    const cfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4);
+                    const cfg = getManiaConfigForKeys(keys);
                     return `${cfg && cfg.LightPosition != null ? Math.round(cfg.LightPosition) : 413}`;
                 }
             });
@@ -250,7 +250,7 @@
             //   （单键爆发 LightingN / 长条按住光效 LightingL），对应元素才登记进可点选列表——
             //   与音符等元素完全一致：出现才能选中。已被选中的元素会持续保留，保证选中卡片与宽度拖拽可用。
             // 位置绑定 HitPosition + 轨道中心 → 不参与位置拖动，只允许左右拖拽调整宽度。
-            const lightingCfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4) || {};
+            const lightingCfg = getManiaConfigForKeys(keys) || {};
             const activeLightingSet = new Set();
             for (const b of (layout.activeLightingBoxes || [])) {
                 if (b) activeLightingSet.add(b.kind + '#' + b.col);
@@ -380,7 +380,7 @@
                     dragAxis: 'x',
                     dragType: 'track_column',
                     valFormatter: () => {
-                        const cfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4) || {};
+                        const cfg = getManiaConfigForKeys(keys) || {};
                         const w = (cfg.ColumnWidth && cfg.ColumnWidth[col] != null) ? Math.round(cfg.ColumnWidth[col]) : 30;
                         if (col > 0) {
                             const s = (cfg.ColumnSpacing && cfg.ColumnSpacing[col - 1] != null) ? Math.round(cfg.ColumnSpacing[col - 1]) : 0;
@@ -410,7 +410,7 @@
             }
             if (srW <= 0) srW = Math.max(16, 24 * scale768);
 
-            const stageCfg = maniaSkinConfigurations.get(keys) || maniaSkinConfigurations.get(4) || {};
+            const stageCfg = getManiaConfigForKeys(keys) || {};
             const stageSplitAfter = isManiaSplitStagesEnabled(stageCfg, keys) ? getManiaStageSplitAfter(keys) : -1;
             const stageSegments = [];
             if (stageSplitAfter >= 0) {

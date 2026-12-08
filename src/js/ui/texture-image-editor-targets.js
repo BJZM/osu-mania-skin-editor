@@ -27,7 +27,7 @@
                 .replace(/-\d+$/, '');
         }
 
-        function getTargetBaseName(p, resolvedName) {
+        function getTargetBaseName(p, resolvedName, keysOverride = null) {
             if (isFontGlyphTextureParam(p)) {
                 return normalizeTextureLookupPath(
                     resolvedName || p._fontGlyph.path || p.default
@@ -46,27 +46,42 @@
 
             const col = p._trackCol;
             const colRegex = new RegExp(`(?:col|track|轨)[-_]?${col + 1}\\b`, 'i');
-            if (colRegex.test(base)) return base;
-
+            let candidate = base;
             const lookup = p._trackLookup;
-            const suffix = (lookup === LML.HoldNoteHeadImage) ? 'H'
-                : (lookup === LML.HoldNoteBodyImage) ? 'L'
-                : (lookup === LML.HoldNoteTailImage) ? 'T'
-                : (lookup === LML.KeyImageDown) ? 'D'
-                : '';
+            if (!colRegex.test(base)) {
+                const suffix = (lookup === LML.HoldNoteHeadImage) ? 'H'
+                    : (lookup === LML.HoldNoteBodyImage) ? 'L'
+                    : (lookup === LML.HoldNoteTailImage) ? 'T'
+                    : (lookup === LML.KeyImageDown) ? 'D'
+                    : '';
 
-            if (suffix) {
-                let cleanBase = base;
-                if (cleanBase.toLowerCase().endsWith(suffix.toLowerCase())) {
-                    cleanBase = cleanBase.slice(0, -suffix.length);
+                if (suffix) {
+                    let cleanBase = base;
+                    if (cleanBase.toLowerCase().endsWith(suffix.toLowerCase())) {
+                        cleanBase = cleanBase.slice(0, -suffix.length);
+                    }
+                    candidate = `${cleanBase}_col${col + 1}${suffix}`;
+                } else {
+                    candidate = `${base}_col${col + 1}`;
                 }
-                return `${cleanBase}_col${col + 1}${suffix}`;
             }
-            return `${base}_col${col + 1}`;
+            const keys = keysOverride || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+            if (typeof resolveIsolatedPerTrackTextureBase === 'function') {
+                const parsed = typeof parseManiaTextureParamKey === 'function' ? parseManiaTextureParamKey(p.key) : null;
+                const excludeAliases = parsed && parsed.aliases ? parsed.aliases : [p.key];
+                candidate = resolveIsolatedPerTrackTextureBase(
+                    candidate,
+                    keys,
+                    col,
+                    parsed ? parsed.kind : 'note',
+                    excludeAliases
+                );
+            }
+            return candidate;
         }
 
         function getTextureTabParamsForKeys(keys) {
-            const keyCount = keys || getActiveKeyCount();
+            const keyCount = keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
             const items = [];
             const pageItems = [];
             for (const schemaItem of SKIN_INI_PARAM_SCHEMA) {
@@ -90,7 +105,8 @@
         }
 
         function getTextureTabParams() {
-            return getTextureTabParamsForKeys(getActiveKeyCount());
+            const keyCount = typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount();
+            return getTextureTabParamsForKeys(keyCount);
         }
 
         function getTextureLibraryTargetKey(sourceOrPath) {
@@ -133,7 +149,7 @@
                     _libraryPath: path,
                     _libraryStoreKey: source.storeKey || path
                 },
-                keys: getActiveKeyCount(),
+                keys: options.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount()),
                 resolved: {
                     name: path,
                     img: frames[0],
@@ -168,7 +184,7 @@
         }
 
         function buildEditorTarget(p) {
-            const keys = getActiveKeyCount();
+            const keys = typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount();
             const resolved = resolveTextureParam(keys, p);
             let frames = resolveTextureParamFrames(keys, p);
             if ((!frames || frames.length === 0) && resolved && resolved.img) {
@@ -191,7 +207,7 @@
                 resolved,
                 frames: usableFrames,
                 selectable: usableFrames.length > 0,
-                base: getTargetBaseName(p, targetName),
+                base: getTargetBaseName(p, targetName, keys),
                 state: resolved ? resolved.state : 'unset'
             };
         }
@@ -270,7 +286,7 @@
             }
             const rawKey = String(p.key || '');
             const key = rawKey.toLowerCase();
-            const keys = selected.keys || getActiveKeyCount();
+            const keys = selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
             const dpr = frame._is2x ? 2 : 1;
             const trackIndex = getParamTrackIndex(p);
             const columnIndex = trackIndex != null ? trackIndex : 0;

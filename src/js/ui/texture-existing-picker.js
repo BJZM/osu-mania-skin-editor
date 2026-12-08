@@ -165,7 +165,7 @@
             }
 
             function open(p, keys) {
-                const keyCount = keys || getActiveKeyCount();
+                const keyCount = keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
                 state.p = p;
                 state.keys = keyCount;
                 state.sources = collectSourcesForParam(p);
@@ -271,10 +271,23 @@
                 }
 
                 try {
+                    const hadExisting = typeof maniaSkinConfigurations !== 'undefined' && maniaSkinConfigurations.has(state.keys);
+                    const editableCfg = typeof requireEditableManiaConfigForKeys === 'function'
+                        ? requireEditableManiaConfigForKeys(state.keys, {
+                            undoDesc: `引用已有贴图: ${selectedPath}`,
+                            undoOptions: { force: true }
+                        })
+                        : ensureManiaConfigForKeys(state.keys);
+                    if (!editableCfg) {
+                        close();
+                        return false;
+                    }
                     const replacement = typeof prepareTextureReplacement === 'function'
                         ? prepareTextureReplacement(state.p, state.keys, selectedPath)
                         : null;
-                    recordSkinUndoBeforeChange(`引用已有贴图: ${selectedPath}`, { force: true });
+                    if (hadExisting) {
+                        recordSkinUndoBeforeChange(`引用已有贴图: ${selectedPath}`, { force: true });
+                    }
                     assignTextureParamLookup(state.keys, state.p, selectedPath);
                     syncParamInputValue(state.p.key, normalizeTextureLookupPath(selectedPath));
                     if (typeof completeTextureReplacement === 'function') {

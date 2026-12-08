@@ -26,7 +26,11 @@
         .canvas-wrapper[data-stage-view="song-select"] .canvas-selected-card,
         .canvas-wrapper[data-stage-view="pause"] .canvas-selected-card,
         .canvas-wrapper[data-stage-view="fail"] .canvas-selected-card,
-        .canvas-wrapper[data-stage-view="ranking"] .canvas-selected-card {
+        .canvas-wrapper[data-stage-view="ranking"] .canvas-selected-card,
+        .canvas-wrapper[data-stage-view="song-select"] .missing-key-banner,
+        .canvas-wrapper[data-stage-view="pause"] .missing-key-banner,
+        .canvas-wrapper[data-stage-view="fail"] .missing-key-banner,
+        .canvas-wrapper[data-stage-view="ranking"] .missing-key-banner {
             display: none !important;
         }
 
@@ -849,7 +853,7 @@
 
         .missing-key-config-dialog {
             position: relative;
-            width: min(460px, calc(100vw - 32px));
+            width: min(500px, calc(100vw - 32px));
             padding: 22px;
             border: none;
             border-radius: 10px;
@@ -873,10 +877,93 @@
             line-height: 1.5;
         }
 
+        .missing-key-config-target-row,
+        .missing-key-config-source-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .missing-key-config-source-row {
+            margin-top: 10px;
+        }
+
+        .missing-key-config-select {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 6px;
+            background: rgba(12, 11, 18, 0.85);
+            color: var(--text-main);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .missing-key-config-modes {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .missing-key-config-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .missing-key-config-option:hover {
+            background: rgba(255, 255, 255, 0.09);
+        }
+
+        .missing-key-config-option.is-selected {
+            background: rgba(255, 102, 170, 0.14);
+        }
+
+        .missing-key-config-option input[type="radio"] {
+            margin: 3px 0 0;
+            accent-color: var(--primary);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .missing-key-config-option-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .missing-key-config-option-title {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-main);
+            line-height: 1.35;
+        }
+
+        .missing-key-config-option-desc {
+            margin-top: 4px;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
         .missing-key-config-dialog .missing-key-config-sub {
-            margin-top: 6px;
+            margin-top: 8px;
             color: var(--text-muted);
             font-size: 0.75rem;
+        }
+
+        .missing-key-config-dialog .missing-key-config-sub:empty {
+            display: none;
         }
 
         .missing-key-config-actions {
@@ -885,4 +972,35 @@
             flex-wrap: wrap;
             gap: 8px;
             margin-top: 18px;
+        }
+
+        .missing-key-banner {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            z-index: 9;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 8px 5px 12px;
+            border: none;
+            border-radius: 999px;
+            background: rgba(16, 15, 24, 0.88);
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .missing-key-banner-sep {
+            color: rgba(255, 255, 255, 0.35);
+            user-select: none;
+        }
+
+        .missing-key-banner-btn {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 600;
         }
