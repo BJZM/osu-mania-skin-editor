@@ -1,47 +1,83 @@
-            <!-- 左侧资源信息面板 (谱面、皮肤与难度详情) -->
-            <aside class="left-info-panel" id="leftInfoPanel" aria-label="资源信息面板">
-                <!-- 谱面信息区块 (纵向排列) -->
-                <div class="info-section beatmap-section">
-                    <span class="info-section-tag">谱面</span>
-                    <span class="info-file-chip" id="oszFileName" style="display: none;">未导入</span>
-                    <div class="info-main-title" id="infoBeatmapTitle" title="歌曲标题">等待导入谱面...</div>
-                    <div class="info-sub-title" id="infoBeatmapArtist" title="艺术家">-</div>
-                    <div class="info-meta-text" id="infoBeatmapMapper"></div>
+            <!-- 左侧通用侧边栏 (左上角按钮控制整栏 220px ↔ 46px 平滑折叠；栏内以「详情」作为整体可折叠大项) -->
+            <aside class="left-info-panel" id="leftInfoPanel" aria-label="左侧边栏">
+                <!-- 左侧栏左上角：侧边栏折叠/展开按钮 (始终可见，无文字标题占位) -->
+                <div class="left-panel-top">
+                    <button type="button" class="btn-icon left-panel-toggle-btn is-expanded" id="leftPanelToggleBtn" aria-expanded="true" aria-controls="leftInfoContent" title="收起侧边栏" aria-label="收起侧边栏">
+                        <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+                            <path class="sidebar-toggle-pane" d="M 5 3.5 H 8.2 V 16.5 H 5 A 2.5 2.5 0 0 1 2.5 14 V 6 A 2.5 2.5 0 0 1 5 3.5 Z" fill="currentColor"></path>
+                            <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect>
+                            <line x1="8.2" y1="3.5" x2="8.2" y2="16.5" stroke="currentColor" stroke-width="1.6"></line>
+                        </svg>
+                    </button>
                 </div>
 
-                <!-- 皮肤信息区块 (纵向排列) -->
-                <div class="info-section skin-section">
-                    <span class="info-section-tag">皮肤</span>
-                    <span class="info-file-chip" id="oskFileName" style="display: none;">默认皮肤</span>
-                    <div class="info-main-title" id="infoSkinName" title="皮肤名称">默认 / 内置皮肤</div>
-                    <div class="info-sub-title" id="infoSkinAuthor" title="皮肤作者">-</div>
-                    <div class="info-meta-text" id="infoSkinHitsounds" style="display: none;"></div>
-                </div>
+                <!-- 展开态定宽内容区 (整栏过渡动画期间保持 220px 内部宽度，避免文字挤压重排) -->
+                <div class="left-info-content" id="leftInfoContent">
+                    <div class="left-info-sections">
+                        <!-- 栏内「详情」整体可折叠大项 (无外层卡片壳，包含谱面、皮肤、信息三项) -->
+                        <section class="left-sidebar-group" id="leftDetailsGroup" data-left-group="details" aria-label="详情">
+                            <button type="button" class="left-group-toggle" id="leftDetailsToggle" aria-expanded="true" aria-controls="leftDetailsBody" title="收起详情" aria-label="收起详情">
+                                <span class="left-group-title">详情</span>
+                                <svg class="left-group-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="4 2.5 7.5 6 4 9.5"></polyline>
+                                </svg>
+                            </button>
 
-                <!-- 难度详情区块 (纵向排列) -->
-                <div class="info-section diff-section" id="statsPanel">
-                    <span class="info-section-tag">难度</span>
-                    <div class="diff-stats-list">
-                        <div class="diff-stat-card" title="难度名称">
-                            <span class="diff-stat-lbl">难度</span>
-                            <span class="diff-stat-val stats-value" id="stat-diff">-</span>
-                        </div>
-                        <div class="diff-stat-card" title="Mania 键数">
-                            <span class="diff-stat-lbl">键数</span>
-                            <span class="diff-stat-val stats-value" id="stat-keys">-</span>
-                        </div>
-                        <div class="diff-stat-card" title="歌曲总时长">
-                            <span class="diff-stat-lbl">时长</span>
-                            <span class="diff-stat-val stats-value" id="stat-time">-</span>
-                        </div>
-                        <div class="diff-stat-card" title="单键音符数">
-                            <span class="diff-stat-lbl">单键</span>
-                            <span class="diff-stat-val stats-value" id="stat-notes">-</span>
-                        </div>
-                        <div class="diff-stat-card" title="长条音符数">
-                            <span class="diff-stat-lbl">长条</span>
-                            <span class="diff-stat-val stats-value" id="stat-holds">-</span>
-                        </div>
+                            <div class="left-group-body" id="leftDetailsBody" aria-hidden="false">
+                                <div class="left-group-body-inner">
+                                    <div class="left-group-body-content">
+                                        <!-- 谱面信息区块 (纵向排列) -->
+                                        <div class="info-section beatmap-section">
+                                            <span class="info-section-tag">谱面</span>
+                                            <span class="info-file-chip" id="oszFileName" style="display: none;">未导入</span>
+                                            <div class="info-main-title" id="infoBeatmapTitle" title="歌曲标题">等待导入谱面...</div>
+                                            <div class="info-sub-title" id="infoBeatmapArtist" title="艺术家">-</div>
+                                            <div class="info-meta-text" id="infoBeatmapMapper"></div>
+                                        </div>
+
+                                        <!-- 皮肤信息区块 (纵向排列) -->
+                                        <div class="info-section skin-section">
+                                            <span class="info-section-tag">皮肤</span>
+                                            <span class="info-file-chip" id="oskFileName" style="display: none;">默认皮肤</span>
+                                            <div class="info-main-title" id="infoSkinName" title="皮肤名称">默认 / 内置皮肤</div>
+                                            <div class="info-sub-title" id="infoSkinAuthor" title="皮肤作者">-</div>
+                                            <div class="info-meta-text" id="infoSkinHitsounds" style="display: none;"></div>
+                                        </div>
+
+                                        <!-- 信息详情区块 (纵向排列) -->
+                                        <div class="info-section diff-section" id="statsPanel">
+                                            <span class="info-section-tag">信息</span>
+                                            <div class="diff-stats-list">
+                                                <div class="diff-stat-card" title="难度名称">
+                                                    <span class="diff-stat-lbl">难度</span>
+                                                    <span class="diff-stat-val stats-value" id="stat-diff">-</span>
+                                                </div>
+                                                <div class="diff-stat-card" title="难度星数">
+                                                    <span class="diff-stat-lbl">星数</span>
+                                                    <span class="diff-stat-val stats-value" id="stat-stars">-</span>
+                                                </div>
+                                                <div class="diff-stat-card" title="Mania 键数">
+                                                    <span class="diff-stat-lbl">键数</span>
+                                                    <span class="diff-stat-val stats-value" id="stat-keys">-</span>
+                                                </div>
+                                                <div class="diff-stat-card" title="歌曲总时长">
+                                                    <span class="diff-stat-lbl">时长</span>
+                                                    <span class="diff-stat-val stats-value" id="stat-time">-</span>
+                                                </div>
+                                                <div class="diff-stat-card" title="单键音符数">
+                                                    <span class="diff-stat-lbl">单键</span>
+                                                    <span class="diff-stat-val stats-value" id="stat-notes">-</span>
+                                                </div>
+                                                <div class="diff-stat-card" title="长条音符数">
+                                                    <span class="diff-stat-lbl">长条</span>
+                                                    <span class="diff-stat-val stats-value" id="stat-holds">-</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
                     </div>
                 </div>
             </aside>

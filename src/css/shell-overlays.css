@@ -247,6 +247,19 @@
         }
 
         @media (max-width: 720px) {
+            .left-info-panel.collapsed {
+                width: 38px;
+            }
+
+            .left-info-panel.collapsed .left-panel-top {
+                padding: 10px 4px 2px 4px;
+            }
+
+            .left-info-panel.collapsed .left-panel-toggle-btn {
+                width: 30px;
+                height: 30px;
+            }
+
             .stage-nav-rail {
                 width: 38px;
                 padding: 10px 4px;

@@ -563,6 +563,24 @@
                 keySelectorGroup.style.display = (tabName === 'mania') ? 'flex' : 'none';
             }
 
+            const searchToggleBtn = document.getElementById('skinEditorSearchToggleBtn');
+            const headerTools = document.getElementById('skinEditorHeaderTools');
+            const showSearchToggle = (tabName !== 'raw');
+            if (searchToggleBtn) {
+                searchToggleBtn.style.display = showSearchToggle ? '' : 'none';
+            }
+            if (!showSearchToggle && typeof setSkinEditorSearchPopoverOpen === 'function') {
+                setSkinEditorSearchPopoverOpen(false);
+            } else if (typeof syncSkinEditorSearchPopoverPosition === 'function') {
+                const searchPopover = document.getElementById('skinEditorSearchPopover');
+                if (searchPopover && searchPopover.classList.contains('is-open')) {
+                    syncSkinEditorSearchPopoverPosition();
+                }
+            }
+            if (headerTools) {
+                headerTools.style.display = (tabName === 'mania' || showSearchToggle) ? 'flex' : 'none';
+            }
+
             const searchInput = document.getElementById('paramSearchInput');
             if (searchInput) {
                 searchInput.placeholder = tabName === 'hitsounds'

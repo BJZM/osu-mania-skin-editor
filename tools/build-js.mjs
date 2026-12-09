@@ -139,6 +139,7 @@ export const modules = [
   'ui/canvas-key-image-height.js',
   'ui/canvas-interactions.js',
   'ui/shortcuts.js',
+  'ui/left-info-panel.js',
   'ui/app-shell.js',
   'ui/unsaved-exit-prompt.js',
   'ui/missing-key-config.js',

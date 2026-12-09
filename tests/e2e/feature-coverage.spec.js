@@ -1168,6 +1168,9 @@ test('F3 参数搜索过滤与清空', async ({ page }) => {
   await page.waitForTimeout(300);
 
   const allCount = await page.evaluate(() => document.querySelectorAll('#paramListContainer .param-card').length);
+  await expect(page.locator('#skinEditorSearchPopover')).not.toHaveClass(/is-open/);
+  await page.click('#skinEditorSearchToggleBtn');
+  await expect(page.locator('#skinEditorSearchPopover')).toHaveClass(/is-open/);
   await page.fill('#paramSearchInput', 'HitPosition');
   await page.waitForTimeout(300);
   const filtered = await page.evaluate(() => Array.from(document.querySelectorAll('#paramListContainer .param-card')).map((c) => c.id));
@@ -1178,6 +1181,8 @@ test('F3 参数搜索过滤与清空', async ({ page }) => {
   await page.click('#clearSearchBtn');
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => document.querySelectorAll('#paramListContainer .param-card').length)).toBe(allCount);
+  await page.click('#skinEditorSearchToggleBtn');
+  await expect(page.locator('#skinEditorSearchPopover')).not.toHaveClass(/is-open/);
   expect(errors).toEqual([]);
 });
 

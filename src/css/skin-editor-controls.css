@@ -326,13 +326,17 @@
 
         /* 操作小按钮（重置、画布定位） */
         .param-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             background: transparent;
             border: none;
             color: rgba(255, 255, 255, 0.4);
             cursor: pointer;
-            padding: 3px 5px;
+            padding: 3px 4px;
             border-radius: 4px;
             font-size: 0.76rem;
+            line-height: 1;
             transition: all 0.15s ease;
         }
 

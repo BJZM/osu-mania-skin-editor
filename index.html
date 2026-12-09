@@ -250,50 +250,86 @@
         </div>
         <!-- 主舞台区域：左侧信息栏 + 画布舞台 (同级排布保证画布绝不被遮挡) -->
         <div class="player-main-area" id="playerMainArea">
-            <!-- 左侧资源信息面板 (谱面、皮肤与难度详情) -->
-            <aside class="left-info-panel" id="leftInfoPanel" aria-label="资源信息面板">
-                <!-- 谱面信息区块 (纵向排列) -->
-                <div class="info-section beatmap-section">
-                    <span class="info-section-tag">谱面</span>
-                    <span class="info-file-chip" id="oszFileName" style="display: none;">未导入</span>
-                    <div class="info-main-title" id="infoBeatmapTitle" title="歌曲标题">等待导入谱面...</div>
-                    <div class="info-sub-title" id="infoBeatmapArtist" title="艺术家">-</div>
-                    <div class="info-meta-text" id="infoBeatmapMapper"></div>
+            <!-- 左侧通用侧边栏 (左上角按钮控制整栏 220px ↔ 46px 平滑折叠；栏内以「详情」作为整体可折叠大项) -->
+            <aside class="left-info-panel" id="leftInfoPanel" aria-label="左侧边栏">
+                <!-- 左侧栏左上角：侧边栏折叠/展开按钮 (始终可见，无文字标题占位) -->
+                <div class="left-panel-top">
+                    <button type="button" class="btn-icon left-panel-toggle-btn is-expanded" id="leftPanelToggleBtn" aria-expanded="true" aria-controls="leftInfoContent" title="收起侧边栏" aria-label="收起侧边栏">
+                        <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+                            <path class="sidebar-toggle-pane" d="M 5 3.5 H 8.2 V 16.5 H 5 A 2.5 2.5 0 0 1 2.5 14 V 6 A 2.5 2.5 0 0 1 5 3.5 Z" fill="currentColor"></path>
+                            <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect>
+                            <line x1="8.2" y1="3.5" x2="8.2" y2="16.5" stroke="currentColor" stroke-width="1.6"></line>
+                        </svg>
+                    </button>
                 </div>
 
-                <!-- 皮肤信息区块 (纵向排列) -->
-                <div class="info-section skin-section">
-                    <span class="info-section-tag">皮肤</span>
-                    <span class="info-file-chip" id="oskFileName" style="display: none;">默认皮肤</span>
-                    <div class="info-main-title" id="infoSkinName" title="皮肤名称">默认 / 内置皮肤</div>
-                    <div class="info-sub-title" id="infoSkinAuthor" title="皮肤作者">-</div>
-                    <div class="info-meta-text" id="infoSkinHitsounds" style="display: none;"></div>
-                </div>
+                <!-- 展开态定宽内容区 (整栏过渡动画期间保持 220px 内部宽度，避免文字挤压重排) -->
+                <div class="left-info-content" id="leftInfoContent">
+                    <div class="left-info-sections">
+                        <!-- 栏内「详情」整体可折叠大项 (无外层卡片壳，包含谱面、皮肤、信息三项) -->
+                        <section class="left-sidebar-group" id="leftDetailsGroup" data-left-group="details" aria-label="详情">
+                            <button type="button" class="left-group-toggle" id="leftDetailsToggle" aria-expanded="true" aria-controls="leftDetailsBody" title="收起详情" aria-label="收起详情">
+                                <span class="left-group-title">详情</span>
+                                <svg class="left-group-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="4 2.5 7.5 6 4 9.5"></polyline>
+                                </svg>
+                            </button>
 
-                <!-- 难度详情区块 (纵向排列) -->
-                <div class="info-section diff-section" id="statsPanel">
-                    <span class="info-section-tag">难度</span>
-                    <div class="diff-stats-list">
-                        <div class="diff-stat-card" title="难度名称">
-                            <span class="diff-stat-lbl">难度</span>
-                            <span class="diff-stat-val stats-value" id="stat-diff">-</span>
-                        </div>
-                        <div class="diff-stat-card" title="Mania 键数">
-                            <span class="diff-stat-lbl">键数</span>
-                            <span class="diff-stat-val stats-value" id="stat-keys">-</span>
-                        </div>
-                        <div class="diff-stat-card" title="歌曲总时长">
-                            <span class="diff-stat-lbl">时长</span>
-                            <span class="diff-stat-val stats-value" id="stat-time">-</span>
-                        </div>
-                        <div class="diff-stat-card" title="单键音符数">
-                            <span class="diff-stat-lbl">单键</span>
-                            <span class="diff-stat-val stats-value" id="stat-notes">-</span>
-                        </div>
-                        <div class="diff-stat-card" title="长条音符数">
-                            <span class="diff-stat-lbl">长条</span>
-                            <span class="diff-stat-val stats-value" id="stat-holds">-</span>
-                        </div>
+                            <div class="left-group-body" id="leftDetailsBody" aria-hidden="false">
+                                <div class="left-group-body-inner">
+                                    <div class="left-group-body-content">
+                                        <!-- 谱面信息区块 (纵向排列) -->
+                                        <div class="info-section beatmap-section">
+                                            <span class="info-section-tag">谱面</span>
+                                            <span class="info-file-chip" id="oszFileName" style="display: none;">未导入</span>
+                                            <div class="info-main-title" id="infoBeatmapTitle" title="歌曲标题">等待导入谱面...</div>
+                                            <div class="info-sub-title" id="infoBeatmapArtist" title="艺术家">-</div>
+                                            <div class="info-meta-text" id="infoBeatmapMapper"></div>
+                                        </div>
+
+                                        <!-- 皮肤信息区块 (纵向排列) -->
+                                        <div class="info-section skin-section">
+                                            <span class="info-section-tag">皮肤</span>
+                                            <span class="info-file-chip" id="oskFileName" style="display: none;">默认皮肤</span>
+                                            <div class="info-main-title" id="infoSkinName" title="皮肤名称">默认 / 内置皮肤</div>
+                                            <div class="info-sub-title" id="infoSkinAuthor" title="皮肤作者">-</div>
+                                            <div class="info-meta-text" id="infoSkinHitsounds" style="display: none;"></div>
+                                        </div>
+
+                                        <!-- 信息详情区块 (纵向排列) -->
+                                        <div class="info-section diff-section" id="statsPanel">
+                                            <span class="info-section-tag">信息</span>
+                                            <div class="diff-stats-list">
+                                                <div class="diff-stat-card" title="难度名称">
+                                                    <span class="diff-stat-lbl">难度</span>
+                                                    <span class="diff-stat-val stats-value" id="stat-diff">-</span>
+                                                </div>
+                                                <div class="diff-stat-card" title="难度星数">
+                                                    <span class="diff-stat-lbl">星数</span>
+                                                    <span class="diff-stat-val stats-value" id="stat-stars">-</span>
+                                                </div>
+                                                <div class="diff-stat-card" title="Mania 键数">
+                                                    <span class="diff-stat-lbl">键数</span>
+                                                    <span class="diff-stat-val stats-value" id="stat-keys">-</span>
+                                                </div>
+                                                <div class="diff-stat-card" title="歌曲总时长">
+                                                    <span class="diff-stat-lbl">时长</span>
+                                                    <span class="diff-stat-val stats-value" id="stat-time">-</span>
+                                                </div>
+                                                <div class="diff-stat-card" title="单键音符数">
+                                                    <span class="diff-stat-lbl">单键</span>
+                                                    <span class="diff-stat-val stats-value" id="stat-notes">-</span>
+                                                </div>
+                                                <div class="diff-stat-card" title="长条音符数">
+                                                    <span class="diff-stat-lbl">长条</span>
+                                                    <span class="diff-stat-val stats-value" id="stat-holds">-</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
                     </div>
                 </div>
             </aside>
@@ -1802,31 +1838,56 @@
         <div class="skin-editor-backdrop" id="skinEditorBackdrop"></div>
         <div class="skin-editor-dialog" id="skinEditorDialog">
             <div class="skin-editor-header" id="skinEditorHeader">
-                <div class="skin-editor-title-area">
+                <div class="skin-editor-header-left">
                     <span class="header-drag-handle" title="按住拖拽窗口移动位置">⠿</span>
-                    <div class="header-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-                            <circle cx="12" cy="12" r="3"></circle>
-                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                        </svg>
-                    </div>
-                    <div class="header-titles">
-                        <h2>详细设置</h2>
+                    <!-- 分类标签页导航（整合至窗口标题栏） -->
+                    <div class="skin-editor-tabs" id="skinEditorTabs">
+                        <button type="button" class="tab-btn active" data-tab="mania">Mania 模式 (<span id="activeKeyCountTabLabel">4K</span>)</button>
+                        <button type="button" class="tab-btn" data-tab="fonts">字体与数字</button>
+                        <button type="button" class="tab-btn" data-tab="general">基础设置</button>
+                        <button type="button" class="tab-btn" id="hitsoundEditorTabBtn" data-tab="hitsounds">音效</button>
+                        <button type="button" class="tab-btn" data-tab="raw">skin.ini文本</button>
                     </div>
                 </div>
-                <div class="skin-editor-header-actions">
-                    <button type="button" class="btn-icon floating-window-pin-btn" id="pinSkinEditorBtn" title="置顶窗口" aria-label="置顶窗口" aria-pressed="false">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
-                            <path d="M12 17v5"></path>
-                            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
-                        </svg>
-                    </button>
-                    <button type="button" class="btn-icon" id="collapseSkinEditorBtn" title="折叠/展开窗口">−</button>
-                    <button type="button" class="btn-icon" id="closeSkinEditorBtn" title="关闭面板 (Esc)">✕</button>
+                <div class="skin-editor-header-right">
+                    <div class="skin-editor-header-tools" id="skinEditorHeaderTools">
+                        <div class="key-selector-group" id="keySelectorGroup">
+                            <select id="maniaKeyConfigSelect" class="mania-key-config-select" aria-label="Mania 键位"></select>
+                            <div class="key-pill-actions" id="keyPillActions">
+                                <button type="button" class="btn-icon key-pill-action-btn" id="addManiaKeyConfigBtn" title="添加键位配置" aria-label="添加键位配置">+</button>
+                                <button type="button" class="btn-icon key-pill-action-btn key-pill-delete-btn" id="deleteManiaKeyConfigBtn" title="删除当前键位配置" aria-label="删除当前键位配置" style="display: none;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                        <path d="M10 11v6"></path>
+                                        <path d="M14 11v6"></path>
+                                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-icon skin-editor-search-toggle" id="skinEditorSearchToggleBtn" title="搜索参数" aria-label="搜索参数" aria-expanded="false" aria-controls="skinEditorSearchPopover">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="skin-editor-header-actions">
+                        <button type="button" class="btn-icon floating-window-pin-btn" id="pinSkinEditorBtn" title="置顶窗口" aria-label="置顶窗口" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
+                                <path d="M12 17v5"></path>
+                                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+                            </svg>
+                        </button>
+                        <button type="button" class="btn-icon" id="collapseSkinEditorBtn" title="折叠/展开窗口">−</button>
+                        <button type="button" class="btn-icon" id="closeSkinEditorBtn" title="关闭面板 (Esc)">✕</button>
+                    </div>
                 </div>
             </div>
 
-            <div class="skin-editor-toolbar">
+            <!-- 悬浮搜索栏：从标题栏搜索按钮下方展开 -->
+            <div class="skin-editor-search-popover" id="skinEditorSearchPopover" aria-hidden="true">
                 <div class="search-box">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -1835,31 +1896,6 @@
                     <input type="text" id="paramSearchInput" placeholder="快速搜索参数名、中文名称或说明 (如: 判定线, ColumnWidth, 402)...">
                     <button type="button" class="clear-search-btn" id="clearSearchBtn" title="清空搜索">✕</button>
                 </div>
-                <div class="key-selector-group" id="keySelectorGroup">
-                    <span class="key-label">Mania 键位:</span>
-                    <select id="maniaKeyConfigSelect" class="mania-key-config-select" aria-label="Mania 键位"></select>
-                    <div class="key-pill-actions" id="keyPillActions">
-                        <button type="button" class="btn-icon key-pill-action-btn" id="addManiaKeyConfigBtn" title="添加键位配置" aria-label="添加键位配置">+</button>
-                        <button type="button" class="btn-icon key-pill-action-btn key-pill-delete-btn" id="deleteManiaKeyConfigBtn" title="删除当前键位配置" aria-label="删除当前键位配置" style="display: none;">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true">
-                                <polyline points="3 6 5 6 21 6"></polyline>
-                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                                <path d="M10 11v6"></path>
-                                <path d="M14 11v6"></path>
-                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 分类标签页导航 -->
-            <div class="skin-editor-tabs" id="skinEditorTabs">
-                <button type="button" class="tab-btn active" data-tab="mania">Mania 模式 (<span id="activeKeyCountTabLabel">4K</span>)</button>
-                <button type="button" class="tab-btn" data-tab="fonts">字体与数字</button>
-                <button type="button" class="tab-btn" data-tab="general">基础设置</button>
-                <button type="button" class="tab-btn" id="hitsoundEditorTabBtn" data-tab="hitsounds">音效</button>
-                <button type="button" class="tab-btn" data-tab="raw">skin.ini文本</button>
             </div>
 
             <!-- 参数列表容器 -->

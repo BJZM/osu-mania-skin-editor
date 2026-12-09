@@ -8,6 +8,7 @@
 - `registerStageView(entry)` 注册统一视图描述 `{ id, tabId, canvasId, shortcutKey, requiresWorkspace, title, start, stop, resize, onGameplayUpdated }`。
 - `syncStageViewTabsAvailability()` 根据 `isStartupWorkspaceReady()` 同步右侧选项卡的 `disabled` / `aria-disabled` / `title` 状态，并在条件不满足时回退到 `'gameplay'`。
 - `notifyStageViewGameplayUpdated()` 通知当前非 gameplay 视图（如暂停/失败/结算页）底图或皮肤已变更。
+- `syncActiveStageViewSize()` 将当前活动预览场景对应的 Canvas 分辨率与容器尺寸同步并按需重绘（供窗口尺寸变化、左侧面板折叠/展开等舞台容器尺寸变更场景复用）。
 - `initStageViewTabs()` 基于视图注册表初始化右侧纵向导航栏的 DOM 事件、快捷键绑定（Alt+1/2/3/4/5）与画布切换。
 - **不变量**：任何时刻仅有一个场景画布处于活动渲染状态；非活动画布停止 `requestAnimationFrame` 循环；未同时导入谱面与皮肤时，仅 `'gameplay'` 可选，其余四个界面保持禁用且无法通过点击、快捷键或 API 进入；全屏时自动隐蔽右侧导航栏保持舞台无遮挡。
 

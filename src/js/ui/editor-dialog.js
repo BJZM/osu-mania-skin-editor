@@ -19,6 +19,7 @@
 
             if (typeof stopHitsoundPreview === 'function') stopHitsoundPreview();
             if (typeof closeAllDropdownSelects === 'function') closeAllDropdownSelects();
+            if (typeof setSkinEditorSearchPopoverOpen === 'function') setSkinEditorSearchPopoverOpen(false);
 
             setFloatingWindowPin('skin-editor', false);
 
@@ -80,6 +81,62 @@
 
         function resolveFloatingPinLabel(text) {
             return (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(text) : text;
+        }
+
+        function syncSkinEditorSearchPopoverPosition() {
+            const dialog = document.getElementById('skinEditorDialog');
+            const header = document.getElementById('skinEditorHeader');
+            const toggleBtn = document.getElementById('skinEditorSearchToggleBtn');
+            const popover = document.getElementById('skinEditorSearchPopover');
+            if (!dialog || !header || !toggleBtn || !popover) return;
+
+            const headerHeight = header.offsetHeight || 44;
+            popover.style.top = `${headerHeight + 6}px`;
+
+            const dialogRect = dialog.getBoundingClientRect();
+            const btnRect = toggleBtn.getBoundingClientRect();
+            if (dialogRect.width > 0 && btnRect.width > 0) {
+                const rightOffset = Math.max(10, Math.round(dialogRect.right - btnRect.right));
+                popover.style.right = `${rightOffset}px`;
+            }
+        }
+
+        function syncSkinEditorSearchButtonState() {
+            const toggleBtn = document.getElementById('skinEditorSearchToggleBtn');
+            const popover = document.getElementById('skinEditorSearchPopover');
+            if (!toggleBtn) return;
+            const isOpen = !!(popover && popover.classList.contains('is-open'));
+            const hasQuery = !!(typeof paramSearchQuery === 'string' && paramSearchQuery.trim());
+            toggleBtn.classList.toggle('is-open', isOpen);
+            toggleBtn.classList.toggle('has-query', hasQuery);
+            toggleBtn.setAttribute('aria-expanded', String(isOpen));
+            const label = resolveFloatingPinLabel(isOpen ? '收起搜索' : '搜索参数');
+            toggleBtn.title = label;
+            toggleBtn.setAttribute('aria-label', label);
+        }
+
+        function setSkinEditorSearchPopoverOpen(open, options = {}) {
+            const popover = document.getElementById('skinEditorSearchPopover');
+            const searchInput = document.getElementById('paramSearchInput');
+            if (!popover) return false;
+
+            const shouldOpen = !!open;
+            if (shouldOpen) {
+                syncSkinEditorSearchPopoverPosition();
+            }
+            popover.classList.toggle('is-open', shouldOpen);
+            popover.setAttribute('aria-hidden', String(!shouldOpen));
+            syncSkinEditorSearchButtonState();
+
+            if (shouldOpen && searchInput && options.focus !== false) {
+                requestAnimationFrame(() => {
+                    searchInput.focus();
+                    if (searchInput.value) {
+                        searchInput.select();
+                    }
+                });
+            }
+            return shouldOpen;
         }
 
         function syncFloatingWindowPinButtons() {
@@ -195,7 +252,13 @@
                 let dialogStartLeft = 0, dialogStartTop = 0;
 
                 header.addEventListener('mousedown', (e) => {
-                    if (e.target.closest('button') || e.target.closest('input')) return;
+                    if (
+                        e.target.closest('button') ||
+                        e.target.closest('input') ||
+                        e.target.closest('select') ||
+                        e.target.closest('.ui-select-wrapper') ||
+                        e.target.closest('.key-selector-group')
+                    ) return;
 
                     isDraggingWindow = true;
                     dragStartX = e.clientX;
@@ -248,7 +311,13 @@
 
                 // 双击标题栏折叠 / 展开
                 header.addEventListener('dblclick', (e) => {
-                    if (e.target.closest('button')) return;
+                    if (
+                        e.target.closest('button') ||
+                        e.target.closest('input') ||
+                        e.target.closest('select') ||
+                        e.target.closest('.ui-select-wrapper') ||
+                        e.target.closest('.key-selector-group')
+                    ) return;
                     if (collapseBtn) collapseBtn.click();
                 });
 
@@ -256,6 +325,7 @@
                 if (collapseBtn) {
                     collapseBtn.onclick = () => {
                         const isCollapsed = dialog.classList.toggle('is-collapsed');
+                        if (isCollapsed) setSkinEditorSearchPopoverOpen(false);
                         collapseBtn.textContent = isCollapsed ? '+' : '−';
                         collapseBtn.title = isCollapsed ? '展开窗口' : '折叠窗口';
                     };
@@ -269,9 +339,13 @@
                     };
                 }
                 syncFloatingWindowPinButtons();
+                syncSkinEditorSearchButtonState();
                 if (!floatingWindowPinLangBound) {
                     floatingWindowPinLangBound = true;
-                    window.addEventListener('app-language-changed', syncFloatingWindowPinButtons);
+                    window.addEventListener('app-language-changed', () => {
+                        syncFloatingWindowPinButtons();
+                        syncSkinEditorSearchButtonState();
+                    });
                 }
             }
 
@@ -380,22 +454,41 @@
             const useDefaultSkinBtn = document.getElementById('useDefaultSkinBtn');
             if (useDefaultSkinBtn) useDefaultSkinBtn.onclick = () => startFromDefaultSkin();
 
-            // 搜索过滤与清空
+            // 标题栏悬浮搜索按钮 + 搜索过滤与清空
+            const searchToggleBtn = document.getElementById('skinEditorSearchToggleBtn');
+            const searchPopover = document.getElementById('skinEditorSearchPopover');
             const searchInput = document.getElementById('paramSearchInput');
             const clearSearchBtn = document.getElementById('clearSearchBtn');
+            if (searchToggleBtn) {
+                searchToggleBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    const isOpen = !!(searchPopover && searchPopover.classList.contains('is-open'));
+                    setSkinEditorSearchPopoverOpen(!isOpen);
+                };
+            }
             if (searchInput) {
                 searchInput.oninput = (e) => {
                     paramSearchQuery = e.target.value;
                     if (clearSearchBtn) clearSearchBtn.style.display = paramSearchQuery ? 'block' : 'none';
+                    syncSkinEditorSearchButtonState();
                     renderSkinEditorParams();
                 };
+                searchInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setSkinEditorSearchPopoverOpen(false);
+                    }
+                });
             }
             if (clearSearchBtn && searchInput) {
                 clearSearchBtn.onclick = () => {
                     searchInput.value = '';
                     paramSearchQuery = '';
                     clearSearchBtn.style.display = 'none';
+                    syncSkinEditorSearchButtonState();
                     renderSkinEditorParams();
+                    searchInput.focus();
                 };
             }
 

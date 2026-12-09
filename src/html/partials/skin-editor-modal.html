@@ -3,31 +3,56 @@
         <div class="skin-editor-backdrop" id="skinEditorBackdrop"></div>
         <div class="skin-editor-dialog" id="skinEditorDialog">
             <div class="skin-editor-header" id="skinEditorHeader">
-                <div class="skin-editor-title-area">
+                <div class="skin-editor-header-left">
                     <span class="header-drag-handle" title="按住拖拽窗口移动位置">⠿</span>
-                    <div class="header-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-                            <circle cx="12" cy="12" r="3"></circle>
-                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                        </svg>
-                    </div>
-                    <div class="header-titles">
-                        <h2>详细设置</h2>
+                    <!-- 分类标签页导航（整合至窗口标题栏） -->
+                    <div class="skin-editor-tabs" id="skinEditorTabs">
+                        <button type="button" class="tab-btn active" data-tab="mania">Mania 模式 (<span id="activeKeyCountTabLabel">4K</span>)</button>
+                        <button type="button" class="tab-btn" data-tab="fonts">字体与数字</button>
+                        <button type="button" class="tab-btn" data-tab="general">基础设置</button>
+                        <button type="button" class="tab-btn" id="hitsoundEditorTabBtn" data-tab="hitsounds">音效</button>
+                        <button type="button" class="tab-btn" data-tab="raw">skin.ini文本</button>
                     </div>
                 </div>
-                <div class="skin-editor-header-actions">
-                    <button type="button" class="btn-icon floating-window-pin-btn" id="pinSkinEditorBtn" title="置顶窗口" aria-label="置顶窗口" aria-pressed="false">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
-                            <path d="M12 17v5"></path>
-                            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
-                        </svg>
-                    </button>
-                    <button type="button" class="btn-icon" id="collapseSkinEditorBtn" title="折叠/展开窗口">−</button>
-                    <button type="button" class="btn-icon" id="closeSkinEditorBtn" title="关闭面板 (Esc)">✕</button>
+                <div class="skin-editor-header-right">
+                    <div class="skin-editor-header-tools" id="skinEditorHeaderTools">
+                        <div class="key-selector-group" id="keySelectorGroup">
+                            <select id="maniaKeyConfigSelect" class="mania-key-config-select" aria-label="Mania 键位"></select>
+                            <div class="key-pill-actions" id="keyPillActions">
+                                <button type="button" class="btn-icon key-pill-action-btn" id="addManiaKeyConfigBtn" title="添加键位配置" aria-label="添加键位配置">+</button>
+                                <button type="button" class="btn-icon key-pill-action-btn key-pill-delete-btn" id="deleteManiaKeyConfigBtn" title="删除当前键位配置" aria-label="删除当前键位配置" style="display: none;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                        <path d="M10 11v6"></path>
+                                        <path d="M14 11v6"></path>
+                                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-icon skin-editor-search-toggle" id="skinEditorSearchToggleBtn" title="搜索参数" aria-label="搜索参数" aria-expanded="false" aria-controls="skinEditorSearchPopover">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="skin-editor-header-actions">
+                        <button type="button" class="btn-icon floating-window-pin-btn" id="pinSkinEditorBtn" title="置顶窗口" aria-label="置顶窗口" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
+                                <path d="M12 17v5"></path>
+                                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+                            </svg>
+                        </button>
+                        <button type="button" class="btn-icon" id="collapseSkinEditorBtn" title="折叠/展开窗口">−</button>
+                        <button type="button" class="btn-icon" id="closeSkinEditorBtn" title="关闭面板 (Esc)">✕</button>
+                    </div>
                 </div>
             </div>
 
-            <div class="skin-editor-toolbar">
+            <!-- 悬浮搜索栏：从标题栏搜索按钮下方展开 -->
+            <div class="skin-editor-search-popover" id="skinEditorSearchPopover" aria-hidden="true">
                 <div class="search-box">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -36,31 +61,6 @@
                     <input type="text" id="paramSearchInput" placeholder="快速搜索参数名、中文名称或说明 (如: 判定线, ColumnWidth, 402)...">
                     <button type="button" class="clear-search-btn" id="clearSearchBtn" title="清空搜索">✕</button>
                 </div>
-                <div class="key-selector-group" id="keySelectorGroup">
-                    <span class="key-label">Mania 键位:</span>
-                    <select id="maniaKeyConfigSelect" class="mania-key-config-select" aria-label="Mania 键位"></select>
-                    <div class="key-pill-actions" id="keyPillActions">
-                        <button type="button" class="btn-icon key-pill-action-btn" id="addManiaKeyConfigBtn" title="添加键位配置" aria-label="添加键位配置">+</button>
-                        <button type="button" class="btn-icon key-pill-action-btn key-pill-delete-btn" id="deleteManiaKeyConfigBtn" title="删除当前键位配置" aria-label="删除当前键位配置" style="display: none;">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true">
-                                <polyline points="3 6 5 6 21 6"></polyline>
-                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                                <path d="M10 11v6"></path>
-                                <path d="M14 11v6"></path>
-                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 分类标签页导航 -->
-            <div class="skin-editor-tabs" id="skinEditorTabs">
-                <button type="button" class="tab-btn active" data-tab="mania">Mania 模式 (<span id="activeKeyCountTabLabel">4K</span>)</button>
-                <button type="button" class="tab-btn" data-tab="fonts">字体与数字</button>
-                <button type="button" class="tab-btn" data-tab="general">基础设置</button>
-                <button type="button" class="tab-btn" id="hitsoundEditorTabBtn" data-tab="hitsounds">音效</button>
-                <button type="button" class="tab-btn" data-tab="raw">skin.ini文本</button>
             </div>
 
             <!-- 参数列表容器 -->

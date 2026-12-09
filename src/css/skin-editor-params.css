@@ -14,6 +14,7 @@
         .param-category-block:has(.texture-upload-dropdown.is-open),
         .param-category-block:has(.texture-upload-menu:hover),
         .param-category-block:has(.texture-edit-dropdown.is-open),
+        .param-category-block:has(.ui-select-wrapper.open),
         .param-category-block:has(.param-info-trigger:hover),
         .param-category-block:has(.param-info-trigger:focus-within) {
             content-visibility: visible;
@@ -180,6 +181,146 @@
             gap: 10px;
         }
 
+        /* ===== 详细设置 · 方案 A：同类参数归入同一个分组容器，行间用细线分隔 ===== */
+        #paramListContainer .param-cards-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            background: rgba(255, 255, 255, 0.032);
+            border: none;
+            border-radius: 10px;
+        }
+
+        #paramListContainer .param-category-block.collapsed > .param-cards-grid {
+            display: none;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card {
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 11px 14px;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 16px;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card:first-child {
+            border-radius: 10px 10px 0 0;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card:last-child {
+            border-radius: 0 0 10px 10px;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card:only-child {
+            border-radius: 10px;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card + .param-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 14px;
+            right: 14px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+            pointer-events: none;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card:hover {
+            background: rgba(255, 255, 255, 0.045);
+            z-index: 30;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card:has(.ui-select-wrapper.open),
+        #paramListContainer .param-cards-grid > .param-card:has(.param-info-trigger:hover),
+        #paramListContainer .param-cards-grid > .param-card:has(.param-info-trigger:focus-within) {
+            z-index: 60;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card.highlight-pulse {
+            border-radius: 8px;
+            z-index: 25;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card > .param-card-header {
+            flex: 1 1 220px;
+            min-width: 0;
+            justify-content: flex-start;
+            gap: 4px;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card > .param-card-header > .param-header-actions {
+            flex-shrink: 0;
+            margin-left: 0;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card > .param-control-row {
+            flex: 0 1 272px;
+            width: 272px;
+            max-width: 100%;
+            min-width: 190px;
+            margin-top: 0;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="boolean"] > .param-control-row {
+            flex: 0 0 auto;
+            width: auto;
+            min-width: 0;
+            justify-content: flex-end;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="color"] > .param-control-row {
+            flex: 0 1 296px;
+            width: 296px;
+            min-width: 220px;
+        }
+
+        /* 含多轨芯片、逐轨颜色网格或复杂控制条的参数，在同一分组卡片内保持上下两段排布 */
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="array_number"],
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="column_colour"],
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="light_colour"],
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="colour_hold"],
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="colour_barline"],
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="texture"],
+        #paramListContainer .param-cards-grid > .param-card.per-track-texture-group {
+            flex-direction: column;
+            flex-wrap: nowrap;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="array_number"] > .param-card-header,
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="column_colour"] > .param-card-header,
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="light_colour"] > .param-card-header,
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="colour_hold"] > .param-card-header,
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="colour_barline"] > .param-card-header,
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="texture"] > .param-card-header,
+        #paramListContainer .param-cards-grid > .param-card.per-track-texture-group > .param-card-header {
+            flex: none;
+            width: 100%;
+            justify-content: flex-start;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="array_number"] > .param-control-row,
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="column_colour"] > .param-control-row,
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="light_colour"] > .param-control-row,
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="colour_hold"] > .param-control-row,
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="colour_barline"] > .param-control-row,
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="texture"] > .param-control-row {
+            flex: none;
+            width: 100%;
+            min-width: 0;
+        }
+
+        #paramListContainer .param-cards-grid > .param-card[data-param-type="array_number"] > .param-control-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
         /* 逐轨道贴图分组框 */
         .per-track-texture-group {
             grid-column: 1 / -1;
@@ -260,35 +401,76 @@
             z-index: 30;
         }
 
-        /* 详细设置 -> 音效 */
+        /* 详细设置 -> 音效（同方案 A 分组容器 + 行间分隔线） */
         .hitsound-category-title {
-            margin-bottom: 4px;
-            color: var(--text-secondary);
+            margin-bottom: 8px;
+            color: var(--text-muted);
             text-transform: none;
             letter-spacing: 0.2px;
         }
 
         .hitsound-cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-            gap: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            background: rgba(255, 255, 255, 0.032);
+            border: none;
+            border-radius: 10px;
         }
 
         .hitsound-card {
             min-width: 0;
-            gap: 9px;
+            padding: 11px 14px;
+            background: transparent;
+            border-radius: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas:
+                "header actions"
+                "meta actions"
+                "path actions";
+            column-gap: 14px;
+            row-gap: 4px;
+            align-items: center;
+        }
+
+        .hitsound-card:first-child {
+            border-radius: 10px 10px 0 0;
+        }
+
+        .hitsound-card:last-child {
+            border-radius: 0 0 10px 10px;
+        }
+
+        .hitsound-card:only-child {
+            border-radius: 10px;
+        }
+
+        .hitsound-card + .hitsound-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 14px;
+            right: 14px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+            pointer-events: none;
+        }
+
+        .hitsound-card:hover {
             background: rgba(255, 255, 255, 0.045);
         }
 
         .hitsound-card-readonly {
-            background: rgba(255, 255, 255, 0.028);
+            background: transparent;
         }
 
         .hitsound-card-header {
+            grid-area: header;
             display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 10px;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
             min-width: 0;
         }
 
@@ -337,6 +519,7 @@
         }
 
         .hitsound-meta {
+            grid-area: meta;
             display: flex;
             align-items: center;
             gap: 5px;
@@ -344,11 +527,12 @@
         }
 
         .hitsound-path {
-            min-height: 28px;
-            padding: 6px 8px;
+            grid-area: path;
+            min-height: 0;
+            padding: 0;
             color: var(--text-muted);
-            background: rgba(0, 0, 0, 0.18);
-            border-radius: 5px;
+            background: transparent;
+            border-radius: 0;
             font-family: var(--font-clean);
             font-size: 0.69rem;
             line-height: 1.35;
@@ -356,8 +540,10 @@
         }
 
         .hitsound-card-actions {
+            grid-area: actions;
             display: flex;
             align-items: center;
+            justify-content: flex-end;
             gap: 6px;
             flex-wrap: wrap;
         }
@@ -399,8 +585,8 @@
             grid-column: 1 / -1;
             padding: 20px 12px;
             text-align: center;
-            background: rgba(255, 255, 255, 0.025);
-            border-radius: 6px;
+            background: transparent;
+            border-radius: 10px;
         }
 
         .hitsound-query-empty {
@@ -542,7 +728,7 @@
             border: none;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
             border-radius: 6px;
-            padding: 6px 10px;
+            padding: 7px 10px;
             font-size: 0.72rem;
             font-weight: normal;
             line-height: 1.45;
@@ -553,6 +739,24 @@
             display: none;
             pointer-events: none;
             animation: fadeIn 0.15s ease;
+        }
+
+        .param-tooltip-key {
+            font-family: var(--font-clean);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: var(--primary-light);
+        }
+
+        .param-tooltip-key:not(:last-child) {
+            margin-bottom: 4px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .param-tooltip-desc {
+            color: var(--text-secondary);
         }
 
         .param-desc-tooltip::after {

@@ -289,11 +289,15 @@
         }
     }
 
-    function onWindowResize() {
+    function syncActiveStageViewSize() {
         const activeEntry = getViewEntry(currentView);
         if (activeEntry && typeof activeEntry.resize === 'function') {
             activeEntry.resize();
         }
+    }
+
+    function onWindowResize() {
+        syncActiveStageViewSize();
     }
 
     function notifyStageViewGameplayUpdated() {
@@ -321,6 +325,7 @@
     window.registerStageView = registerStageView;
     window.notifyStageViewGameplayUpdated = notifyStageViewGameplayUpdated;
     window.syncStageViewTabsAvailability = syncStageViewTabsAvailability;
+    window.syncActiveStageViewSize = syncActiveStageViewSize;
 
     // 页面就绪后自动绑定
     if (document.readyState === 'loading') {

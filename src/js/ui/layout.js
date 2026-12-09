@@ -232,6 +232,16 @@
                     { version: bm.data.metadata.version }
                 );
             }
+            if (ui.stats.stars) {
+                const rawStars = (window.SongSelectCatalog && typeof window.SongSelectCatalog.calculateManiaStarRating === 'function')
+                    ? window.SongSelectCatalog.calculateManiaStarRating(bm)
+                    : (bm.stats && Number.isFinite(bm.stats.stars) ? bm.stats.stars : null);
+                const starText = (rawStars != null && Number.isFinite(rawStars))
+                    ? `${rawStars.toFixed(2)}★`
+                    : '-';
+                ui.stats.stars.innerText = starText;
+                ui.stats.stars.title = starText;
+            }
             ui.stats.keys.innerText = bm.stats.keys + 'K';
             ui.stats.notes.innerText = bm.stats.notes;
             ui.stats.holds.innerText = bm.stats.holds;

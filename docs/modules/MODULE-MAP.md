@@ -34,7 +34,8 @@
 | skin-agent-session | 为 Agent 提供描述、贴图与参数事务、预览、校验和归档导出，并保证批次级撤回与 revision 并发保护 | implemented | history, texture-upload, texture-resolve, export-skin, global-skin-state |
 | agent-bridge | 通过鉴权本机 HTTP、Electron IPC 与 preload 将 MCP 请求转发给可信 Renderer | implemented | skin-agent-session, electron-ipc |
 | skin-workspace-revision | 给当前皮肤状态编号，并判断该状态是否已经成功导出 | implemented | 无 |
-| stage-view-tabs | 通过统一视图注册表管理右侧场景切换选项卡，调度游戏内、选歌、暂停、失败与结算页面的显隐与生命周期 | implemented | song-select-preview, pause-preview, ranking-preview, frame, startup-actions |
+| stage-view-tabs | 通过统一视图注册表管理右侧场景切换选项卡，调度游戏内、选歌、暂停、失败与结算页面的显隐、尺寸同步与生命周期 | implemented | song-select-preview, pause-preview, ranking-preview, frame, startup-actions |
+| left-info-panel | 管理左侧边栏左上角整栏折叠（220px ↔ 46px）与栏内「详情」大项（谱面/皮肤/信息）无卡片整体折叠动画、持久化、中英文无障碍同步及画布自适应重绘 | implemented | ui-localization, stage-view-tabs |
 | stage-ui-shared | 为选歌、暂停、失败预览提供统一的判图、空白屏蔽探测、WeakMap 乘色缓存、取图与几何/文本辅助 | implemented | 无 |
 | song-select-layout | 计算 osu!stable 选歌面板尺寸与圆弧轮盘位置 | implemented | 无 |
 | song-select-catalog | 把谱面整理成 stable 选歌的分组、排序、搜索和信息行 | implemented | i18n |
@@ -114,6 +115,9 @@ graph TD
   comboBurstEditor --> history
   comboBurstEditor --> skinAssets
   shell[app-shell] --> localization[ui-localization]
+  shell --> leftInfoPanel[left-info-panel]
+  leftInfoPanel --> localization
+  leftInfoPanel --> stageViewTabs
   projectArchive[texture-project-archive] --> skinAssets
   projectArchive --> skinState
   projectArchive --> recipes[texture-image-editor-recipes]

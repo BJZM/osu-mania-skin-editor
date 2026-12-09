@@ -439,7 +439,10 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 
                 '谱面': 'Beatmap',
                 '皮肤': 'Skin',
+                '信息': 'Info',
                 '难度': 'Difficulty',
+                '星数': 'Star rating',
+                '难度星数': 'Star rating',
                 '键数': 'Keys',
                 '时长': 'Length',
                 '单键': 'Notes',
@@ -463,6 +466,15 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '官方内置': 'Official built-in',
                 '展开面板': 'Expand panel',
                 '收起面板': 'Collapse panel',
+                '左侧边栏': 'Left sidebar',
+                '收起侧边栏': 'Collapse sidebar',
+                '展开侧边栏': 'Expand sidebar',
+                '详情': 'Details',
+                '收起详情': 'Collapse details',
+                '展开详情': 'Expand details',
+                '谱面信息': 'Beatmap info',
+                '展开谱面信息': 'Expand beatmap info',
+                '收起谱面信息': 'Collapse beatmap info',
                 '资源信息面板': 'Resource information panel',
 
                 '播放 / 暂停 (空格键)': 'Play / Pause (Space)',
@@ -687,6 +699,8 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 'Mania 键位': 'Mania keys',
                 '快速搜索参数名、中文名称或说明 (如: 判定线, ColumnWidth, 402)...': 'Search parameter names or descriptions (for example: judgement line, ColumnWidth, 402)...',
                 '清空搜索': 'Clear search',
+                '搜索参数': 'Search parameters',
+                '收起搜索': 'Hide search',
                 '请导入谱面和皮肤': 'Import a beatmap and skin',
                 '请先导入谱面和皮肤': 'Import a beatmap and skin first',
                 '请导入皮肤': 'Import a skin',
@@ -2820,7 +2834,8 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             sidebarResizer: document.getElementById('sidebarResizer'),
             bg: document.getElementById('bg-image'), bgOverlay: document.getElementById('bg-overlay'),
             stats: {
-                diff: document.getElementById('stat-diff'), keys: document.getElementById('stat-keys'),
+                diff: document.getElementById('stat-diff'), stars: document.getElementById('stat-stars'),
+                keys: document.getElementById('stat-keys'),
                 time: document.getElementById('stat-time'), notes: document.getElementById('stat-notes'),
                 holds: document.getElementById('stat-holds')
             },
@@ -22927,6 +22942,16 @@ void primeDefaultSkin();
                     { version: bm.data.metadata.version }
                 );
             }
+            if (ui.stats.stars) {
+                const rawStars = (window.SongSelectCatalog && typeof window.SongSelectCatalog.calculateManiaStarRating === 'function')
+                    ? window.SongSelectCatalog.calculateManiaStarRating(bm)
+                    : (bm.stats && Number.isFinite(bm.stats.stars) ? bm.stats.stars : null);
+                const starText = (rawStars != null && Number.isFinite(rawStars))
+                    ? `${rawStars.toFixed(2)}★`
+                    : '-';
+                ui.stats.stars.innerText = starText;
+                ui.stats.stars.title = starText;
+            }
             ui.stats.keys.innerText = bm.stats.keys + 'K';
             ui.stats.notes.innerText = bm.stats.notes;
             ui.stats.holds.innerText = bm.stats.holds;
@@ -25940,6 +25965,24 @@ void primeDefaultSkin();
             const keySelectorGroup = document.getElementById('keySelectorGroup');
             if (keySelectorGroup) {
                 keySelectorGroup.style.display = (tabName === 'mania') ? 'flex' : 'none';
+            }
+
+            const searchToggleBtn = document.getElementById('skinEditorSearchToggleBtn');
+            const headerTools = document.getElementById('skinEditorHeaderTools');
+            const showSearchToggle = (tabName !== 'raw');
+            if (searchToggleBtn) {
+                searchToggleBtn.style.display = showSearchToggle ? '' : 'none';
+            }
+            if (!showSearchToggle && typeof setSkinEditorSearchPopoverOpen === 'function') {
+                setSkinEditorSearchPopoverOpen(false);
+            } else if (typeof syncSkinEditorSearchPopoverPosition === 'function') {
+                const searchPopover = document.getElementById('skinEditorSearchPopover');
+                if (searchPopover && searchPopover.classList.contains('is-open')) {
+                    syncSkinEditorSearchPopoverPosition();
+                }
+            }
+            if (headerTools) {
+                headerTools.style.display = (tabName === 'mania' || showSearchToggle) ? 'flex' : 'none';
             }
 
             const searchInput = document.getElementById('paramSearchInput');
@@ -33357,27 +33400,31 @@ void primeDefaultSkin();
                 ? `param-card-${p.key}--${sharedSuffix}`
                 : `param-card-${p.key}`;
             card.dataset.paramKey = p.key;
+            card.dataset.paramType = p.type || 'text';
             if (isSharedAlias) card.dataset.sharedAlias = 'true';
 
             const val = getSkinParamDisplayValue(p, cfg, keys);
 
-            // Card 头部
+            // Card 头部（详细设置标题行仅保留名称与信息提示，skin.ini 英文键名收入 ⓘ 悬浮气泡顶部）
             const header = document.createElement('div');
             header.className = 'param-card-header';
             header.innerHTML = `
                 <div class="param-names">
                     <span class="param-zh-name">${p.zhName}</span>
-                    ${p.desc ? `
+                    ${(p.desc || p.enName) ? `
                         <span class="param-info-trigger" tabindex="0">
                             <span class="param-info-icon">ⓘ</span>
-                            <div class="param-desc-tooltip">${p.desc}</div>
+                            <div class="param-desc-tooltip">
+                                ${p.enName ? `<div class="param-tooltip-key">${p.enName}</div>` : ''}
+                                ${p.desc ? `<div class="param-tooltip-desc">${p.desc}</div>` : ''}
+                            </div>
                         </span>
                     ` : ''}
-                    <span class="param-en-name">${p.enName}</span>
                 </div>
             `;
 
             const actionsArea = document.createElement('div');
+            actionsArea.className = 'param-header-actions';
             actionsArea.style.display = 'flex';
             actionsArea.style.gap = '4px';
 
@@ -33386,7 +33433,7 @@ void primeDefaultSkin();
                 locateBtn.type = 'button';
                 locateBtn.className = 'param-action-btn locate';
                 locateBtn.title = '在画布上框选此元素';
-                locateBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`;
+                locateBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`;
                 locateBtn.onclick = () => {
                     const target = canvasInteractiveElements.find(i => i.id === p.elementId) ||
                         canvasInteractiveElements.find(i => i.paramKey === p.key);
@@ -36405,6 +36452,7 @@ void primeDefaultSkin();
 
             if (typeof stopHitsoundPreview === 'function') stopHitsoundPreview();
             if (typeof closeAllDropdownSelects === 'function') closeAllDropdownSelects();
+            if (typeof setSkinEditorSearchPopoverOpen === 'function') setSkinEditorSearchPopoverOpen(false);
 
             setFloatingWindowPin('skin-editor', false);
 
@@ -36466,6 +36514,62 @@ void primeDefaultSkin();
 
         function resolveFloatingPinLabel(text) {
             return (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(text) : text;
+        }
+
+        function syncSkinEditorSearchPopoverPosition() {
+            const dialog = document.getElementById('skinEditorDialog');
+            const header = document.getElementById('skinEditorHeader');
+            const toggleBtn = document.getElementById('skinEditorSearchToggleBtn');
+            const popover = document.getElementById('skinEditorSearchPopover');
+            if (!dialog || !header || !toggleBtn || !popover) return;
+
+            const headerHeight = header.offsetHeight || 44;
+            popover.style.top = `${headerHeight + 6}px`;
+
+            const dialogRect = dialog.getBoundingClientRect();
+            const btnRect = toggleBtn.getBoundingClientRect();
+            if (dialogRect.width > 0 && btnRect.width > 0) {
+                const rightOffset = Math.max(10, Math.round(dialogRect.right - btnRect.right));
+                popover.style.right = `${rightOffset}px`;
+            }
+        }
+
+        function syncSkinEditorSearchButtonState() {
+            const toggleBtn = document.getElementById('skinEditorSearchToggleBtn');
+            const popover = document.getElementById('skinEditorSearchPopover');
+            if (!toggleBtn) return;
+            const isOpen = !!(popover && popover.classList.contains('is-open'));
+            const hasQuery = !!(typeof paramSearchQuery === 'string' && paramSearchQuery.trim());
+            toggleBtn.classList.toggle('is-open', isOpen);
+            toggleBtn.classList.toggle('has-query', hasQuery);
+            toggleBtn.setAttribute('aria-expanded', String(isOpen));
+            const label = resolveFloatingPinLabel(isOpen ? '收起搜索' : '搜索参数');
+            toggleBtn.title = label;
+            toggleBtn.setAttribute('aria-label', label);
+        }
+
+        function setSkinEditorSearchPopoverOpen(open, options = {}) {
+            const popover = document.getElementById('skinEditorSearchPopover');
+            const searchInput = document.getElementById('paramSearchInput');
+            if (!popover) return false;
+
+            const shouldOpen = !!open;
+            if (shouldOpen) {
+                syncSkinEditorSearchPopoverPosition();
+            }
+            popover.classList.toggle('is-open', shouldOpen);
+            popover.setAttribute('aria-hidden', String(!shouldOpen));
+            syncSkinEditorSearchButtonState();
+
+            if (shouldOpen && searchInput && options.focus !== false) {
+                requestAnimationFrame(() => {
+                    searchInput.focus();
+                    if (searchInput.value) {
+                        searchInput.select();
+                    }
+                });
+            }
+            return shouldOpen;
         }
 
         function syncFloatingWindowPinButtons() {
@@ -36581,7 +36685,13 @@ void primeDefaultSkin();
                 let dialogStartLeft = 0, dialogStartTop = 0;
 
                 header.addEventListener('mousedown', (e) => {
-                    if (e.target.closest('button') || e.target.closest('input')) return;
+                    if (
+                        e.target.closest('button') ||
+                        e.target.closest('input') ||
+                        e.target.closest('select') ||
+                        e.target.closest('.ui-select-wrapper') ||
+                        e.target.closest('.key-selector-group')
+                    ) return;
 
                     isDraggingWindow = true;
                     dragStartX = e.clientX;
@@ -36634,7 +36744,13 @@ void primeDefaultSkin();
 
                 // 双击标题栏折叠 / 展开
                 header.addEventListener('dblclick', (e) => {
-                    if (e.target.closest('button')) return;
+                    if (
+                        e.target.closest('button') ||
+                        e.target.closest('input') ||
+                        e.target.closest('select') ||
+                        e.target.closest('.ui-select-wrapper') ||
+                        e.target.closest('.key-selector-group')
+                    ) return;
                     if (collapseBtn) collapseBtn.click();
                 });
 
@@ -36642,6 +36758,7 @@ void primeDefaultSkin();
                 if (collapseBtn) {
                     collapseBtn.onclick = () => {
                         const isCollapsed = dialog.classList.toggle('is-collapsed');
+                        if (isCollapsed) setSkinEditorSearchPopoverOpen(false);
                         collapseBtn.textContent = isCollapsed ? '+' : '−';
                         collapseBtn.title = isCollapsed ? '展开窗口' : '折叠窗口';
                     };
@@ -36655,9 +36772,13 @@ void primeDefaultSkin();
                     };
                 }
                 syncFloatingWindowPinButtons();
+                syncSkinEditorSearchButtonState();
                 if (!floatingWindowPinLangBound) {
                     floatingWindowPinLangBound = true;
-                    window.addEventListener('app-language-changed', syncFloatingWindowPinButtons);
+                    window.addEventListener('app-language-changed', () => {
+                        syncFloatingWindowPinButtons();
+                        syncSkinEditorSearchButtonState();
+                    });
                 }
             }
 
@@ -36766,22 +36887,41 @@ void primeDefaultSkin();
             const useDefaultSkinBtn = document.getElementById('useDefaultSkinBtn');
             if (useDefaultSkinBtn) useDefaultSkinBtn.onclick = () => startFromDefaultSkin();
 
-            // 搜索过滤与清空
+            // 标题栏悬浮搜索按钮 + 搜索过滤与清空
+            const searchToggleBtn = document.getElementById('skinEditorSearchToggleBtn');
+            const searchPopover = document.getElementById('skinEditorSearchPopover');
             const searchInput = document.getElementById('paramSearchInput');
             const clearSearchBtn = document.getElementById('clearSearchBtn');
+            if (searchToggleBtn) {
+                searchToggleBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    const isOpen = !!(searchPopover && searchPopover.classList.contains('is-open'));
+                    setSkinEditorSearchPopoverOpen(!isOpen);
+                };
+            }
             if (searchInput) {
                 searchInput.oninput = (e) => {
                     paramSearchQuery = e.target.value;
                     if (clearSearchBtn) clearSearchBtn.style.display = paramSearchQuery ? 'block' : 'none';
+                    syncSkinEditorSearchButtonState();
                     renderSkinEditorParams();
                 };
+                searchInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setSkinEditorSearchPopoverOpen(false);
+                    }
+                });
             }
             if (clearSearchBtn && searchInput) {
                 clearSearchBtn.onclick = () => {
                     searchInput.value = '';
                     paramSearchQuery = '';
                     clearSearchBtn.style.display = 'none';
+                    syncSkinEditorSearchButtonState();
                     renderSkinEditorParams();
+                    searchInput.focus();
                 };
             }
 
@@ -48864,6 +49004,20 @@ void primeDefaultSkin();
 
             // Esc 键关闭当前激活的前台浮动窗口，或取消画布选中
             if (e.key === 'Escape') {
+                const skinSearchPopover = document.getElementById('skinEditorSearchPopover');
+                const isSkinSearchOpen = !!(
+                    isSkinEditorOpen &&
+                    !isTextureEditorFront &&
+                    skinSearchPopover &&
+                    skinSearchPopover.classList.contains('is-open')
+                );
+                if (isSkinSearchOpen) {
+                    e.preventDefault();
+                    if (typeof setSkinEditorSearchPopoverOpen === 'function') {
+                        setSkinEditorSearchPopoverOpen(false);
+                    }
+                    return;
+                }
                 if (isTextureImageEditorOpen && isSkinEditorOpen) {
                     e.preventDefault();
                     if (isTextureEditorFront) {
@@ -48972,6 +49126,275 @@ void primeDefaultSkin();
         }
 // --- END ui/shortcuts.js ---
 
+// --- BEGIN ui/left-info-panel.js ---
+// ============================================================================
+// left-info-panel.js - 左侧边栏左上角整栏折叠与栏内「详情」大项整体折叠状态机
+// 依赖：可选 seam window.I18n、window.syncActiveStageViewSize / syncCanvasSize
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    const PANEL_STORAGE_KEY = 'osu-mania-skin-editor.left-info-panel-collapsed';
+    const DETAILS_STORAGE_KEY = 'osu-mania-skin-editor.left-details-folded';
+    const TITLE_PANEL_COLLAPSE = '收起侧边栏';
+    const TITLE_PANEL_EXPAND = '展开侧边栏';
+    const TITLE_DETAILS_FOLD = '收起详情';
+    const TITLE_DETAILS_UNFOLD = '展开详情';
+
+    let panelCollapsed = false;
+    let detailsFolded = false;
+    let initialized = false;
+    let refs = null;
+
+    function translateText(text) {
+        if (window.I18n && typeof window.I18n.t === 'function') {
+            return window.I18n.t(text);
+        }
+        return text;
+    }
+
+    function readStoredFlag(key) {
+        try {
+            if (window.localStorage) {
+                return window.localStorage.getItem(key) === '1';
+            }
+        } catch (_err) {
+            // 隐私模式或受限环境禁用存储时回退为默认展开态
+        }
+        return false;
+    }
+
+    function writeStoredFlag(key, flag) {
+        try {
+            if (window.localStorage) {
+                window.localStorage.setItem(key, flag ? '1' : '0');
+            }
+        } catch (_err) {
+            // 忽略存储写入异常
+        }
+    }
+
+    function resolveRefs() {
+        const panel = document.getElementById('leftInfoPanel');
+        if (!panel) return null;
+        return {
+            panel,
+            mainArea: document.getElementById('playerMainArea'),
+            content: document.getElementById('leftInfoContent'),
+            toggleBtn: document.getElementById('leftPanelToggleBtn'),
+            detailsGroup: document.getElementById('leftDetailsGroup'),
+            detailsToggle: document.getElementById('leftDetailsToggle'),
+            detailsBody: document.getElementById('leftDetailsBody')
+        };
+    }
+
+    function syncStageSize() {
+        if (typeof window.syncActiveStageViewSize === 'function') {
+            window.syncActiveStageViewSize();
+            return;
+        }
+        if (typeof syncCanvasSize === 'function') {
+            syncCanvasSize();
+        }
+    }
+
+    function syncLocalizedAttributes() {
+        if (!refs) return;
+        if (refs.toggleBtn) {
+            const panelLabel = translateText(panelCollapsed ? TITLE_PANEL_EXPAND : TITLE_PANEL_COLLAPSE);
+            refs.toggleBtn.title = panelLabel;
+            refs.toggleBtn.setAttribute('aria-label', panelLabel);
+        }
+        if (refs.detailsToggle) {
+            const detailsLabel = translateText(detailsFolded ? TITLE_DETAILS_UNFOLD : TITLE_DETAILS_FOLD);
+            refs.detailsToggle.title = detailsLabel;
+            refs.detailsToggle.setAttribute('aria-label', detailsLabel);
+        }
+    }
+
+    function applyPanelDomState(nextCollapsed) {
+        if (!refs) return;
+        const expandedStr = nextCollapsed ? 'false' : 'true';
+        const activeEl = document.activeElement;
+        const focusWasInContent = !!(nextCollapsed && refs.content && activeEl && refs.content.contains(activeEl));
+
+        refs.panel.classList.toggle('collapsed', nextCollapsed);
+        if (refs.mainArea) {
+            refs.mainArea.classList.toggle('left-panel-collapsed', nextCollapsed);
+        }
+
+        if (refs.content) {
+            refs.content.setAttribute('aria-hidden', nextCollapsed ? 'true' : 'false');
+            refs.content.inert = nextCollapsed;
+        }
+        if (refs.toggleBtn) {
+            refs.toggleBtn.classList.toggle('is-expanded', !nextCollapsed);
+            refs.toggleBtn.setAttribute('aria-expanded', expandedStr);
+        }
+
+        syncLocalizedAttributes();
+
+        if (focusWasInContent && refs.toggleBtn) {
+            refs.toggleBtn.focus({ preventScroll: true });
+        }
+    }
+
+    function applyDetailsDomState(nextFolded) {
+        if (!refs || !refs.detailsGroup) return;
+        const expandedStr = nextFolded ? 'false' : 'true';
+        const activeEl = document.activeElement;
+        const focusWasInBody = !!(nextFolded && refs.detailsBody && activeEl && refs.detailsBody.contains(activeEl));
+
+        refs.detailsGroup.classList.toggle('is-folded', nextFolded);
+        if (refs.detailsToggle) {
+            refs.detailsToggle.setAttribute('aria-expanded', expandedStr);
+        }
+        if (refs.detailsBody) {
+            refs.detailsBody.setAttribute('aria-hidden', nextFolded ? 'true' : 'false');
+            refs.detailsBody.inert = nextFolded;
+        }
+
+        syncLocalizedAttributes();
+
+        if (focusWasInBody && refs.detailsToggle) {
+            refs.detailsToggle.focus({ preventScroll: true });
+        }
+    }
+
+    function setLeftInfoPanelCollapsed(nextCollapsed, options) {
+        const target = !!nextCollapsed;
+        const opts = options || {};
+        const shouldPersist = opts.persist !== false;
+        const shouldAnimate = opts.animate !== false;
+
+        if (!refs) refs = resolveRefs();
+        const prev = panelCollapsed;
+        panelCollapsed = target;
+
+        if (shouldPersist) {
+            writeStoredFlag(PANEL_STORAGE_KEY, target);
+        }
+
+        if (!refs) return panelCollapsed;
+
+        if (!shouldAnimate) {
+            refs.panel.classList.add('no-transition');
+            if (refs.mainArea) refs.mainArea.classList.add('no-left-panel-transition');
+            applyPanelDomState(target);
+            void refs.panel.offsetWidth;
+            refs.panel.classList.remove('no-transition');
+            if (refs.mainArea) refs.mainArea.classList.remove('no-left-panel-transition');
+            syncStageSize();
+        } else {
+            applyPanelDomState(target);
+            window.requestAnimationFrame(syncStageSize);
+        }
+
+        if (prev !== target) {
+            window.dispatchEvent(new CustomEvent('leftinfopanelchange', {
+                detail: { collapsed: target }
+            }));
+        }
+
+        return panelCollapsed;
+    }
+
+    function toggleLeftInfoPanel() {
+        return setLeftInfoPanelCollapsed(!panelCollapsed);
+    }
+
+    function isLeftInfoPanelCollapsed() {
+        return panelCollapsed;
+    }
+
+    function setLeftDetailsFolded(nextFolded, options) {
+        const target = !!nextFolded;
+        const opts = options || {};
+        const shouldPersist = opts.persist !== false;
+        const shouldAnimate = opts.animate !== false;
+
+        if (!refs) refs = resolveRefs();
+        const prev = detailsFolded;
+        detailsFolded = target;
+
+        if (shouldPersist) {
+            writeStoredFlag(DETAILS_STORAGE_KEY, target);
+        }
+
+        if (!refs || !refs.detailsGroup) return detailsFolded;
+
+        if (!shouldAnimate) {
+            refs.detailsGroup.classList.add('no-transition');
+            applyDetailsDomState(target);
+            void refs.detailsGroup.offsetHeight;
+            refs.detailsGroup.classList.remove('no-transition');
+        } else {
+            applyDetailsDomState(target);
+        }
+
+        if (prev !== target) {
+            window.dispatchEvent(new CustomEvent('leftdetailsfoldchange', {
+                detail: { folded: target }
+            }));
+        }
+
+        return detailsFolded;
+    }
+
+    function toggleLeftDetailsFolded() {
+        return setLeftDetailsFolded(!detailsFolded);
+    }
+
+    function isLeftDetailsFolded() {
+        return detailsFolded;
+    }
+
+    function initLeftInfoPanel() {
+        refs = resolveRefs();
+        if (!refs) return false;
+
+        if (!initialized) {
+            initialized = true;
+
+            if (refs.toggleBtn) {
+                refs.toggleBtn.addEventListener('click', () => {
+                    toggleLeftInfoPanel();
+                });
+            }
+
+            if (refs.detailsToggle) {
+                refs.detailsToggle.addEventListener('click', () => {
+                    toggleLeftDetailsFolded();
+                });
+            }
+
+            refs.panel.addEventListener('transitionend', (event) => {
+                if (event.target === refs.panel && event.propertyName === 'width') {
+                    syncStageSize();
+                }
+            });
+
+            window.addEventListener('app-language-changed', () => {
+                syncLocalizedAttributes();
+            });
+        }
+
+        setLeftInfoPanelCollapsed(readStoredFlag(PANEL_STORAGE_KEY), { persist: false, animate: false });
+        setLeftDetailsFolded(readStoredFlag(DETAILS_STORAGE_KEY), { persist: false, animate: false });
+        return true;
+    }
+
+    window.initLeftInfoPanel = initLeftInfoPanel;
+    window.setLeftInfoPanelCollapsed = setLeftInfoPanelCollapsed;
+    window.toggleLeftInfoPanel = toggleLeftInfoPanel;
+    window.isLeftInfoPanelCollapsed = isLeftInfoPanelCollapsed;
+    window.setLeftDetailsFolded = setLeftDetailsFolded;
+    window.toggleLeftDetailsFolded = toggleLeftDetailsFolded;
+    window.isLeftDetailsFolded = isLeftDetailsFolded;
+})(window);
+// --- END ui/left-info-panel.js ---
+
 // --- BEGIN ui/app-shell.js ---
 // ============================================================================
 // app-shell.js - 皮肤信息、左侧面板、全屏、帮助弹窗与启动初始化
@@ -49077,17 +49500,8 @@ void primeDefaultSkin();
         }
 
         function initLeftPanelUI() {
-            const leftPanel = document.getElementById('leftInfoPanel');
-            const leftPanelToggle = document.getElementById('leftPanelToggle');
-            if (leftPanel && leftPanelToggle) {
-                leftPanelToggle.addEventListener('click', () => {
-                    leftPanel.classList.toggle('collapsed');
-                    const isCollapsed = leftPanel.classList.contains('collapsed');
-                    leftPanelToggle.innerHTML = isCollapsed
-                        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="9 18 15 12 9 6"></polyline></svg>`
-                        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="15 18 9 12 15 6"></polyline></svg>`;
-                    leftPanelToggle.title = isCollapsed ? '展开面板' : '收起面板';
-                });
+            if (typeof window.initLeftInfoPanel === 'function') {
+                window.initLeftInfoPanel();
             }
         }
 
@@ -49126,7 +49540,11 @@ void primeDefaultSkin();
 
         if (typeof ResizeObserver !== 'undefined' && ui.canvasWrapper) {
             const ro = new ResizeObserver(() => {
-                syncCanvasSize();
+                if (typeof window.syncActiveStageViewSize === 'function') {
+                    window.syncActiveStageViewSize();
+                } else {
+                    syncCanvasSize();
+                }
             });
             ro.observe(ui.canvasWrapper);
         }
@@ -49283,6 +49701,9 @@ void primeDefaultSkin();
                 paramSearchQuery = '';
                 const clearBtn = document.getElementById('clearSearchBtn');
                 if (clearBtn) clearBtn.style.display = 'none';
+                if (typeof syncSkinEditorSearchButtonState === 'function') {
+                    syncSkinEditorSearchButtonState();
+                }
                 renderSkinEditorParams();
             }
 
@@ -52160,11 +52581,15 @@ void primeDefaultSkin();
         }
     }
 
-    function onWindowResize() {
+    function syncActiveStageViewSize() {
         const activeEntry = getViewEntry(currentView);
         if (activeEntry && typeof activeEntry.resize === 'function') {
             activeEntry.resize();
         }
+    }
+
+    function onWindowResize() {
+        syncActiveStageViewSize();
     }
 
     function notifyStageViewGameplayUpdated() {
@@ -52192,6 +52617,7 @@ void primeDefaultSkin();
     window.registerStageView = registerStageView;
     window.notifyStageViewGameplayUpdated = notifyStageViewGameplayUpdated;
     window.syncStageViewTabsAvailability = syncStageViewTabsAvailability;
+    window.syncActiveStageViewSize = syncActiveStageViewSize;
 
     // 页面就绪后自动绑定
     if (document.readyState === 'loading') {

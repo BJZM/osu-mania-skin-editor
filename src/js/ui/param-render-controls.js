@@ -477,27 +477,31 @@
                 ? `param-card-${p.key}--${sharedSuffix}`
                 : `param-card-${p.key}`;
             card.dataset.paramKey = p.key;
+            card.dataset.paramType = p.type || 'text';
             if (isSharedAlias) card.dataset.sharedAlias = 'true';
 
             const val = getSkinParamDisplayValue(p, cfg, keys);
 
-            // Card 头部
+            // Card 头部（详细设置标题行仅保留名称与信息提示，skin.ini 英文键名收入 ⓘ 悬浮气泡顶部）
             const header = document.createElement('div');
             header.className = 'param-card-header';
             header.innerHTML = `
                 <div class="param-names">
                     <span class="param-zh-name">${p.zhName}</span>
-                    ${p.desc ? `
+                    ${(p.desc || p.enName) ? `
                         <span class="param-info-trigger" tabindex="0">
                             <span class="param-info-icon">ⓘ</span>
-                            <div class="param-desc-tooltip">${p.desc}</div>
+                            <div class="param-desc-tooltip">
+                                ${p.enName ? `<div class="param-tooltip-key">${p.enName}</div>` : ''}
+                                ${p.desc ? `<div class="param-tooltip-desc">${p.desc}</div>` : ''}
+                            </div>
                         </span>
                     ` : ''}
-                    <span class="param-en-name">${p.enName}</span>
                 </div>
             `;
 
             const actionsArea = document.createElement('div');
+            actionsArea.className = 'param-header-actions';
             actionsArea.style.display = 'flex';
             actionsArea.style.gap = '4px';
 
@@ -506,7 +510,7 @@
                 locateBtn.type = 'button';
                 locateBtn.className = 'param-action-btn locate';
                 locateBtn.title = '在画布上框选此元素';
-                locateBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`;
+                locateBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`;
                 locateBtn.onclick = () => {
                     const target = canvasInteractiveElements.find(i => i.id === p.elementId) ||
                         canvasInteractiveElements.find(i => i.paramKey === p.key);

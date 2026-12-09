@@ -304,32 +304,249 @@
             background: var(--bg-stage) !important;
         }
 
-        /* ===== 左侧资源信息面板 (纵向排列，独立占据画布左侧区域) ===== */
+        /* ===== 左侧通用侧边栏 (左上角按钮控制 220px ↔ 46px 平滑折叠，与右侧导航栏对称) ===== */
         .left-info-panel {
             position: relative;
             width: 220px;
             height: 100%;
             flex-shrink: 0;
-            overflow-y: auto;
-            overflow-x: hidden;
+            overflow: hidden;
             z-index: 10;
             background: var(--bg-stage) !important;
             border: none;
-            border-right: 1px solid var(--border-subtle);
             border-radius: 0;
-            padding: 14px 14px;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: inset -1px 0 0 var(--border-subtle);
+            box-sizing: border-box;
+            user-select: none;
+            transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: width;
+        }
+
+        .left-info-panel.collapsed {
+            width: 46px;
+        }
+
+        .left-info-panel.no-transition,
+        .left-info-panel.no-transition .left-panel-top,
+        .left-info-panel.no-transition .left-info-content,
+        .player-main-area.no-left-panel-transition .canvas-wrapper {
+            transition: none !important;
+        }
+
+        /* 左侧栏左上角折叠按钮行 (展开时与内容左缘对齐并以细分隔线区分，收起时平滑居中于 46px 纵栏顶部) */
+        .left-panel-top {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+            box-sizing: border-box;
+            transition:
+                padding 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                border-bottom-color 0.24s ease;
+        }
+
+        .left-info-panel.collapsed .left-panel-top {
+            padding: 12px 7px 10px 7px;
+            border-bottom-color: transparent;
+        }
+
+        .left-panel-toggle-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 7px;
+            color: rgba(255, 255, 255, 0.84);
+            flex-shrink: 0;
+        }
+
+        .left-panel-toggle-btn:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .left-panel-toggle-btn svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .left-panel-toggle-btn .sidebar-toggle-pane {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .left-panel-toggle-btn.is-expanded .sidebar-toggle-pane {
+            opacity: 1;
+        }
+
+        /* 展开态定宽内容壳：宽度锁定 220px，收起时平滑左移淡出，杜绝文字挤压抖动 */
+        .left-info-content {
+            width: 220px;
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            opacity: 1;
+            transform: translateX(0);
+            transition:
+                opacity 0.24s ease 0.05s,
+                transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        .left-info-panel.collapsed .left-info-content {
+            opacity: 0;
+            transform: translateX(-20px);
+            pointer-events: none;
+            transition:
+                opacity 0.16s ease,
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .left-info-sections {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 10px 14px 14px 14px;
             display: flex;
             flex-direction: column;
             gap: 12px;
-            box-shadow: none;
             box-sizing: border-box;
-            user-select: none;
             scrollbar-width: thin;
             scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
         }
 
-        .left-panel-header {
-            display: none !important;
+        /* ===== 左侧栏内可折叠大项 (无外层卡片壳，标题直出 + Grid 高度平滑过渡) ===== */
+        .left-sidebar-group {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+
+        .left-sidebar-group + .left-sidebar-group {
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .left-group-toggle {
+            width: calc(100% + 12px);
+            margin: 0 -6px;
+            padding: 6px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            color: rgba(255, 255, 255, 0.86);
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+            box-shadow: none;
+            box-sizing: border-box;
+            user-select: none;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+        }
+
+        .left-group-toggle:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .left-group-toggle:hover {
+            background: var(--btn-hover-bg) !important;
+            color: var(--btn-hover-text) !important;
+            border: none;
+            box-shadow: none !important;
+        }
+
+        .left-group-toggle:active {
+            transform: scale(0.96);
+            background: var(--btn-active-bg) !important;
+            color: var(--btn-hover-text) !important;
+        }
+
+        .left-group-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: inherit;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .left-group-chevron {
+            width: 12px;
+            height: 12px;
+            flex-shrink: 0;
+            opacity: 0.72;
+            transform: rotate(90deg);
+            transition:
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.15s ease;
+        }
+
+        .left-group-toggle:hover .left-group-chevron,
+        .left-group-toggle:active .left-group-chevron {
+            opacity: 1;
+        }
+
+        .left-sidebar-group.is-folded .left-group-chevron {
+            transform: rotate(0deg);
+        }
+
+        .left-group-body {
+            display: grid;
+            grid-template-rows: 1fr;
+            transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .left-sidebar-group.is-folded .left-group-body {
+            grid-template-rows: 0fr;
+        }
+
+        .left-group-body-inner {
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .left-group-body-content {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            margin-top: 4px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            box-sizing: border-box;
+            opacity: 1;
+            transform: translateY(0);
+            transition:
+                opacity 0.24s ease 0.04s,
+                transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .left-sidebar-group.is-folded .left-group-body-content {
+            opacity: 0;
+            transform: translateY(-8px);
+            transition:
+                opacity 0.16s ease,
+                transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .left-sidebar-group.no-transition .left-group-body,
+        .left-sidebar-group.no-transition .left-group-body-content,
+        .left-sidebar-group.no-transition .left-group-chevron {
+            transition: none !important;
         }
 
         .left-info-panel .info-section {
@@ -347,9 +564,9 @@
         }
 
         .info-section-tag {
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 700;
-            color: rgba(255, 255, 255, 0.5);
+            color: rgba(255, 255, 255, 0.48);
             letter-spacing: 0.8px;
             text-transform: uppercase;
         }
@@ -404,10 +621,10 @@
         }
 
         .diff-stat-card {
-            background: rgba(0, 0, 0, 0.32);
-            border: 1px solid rgba(255, 255, 255, 0.04);
-            border-radius: 5px;
-            padding: 6px 10px;
+            background: rgba(0, 0, 0, 0.28);
+            border: none;
+            border-radius: 6px;
+            padding: 6px 9px;
             display: flex;
             flex-direction: row;
             justify-content: space-between;
@@ -418,7 +635,7 @@
         }
 
         .diff-stat-card:hover {
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.06);
         }
 
         .diff-stat-lbl {
@@ -467,6 +684,27 @@
             overflow: hidden;
             box-shadow: 0 4px 28px rgba(0, 0, 0, 0.55);
             background: #000 !important;
+            transition:
+                height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .player-main-area.left-panel-collapsed .canvas-wrapper {
+            height: min(calc(100% - 24px), calc(100vh - 128px), calc((100vw - 116px) * 9 / 16));
+            max-width: calc(100vw - 116px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .left-info-panel,
+            .left-panel-top,
+            .left-info-content,
+            .left-group-body,
+            .left-group-body-content,
+            .left-group-chevron,
+            .left-panel-toggle-btn .sidebar-toggle-pane,
+            .canvas-wrapper {
+                transition: none !important;
+            }
         }
 
         .canvas-wrapper:fullscreen,
@@ -483,6 +721,7 @@
             box-shadow: none;
             background: #000;
             z-index: 99999;
+            transition: none;
         }
 
         /* ===== 右侧场景切换选项卡 (游戏内 / 选歌页面 / 暂停页面 / 失败页面 / 结算页面) ===== */

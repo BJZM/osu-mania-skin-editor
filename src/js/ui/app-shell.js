@@ -102,17 +102,8 @@
         }
 
         function initLeftPanelUI() {
-            const leftPanel = document.getElementById('leftInfoPanel');
-            const leftPanelToggle = document.getElementById('leftPanelToggle');
-            if (leftPanel && leftPanelToggle) {
-                leftPanelToggle.addEventListener('click', () => {
-                    leftPanel.classList.toggle('collapsed');
-                    const isCollapsed = leftPanel.classList.contains('collapsed');
-                    leftPanelToggle.innerHTML = isCollapsed
-                        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="9 18 15 12 9 6"></polyline></svg>`
-                        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="15 18 9 12 15 6"></polyline></svg>`;
-                    leftPanelToggle.title = isCollapsed ? '展开面板' : '收起面板';
-                });
+            if (typeof window.initLeftInfoPanel === 'function') {
+                window.initLeftInfoPanel();
             }
         }
 
@@ -151,7 +142,11 @@
 
         if (typeof ResizeObserver !== 'undefined' && ui.canvasWrapper) {
             const ro = new ResizeObserver(() => {
-                syncCanvasSize();
+                if (typeof window.syncActiveStageViewSize === 'function') {
+                    window.syncActiveStageViewSize();
+                } else {
+                    syncCanvasSize();
+                }
             });
             ro.observe(ui.canvasWrapper);
         }
@@ -308,6 +303,9 @@
                 paramSearchQuery = '';
                 const clearBtn = document.getElementById('clearSearchBtn');
                 if (clearBtn) clearBtn.style.display = 'none';
+                if (typeof syncSkinEditorSearchButtonState === 'function') {
+                    syncSkinEditorSearchButtonState();
+                }
                 renderSkinEditorParams();
             }
 

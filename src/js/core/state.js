@@ -319,7 +319,8 @@
             sidebarResizer: document.getElementById('sidebarResizer'),
             bg: document.getElementById('bg-image'), bgOverlay: document.getElementById('bg-overlay'),
             stats: {
-                diff: document.getElementById('stat-diff'), keys: document.getElementById('stat-keys'),
+                diff: document.getElementById('stat-diff'), stars: document.getElementById('stat-stars'),
+                keys: document.getElementById('stat-keys'),
                 time: document.getElementById('stat-time'), notes: document.getElementById('stat-notes'),
                 holds: document.getElementById('stat-holds')
             },
