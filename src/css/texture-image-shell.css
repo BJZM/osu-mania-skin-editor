@@ -30,7 +30,7 @@
             right: 24px;
             top: 48px;
             z-index: 2401;
-            width: min(1040px, calc(100vw - 32px));
+            width: min(760px, calc(100vw - 32px));
             max-width: calc(100vw - 32px);
             height: 84vh;
             min-width: min(460px, calc(100vw - 32px));
@@ -68,12 +68,13 @@
             border: none !important;
         }
 
-        .texture-image-dialog.is-collapsed .texture-image-tabs,
         .texture-image-dialog.is-collapsed .texture-image-body,
         .texture-image-dialog.is-collapsed .texture-image-footer {
             display: none !important;
         }
 
+        .texture-image-dialog.is-skin-source-missing .texture-image-header-tools,
+        .texture-image-dialog.is-skin-source-missing .texture-image-tab-add,
         .texture-image-dialog.is-skin-source-missing .texture-image-body > .texture-image-picker-view,
         .texture-image-dialog.is-skin-source-missing .texture-image-body > .texture-image-library-view,
         .texture-image-dialog.is-skin-source-missing .texture-image-body > .texture-image-creator-view,
@@ -297,12 +298,17 @@
             color: var(--btn-hover-text) !important;
         }
 
+        /* 贴图编辑一体化头部（与详细设置 .skin-editor-header 同高 48px、同样式） */
         .texture-image-header {
+            position: relative;
+            z-index: 40;
+            height: 48px;
+            box-sizing: border-box;
             display: flex;
-            align-items: center;
+            align-items: stretch;
             justify-content: space-between;
-            gap: 16px;
-            padding: 14px 18px;
+            gap: 8px;
+            padding: 0 12px;
             border-bottom: 1px solid var(--border-subtle);
             background: var(--bg-dialog);
             flex-shrink: 0;
@@ -315,11 +321,45 @@
             cursor: grabbing;
         }
 
-        .texture-image-header-actions {
+        .texture-image-header-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .texture-image-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .texture-image-header-tools {
             display: flex;
             align-items: center;
             gap: 4px;
             flex-shrink: 0;
+            padding-right: 8px;
+            border-right: 1px solid var(--border-subtle);
+        }
+
+        .texture-image-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        /* 标题栏右侧按钮及创建贴图按钮取消常驻底色轮廓，悬停/置顶时显示 */
+        .texture-image-header-right .btn-icon,
+        .texture-image-header-left .texture-image-tab-add {
+            background: transparent;
+        }
+
+        .texture-image-header-right .btn-icon:disabled {
+            background: transparent !important;
         }
 
         .texture-image-header .header-drag-handle {
@@ -333,52 +373,25 @@
             color: rgba(255, 255, 255, 0.7);
         }
 
-        .texture-image-title-group {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            min-width: 0;
-        }
-
-        .texture-image-title-icon {
-            width: 34px;
-            height: 34px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 8px;
-            color: #ff8cba;
-            background: rgba(255, 255, 255, 0.07);
-        }
-
-        .texture-image-title-group h3 {
-            margin: 0;
-            color: var(--text-main);
-            font-size: 1rem;
-            font-weight: 600;
-            line-height: 1.2;
-        }
-
+        /* 整合至标题栏的胶囊标签页导航（与详细设置 .skin-editor-tabs 保持一致） */
         .texture-image-tabs {
             display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 0 16px;
-            background: var(--bg-stage);
-            border-bottom: 1px solid var(--border-subtle);
-            flex-shrink: 0;
-            box-sizing: border-box;
+            height: 100%;
+            gap: 4px;
+            min-width: 0;
+            flex: 1 1 auto;
         }
 
         .texture-image-tab-list {
             min-width: 0;
             display: flex;
-            align-items: stretch;
-            align-self: stretch;
-            gap: 4px;
-            flex: 1 1 auto;
+            align-items: center;
+            height: 100%;
+            gap: 2px;
+            flex: 0 1 auto;
             overflow-x: auto;
+            overflow-y: hidden;
             scrollbar-width: none;
         }
 
@@ -387,24 +400,43 @@
         }
 
         .texture-image-tab {
+            position: relative;
             max-width: 220px;
+            height: 30px;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
             flex: 0 0 auto;
-            padding: 8px 14px;
+            padding: 0 10px;
             color: var(--text-muted);
             background: transparent;
             border: none;
-            border-bottom: 2px solid transparent;
-            border-radius: 6px 6px 0 0;
-            font-size: 0.8rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
             font-weight: 600;
+            line-height: 1;
             white-space: nowrap;
             box-sizing: border-box;
             cursor: pointer;
             user-select: none;
-            transition: all 0.15s ease;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+        }
+
+        .texture-image-tab::after {
+            content: '';
+            position: absolute;
+            left: 6px;
+            right: 6px;
+            bottom: -8px;
+            height: 2px;
+            border-radius: 1px;
+            background: var(--primary);
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(4px) scaleX(0.75);
+            transform-origin: center bottom;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
         }
 
         .texture-image-tab:hover {
@@ -424,13 +456,23 @@
 
         .texture-image-tab.is-active {
             color: var(--text-main);
-            background: rgba(255, 255, 255, 0.06);
-            border-bottom: 2px solid var(--primary);
+            background: var(--btn-bg);
+        }
+
+        .texture-image-tab.is-active::after {
+            opacity: 1;
+            transform: translateY(0) scaleX(1);
         }
 
         .texture-image-tab.is-active:hover {
             color: var(--btn-hover-text);
             background: var(--btn-hover-bg);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .texture-image-tab::after {
+                transition: none;
+            }
         }
 
         .texture-image-tab:hover .texture-image-tab-close {
@@ -443,8 +485,9 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 600;
+            line-height: 1.2;
         }
 
         .texture-image-tab-dirty {
@@ -491,7 +534,7 @@
             appearance: none;
             -webkit-appearance: none;
             color: var(--text-secondary);
-            background: var(--btn-bg);
+            background: transparent;
             border: none;
             border-radius: 5px;
             cursor: pointer;

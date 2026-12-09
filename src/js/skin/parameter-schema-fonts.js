@@ -66,8 +66,7 @@
                 category: '字体排版',
                 tab: 'fonts',
                 type: 'text',
-                default: 'default',
-                elementId: 'track'
+                default: 'default'
             },
             {
                 key: 'HitCircleOverlap',
@@ -81,8 +80,7 @@
                 min: -30,
                 max: 50,
                 step: 1,
-                default: -2,
-                elementId: 'track'
+                default: -2
             },
 
             // [General] 基础设置

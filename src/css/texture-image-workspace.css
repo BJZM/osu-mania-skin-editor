@@ -98,7 +98,7 @@
         }
 
         .texture-image-controls {
-            width: 355px;
+            width: 336px;
             flex-shrink: 0;
             display: flex;
             flex-direction: column;
@@ -540,6 +540,12 @@
 
             .texture-image-picker-grid .texture-param-combo {
                 flex-wrap: wrap;
+            }
+
+            .texture-image-picker-grid .texture-subgroup-row .texture-param-combo {
+                flex: 1 1 100%;
+                width: 100%;
+                min-width: 0;
             }
 
             .texture-image-picker-grid .texture-path-input {

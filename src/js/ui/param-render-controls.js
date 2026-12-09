@@ -490,7 +490,7 @@
                     <span class="param-zh-name">${p.zhName}</span>
                     ${(p.desc || p.enName) ? `
                         <span class="param-info-trigger" tabindex="0">
-                            <span class="param-info-icon">ⓘ</span>
+                            <span class="param-info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
                             <div class="param-desc-tooltip">
                                 ${p.enName ? `<div class="param-tooltip-key">${p.enName}</div>` : ''}
                                 ${p.desc ? `<div class="param-tooltip-desc">${p.desc}</div>` : ''}

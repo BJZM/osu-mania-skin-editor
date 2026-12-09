@@ -159,6 +159,7 @@
             padding: 0 10px;
             gap: 4px;
             border-radius: 6px;
+            background: transparent;
             font-size: 0.76rem;
             font-weight: 600;
             transition:
@@ -256,12 +257,11 @@
         .tweak-slider-item {
             display: flex;
             align-items: center;
-            gap: 8px;
-            background: rgba(0, 0, 0, 0.45);
-            padding: 3px 10px;
-            border-radius: 6px;
-            border: none !important;
-            height: 30px;
+            gap: 6px;
+            background: transparent;
+            padding: 0;
+            border-radius: 0;
+            border: none;
             box-sizing: border-box;
         }
 
@@ -273,8 +273,15 @@
             white-space: nowrap;
         }
 
+        .tweak-slider-item .tweak-label {
+            color: var(--text-muted);
+            font-size: 0.68rem;
+            font-weight: 600;
+            line-height: 1;
+        }
+
         .tweak-slider-item input[type="range"] {
-            width: 70px !important;
+            width: 74px !important;
             --slider-pct: 50%;
         }
 
@@ -287,13 +294,12 @@
         }
 
         .tweak-val {
-            font-size: 0.76rem;
-            font-weight: 700;
-            color: var(--primary-light);
-            min-width: 32px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-main);
+            min-width: 28px;
             text-align: right;
             font-variant-numeric: tabular-nums;
-            letter-spacing: 0.2px;
             font-family: var(--font-clean);
         }
 
@@ -392,7 +398,7 @@
             gap: 12px;
         }
 
-        /* 播放/暂停圆形大按键 */
+        /* 播放/暂停圆形大按键（取消常驻底色轮廓，悬停显示） */
         .play-pause-btn {
             width: 44px;
             height: 44px;
@@ -400,7 +406,7 @@
             padding: 0;
             border-radius: 50%;
             border: none;
-            background: var(--btn-bg);
+            background: transparent;
             color: var(--text-main);
             cursor: pointer;
             display: flex;

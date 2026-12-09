@@ -8,7 +8,7 @@
                 prefixKey: 'ScorePrefix',
                 title: '数字贴图',
                 category: '数字贴图',
-                chars: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '%']
+                chars: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '%', 'x']
             },
             combo: {
                 prefixKey: 'ComboPrefix',
@@ -60,6 +60,7 @@
         function getFontGlyphCharacterSuffix(char) {
             if (char === '.') return 'dot';
             if (char === '%') return 'percent';
+            if (char === 'x') return 'x';
             return String(char);
         }
 
@@ -76,7 +77,7 @@
         function getFontGlyphTextureKey(group, char) {
             const suffix = char === '.'
                 ? 'Dot'
-                : (char === '%' ? 'Percent' : `Digit${char}`);
+                : (char === '%' ? 'Percent' : (char === 'x' ? 'X' : `Digit${char}`));
             return `FontGlyph${group === 'combo' ? 'Combo' : 'Score'}${suffix}`;
         }
 
@@ -89,12 +90,12 @@
                     const path = getFontGlyphTexturePath(group, char, keys);
                     const glyphLabel = char === '.'
                         ? '小数点 (.)'
-                        : (char === '%' ? '百分号 (%)' : char);
-                    const displayName = char === '.'
-                        ? glyphLabel
                         : (char === '%'
-                            ? glyphLabel
-                            : (group === 'combo' ? `连击数字 ${glyphLabel}` : `数字 ${glyphLabel}`));
+                            ? '百分号 (%)'
+                            : (char === 'x' ? '乘号 (x)' : char));
+                    const displayName = (char === '.' || char === '%' || char === 'x')
+                        ? glyphLabel
+                        : (group === 'combo' ? `连击数字 ${glyphLabel}` : `数字 ${glyphLabel}`);
                     params.push({
                         key: getFontGlyphTextureKey(group, char),
                         zhName: displayName,

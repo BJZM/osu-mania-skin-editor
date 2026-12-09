@@ -495,14 +495,18 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '展开更多播放设置': 'Expand more playback settings',
                 '收起更多播放设置': 'Collapse more playback settings',
                 '场景预览切换': 'Stage view switch',
+                '游玩': 'Gameplay',
                 '游戏内': 'Gameplay',
                 '游戏内 (Mania 实时预览)': 'Gameplay (Mania live preview)',
+                '选歌': 'Song select',
                 '选歌页面': 'Song select',
                 '选歌页面 (曲目轮盘与详情)': 'Song select (Carousel & details)',
                 '暂停页面': 'Pause',
                 '暂停页面 (暂停遮罩与按钮)': 'Pause screen (Pause overlay & buttons)',
+                '失败': 'Fail',
                 '失败页面': 'Fail',
                 '失败页面 (失败遮罩与按钮)': 'Fail screen (Fail overlay & buttons)',
+                '结算': 'Results',
                 '结算页面': 'Results',
                 '结算页面 (成绩结算与在线排行)': 'Results screen (Score summary & online ranking)',
                 '提示': 'Notice',
@@ -1152,6 +1156,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '连击数字贴图': 'Combo number texture',
                 '小数点 (.)': 'Decimal point (.)',
                 '百分号 (%)': 'Percent sign (%)',
+                '乘号 (x)': 'Multiplier (x)',
                 '如 combo-0.png': 'e.g. combo-0.png',
                 '直接输入 RGBA 格式数值 (r,g,b,a)': 'Enter RGBA values directly (r,g,b,a)',
                 '在画布上框选此元素': 'Select this element on the canvas',
@@ -1525,6 +1530,67 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '结算页面第 2 页个人资料卡等级进度条背景槽贴图 (levelbar-bg)。': 'Background track texture for the user level progress bar on page 2 of the results screen (levelbar-bg).',
                 '等级进度条填充贴图': 'Level bar fill',
                 '结算页面第 2 页个人资料卡等级进度条前景填充贴图，绘制时按金色 #fcb806 乘色 (levelbar)。': 'Foreground fill texture for the user level progress bar on page 2 of the results screen, tinted with gold #fcb806 (levelbar).',
+
+                // 贴图编辑小类分组标题与说明
+                '舞台与判定线': 'Stage & judgement line',
+                '轨道左右边界、舞台底栏以及判定线提示贴图。': 'Left/right stage borders, stage bottom, and judgement line hint textures.',
+                '光效与连击动画': 'Lighting & comboburst',
+                '按键光柱动画、单键/长条打击特效以及连击提示图组。': 'Stage light animation, normal/long-note hit lighting, and comboburst textures.',
+                '判定贴图': 'Judgement textures',
+                '命中音符时弹出的 300g、300、200、100、50 与 Miss 判定贴图。': '300g, 300, 200, 100, 50, and Miss hit burst judgement textures.',
+                '血条贴图': 'Health bar textures',
+                '游玩界面生命值血条的前景填充与底座背景贴图。': 'Foreground fill and background frame textures for the gameplay health bar.',
+                '分数数字 (0–9)': 'Score digits (0–9)',
+                '右上角分数、准度数字与结算数值共用的 0–9 数字贴图。': 'Shared 0–9 digit textures for score, accuracy, and results counters.',
+                '符号贴图': 'Symbol textures',
+                '准度与结算计数使用的小数点 (.)、百分号 (%) 与乘号 (x) 贴图。': 'Decimal point (.), percent sign (%), and multiplier (x) textures for accuracy and results counters.',
+                '连击数字 (0–9)': 'Combo digits (0–9)',
+                '轨道中央实时连击计数显示的 0–9 数字贴图。': '0–9 digit textures for the center playfield combo counter.',
+                '页面框架与轮盘': 'Page frame & carousel',
+                '选歌界面的背景底图、顶栏、底栏、曲目轮盘卡片、分组页签与右下角标志。': 'Background, top/bottom bars, song carousel card, grouping tab, and osu! emblem.',
+                '底栏操作按钮': 'Bottom bar buttons',
+                '选歌底栏的返回、模式、Mod、随机与选项按钮及其悬停状态与 Mania 小图标。': 'Back, Mode, Mods, Random, and Options buttons with hover states and small mania icon.',
+                '背景装饰与星级': 'Background & star icons',
+                '选歌背景随节拍跳动的模式标志、难度星级与飘星粒子贴图。': 'Beat-pulsing mode emblem, difficulty star, and floating background star particle.',
+                '模式切换图标': 'Mode selector icons',
+                '选歌模式切换浮层中的四模式选择图标贴图。': 'Four game mode icons shown in the song select mode switcher overlay.',
+                '通用长条按钮': 'Long bar buttons',
+                'Mod 选择面板底部等处使用的左/中/右三段拼接长条按钮贴图。': 'Left, middle, and right segments for horizontal pill buttons such as Mod panel actions.',
+                'Mod 图标 · 难度降低': 'Mod icons · Difficulty reduction',
+                'Easy (EZ)、No-Fail (NF) 与 Half Time (HT) 难度降低类 Mod 图标。': 'Difficulty reduction Mod icons: Easy (EZ), No-Fail (NF), and Half Time (HT).',
+                'Mod 图标 · 难度提升': 'Mod icons · Difficulty increase',
+                'Hard Rock、Sudden Death、Perfect、Double Time、Nightcore、Fade-In、Hidden 与 Flashlight Mod 图标。': 'Difficulty increase Mod icons: HR, SD, PF, DT, NC, FI, HD, and FL.',
+                'Mod 图标 · 键数转换': 'Mod icons · Key conversion',
+                '将谱面转换为 1K 至 9K 游玩的键数切换 Mod 图标。': '1K–9K key count conversion Mod icons.',
+                'Mod 图标 · 特殊模式': 'Mod icons · Special',
+                '双人协作、镜像、随机、自动演示、影院模式与 ScoreV2 特殊 Mod 图标。': 'Special Mod icons: Co-op, Mirror, Random, Autoplay, Cinema, and ScoreV2.',
+                '页面叠加层': 'Pause overlay',
+                '暂停游玩时覆盖在暗化画面上方的装饰叠加层贴图。': 'Overlay texture displayed over the dimmed playfield while paused.',
+                '暂停操作按钮': 'Pause buttons',
+                '暂停界面的继续、重试与返回菜单按钮及其悬停状态贴图。': 'Continue, Retry, and Back buttons with hover states on the pause screen.',
+                '失败页面背景': 'Fail background',
+                '游玩失败时铺满屏幕的背景贴图。': 'Fullscreen background texture shown on the fail screen.',
+                '失败操作按钮': 'Fail buttons',
+                '失败界面与暂停界面共用的重试、返回菜单按钮及其悬停状态贴图。': 'Retry and Back buttons with hover states shared with the pause screen.',
+                '结算面板与标题': 'Panel & title',
+                '结算页面主数据底板与右上角 Ranking 标题贴图。': 'Main results panel frame and top-right Ranking header texture.',
+                '大号评级图标': 'Large grade icons',
+                '结算页面右侧展示的 S、XH、X、SH、A、B、C、D 大号评级贴图。': 'Large S, XH, X, SH, A, B, C, and D grade icons displayed on the results screen.',
+                '成就徽章': 'Achievement badges',
+                '全连 Perfect 与多人胜出 Winner 徽章贴图。': 'Full-combo Perfect and multiplayer Winner badge textures.',
+                '小号评级图标': 'Small grade icons',
+                '成绩列表与记录栏中展示的小号 XH、X、SH、S、A、B、C、D 评级贴图。': 'Small XH, X, SH, S, A, B, C, and D grade icons used in score records.',
+                '数据标签与表现曲线': 'Stats labels & performance graph',
+                '最大连击标签、准度标签与下方表现曲线底框贴图。': 'Max Combo label, Accuracy label, and performance graph frame textures.',
+                '结算操作按钮': 'Results buttons',
+                '结算页面右侧的重试与查看回放按钮及其悬停状态贴图。': 'Retry and Replay buttons with hover states on the results screen.',
+                '第 2 页在线排行横幅': 'Page 2 online ranking banner',
+                '结算第 2 页的背景叠加层与在线排行左/中/右三段横幅贴图。': 'Page 2 background overlay and left/middle/right online ranking banner textures.',
+                '第 2 页个人资料与筛选控件': 'Page 2 profile & filter controls',
+                '结算第 2 页的复选框图标、个人资料卡底板与外框以及等级进度条贴图。': 'Page 2 checkbox icons, user profile card panel/border, and level bar textures.',
+                '共用背景与导航元素': 'Shared background & navigation',
+                '与选歌页面共用的菜单背景、左下角返回按钮及其悬停图以及难度星星贴图。': 'Menu background, bottom-left Back button with hover state, and difficulty star shared with song select.',
+                '其他贴图': 'Other textures',
 
                 '轨道起始水平位置': 'Stage horizontal start',
                 '显示与布局': 'Layout',
@@ -4440,7 +4506,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 max: 800,
                 step: 1,
                 default: 136,
-                elementId: 'track'
+                elementId: 'track_col_0'
             },
             {
                 key: 'ColumnRight',
@@ -4455,7 +4521,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 max: 700,
                 step: 1,
                 default: 19,
-                elementId: 'track'
+                elementId: 'track_col_0'
             },
             {
                 key: 'ColumnWidth',
@@ -4470,7 +4536,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 max: 300,
                 step: 1,
                 default: 30,
-                elementId: 'track'
+                elementId: 'track_col_0'
             },
             {
                 key: 'ColumnSpacing',
@@ -4485,7 +4551,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 max: 100,
                 step: 1,
                 default: 0,
-                elementId: 'track'
+                elementId: 'track_col_0'
             },
             {
                 key: 'ColumnLineWidth',
@@ -4499,8 +4565,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 min: 0,
                 max: 20,
                 step: 1,
-                default: 2,
-                elementId: 'track'
+                default: 2
             },
             {
                 key: 'BarLineHeight',
@@ -4514,8 +4579,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 min: 0,
                 max: 20,
                 step: 0.1,
-                default: 1.2,
-                elementId: 'track'
+                default: 1.2
             },
             {
                 key: 'HitPosition',
@@ -4672,8 +4736,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 category: '显示与布局',
                 tab: 'mania',
                 type: 'boolean',
-                default: false,
-                elementId: 'track'
+                default: false
             },
 
             // [Mania] 颜色
@@ -4698,8 +4761,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 category: '颜色',
                 tab: 'mania',
                 type: 'colour_barline',
-                default: '255,255,255,255',
-                elementId: 'track'
+                default: '255,255,255,255'
             },
             {
                 // 按键发光 (mania-stage-light / StageLight) 的着色来源。
@@ -4741,8 +4803,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 category: '颜色',
                 tab: 'mania',
                 type: 'color',
-                default: '255,0,0',
-                elementId: 'combo'
+                default: '255,0,0'
             },
 
             // [Mania] 其他不常用选项
@@ -4761,8 +4822,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                     { value: 2, label: '2 - 从头部平铺 (RepeatFromHead)' },
                     { value: 3, label: '3 - 两端向中间平铺 (RepeatTopAndBottom)' },
                 ],
-                default: 1,
-                elementId: 'track'
+                default: 1
             },
             {
                 key: 'WidthForNoteHeightScale',
@@ -4776,8 +4836,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 min: 0,
                 max: 200,
                 step: 1,
-                default: 0,
-                elementId: 'track'
+                default: 0
             },
             {
                 key: 'LightFramePerSecond',
@@ -4803,8 +4862,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 category: '其他不常用选项',
                 tab: 'mania',
                 type: 'boolean',
-                default: false,
-                elementId: 'track'
+                default: false
             },
             {
                 key: 'StageSeparation',
@@ -4818,8 +4876,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 min: 0,
                 max: 300,
                 step: 1,
-                default: 40,
-                elementId: 'track'
+                default: 40
             },
             {
                 key: 'ComboBurstStyle',
@@ -4931,7 +4988,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 tab: 'textures',
                 type: 'texture',
                 default: 'mania-stage-left',
-                elementId: 'track'
+                elementId: 'stageLeft'
             },
             {
                 key: 'StageRight',
@@ -4943,7 +5000,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 tab: 'textures',
                 type: 'texture',
                 default: 'mania-stage-right',
-                elementId: 'track'
+                elementId: 'stageRight'
             },
             {
                 key: 'StageBottom',
@@ -4954,8 +5011,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 category: '贴图映射',
                 tab: 'textures',
                 type: 'texture',
-                default: 'mania-stage-bottom',
-                elementId: 'track'
+                default: 'mania-stage-bottom'
             },
             {
                 key: 'StageHint',
@@ -4982,19 +5038,6 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 elementId: 'lightPosition'
             },
             {
-                key: 'Comboburst',
-                zhName: '连击提示图',
-                enName: 'Comboburst',
-                comment: 'comboburst-mania / comboburst-mania-0..N',
-                desc: '连击达到 100 的整数倍时出现的图片。这里管理主图与连续编号的替代图组；多图会依次作为替代图导出，不会借用默认皮肤资源。',
-                notice: '总开关在游戏内，需要在游戏内开启或关闭',
-                category: '贴图映射',
-                tab: 'textures',
-                type: 'texture',
-                default: 'comboburst-mania',
-                _comboburstGroup: true
-            },
-            {
                 key: 'LightingN',
                 zhName: '单键打击特效',
                 enName: 'LightingN',
@@ -5017,6 +5060,19 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 type: 'texture',
                 default: 'lightingL',
                 elementId: 'lighting_l_col_0'
+            },
+            {
+                key: 'Comboburst',
+                zhName: '连击提示图',
+                enName: 'Comboburst',
+                comment: 'comboburst-mania / comboburst-mania-0..N',
+                desc: '连击达到 100 的整数倍时出现的图片。这里管理主图与连续编号的替代图组；多图会依次作为替代图导出，不会借用默认皮肤资源。',
+                notice: '总开关在游戏内，需要在游戏内开启或关闭',
+                category: '贴图映射',
+                tab: 'textures',
+                type: 'texture',
+                default: 'comboburst-mania',
+                _comboburstGroup: true
             },
             {
                 key: 'Hit300g',
@@ -5330,8 +5386,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 category: '字体排版',
                 tab: 'fonts',
                 type: 'text',
-                default: 'default',
-                elementId: 'track'
+                default: 'default'
             },
             {
                 key: 'HitCircleOverlap',
@@ -5345,8 +5400,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 min: -30,
                 max: 50,
                 step: 1,
-                default: -2,
-                elementId: 'track'
+                default: -2
             },
 
             // [General] 基础设置
@@ -21253,7 +21307,7 @@ async function getBeatmapDecoder() {
 // 应用元信息，供“关于”弹窗与版本展示使用；与 package.json 保持同步。
 window.APP_INFO = Object.freeze({
     name: 'osu!mania 皮肤编辑器',
-    version: '0.5.1',
+    version: '0.5.2',
     author: 'BJZM',
     year: 2026,
     license: 'MIT'
@@ -26875,7 +26929,7 @@ void primeDefaultSkin();
                 prefixKey: 'ScorePrefix',
                 title: '数字贴图',
                 category: '数字贴图',
-                chars: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '%']
+                chars: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '%', 'x']
             },
             combo: {
                 prefixKey: 'ComboPrefix',
@@ -26927,6 +26981,7 @@ void primeDefaultSkin();
         function getFontGlyphCharacterSuffix(char) {
             if (char === '.') return 'dot';
             if (char === '%') return 'percent';
+            if (char === 'x') return 'x';
             return String(char);
         }
 
@@ -26943,7 +26998,7 @@ void primeDefaultSkin();
         function getFontGlyphTextureKey(group, char) {
             const suffix = char === '.'
                 ? 'Dot'
-                : (char === '%' ? 'Percent' : `Digit${char}`);
+                : (char === '%' ? 'Percent' : (char === 'x' ? 'X' : `Digit${char}`));
             return `FontGlyph${group === 'combo' ? 'Combo' : 'Score'}${suffix}`;
         }
 
@@ -26956,12 +27011,12 @@ void primeDefaultSkin();
                     const path = getFontGlyphTexturePath(group, char, keys);
                     const glyphLabel = char === '.'
                         ? '小数点 (.)'
-                        : (char === '%' ? '百分号 (%)' : char);
-                    const displayName = char === '.'
-                        ? glyphLabel
                         : (char === '%'
-                            ? glyphLabel
-                            : (group === 'combo' ? `连击数字 ${glyphLabel}` : `数字 ${glyphLabel}`));
+                            ? '百分号 (%)'
+                            : (char === 'x' ? '乘号 (x)' : char));
+                    const displayName = (char === '.' || char === '%' || char === 'x')
+                        ? glyphLabel
+                        : (group === 'combo' ? `连击数字 ${glyphLabel}` : `数字 ${glyphLabel}`);
                     params.push({
                         key: getFontGlyphTextureKey(group, char),
                         zhName: displayName,
@@ -31050,18 +31105,21 @@ void primeDefaultSkin();
             // 分组框本身沿用通用键 id (如 param-card-NoteImage)，供 focusParameter 的兜底高亮使用
             group.id = `param-card-${unit.groupKey}`;
 
+            const groupEnKey = unit.groupEnName || unit.groupKey;
             const header = document.createElement('div');
             header.className = 'param-card-header';
             header.innerHTML = `
                 <div class="param-names">
                     <span class="param-zh-name">${unit.groupName}</span>
-                    ${unit.desc ? `
+                    ${(unit.desc || groupEnKey) ? `
                         <span class="param-info-trigger" tabindex="0">
-                            <span class="param-info-icon">ⓘ</span>
-                            <div class="param-desc-tooltip">${unit.desc}</div>
+                            <span class="param-info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
+                            <div class="param-desc-tooltip">
+                                ${groupEnKey ? `<div class="param-tooltip-key">${groupEnKey}</div>` : ''}
+                                ${unit.desc ? `<div class="param-tooltip-desc">${unit.desc}</div>` : ''}
+                            </div>
                         </span>
                     ` : ''}
-                    <span class="param-en-name">${unit.groupEnName || unit.groupKey}</span>
                 </div>
                 <span class="per-track-count-badge">${unit.items.length} 轨</span>
             `;
@@ -31103,7 +31161,7 @@ void primeDefaultSkin();
                     locateBtn.type = 'button';
                     locateBtn.className = 'param-action-btn locate';
                     locateBtn.title = '在画布上框选此元素';
-                    locateBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`;
+                    locateBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`;
                     locateBtn.onclick = () => {
                         const target = canvasInteractiveElements.find(i => i.id === p.elementId) ||
                             canvasInteractiveElements.find(i => i.paramKey === p.key);
@@ -31203,9 +31261,10 @@ void primeDefaultSkin();
                 locateBtn.className = 'hud-glyph-btn locate';
                 locateBtn.title = `在画布上框选此字符`;
                 locateBtn.innerHTML = `
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="11" height="11" aria-hidden="true">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
                     </svg>
                     <span>定位</span>
                 `;
@@ -33413,7 +33472,7 @@ void primeDefaultSkin();
                     <span class="param-zh-name">${p.zhName}</span>
                     ${(p.desc || p.enName) ? `
                         <span class="param-info-trigger" tabindex="0">
-                            <span class="param-info-icon">ⓘ</span>
+                            <span class="param-info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
                             <div class="param-desc-tooltip">
                                 ${p.enName ? `<div class="param-tooltip-key">${p.enName}</div>` : ''}
                                 ${p.desc ? `<div class="param-tooltip-desc">${p.desc}</div>` : ''}
@@ -33606,7 +33665,6 @@ void primeDefaultSkin();
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
                         <span class="advanced-toggle-label">${isExpanded ? '收起高级设置 (字体排版与前缀)' : '展开高级设置 (字体排版与前缀)'}</span>
-                        <span class="count-badge">${items.length}</span>
                     </div>
                     <span class="advanced-toggle-hint">${isExpanded ? '点击收起' : '点击展开高级参数'}</span>
                 `;
@@ -33636,7 +33694,7 @@ void primeDefaultSkin();
                 title.title = '点击折叠 / 展开该分类';
                 title.innerHTML = `
                     <svg class="cat-toggle-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    <span>${catName}</span><span class="count-badge">${items.length}</span>
+                    <span>${catName}</span>
                 `;
                 title.onclick = () => {
                     const nowCollapsed = !block.classList.contains('collapsed');
@@ -33764,7 +33822,7 @@ void primeDefaultSkin();
                     p.default.toLowerCase().includes(q) ||
                     p._fontGlyph.char.includes(q)
                 ) ||
-                '右上角数字贴图0123456789. %scoredotpercentfonts'.includes(q));
+                '右上角数字贴图0123456789. %xscoredotpercentfonts'.includes(q));
 
             if (filtered.length === 0 && !hudGlyphMatchesQuery) {
                 container.innerHTML = `<div style="text-align:center; padding: 40px; color: rgba(255,255,255,0.45); font-size: 0.9rem;">未找到与 "${q}" 匹配的参数</div>`;
@@ -36675,7 +36733,7 @@ void primeDefaultSkin();
             if (dialog) {
                 dialog.addEventListener('mousedown', () => {
                     bringFloatingWindowToFront('skin-editor');
-                });
+                }, true);
             }
             const collapseBtn = document.getElementById('collapseSkinEditorBtn');
 
@@ -38907,64 +38965,137 @@ void primeDefaultSkin();
             }
         }
 
+        function createTextureTabElement(tab) {
+            const tabEl = document.createElement('div');
+            tabEl.className = 'texture-image-tab';
+            tabEl.dataset.tabId = tab.id;
+            tabEl.setAttribute('role', 'tab');
+
+            const label = document.createElement('span');
+            label.className = 'texture-image-tab-label';
+            tabEl.appendChild(label);
+
+            tabEl.addEventListener('click', () => activateTab(tabEl.dataset.tabId));
+            tabEl.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                activateTab(tabEl.dataset.tabId);
+            });
+
+            if (tab.kind === 'texture' || tab.kind === 'creator') {
+                const close = document.createElement('button');
+                close.type = 'button';
+                close.className = 'texture-image-tab-close';
+                close.textContent = '✕';
+                close.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    closeTab(tabEl.dataset.tabId);
+                });
+                tabEl.appendChild(close);
+            }
+
+            return tabEl;
+        }
+
         function renderTabs() {
             const list = byId('textureImageTabList');
             if (!list) return;
-            list.innerHTML = '';
 
-            for (const tab of tabs) {
-                const tabEl = document.createElement('div');
-                tabEl.className = 'texture-image-tab';
-                tabEl.dataset.tabId = tab.id;
+            const existingById = new Map();
+            for (const child of Array.from(list.children)) {
+                if (child.dataset && child.dataset.tabId) {
+                    existingById.set(child.dataset.tabId, child);
+                } else {
+                    child.remove();
+                }
+            }
+
+            const validIds = new Set(tabs.map((tab) => tab.id));
+            for (const [id, el] of existingById.entries()) {
+                if (!validIds.has(id)) {
+                    el.remove();
+                    existingById.delete(id);
+                }
+            }
+
+            const newlyActivated = [];
+            for (let i = 0; i < tabs.length; i++) {
+                const tab = tabs[i];
+                const isActive = tab.id === activeTabId;
+                let tabEl = existingById.get(tab.id);
+                const isNew = !tabEl;
+                if (isNew) {
+                    tabEl = createTextureTabElement(tab);
+                }
+
                 if (tab.target && tab.target.p) {
                     tabEl.dataset.paramKey = tab.target.p.key;
+                } else {
+                    delete tabEl.dataset.paramKey;
                 }
-                tabEl.setAttribute('role', 'tab');
-                tabEl.setAttribute('aria-selected', String(tab.id === activeTabId));
-                tabEl.tabIndex = tab.id === activeTabId ? 0 : -1;
-                if (tab.id === activeTabId) tabEl.classList.add('is-active');
+                tabEl.setAttribute('aria-selected', String(isActive));
+                tabEl.tabIndex = isActive ? 0 : -1;
 
-                const label = document.createElement('span');
-                label.className = 'texture-image-tab-label';
-                label.textContent = tab.kind === 'menu'
+                const rawLabel = tab.kind === 'menu'
                     ? '菜单'
                     : (tab.kind === 'library'
                         ? '全部贴图'
                         : (tab.kind === 'creator'
                             ? (tab.title || '创建贴图')
                             : (tab.target && tab.target.p ? tab.target.p.zhName : tab.title)));
-                label.title = getTabTitle(tab);
-                tabEl.appendChild(label);
+                const rawTitle = getTabTitle(tab);
 
-                if (isTabDirty(tab)) {
-                    const dirty = document.createElement('span');
-                    dirty.className = 'texture-image-tab-dirty';
-                    dirty.title = '有未保存的编辑';
-                    tabEl.appendChild(dirty);
+                const label = tabEl.querySelector('.texture-image-tab-label');
+                if (label) {
+                    if (label.dataset.rawLabel !== rawLabel) {
+                        label.dataset.rawLabel = rawLabel;
+                        label.textContent = rawLabel;
+                    }
+                    if (label.dataset.rawTitle !== rawTitle) {
+                        label.dataset.rawTitle = rawTitle;
+                        label.title = rawTitle;
+                    }
                 }
 
-                tabEl.addEventListener('click', () => activateTab(tab.id));
-                tabEl.addEventListener('keydown', (event) => {
-                    if (event.key !== 'Enter' && event.key !== ' ') return;
-                    event.preventDefault();
-                    activateTab(tab.id);
-                });
-
-                if (tab.kind === 'texture' || tab.kind === 'creator') {
-                    const close = document.createElement('button');
-                    close.type = 'button';
-                    close.className = 'texture-image-tab-close';
-                    close.title = `关闭 ${label.textContent}`;
-                    close.setAttribute('aria-label', `关闭 ${label.textContent}`);
-                    close.textContent = '✕';
-                    close.addEventListener('click', (event) => {
-                        event.stopPropagation();
-                        closeTab(tab.id);
-                    });
-                    tabEl.appendChild(close);
+                const closeBtn = tabEl.querySelector('.texture-image-tab-close');
+                if (closeBtn) {
+                    const closeLabel = `关闭 ${rawLabel}`;
+                    if (closeBtn.dataset.rawCloseLabel !== closeLabel) {
+                        closeBtn.dataset.rawCloseLabel = closeLabel;
+                        closeBtn.title = closeLabel;
+                        closeBtn.setAttribute('aria-label', closeLabel);
+                    }
                 }
 
-                list.appendChild(tabEl);
+                const dirtyNow = isTabDirty(tab);
+                let dirtyEl = tabEl.querySelector('.texture-image-tab-dirty');
+                if (dirtyNow && !dirtyEl) {
+                    dirtyEl = document.createElement('span');
+                    dirtyEl.className = 'texture-image-tab-dirty';
+                    dirtyEl.title = '有未保存的编辑';
+                    if (closeBtn) tabEl.insertBefore(dirtyEl, closeBtn);
+                    else tabEl.appendChild(dirtyEl);
+                } else if (!dirtyNow && dirtyEl) {
+                    dirtyEl.remove();
+                }
+
+                const currentAtIndex = list.children[i];
+                if (currentAtIndex !== tabEl) {
+                    list.insertBefore(tabEl, currentAtIndex || null);
+                }
+
+                if (isNew && isActive) {
+                    newlyActivated.push(tabEl);
+                } else {
+                    tabEl.classList.toggle('is-active', isActive);
+                }
+            }
+
+            if (newlyActivated.length > 0) {
+                void list.offsetWidth;
+                for (const tabEl of newlyActivated) {
+                    tabEl.classList.add('is-active');
+                }
             }
 
             requestAnimationFrame(() => {
@@ -43482,11 +43613,263 @@ void primeDefaultSkin();
             updateStretchFixUI();
         }
 
+        const TEXTURE_PICKER_SUBGROUP_DEFS = {
+            '贴图映射': [
+                {
+                    key: 'stage-frame',
+                    name: '舞台与判定线',
+                    desc: '轨道左右边界、舞台底栏以及判定线提示贴图。',
+                    keys: ['StageLeft', 'StageRight', 'StageBottom', 'StageHint']
+                },
+                {
+                    key: 'stage-effects',
+                    name: '光效与连击动画',
+                    desc: '按键光柱动画、单键/长条打击特效以及连击提示图组。',
+                    keys: ['StageLight', 'LightingN', 'LightingL', 'Comboburst']
+                },
+                {
+                    key: 'judgements',
+                    name: '判定贴图',
+                    desc: '命中音符时弹出的 300g、300、200、100、50 与 Miss 判定贴图。',
+                    keys: ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0']
+                },
+                {
+                    key: 'health-bar',
+                    name: '血条贴图',
+                    desc: '游玩界面生命值血条的前景填充与底座背景贴图。',
+                    keys: ['scorebar-colour', 'scorebar-bg']
+                }
+            ],
+            '数字贴图': [
+                {
+                    key: 'score-digits',
+                    name: '分数数字 (0–9)',
+                    desc: '右上角分数、准度数字与结算数值共用的 0–9 数字贴图。',
+                    keys: Array.from({ length: 10 }, (_, d) => `FontGlyphScoreDigit${d}`)
+                },
+                {
+                    key: 'score-symbols',
+                    name: '符号贴图',
+                    desc: '准度与结算计数使用的小数点 (.)、百分号 (%) 与乘号 (x) 贴图。',
+                    keys: ['FontGlyphScoreDot', 'FontGlyphScorePercent', 'FontGlyphScoreX']
+                }
+            ],
+            '连击数字贴图': [
+                {
+                    key: 'combo-digits',
+                    name: '连击数字 (0–9)',
+                    desc: '轨道中央实时连击计数显示的 0–9 数字贴图。',
+                    keys: Array.from({ length: 10 }, (_, d) => `FontGlyphComboDigit${d}`)
+                }
+            ],
+            '选歌页面': [
+                {
+                    key: 'songselect-frame',
+                    name: '页面框架与轮盘',
+                    desc: '选歌界面的背景底图、顶栏、底栏、曲目轮盘卡片、分组页签与右下角标志。',
+                    keys: [
+                        'menu-background', 'songselect-top', 'songselect-bottom',
+                        'menu-button-background', 'selection-tab', 'menu-osu'
+                    ]
+                },
+                {
+                    key: 'songselect-bar-buttons',
+                    name: '底栏操作按钮',
+                    desc: '选歌底栏的返回、模式、Mod、随机与选项按钮及其悬停状态与 Mania 小图标。',
+                    keys: [
+                        'menu-back', 'menu-back-over',
+                        'selection-mode', 'selection-mode-over',
+                        'selection-mods', 'selection-mods-over',
+                        'selection-random', 'selection-random-over',
+                        'selection-options', 'selection-options-over',
+                        'mode-mania-small'
+                    ]
+                },
+                {
+                    key: 'songselect-decor',
+                    name: '背景装饰与星级',
+                    desc: '选歌背景随节拍跳动的模式标志、难度星级与飘星粒子贴图。',
+                    keys: ['mode-mania', 'star', 'star2']
+                },
+                {
+                    key: 'songselect-modes',
+                    name: '模式切换图标',
+                    desc: '选歌模式切换浮层中的四模式选择图标贴图。',
+                    keys: ['mode-mania-med', 'mode-osu-med', 'mode-taiko-med', 'mode-fruits-med']
+                },
+                {
+                    key: 'songselect-pill-buttons',
+                    name: '通用长条按钮',
+                    desc: 'Mod 选择面板底部等处使用的左/中/右三段拼接长条按钮贴图。',
+                    keys: ['button-left', 'button-middle', 'button-right']
+                },
+                {
+                    key: 'songselect-mods-reduce',
+                    name: 'Mod 图标 · 难度降低',
+                    desc: 'Easy (EZ)、No-Fail (NF) 与 Half Time (HT) 难度降低类 Mod 图标。',
+                    keys: ['selection-mod-easy', 'selection-mod-nofail', 'selection-mod-halftime']
+                },
+                {
+                    key: 'songselect-mods-increase',
+                    name: 'Mod 图标 · 难度提升',
+                    desc: 'Hard Rock、Sudden Death、Perfect、Double Time、Nightcore、Fade-In、Hidden 与 Flashlight Mod 图标。',
+                    keys: [
+                        'selection-mod-hardrock', 'selection-mod-suddendeath', 'selection-mod-perfect',
+                        'selection-mod-doubletime', 'selection-mod-nightcore',
+                        'selection-mod-fadein', 'selection-mod-hidden', 'selection-mod-flashlight'
+                    ]
+                },
+                {
+                    key: 'songselect-mods-keys',
+                    name: 'Mod 图标 · 键数转换',
+                    desc: '将谱面转换为 1K 至 9K 游玩的键数切换 Mod 图标。',
+                    keys: Array.from({ length: 9 }, (_, i) => `selection-mod-key${i + 1}`)
+                },
+                {
+                    key: 'songselect-mods-special',
+                    name: 'Mod 图标 · 特殊模式',
+                    desc: '双人协作、镜像、随机、自动演示、影院模式与 ScoreV2 特殊 Mod 图标。',
+                    keys: [
+                        'selection-mod-keycoop', 'selection-mod-mirror', 'selection-mod-random',
+                        'selection-mod-autoplay', 'selection-mod-cinema', 'selection-mod-scorev2'
+                    ]
+                }
+            ],
+            '暂停页面': [
+                {
+                    key: 'pause-overlay',
+                    name: '页面叠加层',
+                    desc: '暂停游玩时覆盖在暗化画面上方的装饰叠加层贴图。',
+                    keys: ['pause-overlay']
+                },
+                {
+                    key: 'pause-buttons',
+                    name: '暂停操作按钮',
+                    desc: '暂停界面的继续、重试与返回菜单按钮及其悬停状态贴图。',
+                    keys: [
+                        'pause-continue', 'pause-continue-hover',
+                        'pause-retry', 'pause-retry-hover',
+                        'pause-back', 'pause-back-hover'
+                    ]
+                }
+            ],
+            '失败页面': [
+                {
+                    key: 'fail-background',
+                    name: '失败页面背景',
+                    desc: '游玩失败时铺满屏幕的背景贴图。',
+                    keys: ['fail-background']
+                },
+                {
+                    key: 'fail-buttons',
+                    name: '失败操作按钮',
+                    desc: '失败界面与暂停界面共用的重试、返回菜单按钮及其悬停状态贴图。',
+                    keys: ['pause-retry', 'pause-retry-hover', 'pause-back', 'pause-back-hover']
+                }
+            ],
+            '结算页面': [
+                {
+                    key: 'ranking-panel',
+                    name: '结算面板与标题',
+                    desc: '结算页面主数据底板与右上角 Ranking 标题贴图。',
+                    keys: ['ranking-panel', 'ranking-title']
+                },
+                {
+                    key: 'ranking-grades-large',
+                    name: '大号评级图标',
+                    desc: '结算页面右侧展示的 S、XH、X、SH、A、B、C、D 大号评级贴图。',
+                    keys: [
+                        'ranking-S', 'ranking-XH', 'ranking-X', 'ranking-SH',
+                        'ranking-A', 'ranking-B', 'ranking-C', 'ranking-D'
+                    ]
+                },
+                {
+                    key: 'ranking-badges',
+                    name: '成就徽章',
+                    desc: '全连 Perfect 与多人胜出 Winner 徽章贴图。',
+                    keys: ['ranking-perfect', 'ranking-winner']
+                },
+                {
+                    key: 'ranking-grades-small',
+                    name: '小号评级图标',
+                    desc: '成绩列表与记录栏中展示的小号 XH、X、SH、S、A、B、C、D 评级贴图。',
+                    keys: [
+                        'ranking-XH-small', 'ranking-X-small', 'ranking-SH-small', 'ranking-S-small',
+                        'ranking-A-small', 'ranking-B-small', 'ranking-C-small', 'ranking-D-small'
+                    ]
+                },
+                {
+                    key: 'ranking-stats',
+                    name: '数据标签与表现曲线',
+                    desc: '最大连击标签、准度标签与下方表现曲线底框贴图。',
+                    keys: ['ranking-maxcombo', 'ranking-accuracy', 'ranking-graph']
+                },
+                {
+                    key: 'ranking-buttons',
+                    name: '结算操作按钮',
+                    desc: '结算页面右侧的重试与查看回放按钮及其悬停状态贴图。',
+                    keys: ['ranking-retry', 'ranking-retry-over', 'ranking-replay', 'ranking-replay-over']
+                },
+                {
+                    key: 'ranking-page2-banner',
+                    name: '第 2 页在线排行横幅',
+                    desc: '结算第 2 页的背景叠加层与在线排行左/中/右三段横幅贴图。',
+                    keys: [
+                        'ranking-background-overlay',
+                        'ranking-dialog-left', 'ranking-dialog-middle', 'ranking-dialog-right'
+                    ]
+                },
+                {
+                    key: 'ranking-page2-profile',
+                    name: '第 2 页个人资料与筛选控件',
+                    desc: '结算第 2 页的复选框图标、个人资料卡底板与外框以及等级进度条贴图。',
+                    keys: [
+                        'circle-empty', 'circle-full',
+                        'user-bg', 'user-border',
+                        'levelbar-bg', 'levelbar'
+                    ]
+                },
+                {
+                    key: 'ranking-shared',
+                    name: '共用背景与导航元素',
+                    desc: '与选歌页面共用的菜单背景、左下角返回按钮及其悬停图以及难度星星贴图。',
+                    keys: ['menu-background', 'menu-back', 'menu-back-over', 'star']
+                }
+            ]
+        };
+
+        const TEXTURE_PICKER_SUBGROUP_INDEX = (() => {
+            const index = new Map();
+            for (const [catName, defs] of Object.entries(TEXTURE_PICKER_SUBGROUP_DEFS)) {
+                const catMap = new Map();
+                for (const def of defs) {
+                    for (const key of def.keys) {
+                        catMap.set(key, def);
+                    }
+                }
+                index.set(catName, catMap);
+            }
+            return index;
+        })();
+
+        function resolveTexturePickerSubgroup(catName, item) {
+            if (!item || item._trackGroupKey) return null;
+            const catMap = TEXTURE_PICKER_SUBGROUP_INDEX.get(catName);
+            const matched = catMap && catMap.get(item.key);
+            if (matched) return matched;
+            return {
+                key: 'other-textures',
+                name: '其他贴图',
+                desc: ''
+            };
+        }
+
         function matchesTexturePickerQuery(item, catName, query) {
             if (!query) return true;
             const translate = (window.I18n && typeof window.I18n.t === 'function')
                 ? window.I18n.t.bind(window.I18n)
                 : (v) => v;
+            const subgroup = resolveTexturePickerSubgroup(catName, item);
             const fields = [
                 item && item.key,
                 item && item.zhName,
@@ -43494,9 +43877,13 @@ void primeDefaultSkin();
                 item && item.desc,
                 item && item.default,
                 catName,
+                subgroup && subgroup.name,
+                subgroup && subgroup.desc,
                 item && item.zhName ? translate(item.zhName) : '',
                 item && item.desc ? translate(item.desc) : '',
-                catName ? translate(catName) : ''
+                catName ? translate(catName) : '',
+                subgroup && subgroup.name ? translate(subgroup.name) : '',
+                subgroup && subgroup.desc ? translate(subgroup.desc) : ''
             ];
             if (item && Array.isArray(item._fallbackCandidates)) {
                 fields.push(...item._fallbackCandidates);
@@ -43504,6 +43891,120 @@ void primeDefaultSkin();
             return fields.some((field) =>
                 String(field || '').toLowerCase().includes(query)
             );
+        }
+
+        function buildTexturePickerSubgroupCard(unit, keys, catIndex) {
+            const group = document.createElement('div');
+            group.className = 'param-card per-track-texture-group texture-subgroup-card';
+            group.dataset.subgroupKey = unit.groupKey;
+
+            const header = document.createElement('div');
+            header.className = 'param-card-header';
+            header.innerHTML = `
+                <div class="param-names">
+                    <span class="param-zh-name">${unit.groupName}</span>
+                    ${unit.desc ? `
+                        <span class="param-info-trigger" tabindex="0">
+                            <span class="param-info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
+                            <div class="param-desc-tooltip">
+                                <div class="param-tooltip-desc">${unit.desc}</div>
+                            </div>
+                        </span>
+                    ` : ''}
+                </div>
+                <span class="per-track-count-badge">${unit.items.length} 项</span>
+            `;
+            group.appendChild(header);
+
+            const rows = document.createElement('div');
+            rows.className = 'per-track-texture-rows texture-subgroup-rows';
+
+            let rowIndex = 0;
+            for (const entry of unit.items) {
+                const p = entry.p;
+                const isSharedAlias = !!entry.isSharedAlias;
+                const isComboburstGroup = !!p._comboburstGroup;
+                const target = isComboburstGroup ? null : buildEditorTarget(p);
+                const canEdit = isComboburstGroup || !!(target && target.selectable);
+
+                const row = document.createElement('div');
+                row.className = 'per-track-texture-row texture-subgroup-row texture-image-picker-item';
+                row.id = isSharedAlias
+                    ? `param-card-${p.key}--shared-${catIndex}-${rowIndex}`
+                    : `param-card-${p.key}`;
+                row.dataset.paramKey = p.key;
+                if (isSharedAlias) row.dataset.sharedAlias = 'true';
+                if (state.selected && state.selected.p.key === p.key) {
+                    row.classList.add('selected');
+                }
+                rowIndex++;
+
+                const meta = document.createElement('div');
+                meta.className = 'texture-subgroup-row-meta';
+
+                const names = document.createElement('div');
+                names.className = 'param-names';
+
+                const zhName = document.createElement('span');
+                zhName.className = 'param-zh-name';
+                zhName.textContent = p.zhName;
+                names.appendChild(zhName);
+
+                const tooltipKey = p.enName || p.key;
+                if (p.desc || tooltipKey) {
+                    const info = document.createElement('span');
+                    info.className = 'param-info-trigger';
+                    info.tabIndex = 0;
+                    info.innerHTML = `<span class="param-info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span><div class="param-desc-tooltip">${tooltipKey ? `<div class="param-tooltip-key">${tooltipKey}</div>` : ''}${p.desc ? `<div class="param-tooltip-desc">${p.desc}</div>` : ''}</div>`;
+                    names.appendChild(info);
+                }
+
+                if (p.notice) {
+                    const notice = document.createElement('span');
+                    notice.className = 'param-inline-notice';
+                    notice.textContent = p.notice;
+                    names.appendChild(notice);
+                }
+                if (typeof appendPageTextureStatusBadges === 'function') {
+                    appendPageTextureStatusBadges(names, p, null, keys);
+                }
+
+                meta.appendChild(names);
+                row.appendChild(meta);
+
+                row.appendChild(buildTextureParamControl(p, keys, group, {
+                    onEdit: () => {
+                        if (isComboburstGroup) {
+                            openComboburstGroupEditor();
+                        } else if (canEdit) {
+                            selectTarget(target);
+                        }
+                    },
+                    editDisabled: !canEdit,
+                    editTitle: isComboburstGroup
+                        ? '编辑连击提示图组'
+                        : (canEdit
+                            ? `编辑 ${p.zhName}`
+                            : '当前没有可编辑的图片')
+                }));
+
+                row.onclick = (e) => {
+                    if (e.target.closest('.texture-upload-dropdown') ||
+                        e.target.closest('.texture-edit-dropdown') ||
+                        e.target.closest('.param-info-trigger') ||
+                        e.target.closest('button') ||
+                        e.target.closest('input:not([readonly])')) {
+                        return;
+                    }
+                    if (isComboburstGroup) openComboburstGroupEditor();
+                    else if (canEdit) selectTarget(target);
+                };
+
+                rows.appendChild(row);
+            }
+
+            group.appendChild(rows);
+            return group;
         }
 
         function appendPickerGroupItem(groups, catName, item, isSharedAlias) {
@@ -43557,7 +44058,9 @@ void primeDefaultSkin();
                 return;
             }
 
+            let catIndex = 0;
             for (const [catName, catEntries] of groups.entries()) {
+                const currentCatIndex = catIndex++;
                 const block = document.createElement('div');
                 block.className = 'param-category-block';
 
@@ -43572,7 +44075,7 @@ void primeDefaultSkin();
                 title.title = '点击折叠 / 展开该分类';
                 title.innerHTML = `
                     <svg class="cat-toggle-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    <span>${catName}</span><span class="count-badge">${catEntries.length}</span>
+                    <span>${catName}</span>
                 `;
                 title.onclick = () => {
                     const nowCollapsed = !block.classList.contains('collapsed');
@@ -43586,6 +44089,7 @@ void primeDefaultSkin();
                 cardsGrid.className = 'param-cards-grid';
 
                 const renderUnits = [];
+                const subgroupUnitsByKey = new Map();
                 for (const entry of catEntries) {
                     const item = entry.p;
                     if (item._trackGroupKey) {
@@ -43603,7 +44107,20 @@ void primeDefaultSkin();
                             });
                         }
                     } else {
-                        renderUnits.push({ kind: 'card', p: item, isSharedAlias: entry.isSharedAlias });
+                        const subgroup = resolveTexturePickerSubgroup(catName, item);
+                        let subUnit = subgroupUnitsByKey.get(subgroup.key);
+                        if (!subUnit) {
+                            subUnit = {
+                                kind: 'subgroup',
+                                groupKey: subgroup.key,
+                                groupName: subgroup.name,
+                                desc: subgroup.desc || '',
+                                items: []
+                            };
+                            subgroupUnitsByKey.set(subgroup.key, subUnit);
+                            renderUnits.push(subUnit);
+                        }
+                        subUnit.items.push(entry);
                     }
                 }
 
@@ -43612,84 +44129,7 @@ void primeDefaultSkin();
                         cardsGrid.appendChild(buildPerTrackTextureGroup(unit, keys, { pickerMode: true }));
                         continue;
                     }
-                    const p = unit.p;
-                    const isComboburstGroup = !!p._comboburstGroup;
-                    const target = isComboburstGroup ? null : buildEditorTarget(p);
-                    const canEdit = isComboburstGroup || !!(target && target.selectable);
-
-                    const card = document.createElement('div');
-                    card.className = 'param-card texture-image-picker-item';
-                    card.id = unit.isSharedAlias
-                        ? `param-card-${p.key}--shared-${groups.size}-${cardsGrid.children.length}`
-                        : `param-card-${p.key}`;
-                    card.dataset.paramKey = p.key;
-                    if (unit.isSharedAlias) card.dataset.sharedAlias = 'true';
-
-                    if (state.selected && state.selected.p.key === p.key) {
-                        card.classList.add('selected');
-                    }
-
-                    const header = document.createElement('div');
-                    header.className = 'param-card-header';
-
-                    const names = document.createElement('div');
-                    names.className = 'param-names';
-
-                    const zhName = document.createElement('span');
-                    zhName.className = 'param-zh-name';
-                    zhName.textContent = p.zhName;
-                    names.appendChild(zhName);
-
-                    if (p.desc) {
-                        const info = document.createElement('span');
-                        info.className = 'param-info-trigger';
-                        info.tabIndex = 0;
-                        info.innerHTML = `<span class="param-info-icon">ⓘ</span><div class="param-desc-tooltip">${p.desc}</div>`;
-                        names.appendChild(info);
-                    }
-
-                    const enName = document.createElement('span');
-                    enName.className = 'param-en-name';
-                    enName.textContent = p.key;
-                    names.appendChild(enName);
-
-                    if (p.notice) {
-                        const notice = document.createElement('span');
-                        notice.className = 'param-inline-notice';
-                        notice.textContent = p.notice;
-                        names.appendChild(notice);
-                    }
-                    if (typeof appendPageTextureStatusBadges === 'function') {
-                        appendPageTextureStatusBadges(names, p, null, keys);
-                    }
-                    header.appendChild(names);
-                    card.appendChild(header);
-
-                    const controlRow = document.createElement('div');
-                    controlRow.className = 'param-control-row';
-                    controlRow.appendChild(buildTextureParamControl(p, keys, card, {
-                        onEdit: () => {
-                            if (isComboburstGroup) {
-                                openComboburstGroupEditor();
-                            } else if (canEdit) {
-                                selectTarget(target);
-                            }
-                        },
-                        editDisabled: !canEdit,
-                        editTitle: isComboburstGroup
-                            ? '编辑连击提示图组'
-                            : (canEdit
-                                ? `编辑 ${p.zhName}`
-                                : '当前没有可编辑的图片')
-                    }));
-                    card.appendChild(controlRow);
-                    card.onclick = (e) => {
-                        if (e.target.closest('.texture-upload-dropdown') || e.target.closest('input')) return;
-                        if (isComboburstGroup) openComboburstGroupEditor();
-                        else if (canEdit) selectTarget(target);
-                    };
-
-                    cardsGrid.appendChild(card);
+                    cardsGrid.appendChild(buildTexturePickerSubgroupCard(unit, keys, currentCatIndex));
                 }
 
                 block.appendChild(cardsGrid);
@@ -46854,39 +47294,67 @@ void primeDefaultSkin();
                 if (typeof bringFloatingWindowToFront === 'function') {
                     bringFloatingWindowToFront('texture-editor');
                 }
-            });
+            }, true);
 
             let isDraggingWindow = false;
+            let dragActivated = false;
+            let suppressNextTabClick = false;
             let dragStartX = 0;
             let dragStartY = 0;
             let dialogStartLeft = 0;
             let dialogStartTop = 0;
 
+            header.addEventListener('click', (event) => {
+                if (!suppressNextTabClick) return;
+                suppressNextTabClick = false;
+                event.preventDefault();
+                event.stopPropagation();
+            }, true);
+
             header.addEventListener('mousedown', (event) => {
+                if (event.button !== 0) return;
                 if (event.target.closest('button') || event.target.closest('input') || event.target.closest('select')) return;
 
+                const startedOnTab = !!event.target.closest('.texture-image-tab');
                 isDraggingWindow = true;
+                dragActivated = !startedOnTab;
                 dragStartX = event.clientX;
                 dragStartY = event.clientY;
 
                 const rect = dialog.getBoundingClientRect();
                 dialogStartLeft = rect.left;
                 dialogStartTop = rect.top;
-                dialog.style.left = `${dialogStartLeft}px`;
-                dialog.style.top = `${dialogStartTop}px`;
-                dialog.style.right = 'auto';
-                dialog.style.bottom = 'auto';
-                dialog.classList.add('is-dragging');
+
+                const activateDrag = () => {
+                    dragActivated = true;
+                    dialog.style.left = `${dialogStartLeft}px`;
+                    dialog.style.top = `${dialogStartTop}px`;
+                    dialog.style.right = 'auto';
+                    dialog.style.bottom = 'auto';
+                    dialog.classList.add('is-dragging');
+                };
+
+                if (dragActivated) {
+                    activateDrag();
+                    event.preventDefault();
+                }
 
                 const onMouseMove = (moveEvent) => {
                     if (!isDraggingWindow) return;
+                    const dx = moveEvent.clientX - dragStartX;
+                    const dy = moveEvent.clientY - dragStartY;
+                    if (!dragActivated) {
+                        if (Math.hypot(dx, dy) < 4) return;
+                        activateDrag();
+                        suppressNextTabClick = true;
+                    }
                     const nextLeft = Math.max(
                         -dialog.offsetWidth + 80,
-                        Math.min(window.innerWidth - 80, dialogStartLeft + moveEvent.clientX - dragStartX)
+                        Math.min(window.innerWidth - 80, dialogStartLeft + dx)
                     );
                     const nextTop = Math.max(
                         0,
-                        Math.min(window.innerHeight - 50, dialogStartTop + moveEvent.clientY - dragStartY)
+                        Math.min(window.innerHeight - 50, dialogStartTop + dy)
                     );
                     dialog.style.left = `${nextLeft}px`;
                     dialog.style.top = `${nextTop}px`;
@@ -46894,18 +47362,23 @@ void primeDefaultSkin();
 
                 const onMouseUp = () => {
                     isDraggingWindow = false;
-                    dialog.classList.remove('is-dragging');
+                    if (dragActivated) {
+                        dialog.classList.remove('is-dragging');
+                    }
+                    dragActivated = false;
                     window.removeEventListener('mousemove', onMouseMove);
                     window.removeEventListener('mouseup', onMouseUp);
+                    if (suppressNextTabClick) {
+                        setTimeout(() => { suppressNextTabClick = false; }, 0);
+                    }
                 };
 
                 window.addEventListener('mousemove', onMouseMove);
                 window.addEventListener('mouseup', onMouseUp);
-                event.preventDefault();
             });
 
             header.addEventListener('dblclick', (event) => {
-                if (event.target.closest('button')) return;
+                if (event.target.closest('button') || event.target.closest('.texture-image-tab')) return;
                 if (collapseBtn) collapseBtn.click();
             });
 

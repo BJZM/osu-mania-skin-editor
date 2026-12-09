@@ -1,52 +1,46 @@
             <!-- 简单贴图编辑器：裁剪与透明扩边 -->
             <div class="texture-image-modal" id="textureImageEditorModal" style="display: none;">
                 <div class="texture-image-backdrop" id="textureImageEditorBackdrop"></div>
-                <div class="texture-image-dialog" id="textureImageEditorDialog" role="dialog" aria-labelledby="textureImageEditorTitle">
+                <div class="texture-image-dialog" id="textureImageEditorDialog" role="dialog" aria-label="贴图编辑">
                     <div class="texture-image-header" id="textureImageEditorHeader">
-                        <div class="texture-image-title-group">
+                        <div class="texture-image-header-left">
                             <span class="header-drag-handle" title="按住拖拽窗口移动位置">⠿</span>
-                            <div class="texture-image-title-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
-                                    <path d="M6 2v14a2 2 0 0 0 2 2h14"></path>
-                                    <path d="M18 22V8a2 2 0 0 0-2-2H2"></path>
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 id="textureImageEditorTitle">贴图编辑</h3>
+                            <div class="texture-image-tabs">
+                                <div class="texture-image-tab-list" id="textureImageTabList" role="tablist" aria-label="贴图编辑标签"></div>
+                                <button type="button" class="btn-icon texture-image-tab-add" id="textureImageCreateOpenBtn" title="创建贴图" aria-label="创建贴图">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="15" height="15" aria-hidden="true">
+                                        <path d="M12 5v14"></path>
+                                        <path d="M5 12h14"></path>
+                                    </svg>
+                                </button>
                             </div>
                         </div>
-                        <div class="texture-image-header-actions">
-                            <button type="button" class="btn-icon" id="textureImageUndoBtn" title="暂无可撤回的贴图编辑 (Ctrl+Z)" disabled>
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
-                                    <path d="M9 14 4 9l5-5"></path>
-                                    <path d="M4 9h10a6 6 0 0 1 0 12h-3"></path>
-                                </svg>
-                            </button>
-                            <button type="button" class="btn-icon" id="textureImageRedoBtn" title="暂无可重做的贴图编辑 (Ctrl+Y / Ctrl+Shift+Z)" disabled>
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
-                                    <path d="m15 14 5-5-5-5"></path>
-                                    <path d="M20 9H10a6 6 0 0 0 0 12h3"></path>
-                                </svg>
-                            </button>
-                            <button type="button" class="btn-icon floating-window-pin-btn" id="pinTextureImageEditorBtn" title="置顶窗口" aria-label="置顶窗口" aria-pressed="false">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
-                                    <path d="M12 17v5"></path>
-                                    <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
-                                </svg>
-                            </button>
-                            <button type="button" class="btn-icon" id="collapseTextureImageEditorBtn" title="折叠/展开窗口">−</button>
-                            <button type="button" class="btn-icon" id="textureImageEditorCloseBtn" title="关闭 (Esc)">✕</button>
+                        <div class="texture-image-header-right">
+                            <div class="texture-image-header-tools">
+                                <button type="button" class="btn-icon" id="textureImageUndoBtn" title="暂无可撤回的贴图编辑 (Ctrl+Z)" disabled>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+                                        <path d="M9 14 4 9l5-5"></path>
+                                        <path d="M4 9h10a6 6 0 0 1 0 12h-3"></path>
+                                    </svg>
+                                </button>
+                                <button type="button" class="btn-icon" id="textureImageRedoBtn" title="暂无可重做的贴图编辑 (Ctrl+Y / Ctrl+Shift+Z)" disabled>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+                                        <path d="m15 14 5-5-5-5"></path>
+                                        <path d="M20 9H10a6 6 0 0 0 0 12h3"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="texture-image-header-actions">
+                                <button type="button" class="btn-icon floating-window-pin-btn" id="pinTextureImageEditorBtn" title="置顶窗口" aria-label="置顶窗口" aria-pressed="false">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
+                                        <path d="M12 17v5"></path>
+                                        <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+                                    </svg>
+                                </button>
+                                <button type="button" class="btn-icon" id="collapseTextureImageEditorBtn" title="折叠/展开窗口">−</button>
+                                <button type="button" class="btn-icon" id="textureImageEditorCloseBtn" title="关闭 (Esc)">✕</button>
+                            </div>
                         </div>
-                    </div>
-
-                    <div class="texture-image-tabs">
-                        <div class="texture-image-tab-list" id="textureImageTabList" role="tablist" aria-label="贴图编辑标签"></div>
-                        <button type="button" class="texture-image-tab-add" id="textureImageCreateOpenBtn" title="创建贴图" aria-label="创建贴图">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="15" height="15" aria-hidden="true">
-                                <path d="M12 5v14"></path>
-                                <path d="M5 12h14"></path>
-                            </svg>
-                        </button>
                     </div>
 
                     <div class="texture-image-body">

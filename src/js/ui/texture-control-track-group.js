@@ -12,18 +12,21 @@
             // 分组框本身沿用通用键 id (如 param-card-NoteImage)，供 focusParameter 的兜底高亮使用
             group.id = `param-card-${unit.groupKey}`;
 
+            const groupEnKey = unit.groupEnName || unit.groupKey;
             const header = document.createElement('div');
             header.className = 'param-card-header';
             header.innerHTML = `
                 <div class="param-names">
                     <span class="param-zh-name">${unit.groupName}</span>
-                    ${unit.desc ? `
+                    ${(unit.desc || groupEnKey) ? `
                         <span class="param-info-trigger" tabindex="0">
-                            <span class="param-info-icon">ⓘ</span>
-                            <div class="param-desc-tooltip">${unit.desc}</div>
+                            <span class="param-info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
+                            <div class="param-desc-tooltip">
+                                ${groupEnKey ? `<div class="param-tooltip-key">${groupEnKey}</div>` : ''}
+                                ${unit.desc ? `<div class="param-tooltip-desc">${unit.desc}</div>` : ''}
+                            </div>
                         </span>
                     ` : ''}
-                    <span class="param-en-name">${unit.groupEnName || unit.groupKey}</span>
                 </div>
                 <span class="per-track-count-badge">${unit.items.length} 轨</span>
             `;
@@ -65,7 +68,7 @@
                     locateBtn.type = 'button';
                     locateBtn.className = 'param-action-btn locate';
                     locateBtn.title = '在画布上框选此元素';
-                    locateBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`;
+                    locateBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`;
                     locateBtn.onclick = () => {
                         const target = canvasInteractiveElements.find(i => i.id === p.elementId) ||
                             canvasInteractiveElements.find(i => i.paramKey === p.key);

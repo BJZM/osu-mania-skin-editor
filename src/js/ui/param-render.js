@@ -92,7 +92,6 @@
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
                         <span class="advanced-toggle-label">${isExpanded ? '收起高级设置 (字体排版与前缀)' : '展开高级设置 (字体排版与前缀)'}</span>
-                        <span class="count-badge">${items.length}</span>
                     </div>
                     <span class="advanced-toggle-hint">${isExpanded ? '点击收起' : '点击展开高级参数'}</span>
                 `;
@@ -122,7 +121,7 @@
                 title.title = '点击折叠 / 展开该分类';
                 title.innerHTML = `
                     <svg class="cat-toggle-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    <span>${catName}</span><span class="count-badge">${items.length}</span>
+                    <span>${catName}</span>
                 `;
                 title.onclick = () => {
                     const nowCollapsed = !block.classList.contains('collapsed');
@@ -250,7 +249,7 @@
                     p.default.toLowerCase().includes(q) ||
                     p._fontGlyph.char.includes(q)
                 ) ||
-                '右上角数字贴图0123456789. %scoredotpercentfonts'.includes(q));
+                '右上角数字贴图0123456789. %xscoredotpercentfonts'.includes(q));
 
             if (filtered.length === 0 && !hudGlyphMatchesQuery) {
                 container.innerHTML = `<div style="text-align:center; padding: 40px; color: rgba(255,255,255,0.45); font-size: 0.9rem;">未找到与 "${q}" 匹配的参数</div>`;

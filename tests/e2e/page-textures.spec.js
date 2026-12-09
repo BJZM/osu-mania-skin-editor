@@ -979,3 +979,98 @@ test('结算页其余评级、Perfect/Winner 与小号评级支持预览切换�
   expect(await page.evaluate(() => window.RankingPreview.getGrade())).toBe('A');
   expect(errors).toEqual([]);
 });
+
+test('贴图编辑大类不变，note/按键保留逐轨大卡片，其余贴图按小类收纳为同类大卡片并支持小类搜索', async ({ page }) => {
+  const errors = await boot(page);
+
+  await page.click('#openTextureImageEditorBtn');
+  await page.waitForSelector('#textureImagePickerGrid .texture-image-picker-item');
+
+  const structure = await page.locator('#textureImagePickerGrid > .param-category-block').evaluateAll((blocks) =>
+    blocks.map((block) => {
+      const title = block.querySelector('.param-category-title > span')?.textContent?.trim() || '';
+      const cards = Array.from(block.querySelectorAll('.param-cards-grid > .param-card')).map((card) => ({
+        isTrackGroup: card.classList.contains('per-track-texture-group') && !card.classList.contains('texture-subgroup-card'),
+        isSubgroupCard: card.classList.contains('texture-subgroup-card'),
+        subgroupKey: card.dataset.subgroupKey || '',
+        id: card.id || '',
+        headerTitle: card.querySelector('.param-card-header .param-zh-name')?.textContent?.trim() || '',
+        badge: card.querySelector('.per-track-count-badge')?.textContent?.trim() || '',
+        rowCount: card.querySelectorAll('.per-track-texture-row').length
+      }));
+      return { title, cards };
+    })
+  );
+
+  expect(structure.map((s) => s.title)).toEqual([
+    '贴图映射',
+    '数字贴图',
+    '连击数字贴图',
+    '选歌页面',
+    '暂停页面',
+    '失败页面',
+    '结算页面'
+  ]);
+
+  // 贴图映射中前 6 项保持原有逐轨大卡片，后 4 项为小类大卡片
+  const mappingCards = structure[0].cards;
+  expect(mappingCards.slice(0, 6).every((c) => c.isTrackGroup)).toBe(true);
+  expect(mappingCards.slice(0, 6).map((c) => c.id)).toEqual([
+    'param-card-NoteImage',
+    'param-card-HoldNoteHeadImage',
+    'param-card-HoldNoteBodyImage',
+    'param-card-HoldNoteTailImage',
+    'param-card-KeyImage',
+    'param-card-KeyImageDown'
+  ]);
+  expect(mappingCards.slice(6).map((c) => c.headerTitle)).toEqual([
+    '舞台与判定线',
+    '光效与连击动画',
+    '判定贴图',
+    '血条贴图'
+  ]);
+  expect(mappingCards.slice(6).map((c) => c.rowCount)).toEqual([4, 4, 6, 2]);
+
+  // 所有非逐轨大卡片均为小类大卡片，且没有任何遗漏落入 other-textures
+  for (const cat of structure) {
+    for (const card of cat.cards) {
+      expect(card.isTrackGroup || card.isSubgroupCard).toBe(true);
+      expect(card.subgroupKey).not.toBe('other-textures');
+      expect(card.rowCount).toBeGreaterThan(0);
+    }
+  }
+
+  // 搜索小类名称可直接命中该小类内所有贴图
+  await page.fill('#textureImagePickerSearch', '键数转换');
+  const keyModKeys = await page
+    .locator('#textureImagePickerGrid .texture-image-picker-item')
+    .evaluateAll((rows) => rows.map((row) => row.dataset.paramKey));
+  expect(keyModKeys).toEqual([
+    'selection-mod-key1',
+    'selection-mod-key2',
+    'selection-mod-key3',
+    'selection-mod-key4',
+    'selection-mod-key5',
+    'selection-mod-key6',
+    'selection-mod-key7',
+    'selection-mod-key8',
+    'selection-mod-key9'
+  ]);
+  await page.fill('#textureImagePickerSearch', '');
+
+  // 小类大卡片内无横向溢出且大卡片与逐轨大卡片宽度一致
+  const geometry = await page.evaluate(() => {
+    const noteGroup = document.getElementById('param-card-NoteImage');
+    const subCard = document.querySelector('#textureImagePickerGrid .texture-subgroup-card[data-subgroup-key="judgements"]');
+    const pickerGrid = document.getElementById('textureImagePickerGrid');
+    return {
+      noteWidth: noteGroup ? Math.round(noteGroup.getBoundingClientRect().width) : 0,
+      subWidth: subCard ? Math.round(subCard.getBoundingClientRect().width) : 0,
+      hasHorizontalOverflow: pickerGrid ? pickerGrid.scrollWidth > pickerGrid.clientWidth + 1 : true
+    };
+  });
+  expect(geometry.noteWidth).toBeGreaterThan(400);
+  expect(geometry.subWidth).toBe(geometry.noteWidth);
+  expect(geometry.hasHorizontalOverflow).toBe(false);
+  expect(errors).toEqual([]);
+});

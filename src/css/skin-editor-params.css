@@ -621,7 +621,7 @@
 
         .param-names {
             display: flex;
-            align-items: baseline;
+            align-items: center;
             gap: 6px;
             flex-wrap: wrap;
         }
@@ -696,18 +696,32 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            width: 20px;
+            height: 20px;
             cursor: help;
             user-select: none;
-            padding: 0 2px;
-            margin-left: 2px;
+            padding: 0;
+            margin-left: 0;
+            border-radius: 4px;
             outline: none;
+            flex-shrink: 0;
         }
 
         .param-info-icon {
-            font-size: 0.78rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 13px;
+            height: 13px;
             color: rgba(255, 255, 255, 0.4);
-            transition: all 0.15s ease;
+            transition: color 0.15s ease;
             line-height: 1;
+        }
+
+        .param-info-icon svg {
+            display: block;
+            width: 13px;
+            height: 13px;
         }
 
         .param-info-trigger:hover .param-info-icon,

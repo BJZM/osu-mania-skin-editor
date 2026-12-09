@@ -191,7 +191,7 @@
             justify-content: center;
             gap: 3px;
             border: none;
-            background: var(--btn-bg);
+            background: transparent;
             color: rgba(255, 255, 255, 0.9);
             transition: all 0.15s ease;
             white-space: nowrap;
@@ -205,8 +205,14 @@
         }
 
         .card-btn.active {
-            background: var(--btn-hover-bg);
-            color: var(--btn-hover-text);
+            background: var(--btn-bg);
+            color: var(--text-main);
+        }
+
+        .card-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            background: transparent;
         }
 
         .card-close-btn {
@@ -309,7 +315,7 @@
         }
 
         .stepper-btn {
-            background: var(--btn-bg);
+            background: transparent;
             border: none;
             color: var(--text-main);
             width: 18px;

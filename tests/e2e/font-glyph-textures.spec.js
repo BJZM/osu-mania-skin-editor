@@ -363,3 +363,42 @@ test('1x1 空白 score-x 不会回退默认贴图，且非 score 命名前缀正
   expect(result.comboFillTextCalls).toBe(0);
   expect(errors).toEqual([]);
 });
+
+test('符号贴图包含乘号 x (score-x)，在详细设置与贴图编辑中同步展示并支持上传、编辑与撤回重做', async ({ page }) => {
+  const errors = await boot(page);
+
+  await page.click('#openSkinEditorBtn');
+  await page.click('#skinEditorTabs .tab-btn[data-tab="fonts"]');
+  await expect(page.locator('#glyph-card-x .hud-glyph-title')).toHaveText('乘号 (x)');
+  await expect(page.locator('#glyph-card-x .hud-glyph-filename')).toHaveText('score-x.png');
+  await page.click('#closeSkinEditorBtn');
+
+  await page.click('#openTextureImageEditorBtn');
+  await page.waitForSelector('#param-card-FontGlyphScoreX');
+
+  const symbolCard = page.locator('#textureImagePickerGrid .texture-subgroup-card[data-subgroup-key="score-symbols"]');
+  await expect(symbolCard.locator('.param-card-header .param-zh-name')).toHaveText('符号贴图');
+  await expect(symbolCard.locator('.per-track-count-badge')).toHaveText('3 项');
+  const symbolKeys = await symbolCard
+    .locator('.texture-image-picker-item')
+    .evaluateAll((rows) => rows.map((r) => r.dataset.paramKey));
+  expect(symbolKeys).toEqual(['FontGlyphScoreDot', 'FontGlyphScorePercent', 'FontGlyphScoreX']);
+
+  // 上传替换 score-x.png 后支持编辑、撤回与重做
+  await page.evaluate(() => {
+    triggerTextureUpload('score-x', 'FontGlyphScoreX', 'FontGlyphScoreX', null, '1x');
+  });
+  await page.setInputFiles('#textureReplaceInput', UPLOAD_IMAGE);
+  await page.waitForFunction(() => userReplacedTextures.has('score-x.png'));
+  await expect(page.locator('#param-card-FontGlyphScoreX .texture-edit-main-btn')).toBeEnabled();
+
+  await page.click('#param-card-FontGlyphScoreX .texture-edit-main-btn');
+  await page.waitForFunction(() => textureImageEditorUi.getState().selectedKey === 'FontGlyphScoreX');
+
+  await page.evaluate(() => performSkinUndo());
+  await page.waitForFunction(() => !userReplacedTextures.has('score-x.png'));
+  await page.evaluate(() => performSkinRedo());
+  await page.waitForFunction(() => userReplacedTextures.has('score-x.png'));
+
+  expect(errors).toEqual([]);
+});

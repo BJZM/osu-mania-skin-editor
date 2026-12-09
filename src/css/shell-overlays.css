@@ -262,20 +262,21 @@
 
             .stage-nav-rail {
                 width: 38px;
-                padding: 10px 4px;
+                padding: 10px 4px 10px 3px;
                 gap: 8px;
             }
 
             .stage-nav-tab-btn {
                 width: 30px;
-                min-height: 64px;
-                padding: 8px 2px;
-                gap: 6px;
+                min-height: 52px;
+                padding: 6px 2px;
+                gap: 5px;
             }
 
             .stage-nav-tab-btn .stage-nav-tab-label {
                 font-size: 10px;
-                letter-spacing: 2px;
+                letter-spacing: 1.5px;
+                margin-bottom: -1.5px;
             }
 
             .player-main-area:has(.startup-actions:not([hidden])) .left-info-panel {
@@ -290,7 +291,7 @@
             }
         }
 
-        /* ===== 全屏悬浮按钮 ===== */
+        /* ===== 全屏悬浮按钮（取消常驻底色轮廓，悬停显示） ===== */
         .fullscreen-btn {
             position: absolute;
             bottom: 14px;
@@ -298,7 +299,7 @@
             width: 38px;
             height: 38px;
             border-radius: 10px;
-            background: rgba(20, 16, 32, 0.65);
+            background: transparent;
             border: none;
             color: var(--text-main);
             display: flex;
@@ -306,7 +307,7 @@
             justify-content: center;
             cursor: pointer;
             z-index: 10;
-            backdrop-filter: blur(8px);
+            backdrop-filter: none;
             opacity: 0.45;
             transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.15s ease;
             box-shadow: none;

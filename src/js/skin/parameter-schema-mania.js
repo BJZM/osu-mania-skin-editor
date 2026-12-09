@@ -16,7 +16,7 @@
                 max: 800,
                 step: 1,
                 default: 136,
-                elementId: 'track'
+                elementId: 'track_col_0'
             },
             {
                 key: 'ColumnRight',
@@ -31,7 +31,7 @@
                 max: 700,
                 step: 1,
                 default: 19,
-                elementId: 'track'
+                elementId: 'track_col_0'
             },
             {
                 key: 'ColumnWidth',
@@ -46,7 +46,7 @@
                 max: 300,
                 step: 1,
                 default: 30,
-                elementId: 'track'
+                elementId: 'track_col_0'
             },
             {
                 key: 'ColumnSpacing',
@@ -61,7 +61,7 @@
                 max: 100,
                 step: 1,
                 default: 0,
-                elementId: 'track'
+                elementId: 'track_col_0'
             },
             {
                 key: 'ColumnLineWidth',
@@ -75,8 +75,7 @@
                 min: 0,
                 max: 20,
                 step: 1,
-                default: 2,
-                elementId: 'track'
+                default: 2
             },
             {
                 key: 'BarLineHeight',
@@ -90,8 +89,7 @@
                 min: 0,
                 max: 20,
                 step: 0.1,
-                default: 1.2,
-                elementId: 'track'
+                default: 1.2
             },
             {
                 key: 'HitPosition',
@@ -248,8 +246,7 @@
                 category: '显示与布局',
                 tab: 'mania',
                 type: 'boolean',
-                default: false,
-                elementId: 'track'
+                default: false
             },
 
             // [Mania] 颜色
@@ -274,8 +271,7 @@
                 category: '颜色',
                 tab: 'mania',
                 type: 'colour_barline',
-                default: '255,255,255,255',
-                elementId: 'track'
+                default: '255,255,255,255'
             },
             {
                 // 按键发光 (mania-stage-light / StageLight) 的着色来源。
@@ -317,8 +313,7 @@
                 category: '颜色',
                 tab: 'mania',
                 type: 'color',
-                default: '255,0,0',
-                elementId: 'combo'
+                default: '255,0,0'
             },
 
             // [Mania] 其他不常用选项
@@ -337,8 +332,7 @@
                     { value: 2, label: '2 - 从头部平铺 (RepeatFromHead)' },
                     { value: 3, label: '3 - 两端向中间平铺 (RepeatTopAndBottom)' },
                 ],
-                default: 1,
-                elementId: 'track'
+                default: 1
             },
             {
                 key: 'WidthForNoteHeightScale',
@@ -352,8 +346,7 @@
                 min: 0,
                 max: 200,
                 step: 1,
-                default: 0,
-                elementId: 'track'
+                default: 0
             },
             {
                 key: 'LightFramePerSecond',
@@ -379,8 +372,7 @@
                 category: '其他不常用选项',
                 tab: 'mania',
                 type: 'boolean',
-                default: false,
-                elementId: 'track'
+                default: false
             },
             {
                 key: 'StageSeparation',
@@ -394,8 +386,7 @@
                 min: 0,
                 max: 300,
                 step: 1,
-                default: 40,
-                elementId: 'track'
+                default: 40
             },
             {
                 key: 'ComboBurstStyle',

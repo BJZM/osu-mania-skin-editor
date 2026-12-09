@@ -302,39 +302,67 @@
                 if (typeof bringFloatingWindowToFront === 'function') {
                     bringFloatingWindowToFront('texture-editor');
                 }
-            });
+            }, true);
 
             let isDraggingWindow = false;
+            let dragActivated = false;
+            let suppressNextTabClick = false;
             let dragStartX = 0;
             let dragStartY = 0;
             let dialogStartLeft = 0;
             let dialogStartTop = 0;
 
+            header.addEventListener('click', (event) => {
+                if (!suppressNextTabClick) return;
+                suppressNextTabClick = false;
+                event.preventDefault();
+                event.stopPropagation();
+            }, true);
+
             header.addEventListener('mousedown', (event) => {
+                if (event.button !== 0) return;
                 if (event.target.closest('button') || event.target.closest('input') || event.target.closest('select')) return;
 
+                const startedOnTab = !!event.target.closest('.texture-image-tab');
                 isDraggingWindow = true;
+                dragActivated = !startedOnTab;
                 dragStartX = event.clientX;
                 dragStartY = event.clientY;
 
                 const rect = dialog.getBoundingClientRect();
                 dialogStartLeft = rect.left;
                 dialogStartTop = rect.top;
-                dialog.style.left = `${dialogStartLeft}px`;
-                dialog.style.top = `${dialogStartTop}px`;
-                dialog.style.right = 'auto';
-                dialog.style.bottom = 'auto';
-                dialog.classList.add('is-dragging');
+
+                const activateDrag = () => {
+                    dragActivated = true;
+                    dialog.style.left = `${dialogStartLeft}px`;
+                    dialog.style.top = `${dialogStartTop}px`;
+                    dialog.style.right = 'auto';
+                    dialog.style.bottom = 'auto';
+                    dialog.classList.add('is-dragging');
+                };
+
+                if (dragActivated) {
+                    activateDrag();
+                    event.preventDefault();
+                }
 
                 const onMouseMove = (moveEvent) => {
                     if (!isDraggingWindow) return;
+                    const dx = moveEvent.clientX - dragStartX;
+                    const dy = moveEvent.clientY - dragStartY;
+                    if (!dragActivated) {
+                        if (Math.hypot(dx, dy) < 4) return;
+                        activateDrag();
+                        suppressNextTabClick = true;
+                    }
                     const nextLeft = Math.max(
                         -dialog.offsetWidth + 80,
-                        Math.min(window.innerWidth - 80, dialogStartLeft + moveEvent.clientX - dragStartX)
+                        Math.min(window.innerWidth - 80, dialogStartLeft + dx)
                     );
                     const nextTop = Math.max(
                         0,
-                        Math.min(window.innerHeight - 50, dialogStartTop + moveEvent.clientY - dragStartY)
+                        Math.min(window.innerHeight - 50, dialogStartTop + dy)
                     );
                     dialog.style.left = `${nextLeft}px`;
                     dialog.style.top = `${nextTop}px`;
@@ -342,18 +370,23 @@
 
                 const onMouseUp = () => {
                     isDraggingWindow = false;
-                    dialog.classList.remove('is-dragging');
+                    if (dragActivated) {
+                        dialog.classList.remove('is-dragging');
+                    }
+                    dragActivated = false;
                     window.removeEventListener('mousemove', onMouseMove);
                     window.removeEventListener('mouseup', onMouseUp);
+                    if (suppressNextTabClick) {
+                        setTimeout(() => { suppressNextTabClick = false; }, 0);
+                    }
                 };
 
                 window.addEventListener('mousemove', onMouseMove);
                 window.addEventListener('mouseup', onMouseUp);
-                event.preventDefault();
             });
 
             header.addEventListener('dblclick', (event) => {
-                if (event.target.closest('button')) return;
+                if (event.target.closest('button') || event.target.closest('.texture-image-tab')) return;
                 if (collapseBtn) collapseBtn.click();
             });
 

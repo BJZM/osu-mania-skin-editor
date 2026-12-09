@@ -9,7 +9,7 @@
             min-height: 0;
             display: flex;
             flex-direction: column;
-            padding: 15px 18px;
+            padding: 14px 16px;
             box-sizing: border-box;
         }
 
@@ -163,9 +163,36 @@
             white-space: nowrap;
         }
 
-        /* 贴图导入列表直接复用详细设置的参数卡片结构 */
+        /* 贴图导入列表统一采用详细设置 · 方案 A 卡片规范（10px 圆角大卡片 + 透明平铺行 + 1px 细线分隔） */
         .texture-image-picker-grid .param-cards-grid {
-            grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .texture-image-picker-grid .param-card.per-track-texture-group {
+            background: rgba(255, 255, 255, 0.032);
+            border: none;
+            border-radius: 10px;
+            padding: 0;
+            gap: 0;
+        }
+
+        .texture-image-picker-grid .param-card.per-track-texture-group:hover {
+            background: rgba(255, 255, 255, 0.032);
+            z-index: 30;
+        }
+
+        .texture-image-picker-grid .param-card.per-track-texture-group > .param-card-header {
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            gap: 8px;
+        }
+
+        .texture-image-picker-grid .per-track-texture-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
         }
 
         .texture-image-picker-grid .param-card.texture-image-picker-item {
@@ -175,12 +202,12 @@
             flex-direction: column;
             align-items: stretch;
             gap: 8px;
-            padding: 10px 12px;
+            padding: 11px 14px;
             color: inherit;
             text-align: left;
-            background: rgba(255, 255, 255, 0.03);
+            background: rgba(255, 255, 255, 0.032);
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: default;
             box-sizing: border-box;
             contain: style;
@@ -188,7 +215,7 @@
         }
 
         .texture-image-picker-grid .param-card.texture-image-picker-item:hover {
-            background: rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.045);
         }
 
         .texture-image-picker-grid.is-scrolling .param-card {
@@ -206,24 +233,88 @@
             grid-template-columns: none;
             align-items: center;
             gap: 8px;
-            padding: 5px 8px;
+            padding: 9px 14px;
             color: inherit;
             text-align: left;
-            background: rgba(0, 0, 0, 0.22);
+            background: transparent;
             border: none;
-            border-radius: 7px;
+            border-radius: 0;
             cursor: default;
         }
 
-        .texture-image-picker-grid .per-track-texture-row.texture-image-picker-item:hover {
+        .texture-image-picker-grid .per-track-texture-row.texture-image-picker-item:last-child {
+            border-radius: 0 0 10px 10px;
+        }
+
+        .texture-image-picker-grid .per-track-texture-row.texture-image-picker-item + .per-track-texture-row.texture-image-picker-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 14px;
+            right: 14px;
+            height: 1px;
             background: rgba(255, 255, 255, 0.06);
+            pointer-events: none;
+        }
+
+        .texture-image-picker-grid .per-track-texture-row.texture-image-picker-item:hover {
+            background: rgba(255, 255, 255, 0.045);
             transform: none;
             box-shadow: none;
         }
 
         .texture-image-picker-grid .per-track-texture-row.texture-image-picker-item.selected {
-            background: rgba(255, 102, 170, 0.08);
+            background: rgba(255, 102, 170, 0.06);
             box-shadow: inset 2px 0 0 rgba(255, 102, 170, 0.7);
+        }
+
+        .texture-image-picker-grid .per-track-texture-row.texture-image-picker-item.highlight-pulse {
+            border-radius: 8px;
+            z-index: 25;
+        }
+
+        .texture-image-picker-grid .per-track-texture-row.texture-subgroup-row {
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            padding: 9px 14px;
+            cursor: pointer;
+        }
+
+        .texture-image-picker-grid .texture-subgroup-row-meta {
+            flex: 1 1 200px;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .texture-image-picker-grid .texture-subgroup-row-meta .param-names {
+            min-width: 0;
+            gap: 5px 6px;
+        }
+
+        .texture-image-picker-grid .texture-subgroup-row-meta .param-zh-name {
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+
+        .texture-image-picker-grid .texture-subgroup-row .texture-param-combo {
+            flex: 0 1 360px;
+            width: 360px;
+            max-width: 100%;
+            min-width: 260px;
+        }
+
+        .texture-image-picker-grid .per-track-texture-row:has(.texture-upload-dropdown:hover),
+        .texture-image-picker-grid .per-track-texture-row:has(.texture-upload-dropdown.is-open),
+        .texture-image-picker-grid .per-track-texture-row:has(.texture-edit-dropdown.is-open),
+        .texture-image-picker-grid .per-track-texture-row:has(.param-info-trigger:hover),
+        .texture-image-picker-grid .per-track-texture-row:has(.param-info-trigger:focus-within) {
+            z-index: 80;
+        }
+
+        .texture-image-picker-grid .param-card:has(.param-info-trigger:hover),
+        .texture-image-picker-grid .param-card:has(.param-info-trigger:focus-within) {
+            z-index: 120 !important;
         }
 
         .texture-edit-main-btn:disabled {

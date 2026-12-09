@@ -242,7 +242,7 @@
             if (dialog) {
                 dialog.addEventListener('mousedown', () => {
                     bringFloatingWindowToFront('skin-editor');
-                });
+                }, true);
             }
             const collapseBtn = document.getElementById('collapseSkinEditorBtn');
 

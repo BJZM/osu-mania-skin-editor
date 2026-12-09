@@ -102,64 +102,137 @@
             }
         }
 
+        function createTextureTabElement(tab) {
+            const tabEl = document.createElement('div');
+            tabEl.className = 'texture-image-tab';
+            tabEl.dataset.tabId = tab.id;
+            tabEl.setAttribute('role', 'tab');
+
+            const label = document.createElement('span');
+            label.className = 'texture-image-tab-label';
+            tabEl.appendChild(label);
+
+            tabEl.addEventListener('click', () => activateTab(tabEl.dataset.tabId));
+            tabEl.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                activateTab(tabEl.dataset.tabId);
+            });
+
+            if (tab.kind === 'texture' || tab.kind === 'creator') {
+                const close = document.createElement('button');
+                close.type = 'button';
+                close.className = 'texture-image-tab-close';
+                close.textContent = '✕';
+                close.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    closeTab(tabEl.dataset.tabId);
+                });
+                tabEl.appendChild(close);
+            }
+
+            return tabEl;
+        }
+
         function renderTabs() {
             const list = byId('textureImageTabList');
             if (!list) return;
-            list.innerHTML = '';
 
-            for (const tab of tabs) {
-                const tabEl = document.createElement('div');
-                tabEl.className = 'texture-image-tab';
-                tabEl.dataset.tabId = tab.id;
+            const existingById = new Map();
+            for (const child of Array.from(list.children)) {
+                if (child.dataset && child.dataset.tabId) {
+                    existingById.set(child.dataset.tabId, child);
+                } else {
+                    child.remove();
+                }
+            }
+
+            const validIds = new Set(tabs.map((tab) => tab.id));
+            for (const [id, el] of existingById.entries()) {
+                if (!validIds.has(id)) {
+                    el.remove();
+                    existingById.delete(id);
+                }
+            }
+
+            const newlyActivated = [];
+            for (let i = 0; i < tabs.length; i++) {
+                const tab = tabs[i];
+                const isActive = tab.id === activeTabId;
+                let tabEl = existingById.get(tab.id);
+                const isNew = !tabEl;
+                if (isNew) {
+                    tabEl = createTextureTabElement(tab);
+                }
+
                 if (tab.target && tab.target.p) {
                     tabEl.dataset.paramKey = tab.target.p.key;
+                } else {
+                    delete tabEl.dataset.paramKey;
                 }
-                tabEl.setAttribute('role', 'tab');
-                tabEl.setAttribute('aria-selected', String(tab.id === activeTabId));
-                tabEl.tabIndex = tab.id === activeTabId ? 0 : -1;
-                if (tab.id === activeTabId) tabEl.classList.add('is-active');
+                tabEl.setAttribute('aria-selected', String(isActive));
+                tabEl.tabIndex = isActive ? 0 : -1;
 
-                const label = document.createElement('span');
-                label.className = 'texture-image-tab-label';
-                label.textContent = tab.kind === 'menu'
+                const rawLabel = tab.kind === 'menu'
                     ? '菜单'
                     : (tab.kind === 'library'
                         ? '全部贴图'
                         : (tab.kind === 'creator'
                             ? (tab.title || '创建贴图')
                             : (tab.target && tab.target.p ? tab.target.p.zhName : tab.title)));
-                label.title = getTabTitle(tab);
-                tabEl.appendChild(label);
+                const rawTitle = getTabTitle(tab);
 
-                if (isTabDirty(tab)) {
-                    const dirty = document.createElement('span');
-                    dirty.className = 'texture-image-tab-dirty';
-                    dirty.title = '有未保存的编辑';
-                    tabEl.appendChild(dirty);
+                const label = tabEl.querySelector('.texture-image-tab-label');
+                if (label) {
+                    if (label.dataset.rawLabel !== rawLabel) {
+                        label.dataset.rawLabel = rawLabel;
+                        label.textContent = rawLabel;
+                    }
+                    if (label.dataset.rawTitle !== rawTitle) {
+                        label.dataset.rawTitle = rawTitle;
+                        label.title = rawTitle;
+                    }
                 }
 
-                tabEl.addEventListener('click', () => activateTab(tab.id));
-                tabEl.addEventListener('keydown', (event) => {
-                    if (event.key !== 'Enter' && event.key !== ' ') return;
-                    event.preventDefault();
-                    activateTab(tab.id);
-                });
-
-                if (tab.kind === 'texture' || tab.kind === 'creator') {
-                    const close = document.createElement('button');
-                    close.type = 'button';
-                    close.className = 'texture-image-tab-close';
-                    close.title = `关闭 ${label.textContent}`;
-                    close.setAttribute('aria-label', `关闭 ${label.textContent}`);
-                    close.textContent = '✕';
-                    close.addEventListener('click', (event) => {
-                        event.stopPropagation();
-                        closeTab(tab.id);
-                    });
-                    tabEl.appendChild(close);
+                const closeBtn = tabEl.querySelector('.texture-image-tab-close');
+                if (closeBtn) {
+                    const closeLabel = `关闭 ${rawLabel}`;
+                    if (closeBtn.dataset.rawCloseLabel !== closeLabel) {
+                        closeBtn.dataset.rawCloseLabel = closeLabel;
+                        closeBtn.title = closeLabel;
+                        closeBtn.setAttribute('aria-label', closeLabel);
+                    }
                 }
 
-                list.appendChild(tabEl);
+                const dirtyNow = isTabDirty(tab);
+                let dirtyEl = tabEl.querySelector('.texture-image-tab-dirty');
+                if (dirtyNow && !dirtyEl) {
+                    dirtyEl = document.createElement('span');
+                    dirtyEl.className = 'texture-image-tab-dirty';
+                    dirtyEl.title = '有未保存的编辑';
+                    if (closeBtn) tabEl.insertBefore(dirtyEl, closeBtn);
+                    else tabEl.appendChild(dirtyEl);
+                } else if (!dirtyNow && dirtyEl) {
+                    dirtyEl.remove();
+                }
+
+                const currentAtIndex = list.children[i];
+                if (currentAtIndex !== tabEl) {
+                    list.insertBefore(tabEl, currentAtIndex || null);
+                }
+
+                if (isNew && isActive) {
+                    newlyActivated.push(tabEl);
+                } else {
+                    tabEl.classList.toggle('is-active', isActive);
+                }
+            }
+
+            if (newlyActivated.length > 0) {
+                void list.offsetWidth;
+                for (const tabEl of newlyActivated) {
+                    tabEl.classList.add('is-active');
+                }
             }
 
             requestAnimationFrame(() => {

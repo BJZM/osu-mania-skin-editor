@@ -22,7 +22,7 @@
         }
 
         .texture-image-creator-controls {
-            width: 355px;
+            width: 336px;
             flex-shrink: 0;
             display: flex;
             flex-direction: column;
