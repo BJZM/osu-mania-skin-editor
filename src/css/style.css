@@ -101,6 +101,20 @@
             width: 100%;
         }
 
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
+            white-space: nowrap;
+            border: 0;
+            pointer-events: none;
+        }
+
         .upload-group {
             display: flex;
             flex-direction: column;
@@ -7095,12 +7109,14 @@
             border: none !important;
         }
 
+        .texture-image-dialog.is-collapsed .texture-image-search-popover,
         .texture-image-dialog.is-collapsed .texture-image-body,
         .texture-image-dialog.is-collapsed .texture-image-footer {
             display: none !important;
         }
 
         .texture-image-dialog.is-skin-source-missing .texture-image-header-tools,
+        .texture-image-dialog.is-skin-source-missing .texture-image-search-popover,
         .texture-image-dialog.is-skin-source-missing .texture-image-tab-add,
         .texture-image-dialog.is-skin-source-missing .texture-image-body > .texture-image-picker-view,
         .texture-image-dialog.is-skin-source-missing .texture-image-body > .texture-image-library-view,
@@ -7389,6 +7405,59 @@
             background: transparent !important;
         }
 
+        /* 标题栏搜索切换按钮（与详细设置 .skin-editor-search-toggle 同样式） */
+        .texture-image-search-toggle {
+            position: relative;
+        }
+
+        .texture-image-header-right .texture-image-search-toggle.is-open {
+            background: var(--btn-hover-bg);
+            color: var(--btn-hover-text);
+            border: none;
+        }
+
+        .texture-image-search-toggle.has-query::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--primary);
+            pointer-events: none;
+        }
+
+        /* 从标题栏搜索按钮向下展开的悬浮搜索栏（无白边深色浮层，与详细设置一致） */
+        .texture-image-search-popover {
+            position: absolute;
+            top: 50px;
+            right: 12px;
+            width: min(360px, calc(100% - 24px));
+            padding: 8px;
+            background: var(--bg-dialog);
+            backdrop-filter: blur(16px);
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.76);
+            z-index: 60;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(-6px) scale(0.94);
+            transform-origin: top right;
+            transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                        visibility 0.18s ease;
+        }
+
+        .texture-image-search-popover.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
         .texture-image-header .header-drag-handle {
             flex-shrink: 0;
             color: rgba(255, 255, 255, 0.35);
@@ -7595,48 +7664,8 @@
             min-height: 0;
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            padding: 16px 18px;
+            padding: 14px 16px;
             box-sizing: border-box;
-        }
-
-        .texture-image-picker-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
-            padding-bottom: 11px;
-        }
-
-        .texture-image-picker-title {
-            color: var(--text-main);
-            font-size: 0.86rem;
-            font-weight: 600;
-        }
-
-        .texture-image-picker-count {
-            flex-shrink: 0;
-            padding: 3px 8px;
-            border-radius: 10px;
-            color: var(--text-secondary);
-            background: rgba(255, 255, 255, 0.08);
-            font-size: 0.7rem;
-        }
-
-        .texture-image-picker-head-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex: 1 1 280px;
-            justify-content: flex-end;
-            margin-left: auto;
-            min-width: 0;
-        }
-
-        .texture-image-picker-search {
-            max-width: 340px;
-            padding: 6px 10px;
         }
 
         .texture-image-picker-grid {

@@ -273,9 +273,67 @@
                 };
             }
 
+            const searchToggleBtn = byId('textureImageSearchToggleBtn');
+            const searchPopover = byId('textureImageSearchPopover');
+            const clearSearchBtn = byId('textureImageClearSearchBtn');
+            if (searchToggleBtn) {
+                searchToggleBtn.onclick = (event) => {
+                    event.stopPropagation();
+                    const isOpen = !!(searchPopover && searchPopover.classList.contains('is-open'));
+                    if (typeof setTextureImageSearchPopoverOpen === 'function') {
+                        setTextureImageSearchPopoverOpen(!isOpen);
+                    }
+                };
+            }
+
             const pickerSearch = byId('textureImagePickerSearch');
             if (pickerSearch) {
-                pickerSearch.addEventListener('input', () => renderPicker());
+                pickerSearch.addEventListener('input', () => {
+                    if (typeof syncTextureImageSearchUI === 'function') syncTextureImageSearchUI();
+                    renderPicker();
+                });
+                pickerSearch.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (typeof setTextureImageSearchPopoverOpen === 'function') {
+                            setTextureImageSearchPopoverOpen(false);
+                        }
+                    }
+                });
+            }
+
+            const librarySearch = byId('textureImageLibrarySearch');
+            if (librarySearch) {
+                librarySearch.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (typeof setTextureImageSearchPopoverOpen === 'function') {
+                            setTextureImageSearchPopoverOpen(false);
+                        }
+                    }
+                });
+            }
+
+            if (clearSearchBtn) {
+                clearSearchBtn.onclick = () => {
+                    const ctx = typeof getTextureImageSearchContext === 'function'
+                        ? getTextureImageSearchContext()
+                        : null;
+                    if (!ctx || !ctx.input) return;
+                    ctx.input.value = '';
+                    if (typeof syncTextureImageSearchUI === 'function') syncTextureImageSearchUI();
+                    if (ctx.kind === 'library') {
+                        if (textureLibraryUi) textureLibraryUi.refresh();
+                    } else {
+                        renderPicker();
+                    }
+                    ctx.input.focus();
+                };
+            }
+            if (typeof syncTextureImageSearchUI === 'function') {
+                syncTextureImageSearchUI();
             }
             const pickerGrid = byId('textureImagePickerGrid');
             if (pickerGrid) {

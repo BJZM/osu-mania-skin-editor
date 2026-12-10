@@ -89,7 +89,7 @@
             const nextTarget = host.clampScroll(host.getTarget() + Math.sign(event.deltaY));
             host.setTarget(nextTarget);
             const row = current.rows[Math.round(nextTarget)];
-            if (row && row.kind === 'diff') host.applySelection(row, { debounce: true });
+            if (row && row.kind === 'diff') host.applySelection(row);
         }
 
         function onMouseDown(event) {

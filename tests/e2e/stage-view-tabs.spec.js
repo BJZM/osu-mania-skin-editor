@@ -285,4 +285,86 @@ test.describe('场景切换选项卡 (Stage View Tabs)', () => {
     await page.click('#tabViewPause');
     await expect(page.locator(noticeSelector, { hasText: noticeText })).toHaveCount(0);
   });
+
+  test('选歌界面切换难度仅用于本视图展示，不改变游戏内页面当前难度', async ({ page }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/index.html');
+    await page.waitForFunction(() => typeof window.SongSelectPreview !== 'undefined' && typeof startFromDefaultSkin === 'function');
+
+    await page.setInputFiles('#oszInput', BEATMAP);
+    await page.waitForFunction(() => isStartupBeatmapReady() && beatmaps.length > 1, null, { timeout: 60000 });
+    await page.click('#startupUseDefaultSkinBtn');
+    await page.waitForFunction(() => isStartupWorkspaceReady());
+
+    const initialGameplay = await page.evaluate(() => ({
+      diffValue: String(ui.diff.value),
+      version: currentBeatmap && currentBeatmap.metadata ? currentBeatmap.metadata.version : null,
+      statDiff: document.getElementById('stat-diff') ? document.getElementById('stat-diff').textContent : null,
+      loadToken: typeof activeBeatmapLoadToken === 'number' ? activeBeatmapLoadToken : null
+    }));
+
+    // 切到选歌页面
+    await page.click('#tabViewSongSelect');
+    await expect(page.locator('#songSelectCanvas')).toBeVisible();
+    await page.waitForTimeout(200);
+
+    const initialSelectedKey = await page.evaluate(() => SongSelectPreview.getSelectedKey());
+    expect(initialSelectedKey).toBeTruthy();
+
+    // 若当前高亮在最底行则向上切换，否则向下切换
+    const moveKey = initialSelectedKey.endsWith(':0') ? 'ArrowDown' : 'ArrowUp';
+    const wheelDeltaY = moveKey === 'ArrowDown' ? 120 : -120;
+
+    // 1. 方向键切换选歌难度：仅选歌视图高亮变化，游戏内难度与加载计数不变
+    await page.keyboard.press(moveKey);
+    await page.waitForTimeout(180);
+    const afterArrow = await page.evaluate(() => ({
+      selectedKey: SongSelectPreview.getSelectedKey(),
+      diffValue: String(ui.diff.value),
+      version: currentBeatmap && currentBeatmap.metadata ? currentBeatmap.metadata.version : null,
+      statDiff: document.getElementById('stat-diff') ? document.getElementById('stat-diff').textContent : null,
+      loadToken: typeof activeBeatmapLoadToken === 'number' ? activeBeatmapLoadToken : null
+    }));
+    expect(afterArrow.selectedKey).not.toBe(initialSelectedKey);
+    expect(afterArrow.diffValue).toBe(initialGameplay.diffValue);
+    expect(afterArrow.version).toBe(initialGameplay.version);
+    expect(afterArrow.statDiff).toBe(initialGameplay.statDiff);
+    expect(afterArrow.loadToken).toBe(initialGameplay.loadToken);
+
+    // 2. 滚轮切换选歌难度：同样只更新展示，不触发游戏内难度加载
+    const box = await page.locator('#songSelectCanvas').boundingBox();
+    await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.5);
+    await page.mouse.wheel(0, wheelDeltaY);
+    await page.waitForTimeout(200);
+    const afterWheel = await page.evaluate(() => ({
+      selectedKey: SongSelectPreview.getSelectedKey(),
+      diffValue: String(ui.diff.value),
+      version: currentBeatmap && currentBeatmap.metadata ? currentBeatmap.metadata.version : null,
+      loadToken: typeof activeBeatmapLoadToken === 'number' ? activeBeatmapLoadToken : null
+    }));
+    expect(afterWheel.selectedKey).not.toBe(afterArrow.selectedKey);
+    expect(afterWheel.diffValue).toBe(initialGameplay.diffValue);
+    expect(afterWheel.version).toBe(initialGameplay.version);
+    expect(afterWheel.loadToken).toBe(initialGameplay.loadToken);
+
+    // 3. 按 Enter 返回游戏内页面：视图切回 gameplay，游戏内难度仍保持原样
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#gameCanvas')).toBeVisible();
+    await page.waitForTimeout(150);
+    const afterEnterGameplay = await page.evaluate(() => ({
+      view: window.getStageView(),
+      diffValue: String(ui.diff.value),
+      version: currentBeatmap && currentBeatmap.metadata ? currentBeatmap.metadata.version : null,
+      statDiff: document.getElementById('stat-diff') ? document.getElementById('stat-diff').textContent : null,
+      loadToken: typeof activeBeatmapLoadToken === 'number' ? activeBeatmapLoadToken : null
+    }));
+    expect(afterEnterGameplay).toEqual({
+      view: 'gameplay',
+      diffValue: initialGameplay.diffValue,
+      version: initialGameplay.version,
+      statDiff: initialGameplay.statDiff,
+      loadToken: initialGameplay.loadToken
+    });
+  });
 });

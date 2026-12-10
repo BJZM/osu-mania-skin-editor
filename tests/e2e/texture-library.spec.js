@@ -41,13 +41,10 @@ test('全部贴图显示逻辑与点击引用界面保持排列和样式相同',
   await libraryTab.click();
   await expect(page.locator('#textureImageLibraryView')).toBeVisible();
 
-  // 1. 验证工具栏与引用界面的排列和结构一致 (.texture-existing-toolbar / .texture-existing-search / .texture-existing-count)
-  const toolbar = page.locator('#textureImageLibraryView .texture-existing-toolbar');
-  await expect(toolbar).toBeVisible();
-  const searchWrap = page.locator('#textureImageLibraryView .texture-existing-search');
-  await expect(searchWrap).toBeVisible();
-  const countEl = page.locator('#textureImageLibraryCount');
-  await expect(countEl).toHaveClass(/texture-existing-count/);
+  // 1. 验证全部贴图页已移除正文顶部搜索栏，统一复用标题栏悬浮搜索按钮
+  await expect(page.locator('#textureImageLibraryView .texture-existing-toolbar')).toHaveCount(0);
+  await expect(page.locator('#textureImageSearchToggleBtn')).toBeVisible();
+  await expect(page.locator('#textureImageSearchPopover')).not.toHaveClass(/is-open/);
 
   // 2. 验证网格容器使用 .texture-existing-grid
   const grid = page.locator('#textureImageLibraryGrid');
@@ -60,7 +57,6 @@ test('全部贴图显示逻辑与点击引用界面保持排列和样式相同',
     }).length;
   });
   expect(total).toBeGreaterThan(1);
-  await expect(countEl).toHaveText(`${total} / ${total} 项`);
 
   const cards = page.locator('#textureImageLibraryGrid .texture-existing-card');
   await expect(cards).toHaveCount(total);
@@ -79,12 +75,17 @@ test('全部贴图显示逻辑与点击引用界面保持排列和样式相同',
   const selectedPath = await firstCard.getAttribute('data-texture-path');
   expect(await page.evaluate(() => textureLibraryUi.getState().selectedPath)).toBe(selectedPath);
 
-  // 6. 验证搜索过滤与计数显示逻辑
+  // 6. 验证标题栏悬浮搜索过滤、清空按钮与关闭逻辑
   const candidate = await page.evaluate(() => {
     const list = collectExistingTextureSources();
     return list[Math.floor(list.length / 2)].basename;
   });
+  await page.click('#textureImageSearchToggleBtn');
+  await expect(page.locator('#textureImageSearchPopover')).toHaveClass(/is-open/);
+  await expect(page.locator('#textureImageLibrarySearch')).toBeVisible();
+  await expect(page.locator('#textureImagePickerSearch')).toBeHidden();
   await page.fill('#textureImageLibrarySearch', candidate);
+  await expect(page.locator('#textureImageSearchToggleBtn')).toHaveClass(/has-query/);
   const filteredTotal = await page.evaluate((keyword) => {
     return filterExistingTextureSources(
       collectExistingTextureSources(null, currentSkinZip, { expandAnimationFrames: true }),
@@ -93,12 +94,20 @@ test('全部贴图显示逻辑与点击引用界面保持排列和样式相同',
   }, candidate);
   expect(filteredTotal).toBeGreaterThan(0);
   await expect(page.locator('#textureImageLibraryGrid .texture-existing-card')).toHaveCount(filteredTotal);
-  await expect(countEl).toHaveText(`${filteredTotal} / ${total} 项`);
 
-  // 清空搜索后恢复全部
-  await page.fill('#textureImageLibrarySearch', '');
+  // 清空搜索后恢复全部并收起悬浮搜索框
+  await page.click('#textureImageClearSearchBtn');
+  await expect(page.locator('#textureImageLibrarySearch')).toHaveValue('');
+  await expect(page.locator('#textureImageSearchToggleBtn')).not.toHaveClass(/has-query/);
   await expect(page.locator('#textureImageLibraryGrid .texture-existing-card')).toHaveCount(total);
-  await expect(countEl).toHaveText(`${total} / ${total} 项`);
+  await page.click('#textureImageSearchToggleBtn');
+  await expect(page.locator('#textureImageSearchPopover')).not.toHaveClass(/is-open/);
+
+  // 切换到创建贴图标签页时搜索按钮自动隐藏，切回全部贴图时恢复可见
+  await page.click('#textureImageCreateOpenBtn');
+  await expect(page.locator('#textureImageSearchToggleBtn')).toBeHidden();
+  await libraryTab.click();
+  await expect(page.locator('#textureImageSearchToggleBtn')).toBeVisible();
 
   expect(errors).toEqual([]);
 });

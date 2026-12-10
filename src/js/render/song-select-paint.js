@@ -318,8 +318,8 @@
         const framedTop = hasFullScreenTop(view);
         const skinnedHeader = framedTop || framedScreen || sh.oversized(view.getTexture('songselect-top'), 400, 80);
         carousel.drawBackground(ctx, view);
-        carousel.drawModeFlash(ctx, view);
         carousel.drawFlyers(ctx, view);
+        carousel.drawModeFlash(ctx, view);
         const rows = carousel.drawCarousel(ctx, view);
         chrome.drawNoRecordCard(ctx, view, skinnedHeader, framedTop);
         const modeMenu = typeof view.drawModeOverlay === 'function' ? view.drawModeOverlay() : null;
@@ -342,6 +342,11 @@
 
     window.SongSelectPaint = {
         draw: draw,
+        resetFlyers: function () {
+            if (Carousel() && typeof Carousel().resetFlyers === 'function') {
+                Carousel().resetFlyers();
+            }
+        },
         sdBox: function (image) { return Shared().sdBox(image); },
         panelBox: function (image) { return Carousel().panelBox(image); }
     };

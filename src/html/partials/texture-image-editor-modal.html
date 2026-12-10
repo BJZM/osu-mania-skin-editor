@@ -16,7 +16,7 @@
                             </div>
                         </div>
                         <div class="texture-image-header-right">
-                            <div class="texture-image-header-tools">
+                            <div class="texture-image-header-tools" id="textureImageHeaderTools">
                                 <button type="button" class="btn-icon" id="textureImageUndoBtn" title="暂无可撤回的贴图编辑 (Ctrl+Z)" disabled>
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
                                         <path d="M9 14 4 9l5-5"></path>
@@ -27,6 +27,12 @@
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
                                         <path d="m15 14 5-5-5-5"></path>
                                         <path d="M20 9H10a6 6 0 0 0 0 12h3"></path>
+                                    </svg>
+                                </button>
+                                <button type="button" class="btn-icon texture-image-search-toggle" id="textureImageSearchToggleBtn" title="搜索贴图" aria-label="搜索贴图" aria-expanded="false" aria-controls="textureImageSearchPopover">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                     </svg>
                                 </button>
                             </div>
@@ -40,6 +46,19 @@
                                 <button type="button" class="btn-icon" id="collapseTextureImageEditorBtn" title="折叠/展开窗口">−</button>
                                 <button type="button" class="btn-icon" id="textureImageEditorCloseBtn" title="关闭 (Esc)">✕</button>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- 悬浮搜索栏：从标题栏搜索按钮下方展开 -->
+                    <div class="texture-image-search-popover" id="textureImageSearchPopover" aria-hidden="true">
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="textureImagePickerSearch" placeholder="搜索贴图名、参数或页面 (如 back, ranking)" autocomplete="off" aria-label="搜索要编辑的贴图">
+                            <input type="text" id="textureImageLibrarySearch" placeholder="搜索贴图名或路径" autocomplete="off" aria-label="搜索全部贴图" style="display: none;">
+                            <button type="button" class="clear-search-btn" id="textureImageClearSearchBtn" title="清空搜索">✕</button>
                         </div>
                     </div>
 
@@ -63,21 +82,6 @@
                         </div>
 
                         <div class="texture-image-picker-view" id="textureImagePickerView">
-                            <div class="texture-image-picker-head">
-                                <div>
-                                    <div class="texture-image-picker-title">选择要编辑的贴图</div>
-                                </div>
-                                <div class="texture-image-picker-head-actions">
-                                    <label class="texture-existing-search texture-image-picker-search">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
-                                            <circle cx="11" cy="11" r="7"></circle>
-                                            <path d="m20 20-3.5-3.5"></path>
-                                        </svg>
-                                        <input type="search" id="textureImagePickerSearch" placeholder="搜索贴图名、参数或页面 (如 back, ranking)" autocomplete="off" aria-label="搜索要编辑的贴图">
-                                    </label>
-                                    <span class="texture-image-picker-count" id="textureImagePickerCount">0 项</span>
-                                </div>
-                            </div>
                             <div class="texture-image-picker-grid" id="textureImagePickerGrid"></div>
                         </div>
 
@@ -466,17 +470,6 @@
                         </div>
 
                         <div class="texture-image-library-view" id="textureImageLibraryView" style="display: none;">
-                            <div class="texture-existing-toolbar">
-                                <label class="texture-existing-search">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
-                                        <circle cx="11" cy="11" r="7"></circle>
-                                        <path d="m20 20-3.5-3.5"></path>
-                                    </svg>
-                                    <input type="search" id="textureImageLibrarySearch" placeholder="搜索贴图名或路径" autocomplete="off" aria-label="搜索全部贴图">
-                                </label>
-                                <span class="texture-existing-count" id="textureImageLibraryCount">0 项</span>
-                            </div>
-
                             <div class="texture-existing-grid" id="textureImageLibraryGrid" role="listbox" aria-label="当前皮肤全部贴图"></div>
                             <div class="texture-existing-empty" id="textureImageLibraryEmpty" style="display: none;">
                                 当前皮肤中没有读取到贴图

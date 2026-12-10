@@ -177,7 +177,6 @@ test('贴图导入与编辑页面按界面分栏列出选歌（含Mod与模式�
     'ranking-retry-over',
     'ranking-replay',
     'ranking-replay-over',
-    'ranking-background-overlay',
     'ranking-dialog-left',
     'ranking-dialog-middle',
     'ranking-dialog-right',
@@ -193,13 +192,21 @@ test('贴图导入与编辑页面按界面分栏列出选歌（含Mod与模式�
     'star'
   ]);
 
-  // 搜索框可直接过滤出 back 相关贴图（含 menu-back 与 pause-back）
+  // 标题栏悬浮搜索按钮展开后可直接过滤出 back 相关贴图（含 menu-back 与 pause-back）
+  await expect(page.locator('#textureImageSearchPopover')).not.toHaveClass(/is-open/);
+  await page.click('#textureImageSearchToggleBtn');
+  await expect(page.locator('#textureImageSearchPopover')).toHaveClass(/is-open/);
   await page.fill('#textureImagePickerSearch', 'back');
+  await expect(page.locator('#textureImageSearchToggleBtn')).toHaveClass(/has-query/);
   const filteredKeys = await page
     .locator('#textureImagePickerGrid .texture-image-picker-item')
     .evaluateAll((cards) => Array.from(new Set(cards.map((card) => card.dataset.paramKey))));
   expect(filteredKeys).toEqual(expect.arrayContaining(['menu-back', 'menu-back-over', 'pause-back', 'pause-back-hover']));
-  await page.fill('#textureImagePickerSearch', '');
+  await page.click('#textureImageClearSearchBtn');
+  await expect(page.locator('#textureImagePickerSearch')).toHaveValue('');
+  await expect(page.locator('#textureImageSearchToggleBtn')).not.toHaveClass(/has-query/);
+  await page.click('#textureImageSearchToggleBtn');
+  await expect(page.locator('#textureImageSearchPopover')).not.toHaveClass(/is-open/);
 
   // 不重复包含数字部分
   for (const cat of ['选歌页面', '暂停页面', '失败页面', '结算页面']) {
@@ -608,14 +615,13 @@ test('参数弹窗贴图标签与贴图编辑器页面分组及顺序完全一�
   expect(errors).toEqual([]);
 });
 
-test('结算页新增 10 项固定贴图支持预览、上传、局部编辑与导出', async ({ page }) => {
+test('结算页新增 9 项可替换固定贴图支持预览、上传、局部编辑与导出（不含不可替换的 ranking-background-overlay）', async ({ page }) => {
   const errors = await boot(page);
 
   await page.click('#openTextureImageEditorBtn');
   await page.waitForSelector('#textureImagePickerGrid .texture-image-picker-item');
 
   const addedKeys = [
-    'ranking-background-overlay',
     'ranking-dialog-left',
     'ranking-dialog-middle',
     'ranking-dialog-right',
@@ -961,7 +967,7 @@ test('结算页其余评级、Perfect/Winner 与小号评级支持预览切换�
     const cvs = document.getElementById('rankingCanvas');
     const g = cvs.getContext('2d');
     const s = cvs.height / 768;
-    const pPx = g.getImageData(Math.round(448 * s), Math.round(688 * s), 1, 1).data;
+    const pPx = g.getImageData(Math.round(416 * s), Math.round(688 * s), 1, 1).data;
     const wPx = g.getImageData(Math.round(Math.max(660 * s, cvs.width - 420 * s)), Math.round(240 * s), 1, 1).data;
     return {
       perfect: [pPx[0], pPx[1], pPx[2]],
@@ -1041,6 +1047,8 @@ test('贴图编辑大类不变，note/按键保留逐轨大卡片，其余贴图
   }
 
   // 搜索小类名称可直接命中该小类内所有贴图
+  await page.click('#textureImageSearchToggleBtn');
+  await expect(page.locator('#textureImageSearchPopover')).toHaveClass(/is-open/);
   await page.fill('#textureImagePickerSearch', '键数转换');
   const keyModKeys = await page
     .locator('#textureImagePickerGrid .texture-image-picker-item')
@@ -1056,7 +1064,9 @@ test('贴图编辑大类不变，note/按键保留逐轨大卡片，其余贴图
     'selection-mod-key8',
     'selection-mod-key9'
   ]);
-  await page.fill('#textureImagePickerSearch', '');
+  await page.click('#textureImageClearSearchBtn');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#textureImageSearchPopover')).not.toHaveClass(/is-open/);
 
   // 小类大卡片内无横向溢出且大卡片与逐轨大卡片宽度一致
   const geometry = await page.evaluate(() => {

@@ -6,7 +6,7 @@
 
 [Use Online](https://osu-mania-skin-editor.pages.dev/) · [Download Windows Portable](https://github.com/BJZM/osu-mania-skin-editor/releases) · [Report an Issue](https://github.com/BJZM/osu-mania-skin-editor/issues)
 
-![version](https://img.shields.io/badge/version-0.5.2-blue)
+![version](https://img.shields.io/badge/version-0.5.3-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![platform](https://img.shields.io/badge/platform-Web%20%7C%20Windows-lightgrey)
 
@@ -120,11 +120,11 @@ npm install
 npm run dist:win
 ```
 
-The output is placed at `dist/osu-mania-skin-editor-0.5.2-x64.zip` (extracted zip, recommended for fast startup) and `dist/osu-mania-skin-editor-0.5.2-x64.exe` (single-file portable).
+The output is placed at `dist/osu-mania-skin-editor-0.5.3-x64.zip` (extracted zip, recommended for fast startup) and `dist/osu-mania-skin-editor-0.5.3-x64.exe` (single-file portable).
 
 ## Feedback & Support
 
-The current release is `v0.5.2` and will continue to be iterated. For bugs or feature requests, please open a [GitHub Issue](https://github.com/BJZM/osu-mania-skin-editor/issues).
+The current release is `v0.5.3` and will continue to be iterated. For bugs or feature requests, please open a [GitHub Issue](https://github.com/BJZM/osu-mania-skin-editor/issues).
 
 The **Help** button inside the editor provides a quick texture-rule reference. The **About** button shows the version, license, and third-party notices.
 

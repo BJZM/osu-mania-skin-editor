@@ -345,6 +345,9 @@
                     window.addEventListener('app-language-changed', () => {
                         syncFloatingWindowPinButtons();
                         syncSkinEditorSearchButtonState();
+                        if (typeof syncTextureImageSearchUI === 'function') {
+                            syncTextureImageSearchUI();
+                        }
                     });
                 }
             }

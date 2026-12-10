@@ -309,11 +309,7 @@
         return isImageReady(img) ? img : null;
     }
 
-    function getTexture(name, timeMs, fallbackMap) {
-        if (typeof skinImageStore !== 'undefined' && skinImageStore) {
-            const userImg = resolveFromStore(skinImageStore, name, timeMs);
-            if (userImg) return userImg;
-        }
+    function getDefaultTexture(name, timeMs, fallbackMap) {
         if (typeof defaultSkinImageStore !== 'undefined' && defaultSkinImageStore) {
             const defImg = resolveFromStore(defaultSkinImageStore, name, timeMs);
             if (defImg) return defImg;
@@ -323,6 +319,14 @@
             if (isImageReady(cached)) return cached;
         }
         return null;
+    }
+
+    function getTexture(name, timeMs, fallbackMap) {
+        if (typeof skinImageStore !== 'undefined' && skinImageStore) {
+            const userImg = resolveFromStore(skinImageStore, name, timeMs);
+            if (userImg) return userImg;
+        }
+        return getDefaultTexture(name, timeMs, fallbackMap);
     }
 
     function hasAnimatedTexture(name) {
@@ -572,6 +576,7 @@
         tinted: tinted,
         pickAnimFrame: pickAnimFrame,
         getTexture: getTexture,
+        getDefaultTexture: getDefaultTexture,
         hasAnimatedTexture: hasAnimatedTexture,
         hasUserTextureEntry: hasUserTextureEntry,
         hasUserTexture: hasUserTextureEntry,

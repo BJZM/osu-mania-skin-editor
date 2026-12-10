@@ -190,7 +190,14 @@
                 }
             }
 
-            if (search) search.addEventListener('input', renderTextureLibrary);
+            if (search) {
+                search.addEventListener('input', () => {
+                    if (typeof syncTextureImageSearchUI === 'function') {
+                        syncTextureImageSearchUI();
+                    }
+                    renderTextureLibrary();
+                });
+            }
             if (input) {
                 input.addEventListener('input', () => {
                     setActionError('');

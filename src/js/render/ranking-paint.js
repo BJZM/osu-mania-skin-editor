@@ -1,14 +1,17 @@
 // ============================================================================
 // ranking-paint.js - osu!stable 结算界面（Ranking / Results）两页式画布绘制
 // 层次与布局：
-//   1. 底层背景：当前谱面背景图（或 menu-background），带适度压暗遮罩
-//   2. 可滚动内容层（按 scrollProgress * (height - 100 * s) 纵向平移）：
+//   1. 底层固定背景：当前谱面背景图（或 menu-background），带适度压暗遮罩
+//   2. 固定背景叠加层（spriteManagerBackground）：内置 ranking-background-overlay（SkinSource.Osu），
+//      按 Fields.TopRight + Origins.Centre 位于 (width - 288*s, (useNewLayout ? 320 : 272)*s)，
+//      Additive (lighter) 混合，每 20 秒顺时针旋转一圈，不随滚动移动
+//   3. 可滚动内容层（按 scrollProgress * (height - 100 * s) 纵向平移）：
 //      - ranking-panel（从 y = 102.4 * s 起按原生 SD 尺寸绘制；支持 1400x1500 等双页长贴图）
 //      - Page 1：Score 数字、3x2 判定图标与数量、Max Combo、Accuracy、Performance Graph、
 //        评级字母（ranking-S）、右侧 Retry / Replay 按钮、底部 "▼ Online Ranking ▼" 提示
 //      - Page 2：Save my replay / Set to favourite 复选框、个人资料卡、Current/Overall 对比表、
 //        BEATMAP INFO 按钮与底部 10 星评分条
-//   3. 固定前景层：顶部黑底谱面/游玩信息栏 + ranking-title、左下角 menu-back、右侧滚动条
+//   4. 固定前景层：顶部黑底谱面/游玩信息栏 + ranking-title、左下角 menu-back、右侧滚动条
 // ============================================================================
 
 (function (window) {
@@ -48,6 +51,35 @@
         }
         ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
         ctx.fillRect(0, 0, w, h);
+    }
+
+    function drawBackgroundOverlay(ctx, view, s) {
+        const sh = Shared();
+        // osu!stable Ranking.Initialize():
+        // TextureManager.Load("ranking-background-overlay", SkinSource.Osu, null),
+        // Fields.TopRight, Origins.Centre, Vector2(180f, UseNewLayout ? 200f : 170f),
+        // Additive = true, Rotation 0 -> 2π per 20000ms (loop), in spriteManagerBackground (fixed, non-scrolling).
+        const bgOverlayTex = view.getDefaultTexture
+            ? view.getDefaultTexture('ranking-background-overlay')
+            : view.getTexture('ranking-background-overlay');
+        const bgOverlayBox = sh.sdBox(bgOverlayTex);
+        if (!bgOverlayBox) return;
+
+        const useNewLayout = view.useNewLayout !== false;
+        const cx = view.width - 288 * s;
+        const cy = (useNewLayout ? 320 : 272) * s;
+        const dw = bgOverlayBox.w * s;
+        const dh = bgOverlayBox.h * s;
+        const angle = (typeof view.overlayRotation === 'number' && Number.isFinite(view.overlayRotation))
+            ? view.overlayRotation
+            : 0;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(cx, cy);
+        if (angle) ctx.rotate(angle);
+        ctx.drawImage(bgOverlayTex, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
     }
 
     function drawFallbackPanelBoxes(ctx, s) {
@@ -359,7 +391,10 @@
         const hasUser = view.hasUserTexture ? view.hasUserTexture(texName) : false;
         if (hasUser && sh.isSuppressedBlank(tex)) return;
 
-        const cx = 448 * s;
+        // osu!stable Ranking: RankingElement("ranking-perfect", Vector2(UseNewLayout ? 260 : 200, 430),
+        // Fields.TopLeft, Origins.Centre, Scale 1.1->1.0, Depth 0.99f) -> 768p (416 / 320, 688).
+        const useNewLayout = view.useNewLayout !== false;
+        const cx = (useNewLayout ? 416 : 320) * s;
         const cy = 688 * s;
         const box = sh.sdBox(tex);
         if (box) {
@@ -1046,6 +1081,7 @@
         const scrollPx = scrollProgress * SCROLL_OFFSET_768 * s;
 
         drawBackground(ctx, view, s);
+        drawBackgroundOverlay(ctx, view, s);
 
         const hits = {
             buttons: [],
@@ -1059,20 +1095,15 @@
         ctx.translate(0, -scrollPx);
 
         const resolvedPanel = resolvePanelSprite(view);
-        drawPanelBackdropFill(ctx, view, s, resolvedPanel);
-        drawPage2OnlineRanking(ctx, view, s, resolvedPanel);
-
-        const bgOverlayTex = view.getTexture('ranking-background-overlay');
-        const bgOverlayBox = Shared().sdBox(bgOverlayTex);
-        if (bgOverlayBox) {
-            ctx.drawImage(bgOverlayTex, width - bgOverlayBox.w * s, 100 * s, bgOverlayBox.w * s, bgOverlayBox.h * s);
+        if (scrollProgress > 0.001) {
+            drawPanelBackdropFill(ctx, view, s, resolvedPanel);
+            drawPage2OnlineRanking(ctx, view, s, resolvedPanel);
         }
 
         const panelInfo = drawPanelSprite(ctx, view, s, resolvedPanel);
         drawPage1Stats(ctx, view, s, panelInfo);
         drawGradeEmblem(ctx, view, s);
         drawWinnerEmblem(ctx, view, s);
-        drawPerfectEmblem(ctx, view, s);
 
         const retryHit = drawRightActionButton(ctx, view, s, {
             id: 'retry',
@@ -1088,6 +1119,8 @@
             y768: 672,
             label: 'Replay'
         });
+        // osu!stable Depth 0.99f > retry/replay (0.94f)，位于可滚动层最上方、顶栏与返回按钮之下
+        drawPerfectEmblem(ctx, view, s);
         const promptHit = drawOnlinePrompt(ctx, view, s);
         ctx.restore();
 

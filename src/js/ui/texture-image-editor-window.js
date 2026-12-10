@@ -202,9 +202,123 @@
             menuState.previewSnapshot = editorBaseSnapshot;
             const pickerSearch = byId('textureImagePickerSearch');
             if (pickerSearch) pickerSearch.value = '';
+            const librarySearch = byId('textureImageLibrarySearch');
+            if (librarySearch) librarySearch.value = '';
+            setTextureImageSearchPopoverOpen(false);
             renderPicker();
             setViews(true);
             return true;
+        }
+
+        function getTextureImageSearchContext() {
+            const tab = typeof getActiveTab === 'function' ? getActiveTab() : null;
+            if (!tab || tab.kind === 'menu') {
+                return {
+                    supported: true,
+                    kind: 'menu',
+                    input: byId('textureImagePickerSearch')
+                };
+            }
+            if (tab.kind === 'library') {
+                return {
+                    supported: true,
+                    kind: 'library',
+                    input: byId('textureImageLibrarySearch')
+                };
+            }
+            return {
+                supported: false,
+                kind: tab.kind,
+                input: null
+            };
+        }
+
+        function syncTextureImageSearchPopoverPosition() {
+            const dialog = byId('textureImageEditorDialog');
+            const header = byId('textureImageEditorHeader');
+            const toggleBtn = byId('textureImageSearchToggleBtn');
+            const popover = byId('textureImageSearchPopover');
+            if (!dialog || !header || !toggleBtn || !popover) return;
+
+            const headerHeight = header.offsetHeight || 48;
+            popover.style.top = `${headerHeight + 6}px`;
+
+            const dialogRect = dialog.getBoundingClientRect();
+            const btnRect = toggleBtn.getBoundingClientRect();
+            if (dialogRect.width > 0 && btnRect.width > 0) {
+                const rightOffset = Math.max(10, Math.round(dialogRect.right - btnRect.right));
+                popover.style.right = `${rightOffset}px`;
+            }
+        }
+
+        function syncTextureImageSearchUI() {
+            const toggleBtn = byId('textureImageSearchToggleBtn');
+            const popover = byId('textureImageSearchPopover');
+            const pickerInput = byId('textureImagePickerSearch');
+            const libraryInput = byId('textureImageLibrarySearch');
+            const clearBtn = byId('textureImageClearSearchBtn');
+            const ctx = getTextureImageSearchContext();
+
+            if (pickerInput) {
+                pickerInput.style.display = (ctx.kind === 'library') ? 'none' : '';
+            }
+            if (libraryInput) {
+                libraryInput.style.display = (ctx.kind === 'library') ? '' : 'none';
+            }
+            if (toggleBtn) {
+                toggleBtn.style.display = ctx.supported ? '' : 'none';
+            }
+            if (!ctx.supported && popover) {
+                popover.classList.remove('is-open');
+                popover.setAttribute('aria-hidden', 'true');
+            }
+
+            const queryValue = ctx.input ? String(ctx.input.value || '') : '';
+            if (clearBtn) {
+                clearBtn.style.display = (ctx.supported && queryValue) ? 'block' : 'none';
+            }
+
+            const isOpen = !!(ctx.supported && popover && popover.classList.contains('is-open'));
+            const hasQuery = !!(ctx.supported && queryValue.trim());
+            if (toggleBtn) {
+                toggleBtn.classList.toggle('is-open', isOpen);
+                toggleBtn.classList.toggle('has-query', hasQuery);
+                toggleBtn.setAttribute('aria-expanded', String(isOpen));
+                const rawLabel = isOpen
+                    ? '收起搜索'
+                    : (ctx.kind === 'library' ? '搜索全部贴图' : '搜索贴图');
+                const label = (window.I18n && typeof window.I18n.t === 'function')
+                    ? window.I18n.t(rawLabel)
+                    : rawLabel;
+                toggleBtn.title = label;
+                toggleBtn.setAttribute('aria-label', label);
+            }
+            if (isOpen) {
+                syncTextureImageSearchPopoverPosition();
+            }
+        }
+
+        function setTextureImageSearchPopoverOpen(open, options = {}) {
+            const popover = byId('textureImageSearchPopover');
+            if (!popover) return false;
+            const ctx = getTextureImageSearchContext();
+            const shouldOpen = !!(open && ctx.supported);
+            if (shouldOpen) {
+                syncTextureImageSearchPopoverPosition();
+            }
+            popover.classList.toggle('is-open', shouldOpen);
+            popover.setAttribute('aria-hidden', String(!shouldOpen));
+            syncTextureImageSearchUI();
+
+            if (shouldOpen && ctx.input && options.focus !== false) {
+                requestAnimationFrame(() => {
+                    ctx.input.focus();
+                    if (ctx.input.value) {
+                        ctx.input.select();
+                    }
+                });
+            }
+            return shouldOpen;
         }
 
         async function closeTab(tabId) {
@@ -393,6 +507,7 @@
             if (collapseBtn) {
                 collapseBtn.onclick = () => {
                     const isCollapsed = dialog.classList.toggle('is-collapsed');
+                    if (isCollapsed) setTextureImageSearchPopoverOpen(false);
                     collapseBtn.textContent = isCollapsed ? '+' : '−';
                     collapseBtn.title = isCollapsed ? '展开窗口' : '折叠窗口';
                 };

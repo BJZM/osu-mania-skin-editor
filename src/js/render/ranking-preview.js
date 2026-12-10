@@ -3,7 +3,7 @@
 // 特性：
 //   - 鼠标滚轮向下/向上滚动一下直接整页切至 Page 2 / Page 1，绝不停留在中间位置
 //   - 同步响应键盘 PageDown/ArrowDown 与 PageUp/ArrowUp、点击 "▼ Online Ranking ▼" 及右侧滚动条
-//   - 仅在翻页过渡、悬停缩放或序列帧动画期间调度 rAF，静止时零 CPU 开销
+//   - 仅在结算视图激活且页面可见时调度 rAF（驱动 ranking-background-overlay 20s 顺时针旋转、翻页与悬停），切离视图或隐藏标签页时停止
 // ============================================================================
 
 (function (window) {
@@ -12,6 +12,7 @@
     const Shared = function () { return window.StageUiShared; };
 
     const RANKING_GRADES = ['XH', 'X', 'SH', 'S', 'A', 'B', 'C', 'D'];
+    const OVERLAY_ROTATION_PERIOD_MS = 20000;
 
     const DEFAULT_SOURCES = {
         'menu-background': 'assets/default_skin/menu-background@2x.jpg',
@@ -70,11 +71,13 @@
     let running = false;
     let frame = 0;
     let lastTickTime = 0;
+    let overlayStartTime = 0;
     let targetPage = 0;
     let scrollProgress = 0;
     let hoverId = null;
     let hits = null;
     let keyListenerBound = false;
+    let visibilityListenerBound = false;
     let toolbarBound = false;
     let previewGrade = 'S';
     let showPerfect = false;
@@ -357,7 +360,13 @@
         const ts = typeof now === 'number' ? now : performance.now();
         const dtSec = lastTickTime > 0 ? (ts - lastTickTime) / 1000 : 0.016;
         lastTickTime = ts;
+        if (!overlayStartTime) overlayStartTime = ts;
         const animating = stepAnimations(dtSec);
+
+        const defaultOverlayTex = sh.getDefaultTexture('ranking-background-overlay', ts, fallbackImages);
+        const hasOverlaySpin = sh.usable(defaultOverlayTex);
+        const elapsedOverlay = Math.max(0, ts - overlayStartTime);
+        const overlayRotation = ((elapsedOverlay % OVERLAY_ROTATION_PERIOD_MS) / OVERLAY_ROTATION_PERIOD_MS) * Math.PI * 2;
 
         const hasCanvasBgReady = typeof canvasBgImage !== 'undefined' &&
             (typeof hasCanvasBg === 'undefined' || hasCanvasBg) &&
@@ -369,6 +378,7 @@
             width: canvas.width,
             height: canvas.height,
             scrollProgress: scrollProgress,
+            overlayRotation: overlayRotation,
             useNewLayout: resolveUseNewLayout(),
             grade: previewGrade,
             showPerfect: showPerfect,
@@ -379,6 +389,7 @@
             stars: resolveBeatmapStars(),
             bgImage: activeBg,
             getTexture: function (name, timeMs) { return sh.getTexture(name, timeMs !== undefined ? timeMs : ts, fallbackImages); },
+            getDefaultTexture: function (name, timeMs) { return sh.getDefaultTexture(name, timeMs !== undefined ? timeMs : ts, fallbackImages); },
             getJudgementTexture: function (lookup) { return resolveJudgementTexture(lookup, ts); },
             hasUserTexture: sh.hasUserTextureEntry,
             drawSkinNumber: typeof drawSkinNumber === 'function' ? drawSkinNumber : null,
@@ -387,21 +398,36 @@
             hoverScales: hoverScales
         });
 
-        return animating || hasAnimatedTextures();
+        return animating || hasOverlaySpin || hasAnimatedTextures();
     }
 
     function tick(now) {
         frame = 0;
         if (!running) return;
+        if (typeof document !== 'undefined' && document.hidden) return;
         const needsMore = draw(now);
-        if (needsMore && running) {
+        if (needsMore && running && !(typeof document !== 'undefined' && document.hidden)) {
             frame = requestAnimationFrame(tick);
         }
     }
 
     function scheduleDraw() {
         if (!running || frame) return;
+        if (typeof document !== 'undefined' && document.hidden) return;
         frame = requestAnimationFrame(tick);
+    }
+
+    function onVisibilityChange() {
+        if (!running) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+            if (frame) {
+                cancelAnimationFrame(frame);
+                frame = 0;
+            }
+            return;
+        }
+        lastTickTime = 0;
+        scheduleDraw();
     }
 
     function setPage(page) {
@@ -570,16 +596,21 @@
         hoverScales.replay = 1;
         hoverScales.back = 1;
         lastTickTime = 0;
+        overlayStartTime = performance.now();
 
         if (!keyListenerBound) {
             window.addEventListener('keydown', onKeyDownCapture, true);
             keyListenerBound = true;
         }
+        if (!visibilityListenerBound && typeof document !== 'undefined') {
+            document.addEventListener('visibilitychange', onVisibilityChange);
+            visibilityListenerBound = true;
+        }
 
         syncCanvasDimensions();
         running = true;
-        const needsMore = draw(performance.now());
-        if (needsMore && running && !frame) {
+        const needsMore = draw(overlayStartTime);
+        if (needsMore && running && !frame && !(typeof document !== 'undefined' && document.hidden)) {
             frame = requestAnimationFrame(tick);
         }
     }
@@ -593,6 +624,10 @@
         if (keyListenerBound) {
             window.removeEventListener('keydown', onKeyDownCapture, true);
             keyListenerBound = false;
+        }
+        if (visibilityListenerBound && typeof document !== 'undefined') {
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+            visibilityListenerBound = false;
         }
         hoverId = null;
         if (canvas) canvas.style.cursor = 'default';

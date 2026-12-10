@@ -16,8 +16,6 @@
         groupExpanded: 'rgb(154, 205, 50)'
     };
 
-    let flyers = [];
-
     function panelBox(image) {
         const sh = Shared();
         const box = sh.sdBox(image);
@@ -55,41 +53,133 @@
         ctx.restore();
     }
 
-    function ensureParticles(list, count) {
-        if (list.length === count) return list;
-        list.length = 0;
-        for (let i = 0; i < count; i++) {
-            list.push({
-                x: Math.random(),
-                y: Math.random(),
-                speed: 0.00003 + Math.random() * 0.00006,
-                size: 10 + Math.random() * 14,
-                alpha: 0.28 + Math.random() * 0.45,
-                phase: Math.random() * Math.PI * 2
-            });
+    const FLYER_LIFETIME_MS = 1000;
+    const FLYER_SPAWN_PER_TICK = 5;
+    // osu!stable SongSelection.Draw() 在每次 AudioEngine.Time 推进的渲染帧直接生成 5 颗（不锁 60fps），
+    // 默认 Optimal（240fps）或 Unlimited 下的生成密度约为 60fps 的 4 倍，故按 240fps 基准归一化
+    const FLYER_FRAME_MS = 1000 / 240;
+    const FLYER_MIN_BEAT_LENGTH_MS = 150;
+    const FLYER_BEAT_LEAD_MS = 300;
+    const FLYER_START_X_480 = -100;
+    const FLYER_Y_JITTER_480 = 20;
+    const FLYER_DIST_MIN_480 = 140;
+    const FLYER_DIST_MAX_480 = 900;
+    const FLYER_ROT_RANGE = 2;
+    const FLYER_MAX_COUNT = 480;
+
+    let flyers = [];
+    let lastFlyerNow = null;
+    let lastBeatTimeMs = null;
+    let spawnCarry = 0;
+
+    function resetFlyers() {
+        flyers.length = 0;
+        lastFlyerNow = null;
+        lastBeatTimeMs = null;
+        spawnCarry = 0;
+    }
+
+    function findSelectedPlacement(view) {
+        if (!Array.isArray(view.placements) || !view.selectedKey) return null;
+        const m = view.metrics;
+        for (let i = 0; i < view.placements.length; i++) {
+            const place = view.placements[i];
+            if (!place || !place.row || place.row.key !== view.selectedKey) continue;
+            if (place.y + place.h <= m.carouselTop || place.y >= m.carouselBottom) return null;
+            return place;
         }
-        return list;
+        return null;
     }
 
     function drawFlyers(ctx, view) {
         const sh = Shared();
+        const now = Number.isFinite(view.now) ? view.now : 0;
+        if (lastFlyerNow != null && now < lastFlyerNow) {
+            resetFlyers();
+        }
+        const dt = lastFlyerNow == null ? (1000 / 60) : Math.min(50, Math.max(0, now - lastFlyerNow));
+        const beatTimeMs = Number.isFinite(view.beatTimeMs) ? view.beatTimeMs : now;
+        const beatAdvanced = lastBeatTimeMs == null ? (dt > 0) : (beatTimeMs !== lastBeatTimeMs);
+        lastFlyerNow = now;
+        lastBeatTimeMs = beatTimeMs;
+
         const star2 = view.getTexture('star2');
         const starBox = sh.sdBox(star2);
-        if (!starBox) return;
-        const now = view.now || 0;
+        if (!starBox) {
+            flyers.length = 0;
+            spawnCarry = 0;
+            return;
+        }
+
         const s = view.metrics.s;
-        const aspect = starBox.w / Math.max(1, starBox.h);
-        ensureParticles(flyers, 16);
+        const u = view.height / 480;
+        if (!(u > 0) || !(s > 0)) return;
+
+        // osu!stable SongSelection.Draw(): 每拍提前 300ms、窗口 min(100, beatLength/10) 内，
+        // 从当前选中选项卡垂直中心 ±20 (480p) 的屏幕右外侧 (-100, TopRight) 纯水平向左发射 star2
+        const beatLength = Number.isFinite(view.beatLengthMs)
+            ? view.beatLengthMs
+            : ((view.info && view.info.bpm > 0)
+                ? (60000 / view.info.bpm)
+                : (view.bpm > 0 ? (60000 / view.bpm) : 1000));
+        const beatOffset = Number.isFinite(view.beatOffsetMs) ? view.beatOffsetMs : 0;
+        const inBeatWindow = beatLength > FLYER_MIN_BEAT_LENGTH_MS
+            && (Math.abs((beatTimeMs + FLYER_BEAT_LEAD_MS) - beatOffset) % beatLength) < Math.min(100, beatLength / 10);
+        const selectedPlace = inBeatWindow ? findSelectedPlacement(view) : null;
+
+        if (selectedPlace && beatAdvanced && dt > 0) {
+            spawnCarry += (FLYER_SPAWN_PER_TICK * dt) / FLYER_FRAME_MS;
+            const spawnCount = Math.floor(spawnCarry);
+            spawnCarry -= spawnCount;
+            const centerY480 = (selectedPlace.y + selectedPlace.h / 2) / u;
+            for (let i = 0; i < spawnCount; i++) {
+                flyers.push({
+                    born: now,
+                    y480: centerY480 + (-FLYER_Y_JITTER_480 + Math.random() * FLYER_Y_JITTER_480 * 2),
+                    dist480: FLYER_DIST_MIN_480 + Math.random() * (FLYER_DIST_MAX_480 - FLYER_DIST_MIN_480),
+                    rot0: -FLYER_ROT_RANGE + Math.random() * FLYER_ROT_RANGE * 2,
+                    rot1: -FLYER_ROT_RANGE + Math.random() * FLYER_ROT_RANGE * 2
+                });
+            }
+            if (flyers.length > FLYER_MAX_COUNT) {
+                flyers.splice(0, flyers.length - FLYER_MAX_COUNT);
+            }
+        } else if (!inBeatWindow) {
+            spawnCarry = 0;
+        }
+
+        let writeIdx = 0;
+        for (let i = 0; i < flyers.length; i++) {
+            const item = flyers[i];
+            if (now - item.born < FLYER_LIFETIME_MS) {
+                flyers[writeIdx++] = item;
+            }
+        }
+        flyers.length = writeIdx;
+        if (!flyers.length) return;
+
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        flyers.forEach(function (item) {
-            ctx.globalAlpha = item.alpha;
-            const px = (((item.x - now * item.speed) % 1) + 1) % 1 * view.width;
-            const py = (0.12 + item.y * 0.72) * view.height;
-            const dh = item.size * s;
-            const dw = dh * aspect;
-            ctx.drawImage(star2, px, py, dw, dh);
-        });
+        for (let i = 0; i < flyers.length; i++) {
+            const item = flyers[i];
+            const t = Math.max(0, Math.min(1, (now - item.born) / FLYER_LIFETIME_MS));
+            // EasingTypes.Out (QuadOut): 1 - (1 - t)^2 = t * (2 - t)
+            const ease = t * (2 - t);
+            const alpha = 1 - ease;
+            if (alpha <= 0.001) continue;
+            const scale = 1 + ease;
+            const px = view.width - (FLYER_START_X_480 + item.dist480 * ease) * u;
+            const py = item.y480 * u;
+            const rot = item.rot0 + (item.rot1 - item.rot0) * ease;
+            const dw = starBox.w * s * scale;
+            const dh = starBox.h * s * scale;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(px, py);
+            ctx.rotate(rot);
+            ctx.drawImage(star2, -dw / 2, -dh / 2, dw, dh);
+            ctx.restore();
+        }
         ctx.restore();
     }
 
@@ -283,6 +373,7 @@
         drawBackground: drawBackground,
         drawModeFlash: drawModeFlash,
         drawFlyers: drawFlyers,
+        resetFlyers: resetFlyers,
         drawCarousel: drawCarousel
     };
 })(window);

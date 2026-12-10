@@ -26,6 +26,9 @@
             if (creator) creator.style.display = isCreator ? 'flex' : 'none';
             if (library) library.style.display = isLibrary ? 'flex' : 'none';
             if (footer) footer.style.display = isEditor ? 'flex' : 'none';
+            if (typeof syncTextureImageSearchUI === 'function') {
+                syncTextureImageSearchUI();
+            }
         }
 
         function isKeyImageSaveMenuAvailable() {
@@ -573,9 +576,8 @@
                 {
                     key: 'ranking-page2-banner',
                     name: '第 2 页在线排行横幅',
-                    desc: '结算第 2 页的背景叠加层与在线排行左/中/右三段横幅贴图。',
+                    desc: '结算第 2 页在线排行左/中/右三段横幅贴图。',
                     keys: [
-                        'ranking-background-overlay',
                         'ranking-dialog-left', 'ranking-dialog-middle', 'ranking-dialog-right'
                     ]
                 },
@@ -908,6 +910,9 @@
             activateTab('menu', { force: true });
             const searchInput = byId('textureImagePickerSearch');
             if (searchInput && searchInput.value) searchInput.value = '';
+            if (typeof syncTextureImageSearchUI === 'function') {
+                syncTextureImageSearchUI();
+            }
             renderPicker();
 
             const cards = [];

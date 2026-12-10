@@ -210,4 +210,239 @@ test.describe('结算页面 (Ranking Screen)', () => {
 
     expect(errors).toEqual([]);
   });
+
+  test('ranking-background-overlay 遵循 osu!stable 固定背景层居中锚点、Additive 混合、20s 旋转与 SkinSource.Osu', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/index.html');
+    await page.waitForFunction(() => typeof window.RankingPaint !== 'undefined' && typeof window.StageUiShared !== 'undefined');
+
+    // 1. 验证不在可编辑固定贴图 Schema 中（osu!stable 硬编码 SkinSource.Osu 不读取用户皮肤）
+    const hasOverlaySchema = await page.evaluate(() => {
+      const params = getTextureTabParams();
+      return params.some((p) => p && p.key === 'ranking-background-overlay');
+    });
+    expect(hasOverlaySchema).toBe(false);
+
+    // 2. 验证 StageUiShared.getDefaultTexture 忽略用户皮肤里的 1x1 占位图
+    const skinSourceCheck = await page.evaluate(() => {
+      const dummyUser = document.createElement('canvas');
+      dummyUser.width = 1;
+      dummyUser.height = 1;
+      const dummyDefault = document.createElement('canvas');
+      dummyDefault.width = 662;
+      dummyDefault.height = 668;
+      const prevEntries = [];
+      for (const [k, v] of skinImageStore.entries()) {
+        if (/ranking-background-overlay/i.test(k)) prevEntries.push([k, v]);
+      }
+      const fallbackMap = new Map([['ranking-background-overlay', dummyDefault]]);
+      saveSkinAssetToStore(skinImageStore, 'ranking-background-overlay', dummyUser, false, true, false);
+      const fromNormal = window.StageUiShared.getTexture('ranking-background-overlay', 0, fallbackMap);
+      const fromDefaultOnly = window.StageUiShared.getDefaultTexture('ranking-background-overlay', 0, fallbackMap);
+      for (const k of Array.from(skinImageStore.keys())) {
+        if (/ranking-background-overlay/i.test(k)) skinImageStore.delete(k);
+      }
+      for (const [k, v] of prevEntries) skinImageStore.set(k, v);
+      return {
+        normalHitUser: fromNormal === dummyUser,
+        defaultIgnoredUser: fromDefaultOnly !== dummyUser && !!fromDefaultOnly
+      };
+    });
+    expect(skinSourceCheck).toEqual({ normalHitUser: true, defaultIgnoredUser: true });
+
+    // 3. 验证 RankingPaint.draw 在不同 scrollProgress 与新旧布局下的坐标、混合模式与旋转角
+    const drawProbe = await page.evaluate(() => {
+      const overlayImg = document.createElement('canvas');
+      overlayImg.width = 662;
+      overlayImg.height = 668;
+      const og = overlayImg.getContext('2d');
+      og.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      og.fillRect(0, 0, 662, 668);
+
+      const probe = (opts) => {
+        const cvs = document.createElement('canvas');
+        cvs.width = 1366;
+        cvs.height = 768;
+        const realCtx = cvs.getContext('2d');
+        const records = [];
+        const proxy = new Proxy(realCtx, {
+          get(target, prop) {
+            if (prop === 'drawImage') {
+              return function (img, ...args) {
+                if (img === overlayImg) {
+                  const m = target.getTransform();
+                  records.push({
+                    composite: target.globalCompositeOperation,
+                    a: m.a, b: m.b, c: m.c, d: m.d, e: m.e, f: m.f,
+                    args
+                  });
+                }
+                return target.drawImage(img, ...args);
+              };
+            }
+            const val = target[prop];
+            return typeof val === 'function' ? val.bind(target) : val;
+          },
+          set(target, prop, value) {
+            target[prop] = value;
+            return true;
+          }
+        });
+        window.RankingPaint.draw(proxy, {
+          width: 1366,
+          height: 768,
+          scrollProgress: opts.scrollProgress,
+          overlayRotation: opts.overlayRotation,
+          useNewLayout: opts.useNewLayout,
+          grade: 'S',
+          keyCount: 4,
+          beatmapInfo: { titleLine: 'A - B [C]', creatorLine: 'Beatmap by D', playedLine: 'Played by Guest.' },
+          stats: { score: 900000, scoreText: '0900000', count300g: 100, count300: 10, count200: 0, count100: 0, count50: 0, countMiss: 0, maxCombo: 110, accuracyText: '100.00' },
+          stars: 4,
+          bgImage: null,
+          getTexture: () => null,
+          getDefaultTexture: (name) => (name === 'ranking-background-overlay' ? overlayImg : null),
+          hasUserTexture: () => false,
+          hoverId: null,
+          hoverScales: { retry: 1, replay: 1, back: 1 }
+        });
+        return records[0] || null;
+      };
+
+      return {
+        p1New: probe({ scrollProgress: 0, overlayRotation: 0, useNewLayout: true }),
+        p2NewRotated: probe({ scrollProgress: 1, overlayRotation: Math.PI / 2, useNewLayout: true }),
+        p1Legacy: probe({ scrollProgress: 0, overlayRotation: 0, useNewLayout: false })
+      };
+    });
+
+    // 中心点 (1366 - 288, 320) = (1078, 320)，不随 scrollProgress 变化，Additive (lighter)
+    expect(drawProbe.p1New).toBeTruthy();
+    expect(drawProbe.p1New.composite).toBe('lighter');
+    expect(drawProbe.p1New.e).toBeCloseTo(1366 - 288, 3);
+    expect(drawProbe.p1New.f).toBeCloseTo(320, 3);
+    expect(drawProbe.p1New.args).toEqual([-331, -334, 662, 668]);
+
+    // Page 2 滚动后中心点依然固定在 (1078, 320)，且应用了 90° 顺时针旋转矩阵 (a≈0, b≈1, c≈-1, d≈0)
+    expect(drawProbe.p2NewRotated).toBeTruthy();
+    expect(drawProbe.p2NewRotated.composite).toBe('lighter');
+    expect(drawProbe.p2NewRotated.e).toBeCloseTo(1366 - 288, 3);
+    expect(drawProbe.p2NewRotated.f).toBeCloseTo(320, 3);
+    expect(drawProbe.p2NewRotated.a).toBeCloseTo(0, 3);
+    expect(drawProbe.p2NewRotated.b).toBeCloseTo(1, 3);
+
+    // v1.0 旧版布局纵向中心为 170 * 1.6 = 272
+    expect(drawProbe.p1Legacy).toBeTruthy();
+    expect(drawProbe.p1Legacy.e).toBeCloseTo(1366 - 288, 3);
+    expect(drawProbe.p1Legacy.f).toBeCloseTo(272, 3);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('ranking-perfect 遵循 osu!stable 新旧布局中心坐标 (416/320, 688)、随页滚动与 Depth 0.99f 层级', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/index.html');
+    await page.waitForFunction(() => typeof window.RankingPaint !== 'undefined');
+
+    const probeResult = await page.evaluate(() => {
+      const makeTex = (w, h, color) => {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d');
+        g.fillStyle = color;
+        g.fillRect(0, 0, w, h);
+        return c;
+      };
+      const perfectImg = makeTex(478, 150, '#ffd94a');
+      const retryImg = makeTex(200, 60, '#ff8800');
+      const replayImg = makeTex(200, 60, '#2288ff');
+
+      const run = (opts) => {
+        const cvs = document.createElement('canvas');
+        cvs.width = 1366;
+        cvs.height = 768;
+        const realCtx = cvs.getContext('2d');
+        const order = [];
+        let perfectCall = null;
+        const proxy = new Proxy(realCtx, {
+          get(target, prop) {
+            if (prop === 'drawImage') {
+              return function (img, ...args) {
+                const m = target.getTransform();
+                if (img === retryImg) order.push('retry');
+                else if (img === replayImg) order.push('replay');
+                else if (img === perfectImg) {
+                  order.push('perfect');
+                  perfectCall = { e: m.e, f: m.f, args };
+                }
+                return target.drawImage(img, ...args);
+              };
+            }
+            const val = target[prop];
+            return typeof val === 'function' ? val.bind(target) : val;
+          },
+          set(target, prop, value) {
+            target[prop] = value;
+            return true;
+          }
+        });
+        window.RankingPaint.draw(proxy, {
+          width: 1366,
+          height: 768,
+          scrollProgress: opts.scrollProgress,
+          useNewLayout: opts.useNewLayout,
+          grade: 'S',
+          showPerfect: true,
+          showWinner: false,
+          keyCount: 4,
+          beatmapInfo: { titleLine: 'A - B [C]', creatorLine: 'Beatmap by D', playedLine: 'Played by Guest.' },
+          stats: { score: 900000, scoreText: '0900000', count300g: 100, count300: 10, count200: 0, count100: 0, count50: 0, countMiss: 0, maxCombo: 110, accuracyText: '100.00' },
+          stars: 4,
+          bgImage: null,
+          getTexture: (name) => {
+            if (name === 'ranking-perfect') return perfectImg;
+            if (name === 'ranking-retry') return retryImg;
+            if (name === 'ranking-replay') return replayImg;
+            return null;
+          },
+          getDefaultTexture: () => null,
+          hasUserTexture: () => false,
+          hoverId: null,
+          hoverScales: { retry: 1, replay: 1, back: 1 }
+        });
+        return { order, perfectCall };
+      };
+
+      return {
+        p1New: run({ scrollProgress: 0, useNewLayout: true }),
+        p1Legacy: run({ scrollProgress: 0, useNewLayout: false }),
+        p2New: run({ scrollProgress: 1, useNewLayout: true })
+      };
+    });
+
+    // 新版布局: 480p (260, 430) -> 768p 中心 (416, 688), 478x150 => [177, 613, 478, 150]
+    expect(probeResult.p1New.perfectCall).toBeTruthy();
+    expect(probeResult.p1New.perfectCall.e).toBeCloseTo(0, 3);
+    expect(probeResult.p1New.perfectCall.f).toBeCloseTo(0, 3);
+    expect(probeResult.p1New.perfectCall.args).toEqual([177, 613, 478, 150]);
+    // Depth 0.99f > retry/replay 0.94f
+    expect(probeResult.p1New.order).toEqual(['retry', 'replay', 'perfect']);
+
+    // 旧版 v1.0 布局: 480p (200, 430) -> 768p 中心 (320, 688), 478x150 => [81, 613, 478, 150]
+    expect(probeResult.p1Legacy.perfectCall).toBeTruthy();
+    expect(probeResult.p1Legacy.perfectCall.args).toEqual([81, 613, 478, 150]);
+
+    // 随 Page 1 一起上滚 (-668px)
+    expect(probeResult.p2New.perfectCall).toBeTruthy();
+    expect(probeResult.p2New.perfectCall.f).toBeCloseTo(-668, 3);
+
+    expect(errors).toEqual([]);
+  });
 });

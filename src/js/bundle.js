@@ -704,6 +704,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '快速搜索参数名、中文名称或说明 (如: 判定线, ColumnWidth, 402)...': 'Search parameter names or descriptions (for example: judgement line, ColumnWidth, 402)...',
                 '清空搜索': 'Clear search',
                 '搜索参数': 'Search parameters',
+                '搜索贴图': 'Search textures',
                 '收起搜索': 'Hide search',
                 '请导入谱面和皮肤': 'Import a beatmap and skin',
                 '请先导入谱面和皮肤': 'Import a beatmap and skin first',
@@ -1510,8 +1511,6 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '结算页面右侧 Replay 查看回放按钮默认贴图 (ranking-replay)。': 'Default Replay button texture on the results screen (ranking-replay).',
                 '结算回放按钮悬停贴图': 'Results Replay button hover',
                 '鼠标悬停在结算页面回放按钮上时显示的贴图 (ranking-replay-over / ranking-replay-hover)。': 'Hover texture for the Replay button on the results screen (ranking-replay-over / ranking-replay-hover).',
-                '结算背景叠加层贴图': 'Results background overlay',
-                '结算页面覆盖在背景与第 2 页之上、主面板之前的装饰叠加层贴图 (ranking-background-overlay)。': 'Decorative overlay texture drawn above the background and page 2 before the main panel on the results screen (ranking-background-overlay).',
                 '在线排行横幅左段贴图': 'Online ranking banner left',
                 '结算页面第 2 页 Online Ranking 分段横幅左侧装饰块贴图，内置 LOCAL / ONLINE / BEATMAP 水印文字；需与 ranking-dialog-middle、ranking-dialog-right 三件同时存在才会替换默认分段带 (ranking-dialog-left)。': 'Left cap of the page 2 Online Ranking section banner on the results screen with built-in LOCAL / ONLINE / BEATMAP watermark labels; replaces the default bands only when ranking-dialog-middle and ranking-dialog-right are also present (ranking-dialog-left).',
                 '在线排行横幅中段贴图': 'Online ranking banner middle',
@@ -1585,7 +1584,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '结算操作按钮': 'Results buttons',
                 '结算页面右侧的重试与查看回放按钮及其悬停状态贴图。': 'Retry and Replay buttons with hover states on the results screen.',
                 '第 2 页在线排行横幅': 'Page 2 online ranking banner',
-                '结算第 2 页的背景叠加层与在线排行左/中/右三段横幅贴图。': 'Page 2 background overlay and left/middle/right online ranking banner textures.',
+                '结算第 2 页在线排行左/中/右三段横幅贴图。': 'Left, middle, and right online ranking banner textures on page 2.',
                 '第 2 页个人资料与筛选控件': 'Page 2 profile & filter controls',
                 '结算第 2 页的复选框图标、个人资料卡底板与外框以及等级进度条贴图。': 'Page 2 checkbox icons, user profile card panel/border, and level bar textures.',
                 '共用背景与导航元素': 'Shared background & navigation',
@@ -5304,7 +5303,6 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             createFixedPageTextureSchema('结算页面', 'ranking-retry-over', '结算重试按钮悬停贴图', '鼠标悬停在结算页面重试按钮上时显示的贴图 (ranking-retry-over / ranking-retry-hover)。', ['ranking-retry-over', 'ranking-retry-hover']),
             createFixedPageTextureSchema('结算页面', 'ranking-replay', '结算回放按钮贴图', '结算页面右侧 Replay 查看回放按钮默认贴图 (ranking-replay)。', ['ranking-replay', 'pause-replay']),
             createFixedPageTextureSchema('结算页面', 'ranking-replay-over', '结算回放按钮悬停贴图', '鼠标悬停在结算页面回放按钮上时显示的贴图 (ranking-replay-over / ranking-replay-hover)。', ['ranking-replay-over', 'ranking-replay-hover']),
-            createFixedPageTextureSchema('结算页面', 'ranking-background-overlay', '结算背景叠加层贴图', '结算页面覆盖在背景与第 2 页之上、主面板之前的装饰叠加层贴图 (ranking-background-overlay)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-dialog-left', '在线排行横幅左段贴图', '结算页面第 2 页 Online Ranking 分段横幅左侧装饰块贴图，内置 LOCAL / ONLINE / BEATMAP 水印文字；需与 ranking-dialog-middle、ranking-dialog-right 三件同时存在才会替换默认分段带 (ranking-dialog-left)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-dialog-middle', '在线排行横幅中段贴图', '结算页面第 2 页 Online Ranking 分段横幅中间横向拉伸填充贴图；需与 ranking-dialog-left、ranking-dialog-right 三件同时存在才会替换默认分段带 (ranking-dialog-middle)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-dialog-right', '在线排行横幅右段贴图', '结算页面第 2 页 Online Ranking 分段横幅右侧装饰块贴图；需与 ranking-dialog-left、ranking-dialog-middle 三件同时存在才会替换默认分段带 (ranking-dialog-right)。'),
@@ -14865,11 +14863,7 @@ async function getBeatmapDecoder() {
         return isImageReady(img) ? img : null;
     }
 
-    function getTexture(name, timeMs, fallbackMap) {
-        if (typeof skinImageStore !== 'undefined' && skinImageStore) {
-            const userImg = resolveFromStore(skinImageStore, name, timeMs);
-            if (userImg) return userImg;
-        }
+    function getDefaultTexture(name, timeMs, fallbackMap) {
         if (typeof defaultSkinImageStore !== 'undefined' && defaultSkinImageStore) {
             const defImg = resolveFromStore(defaultSkinImageStore, name, timeMs);
             if (defImg) return defImg;
@@ -14879,6 +14873,14 @@ async function getBeatmapDecoder() {
             if (isImageReady(cached)) return cached;
         }
         return null;
+    }
+
+    function getTexture(name, timeMs, fallbackMap) {
+        if (typeof skinImageStore !== 'undefined' && skinImageStore) {
+            const userImg = resolveFromStore(skinImageStore, name, timeMs);
+            if (userImg) return userImg;
+        }
+        return getDefaultTexture(name, timeMs, fallbackMap);
     }
 
     function hasAnimatedTexture(name) {
@@ -15128,6 +15130,7 @@ async function getBeatmapDecoder() {
         tinted: tinted,
         pickAnimFrame: pickAnimFrame,
         getTexture: getTexture,
+        getDefaultTexture: getDefaultTexture,
         hasAnimatedTexture: hasAnimatedTexture,
         hasUserTextureEntry: hasUserTextureEntry,
         hasUserTexture: hasUserTextureEntry,
@@ -15777,8 +15780,6 @@ async function getBeatmapDecoder() {
         groupExpanded: 'rgb(154, 205, 50)'
     };
 
-    let flyers = [];
-
     function panelBox(image) {
         const sh = Shared();
         const box = sh.sdBox(image);
@@ -15816,41 +15817,133 @@ async function getBeatmapDecoder() {
         ctx.restore();
     }
 
-    function ensureParticles(list, count) {
-        if (list.length === count) return list;
-        list.length = 0;
-        for (let i = 0; i < count; i++) {
-            list.push({
-                x: Math.random(),
-                y: Math.random(),
-                speed: 0.00003 + Math.random() * 0.00006,
-                size: 10 + Math.random() * 14,
-                alpha: 0.28 + Math.random() * 0.45,
-                phase: Math.random() * Math.PI * 2
-            });
+    const FLYER_LIFETIME_MS = 1000;
+    const FLYER_SPAWN_PER_TICK = 5;
+    // osu!stable SongSelection.Draw() 在每次 AudioEngine.Time 推进的渲染帧直接生成 5 颗（不锁 60fps），
+    // 默认 Optimal（240fps）或 Unlimited 下的生成密度约为 60fps 的 4 倍，故按 240fps 基准归一化
+    const FLYER_FRAME_MS = 1000 / 240;
+    const FLYER_MIN_BEAT_LENGTH_MS = 150;
+    const FLYER_BEAT_LEAD_MS = 300;
+    const FLYER_START_X_480 = -100;
+    const FLYER_Y_JITTER_480 = 20;
+    const FLYER_DIST_MIN_480 = 140;
+    const FLYER_DIST_MAX_480 = 900;
+    const FLYER_ROT_RANGE = 2;
+    const FLYER_MAX_COUNT = 480;
+
+    let flyers = [];
+    let lastFlyerNow = null;
+    let lastBeatTimeMs = null;
+    let spawnCarry = 0;
+
+    function resetFlyers() {
+        flyers.length = 0;
+        lastFlyerNow = null;
+        lastBeatTimeMs = null;
+        spawnCarry = 0;
+    }
+
+    function findSelectedPlacement(view) {
+        if (!Array.isArray(view.placements) || !view.selectedKey) return null;
+        const m = view.metrics;
+        for (let i = 0; i < view.placements.length; i++) {
+            const place = view.placements[i];
+            if (!place || !place.row || place.row.key !== view.selectedKey) continue;
+            if (place.y + place.h <= m.carouselTop || place.y >= m.carouselBottom) return null;
+            return place;
         }
-        return list;
+        return null;
     }
 
     function drawFlyers(ctx, view) {
         const sh = Shared();
+        const now = Number.isFinite(view.now) ? view.now : 0;
+        if (lastFlyerNow != null && now < lastFlyerNow) {
+            resetFlyers();
+        }
+        const dt = lastFlyerNow == null ? (1000 / 60) : Math.min(50, Math.max(0, now - lastFlyerNow));
+        const beatTimeMs = Number.isFinite(view.beatTimeMs) ? view.beatTimeMs : now;
+        const beatAdvanced = lastBeatTimeMs == null ? (dt > 0) : (beatTimeMs !== lastBeatTimeMs);
+        lastFlyerNow = now;
+        lastBeatTimeMs = beatTimeMs;
+
         const star2 = view.getTexture('star2');
         const starBox = sh.sdBox(star2);
-        if (!starBox) return;
-        const now = view.now || 0;
+        if (!starBox) {
+            flyers.length = 0;
+            spawnCarry = 0;
+            return;
+        }
+
         const s = view.metrics.s;
-        const aspect = starBox.w / Math.max(1, starBox.h);
-        ensureParticles(flyers, 16);
+        const u = view.height / 480;
+        if (!(u > 0) || !(s > 0)) return;
+
+        // osu!stable SongSelection.Draw(): 每拍提前 300ms、窗口 min(100, beatLength/10) 内，
+        // 从当前选中选项卡垂直中心 ±20 (480p) 的屏幕右外侧 (-100, TopRight) 纯水平向左发射 star2
+        const beatLength = Number.isFinite(view.beatLengthMs)
+            ? view.beatLengthMs
+            : ((view.info && view.info.bpm > 0)
+                ? (60000 / view.info.bpm)
+                : (view.bpm > 0 ? (60000 / view.bpm) : 1000));
+        const beatOffset = Number.isFinite(view.beatOffsetMs) ? view.beatOffsetMs : 0;
+        const inBeatWindow = beatLength > FLYER_MIN_BEAT_LENGTH_MS
+            && (Math.abs((beatTimeMs + FLYER_BEAT_LEAD_MS) - beatOffset) % beatLength) < Math.min(100, beatLength / 10);
+        const selectedPlace = inBeatWindow ? findSelectedPlacement(view) : null;
+
+        if (selectedPlace && beatAdvanced && dt > 0) {
+            spawnCarry += (FLYER_SPAWN_PER_TICK * dt) / FLYER_FRAME_MS;
+            const spawnCount = Math.floor(spawnCarry);
+            spawnCarry -= spawnCount;
+            const centerY480 = (selectedPlace.y + selectedPlace.h / 2) / u;
+            for (let i = 0; i < spawnCount; i++) {
+                flyers.push({
+                    born: now,
+                    y480: centerY480 + (-FLYER_Y_JITTER_480 + Math.random() * FLYER_Y_JITTER_480 * 2),
+                    dist480: FLYER_DIST_MIN_480 + Math.random() * (FLYER_DIST_MAX_480 - FLYER_DIST_MIN_480),
+                    rot0: -FLYER_ROT_RANGE + Math.random() * FLYER_ROT_RANGE * 2,
+                    rot1: -FLYER_ROT_RANGE + Math.random() * FLYER_ROT_RANGE * 2
+                });
+            }
+            if (flyers.length > FLYER_MAX_COUNT) {
+                flyers.splice(0, flyers.length - FLYER_MAX_COUNT);
+            }
+        } else if (!inBeatWindow) {
+            spawnCarry = 0;
+        }
+
+        let writeIdx = 0;
+        for (let i = 0; i < flyers.length; i++) {
+            const item = flyers[i];
+            if (now - item.born < FLYER_LIFETIME_MS) {
+                flyers[writeIdx++] = item;
+            }
+        }
+        flyers.length = writeIdx;
+        if (!flyers.length) return;
+
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        flyers.forEach(function (item) {
-            ctx.globalAlpha = item.alpha;
-            const px = (((item.x - now * item.speed) % 1) + 1) % 1 * view.width;
-            const py = (0.12 + item.y * 0.72) * view.height;
-            const dh = item.size * s;
-            const dw = dh * aspect;
-            ctx.drawImage(star2, px, py, dw, dh);
-        });
+        for (let i = 0; i < flyers.length; i++) {
+            const item = flyers[i];
+            const t = Math.max(0, Math.min(1, (now - item.born) / FLYER_LIFETIME_MS));
+            // EasingTypes.Out (QuadOut): 1 - (1 - t)^2 = t * (2 - t)
+            const ease = t * (2 - t);
+            const alpha = 1 - ease;
+            if (alpha <= 0.001) continue;
+            const scale = 1 + ease;
+            const px = view.width - (FLYER_START_X_480 + item.dist480 * ease) * u;
+            const py = item.y480 * u;
+            const rot = item.rot0 + (item.rot1 - item.rot0) * ease;
+            const dw = starBox.w * s * scale;
+            const dh = starBox.h * s * scale;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(px, py);
+            ctx.rotate(rot);
+            ctx.drawImage(star2, -dw / 2, -dh / 2, dw, dh);
+            ctx.restore();
+        }
         ctx.restore();
     }
 
@@ -16044,6 +16137,7 @@ async function getBeatmapDecoder() {
         drawBackground: drawBackground,
         drawModeFlash: drawModeFlash,
         drawFlyers: drawFlyers,
+        resetFlyers: resetFlyers,
         drawCarousel: drawCarousel
     };
 })(window);
@@ -16856,8 +16950,8 @@ async function getBeatmapDecoder() {
         const framedTop = hasFullScreenTop(view);
         const skinnedHeader = framedTop || framedScreen || sh.oversized(view.getTexture('songselect-top'), 400, 80);
         carousel.drawBackground(ctx, view);
-        carousel.drawModeFlash(ctx, view);
         carousel.drawFlyers(ctx, view);
+        carousel.drawModeFlash(ctx, view);
         const rows = carousel.drawCarousel(ctx, view);
         chrome.drawNoRecordCard(ctx, view, skinnedHeader, framedTop);
         const modeMenu = typeof view.drawModeOverlay === 'function' ? view.drawModeOverlay() : null;
@@ -16880,6 +16974,11 @@ async function getBeatmapDecoder() {
 
     window.SongSelectPaint = {
         draw: draw,
+        resetFlyers: function () {
+            if (Carousel() && typeof Carousel().resetFlyers === 'function') {
+                Carousel().resetFlyers();
+            }
+        },
         sdBox: function (image) { return Shared().sdBox(image); },
         panelBox: function (image) { return Carousel().panelBox(image); }
     };
@@ -18074,7 +18173,7 @@ async function getBeatmapDecoder() {
             const nextTarget = host.clampScroll(host.getTarget() + Math.sign(event.deltaY));
             host.setTarget(nextTarget);
             const row = current.rows[Math.round(nextTarget)];
-            if (row && row.kind === 'diff') host.applySelection(row, { debounce: true });
+            if (row && row.kind === 'diff') host.applySelection(row);
         }
 
         function onMouseDown(event) {
@@ -18372,7 +18471,8 @@ async function getBeatmapDecoder() {
 
 // --- BEGIN render/song-select-preview.js ---
 // ============================================================================
-// song-select-preview.js - osu!stable 选歌预览的帧循环、默认 UI 资源懒加载与难度切换防抖
+// song-select-preview.js - osu!stable 选歌预览的帧循环与默认 UI 资源懒加载
+// 选歌界面切换难度仅更新本视图展示状态，不联动切换游戏内谱面难度
 // 输入路由见 render/song-select-input.js
 // ============================================================================
 
@@ -18406,9 +18506,6 @@ async function getBeatmapDecoder() {
     let modeHits = null;
     const images = new Map();
     let sourcesLoaded = false;
-    let difficultyLoadTimer = 0;
-    let difficultyLoadSeq = 0;
-    let pendingDifficultyIndex = null;
     let inputController = null;
 
     const SOURCES = {
@@ -18536,9 +18633,22 @@ async function getBeatmapDecoder() {
         return (typeof beatmaps !== 'undefined' && Array.isArray(beatmaps)) ? beatmaps : [];
     }
 
+    function computeSourceStamp(list) {
+        const mapSig = list.map(function (bm) {
+            const meta = (bm && bm.data && bm.data.metadata) || {};
+            return [bm && bm.path || '', meta.title || '', meta.artist || '', meta.creator || '', meta.version || ''].join('\u0001');
+        }).join('\u0002');
+        const curVer = (typeof currentBeatmap !== 'undefined' && currentBeatmap && currentBeatmap.metadata)
+            ? (currentBeatmap.metadata.version || '')
+            : '';
+        return list.length + ':' + curVer + ':' + mapSig;
+    }
+
     function updateCarouselData() {
         const current = ensureSession();
-        Catalog().rebuild(current, importedBeatmaps(), typeof currentBeatmap !== 'undefined' ? currentBeatmap : null);
+        const list = importedBeatmaps();
+        current.sourceStamp = computeSourceStamp(list);
+        Catalog().rebuild(current, list, typeof currentBeatmap !== 'undefined' ? currentBeatmap : null);
         target = Catalog().selectedRowIndex(current);
         scroll = target;
     }
@@ -18549,52 +18659,11 @@ async function getBeatmapDecoder() {
         return Math.max(0, Math.min(rows.length - 1, value));
     }
 
-    function commitDifficultyLoad(beatmapIndex, seq) {
-        if (seq !== difficultyLoadSeq) return;
-        if (typeof loadBeatmapDifficulty !== 'function') return;
-        const source = importedBeatmaps()[beatmapIndex];
-        if (!source || source.data === currentBeatmap) return;
-        Promise.resolve(loadBeatmapDifficulty(beatmapIndex)).catch((err) => {
-            console.warn('[SongSelectPreview] 切换难度加载失败:', err);
-        });
-    }
-
-    function flushPendingDifficultyLoad() {
-        if (difficultyLoadTimer) {
-            clearTimeout(difficultyLoadTimer);
-            difficultyLoadTimer = 0;
-            const idx = pendingDifficultyIndex;
-            pendingDifficultyIndex = null;
-            if (idx != null) commitDifficultyLoad(idx, difficultyLoadSeq);
-        }
-    }
-
-    function applySelection(row, options) {
-        const found = Catalog().selectKey(ensureSession(), row.key, row.groupKey || null);
-        target = Catalog().selectedRowIndex(ensureSession());
-        if (!found || found.diff.beatmapIndex == null) return;
-        if (typeof loadBeatmapDifficulty !== 'function') return;
-        const beatmapIndex = found.diff.beatmapIndex;
-        const source = importedBeatmaps()[beatmapIndex];
-        if (!source || source.data === currentBeatmap) return;
-
-        difficultyLoadSeq += 1;
-        const seq = difficultyLoadSeq;
-        if (difficultyLoadTimer) {
-            clearTimeout(difficultyLoadTimer);
-            difficultyLoadTimer = 0;
-        }
-        if (options && options.debounce) {
-            pendingDifficultyIndex = beatmapIndex;
-            difficultyLoadTimer = setTimeout(() => {
-                difficultyLoadTimer = 0;
-                pendingDifficultyIndex = null;
-                commitDifficultyLoad(beatmapIndex, seq);
-            }, 90);
-        } else {
-            pendingDifficultyIndex = null;
-            commitDifficultyLoad(beatmapIndex, seq);
-        }
+    function applySelection(row) {
+        if (!row) return;
+        const current = ensureSession();
+        Catalog().selectKey(current, row.key, row.groupKey || null);
+        target = Catalog().selectedRowIndex(current);
     }
 
     function pickRandom(restore) {
@@ -18611,7 +18680,6 @@ async function getBeatmapDecoder() {
     }
 
     function enterGameplay() {
-        flushPendingDifficultyLoad();
         if (typeof window.setStageView === 'function') window.setStageView('gameplay');
     }
 
@@ -18753,6 +18821,33 @@ async function getBeatmapDecoder() {
         if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode' || hoverTabId) ? 'pointer' : 'default';
     }
 
+    function resolveBeatClock(now, fallbackBpm) {
+        const fallbackLength = 60000 / (fallbackBpm > 0 ? fallbackBpm : 60);
+        if (typeof isPlaying !== 'undefined' && isPlaying && typeof getPlaybackTimeSeconds === 'function') {
+            const timeMs = getPlaybackTimeSeconds() * 1000;
+            if (Number.isFinite(timeMs)) {
+                const points = (typeof currentTimingPoints !== 'undefined' && Array.isArray(currentTimingPoints))
+                    ? currentTimingPoints
+                    : [];
+                let active = null;
+                for (let i = 0; i < points.length; i++) {
+                    const tp = points[i];
+                    if (!tp || tp.uninherited === false || !(tp.beatLength > 0)) continue;
+                    if (!active || tp.time <= timeMs) {
+                        active = tp;
+                    } else {
+                        break;
+                    }
+                }
+                if (active) {
+                    return { beatTimeMs: timeMs, beatLengthMs: active.beatLength, beatOffsetMs: active.time || 0 };
+                }
+                return { beatTimeMs: timeMs, beatLengthMs: fallbackLength, beatOffsetMs: 0 };
+            }
+        }
+        return { beatTimeMs: now || 0, beatLengthMs: fallbackLength, beatOffsetMs: 0 };
+    }
+
     function draw(now) {
         if (!canvas || !ctx) return;
         const sh = Shared();
@@ -18763,7 +18858,7 @@ async function getBeatmapDecoder() {
         }
         const current = ensureSession();
         const list = importedBeatmaps();
-        const stamp = list.length + ':' + (typeof currentBeatmap !== 'undefined' && currentBeatmap && currentBeatmap.metadata ? currentBeatmap.metadata.version : '');
+        const stamp = computeSourceStamp(list);
         if (current.sourceStamp !== stamp) {
             current.sourceStamp = stamp;
             Catalog().rebuild(current, list, typeof currentBeatmap !== 'undefined' ? currentBeatmap : null);
@@ -18794,7 +18889,8 @@ async function getBeatmapDecoder() {
         };
         const info = Catalog().infoFor(current);
         const bpm = info.bpm > 0 ? info.bpm : 60;
-        const beat = ((now || 0) / (60000 / bpm)) % 1;
+        const beatClock = resolveBeatClock(now, bpm);
+        const beat = ((((beatClock.beatTimeMs - beatClock.beatOffsetMs) % beatClock.beatLengthMs) + beatClock.beatLengthMs) % beatClock.beatLengthMs) / beatClock.beatLengthMs;
         const speed = (typeof scrollSpeed === 'number' && isFinite(scrollSpeed)) ? scrollSpeed : 24;
         const bg = (typeof canvasBgImage !== 'undefined' && sh.isImageReady(canvasBgImage))
             ? canvasBgImage
@@ -18814,6 +18910,9 @@ async function getBeatmapDecoder() {
             hoverFooter: (modsOpen || modeMenuOpen) ? null : hoverFooter,
             hoverTab: (modsOpen || modeMenuOpen) ? null : hoverTabId,
             beat: beat,
+            beatTimeMs: beatClock.beatTimeMs,
+            beatLengthMs: beatClock.beatLengthMs,
+            beatOffsetMs: beatClock.beatOffsetMs,
             scrollSpeed: speed,
             activeText: skinColour('SongSelectActiveText', null),
             inactiveText: skinColour('SongSelectInactiveText', null),
@@ -18884,11 +18983,13 @@ async function getBeatmapDecoder() {
             inputController.detachKeyboard();
             inputController.cancelDrag();
         }
-        flushPendingDifficultyLoad();
         closeMods();
         closeModeMenu();
         if (frame) cancelAnimationFrame(frame);
         frame = 0;
+        if (window.SongSelectPaint && typeof window.SongSelectPaint.resetFlyers === 'function') {
+            window.SongSelectPaint.resetFlyers();
+        }
     }
 
     window.SongSelectPreview = {
@@ -18897,6 +18998,7 @@ async function getBeatmapDecoder() {
         stop: stop,
         draw: draw,
         updateCarouselData: updateCarouselData,
+        getSelectedKey: function () { return session ? session.selectedKey : null; },
         openMods: openMods,
         closeMods: closeMods,
         isModsOpen: function () { return modsOpen; },
@@ -19501,14 +19603,17 @@ async function getBeatmapDecoder() {
 // ============================================================================
 // ranking-paint.js - osu!stable 结算界面（Ranking / Results）两页式画布绘制
 // 层次与布局：
-//   1. 底层背景：当前谱面背景图（或 menu-background），带适度压暗遮罩
-//   2. 可滚动内容层（按 scrollProgress * (height - 100 * s) 纵向平移）：
+//   1. 底层固定背景：当前谱面背景图（或 menu-background），带适度压暗遮罩
+//   2. 固定背景叠加层（spriteManagerBackground）：内置 ranking-background-overlay（SkinSource.Osu），
+//      按 Fields.TopRight + Origins.Centre 位于 (width - 288*s, (useNewLayout ? 320 : 272)*s)，
+//      Additive (lighter) 混合，每 20 秒顺时针旋转一圈，不随滚动移动
+//   3. 可滚动内容层（按 scrollProgress * (height - 100 * s) 纵向平移）：
 //      - ranking-panel（从 y = 102.4 * s 起按原生 SD 尺寸绘制；支持 1400x1500 等双页长贴图）
 //      - Page 1：Score 数字、3x2 判定图标与数量、Max Combo、Accuracy、Performance Graph、
 //        评级字母（ranking-S）、右侧 Retry / Replay 按钮、底部 "▼ Online Ranking ▼" 提示
 //      - Page 2：Save my replay / Set to favourite 复选框、个人资料卡、Current/Overall 对比表、
 //        BEATMAP INFO 按钮与底部 10 星评分条
-//   3. 固定前景层：顶部黑底谱面/游玩信息栏 + ranking-title、左下角 menu-back、右侧滚动条
+//   4. 固定前景层：顶部黑底谱面/游玩信息栏 + ranking-title、左下角 menu-back、右侧滚动条
 // ============================================================================
 
 (function (window) {
@@ -19548,6 +19653,35 @@ async function getBeatmapDecoder() {
         }
         ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
         ctx.fillRect(0, 0, w, h);
+    }
+
+    function drawBackgroundOverlay(ctx, view, s) {
+        const sh = Shared();
+        // osu!stable Ranking.Initialize():
+        // TextureManager.Load("ranking-background-overlay", SkinSource.Osu, null),
+        // Fields.TopRight, Origins.Centre, Vector2(180f, UseNewLayout ? 200f : 170f),
+        // Additive = true, Rotation 0 -> 2π per 20000ms (loop), in spriteManagerBackground (fixed, non-scrolling).
+        const bgOverlayTex = view.getDefaultTexture
+            ? view.getDefaultTexture('ranking-background-overlay')
+            : view.getTexture('ranking-background-overlay');
+        const bgOverlayBox = sh.sdBox(bgOverlayTex);
+        if (!bgOverlayBox) return;
+
+        const useNewLayout = view.useNewLayout !== false;
+        const cx = view.width - 288 * s;
+        const cy = (useNewLayout ? 320 : 272) * s;
+        const dw = bgOverlayBox.w * s;
+        const dh = bgOverlayBox.h * s;
+        const angle = (typeof view.overlayRotation === 'number' && Number.isFinite(view.overlayRotation))
+            ? view.overlayRotation
+            : 0;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(cx, cy);
+        if (angle) ctx.rotate(angle);
+        ctx.drawImage(bgOverlayTex, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
     }
 
     function drawFallbackPanelBoxes(ctx, s) {
@@ -19859,7 +19993,10 @@ async function getBeatmapDecoder() {
         const hasUser = view.hasUserTexture ? view.hasUserTexture(texName) : false;
         if (hasUser && sh.isSuppressedBlank(tex)) return;
 
-        const cx = 448 * s;
+        // osu!stable Ranking: RankingElement("ranking-perfect", Vector2(UseNewLayout ? 260 : 200, 430),
+        // Fields.TopLeft, Origins.Centre, Scale 1.1->1.0, Depth 0.99f) -> 768p (416 / 320, 688).
+        const useNewLayout = view.useNewLayout !== false;
+        const cx = (useNewLayout ? 416 : 320) * s;
         const cy = 688 * s;
         const box = sh.sdBox(tex);
         if (box) {
@@ -20546,6 +20683,7 @@ async function getBeatmapDecoder() {
         const scrollPx = scrollProgress * SCROLL_OFFSET_768 * s;
 
         drawBackground(ctx, view, s);
+        drawBackgroundOverlay(ctx, view, s);
 
         const hits = {
             buttons: [],
@@ -20559,20 +20697,15 @@ async function getBeatmapDecoder() {
         ctx.translate(0, -scrollPx);
 
         const resolvedPanel = resolvePanelSprite(view);
-        drawPanelBackdropFill(ctx, view, s, resolvedPanel);
-        drawPage2OnlineRanking(ctx, view, s, resolvedPanel);
-
-        const bgOverlayTex = view.getTexture('ranking-background-overlay');
-        const bgOverlayBox = Shared().sdBox(bgOverlayTex);
-        if (bgOverlayBox) {
-            ctx.drawImage(bgOverlayTex, width - bgOverlayBox.w * s, 100 * s, bgOverlayBox.w * s, bgOverlayBox.h * s);
+        if (scrollProgress > 0.001) {
+            drawPanelBackdropFill(ctx, view, s, resolvedPanel);
+            drawPage2OnlineRanking(ctx, view, s, resolvedPanel);
         }
 
         const panelInfo = drawPanelSprite(ctx, view, s, resolvedPanel);
         drawPage1Stats(ctx, view, s, panelInfo);
         drawGradeEmblem(ctx, view, s);
         drawWinnerEmblem(ctx, view, s);
-        drawPerfectEmblem(ctx, view, s);
 
         const retryHit = drawRightActionButton(ctx, view, s, {
             id: 'retry',
@@ -20588,6 +20721,8 @@ async function getBeatmapDecoder() {
             y768: 672,
             label: 'Replay'
         });
+        // osu!stable Depth 0.99f > retry/replay (0.94f)，位于可滚动层最上方、顶栏与返回按钮之下
+        drawPerfectEmblem(ctx, view, s);
         const promptHit = drawOnlinePrompt(ctx, view, s);
         ctx.restore();
 
@@ -20632,7 +20767,7 @@ async function getBeatmapDecoder() {
 // 特性：
 //   - 鼠标滚轮向下/向上滚动一下直接整页切至 Page 2 / Page 1，绝不停留在中间位置
 //   - 同步响应键盘 PageDown/ArrowDown 与 PageUp/ArrowUp、点击 "▼ Online Ranking ▼" 及右侧滚动条
-//   - 仅在翻页过渡、悬停缩放或序列帧动画期间调度 rAF，静止时零 CPU 开销
+//   - 仅在结算视图激活且页面可见时调度 rAF（驱动 ranking-background-overlay 20s 顺时针旋转、翻页与悬停），切离视图或隐藏标签页时停止
 // ============================================================================
 
 (function (window) {
@@ -20641,6 +20776,7 @@ async function getBeatmapDecoder() {
     const Shared = function () { return window.StageUiShared; };
 
     const RANKING_GRADES = ['XH', 'X', 'SH', 'S', 'A', 'B', 'C', 'D'];
+    const OVERLAY_ROTATION_PERIOD_MS = 20000;
 
     const DEFAULT_SOURCES = {
         'menu-background': 'assets/default_skin/menu-background@2x.jpg',
@@ -20699,11 +20835,13 @@ async function getBeatmapDecoder() {
     let running = false;
     let frame = 0;
     let lastTickTime = 0;
+    let overlayStartTime = 0;
     let targetPage = 0;
     let scrollProgress = 0;
     let hoverId = null;
     let hits = null;
     let keyListenerBound = false;
+    let visibilityListenerBound = false;
     let toolbarBound = false;
     let previewGrade = 'S';
     let showPerfect = false;
@@ -20986,7 +21124,13 @@ async function getBeatmapDecoder() {
         const ts = typeof now === 'number' ? now : performance.now();
         const dtSec = lastTickTime > 0 ? (ts - lastTickTime) / 1000 : 0.016;
         lastTickTime = ts;
+        if (!overlayStartTime) overlayStartTime = ts;
         const animating = stepAnimations(dtSec);
+
+        const defaultOverlayTex = sh.getDefaultTexture('ranking-background-overlay', ts, fallbackImages);
+        const hasOverlaySpin = sh.usable(defaultOverlayTex);
+        const elapsedOverlay = Math.max(0, ts - overlayStartTime);
+        const overlayRotation = ((elapsedOverlay % OVERLAY_ROTATION_PERIOD_MS) / OVERLAY_ROTATION_PERIOD_MS) * Math.PI * 2;
 
         const hasCanvasBgReady = typeof canvasBgImage !== 'undefined' &&
             (typeof hasCanvasBg === 'undefined' || hasCanvasBg) &&
@@ -20998,6 +21142,7 @@ async function getBeatmapDecoder() {
             width: canvas.width,
             height: canvas.height,
             scrollProgress: scrollProgress,
+            overlayRotation: overlayRotation,
             useNewLayout: resolveUseNewLayout(),
             grade: previewGrade,
             showPerfect: showPerfect,
@@ -21008,6 +21153,7 @@ async function getBeatmapDecoder() {
             stars: resolveBeatmapStars(),
             bgImage: activeBg,
             getTexture: function (name, timeMs) { return sh.getTexture(name, timeMs !== undefined ? timeMs : ts, fallbackImages); },
+            getDefaultTexture: function (name, timeMs) { return sh.getDefaultTexture(name, timeMs !== undefined ? timeMs : ts, fallbackImages); },
             getJudgementTexture: function (lookup) { return resolveJudgementTexture(lookup, ts); },
             hasUserTexture: sh.hasUserTextureEntry,
             drawSkinNumber: typeof drawSkinNumber === 'function' ? drawSkinNumber : null,
@@ -21016,21 +21162,36 @@ async function getBeatmapDecoder() {
             hoverScales: hoverScales
         });
 
-        return animating || hasAnimatedTextures();
+        return animating || hasOverlaySpin || hasAnimatedTextures();
     }
 
     function tick(now) {
         frame = 0;
         if (!running) return;
+        if (typeof document !== 'undefined' && document.hidden) return;
         const needsMore = draw(now);
-        if (needsMore && running) {
+        if (needsMore && running && !(typeof document !== 'undefined' && document.hidden)) {
             frame = requestAnimationFrame(tick);
         }
     }
 
     function scheduleDraw() {
         if (!running || frame) return;
+        if (typeof document !== 'undefined' && document.hidden) return;
         frame = requestAnimationFrame(tick);
+    }
+
+    function onVisibilityChange() {
+        if (!running) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+            if (frame) {
+                cancelAnimationFrame(frame);
+                frame = 0;
+            }
+            return;
+        }
+        lastTickTime = 0;
+        scheduleDraw();
     }
 
     function setPage(page) {
@@ -21199,16 +21360,21 @@ async function getBeatmapDecoder() {
         hoverScales.replay = 1;
         hoverScales.back = 1;
         lastTickTime = 0;
+        overlayStartTime = performance.now();
 
         if (!keyListenerBound) {
             window.addEventListener('keydown', onKeyDownCapture, true);
             keyListenerBound = true;
         }
+        if (!visibilityListenerBound && typeof document !== 'undefined') {
+            document.addEventListener('visibilitychange', onVisibilityChange);
+            visibilityListenerBound = true;
+        }
 
         syncCanvasDimensions();
         running = true;
-        const needsMore = draw(performance.now());
-        if (needsMore && running && !frame) {
+        const needsMore = draw(overlayStartTime);
+        if (needsMore && running && !frame && !(typeof document !== 'undefined' && document.hidden)) {
             frame = requestAnimationFrame(tick);
         }
     }
@@ -21222,6 +21388,10 @@ async function getBeatmapDecoder() {
         if (keyListenerBound) {
             window.removeEventListener('keydown', onKeyDownCapture, true);
             keyListenerBound = false;
+        }
+        if (visibilityListenerBound && typeof document !== 'undefined') {
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+            visibilityListenerBound = false;
         }
         hoverId = null;
         if (canvas) canvas.style.cursor = 'default';
@@ -21307,7 +21477,7 @@ async function getBeatmapDecoder() {
 // 应用元信息，供“关于”弹窗与版本展示使用；与 package.json 保持同步。
 window.APP_INFO = Object.freeze({
     name: 'osu!mania 皮肤编辑器',
-    version: '0.5.2',
+    version: '0.5.3',
     author: 'BJZM',
     year: 2026,
     license: 'MIT'
@@ -30167,7 +30337,14 @@ void primeDefaultSkin();
                 }
             }
 
-            if (search) search.addEventListener('input', renderTextureLibrary);
+            if (search) {
+                search.addEventListener('input', () => {
+                    if (typeof syncTextureImageSearchUI === 'function') {
+                        syncTextureImageSearchUI();
+                    }
+                    renderTextureLibrary();
+                });
+            }
             if (input) {
                 input.addEventListener('input', () => {
                     setActionError('');
@@ -36836,6 +37013,9 @@ void primeDefaultSkin();
                     window.addEventListener('app-language-changed', () => {
                         syncFloatingWindowPinButtons();
                         syncSkinEditorSearchButtonState();
+                        if (typeof syncTextureImageSearchUI === 'function') {
+                            syncTextureImageSearchUI();
+                        }
                     });
                 }
             }
@@ -40883,6 +41063,9 @@ void primeDefaultSkin();
             const modal = byId('textureImageEditorModal');
             const dialog = byId('textureImageEditorDialog');
 
+            if (typeof setTextureImageSearchPopoverOpen === 'function') {
+                setTextureImageSearchPopoverOpen(false);
+            }
             if (typeof setFloatingWindowPin === 'function') {
                 setFloatingWindowPin('texture-editor', false);
             }
@@ -43266,6 +43449,9 @@ void primeDefaultSkin();
             if (creator) creator.style.display = isCreator ? 'flex' : 'none';
             if (library) library.style.display = isLibrary ? 'flex' : 'none';
             if (footer) footer.style.display = isEditor ? 'flex' : 'none';
+            if (typeof syncTextureImageSearchUI === 'function') {
+                syncTextureImageSearchUI();
+            }
         }
 
         function isKeyImageSaveMenuAvailable() {
@@ -43813,9 +43999,8 @@ void primeDefaultSkin();
                 {
                     key: 'ranking-page2-banner',
                     name: '第 2 页在线排行横幅',
-                    desc: '结算第 2 页的背景叠加层与在线排行左/中/右三段横幅贴图。',
+                    desc: '结算第 2 页在线排行左/中/右三段横幅贴图。',
                     keys: [
-                        'ranking-background-overlay',
                         'ranking-dialog-left', 'ranking-dialog-middle', 'ranking-dialog-right'
                     ]
                 },
@@ -44148,6 +44333,9 @@ void primeDefaultSkin();
             activateTab('menu', { force: true });
             const searchInput = byId('textureImagePickerSearch');
             if (searchInput && searchInput.value) searchInput.value = '';
+            if (typeof syncTextureImageSearchUI === 'function') {
+                syncTextureImageSearchUI();
+            }
             renderPicker();
 
             const cards = [];
@@ -47194,9 +47382,123 @@ void primeDefaultSkin();
             menuState.previewSnapshot = editorBaseSnapshot;
             const pickerSearch = byId('textureImagePickerSearch');
             if (pickerSearch) pickerSearch.value = '';
+            const librarySearch = byId('textureImageLibrarySearch');
+            if (librarySearch) librarySearch.value = '';
+            setTextureImageSearchPopoverOpen(false);
             renderPicker();
             setViews(true);
             return true;
+        }
+
+        function getTextureImageSearchContext() {
+            const tab = typeof getActiveTab === 'function' ? getActiveTab() : null;
+            if (!tab || tab.kind === 'menu') {
+                return {
+                    supported: true,
+                    kind: 'menu',
+                    input: byId('textureImagePickerSearch')
+                };
+            }
+            if (tab.kind === 'library') {
+                return {
+                    supported: true,
+                    kind: 'library',
+                    input: byId('textureImageLibrarySearch')
+                };
+            }
+            return {
+                supported: false,
+                kind: tab.kind,
+                input: null
+            };
+        }
+
+        function syncTextureImageSearchPopoverPosition() {
+            const dialog = byId('textureImageEditorDialog');
+            const header = byId('textureImageEditorHeader');
+            const toggleBtn = byId('textureImageSearchToggleBtn');
+            const popover = byId('textureImageSearchPopover');
+            if (!dialog || !header || !toggleBtn || !popover) return;
+
+            const headerHeight = header.offsetHeight || 48;
+            popover.style.top = `${headerHeight + 6}px`;
+
+            const dialogRect = dialog.getBoundingClientRect();
+            const btnRect = toggleBtn.getBoundingClientRect();
+            if (dialogRect.width > 0 && btnRect.width > 0) {
+                const rightOffset = Math.max(10, Math.round(dialogRect.right - btnRect.right));
+                popover.style.right = `${rightOffset}px`;
+            }
+        }
+
+        function syncTextureImageSearchUI() {
+            const toggleBtn = byId('textureImageSearchToggleBtn');
+            const popover = byId('textureImageSearchPopover');
+            const pickerInput = byId('textureImagePickerSearch');
+            const libraryInput = byId('textureImageLibrarySearch');
+            const clearBtn = byId('textureImageClearSearchBtn');
+            const ctx = getTextureImageSearchContext();
+
+            if (pickerInput) {
+                pickerInput.style.display = (ctx.kind === 'library') ? 'none' : '';
+            }
+            if (libraryInput) {
+                libraryInput.style.display = (ctx.kind === 'library') ? '' : 'none';
+            }
+            if (toggleBtn) {
+                toggleBtn.style.display = ctx.supported ? '' : 'none';
+            }
+            if (!ctx.supported && popover) {
+                popover.classList.remove('is-open');
+                popover.setAttribute('aria-hidden', 'true');
+            }
+
+            const queryValue = ctx.input ? String(ctx.input.value || '') : '';
+            if (clearBtn) {
+                clearBtn.style.display = (ctx.supported && queryValue) ? 'block' : 'none';
+            }
+
+            const isOpen = !!(ctx.supported && popover && popover.classList.contains('is-open'));
+            const hasQuery = !!(ctx.supported && queryValue.trim());
+            if (toggleBtn) {
+                toggleBtn.classList.toggle('is-open', isOpen);
+                toggleBtn.classList.toggle('has-query', hasQuery);
+                toggleBtn.setAttribute('aria-expanded', String(isOpen));
+                const rawLabel = isOpen
+                    ? '收起搜索'
+                    : (ctx.kind === 'library' ? '搜索全部贴图' : '搜索贴图');
+                const label = (window.I18n && typeof window.I18n.t === 'function')
+                    ? window.I18n.t(rawLabel)
+                    : rawLabel;
+                toggleBtn.title = label;
+                toggleBtn.setAttribute('aria-label', label);
+            }
+            if (isOpen) {
+                syncTextureImageSearchPopoverPosition();
+            }
+        }
+
+        function setTextureImageSearchPopoverOpen(open, options = {}) {
+            const popover = byId('textureImageSearchPopover');
+            if (!popover) return false;
+            const ctx = getTextureImageSearchContext();
+            const shouldOpen = !!(open && ctx.supported);
+            if (shouldOpen) {
+                syncTextureImageSearchPopoverPosition();
+            }
+            popover.classList.toggle('is-open', shouldOpen);
+            popover.setAttribute('aria-hidden', String(!shouldOpen));
+            syncTextureImageSearchUI();
+
+            if (shouldOpen && ctx.input && options.focus !== false) {
+                requestAnimationFrame(() => {
+                    ctx.input.focus();
+                    if (ctx.input.value) {
+                        ctx.input.select();
+                    }
+                });
+            }
+            return shouldOpen;
         }
 
         async function closeTab(tabId) {
@@ -47385,6 +47687,7 @@ void primeDefaultSkin();
             if (collapseBtn) {
                 collapseBtn.onclick = () => {
                     const isCollapsed = dialog.classList.toggle('is-collapsed');
+                    if (isCollapsed) setTextureImageSearchPopoverOpen(false);
                     collapseBtn.textContent = isCollapsed ? '+' : '−';
                     collapseBtn.title = isCollapsed ? '展开窗口' : '折叠窗口';
                 };
@@ -47680,9 +47983,67 @@ void primeDefaultSkin();
                 };
             }
 
+            const searchToggleBtn = byId('textureImageSearchToggleBtn');
+            const searchPopover = byId('textureImageSearchPopover');
+            const clearSearchBtn = byId('textureImageClearSearchBtn');
+            if (searchToggleBtn) {
+                searchToggleBtn.onclick = (event) => {
+                    event.stopPropagation();
+                    const isOpen = !!(searchPopover && searchPopover.classList.contains('is-open'));
+                    if (typeof setTextureImageSearchPopoverOpen === 'function') {
+                        setTextureImageSearchPopoverOpen(!isOpen);
+                    }
+                };
+            }
+
             const pickerSearch = byId('textureImagePickerSearch');
             if (pickerSearch) {
-                pickerSearch.addEventListener('input', () => renderPicker());
+                pickerSearch.addEventListener('input', () => {
+                    if (typeof syncTextureImageSearchUI === 'function') syncTextureImageSearchUI();
+                    renderPicker();
+                });
+                pickerSearch.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (typeof setTextureImageSearchPopoverOpen === 'function') {
+                            setTextureImageSearchPopoverOpen(false);
+                        }
+                    }
+                });
+            }
+
+            const librarySearch = byId('textureImageLibrarySearch');
+            if (librarySearch) {
+                librarySearch.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (typeof setTextureImageSearchPopoverOpen === 'function') {
+                            setTextureImageSearchPopoverOpen(false);
+                        }
+                    }
+                });
+            }
+
+            if (clearSearchBtn) {
+                clearSearchBtn.onclick = () => {
+                    const ctx = typeof getTextureImageSearchContext === 'function'
+                        ? getTextureImageSearchContext()
+                        : null;
+                    if (!ctx || !ctx.input) return;
+                    ctx.input.value = '';
+                    if (typeof syncTextureImageSearchUI === 'function') syncTextureImageSearchUI();
+                    if (ctx.kind === 'library') {
+                        if (textureLibraryUi) textureLibraryUi.refresh();
+                    } else {
+                        renderPicker();
+                    }
+                    ctx.input.focus();
+                };
+            }
+            if (typeof syncTextureImageSearchUI === 'function') {
+                syncTextureImageSearchUI();
             }
             const pickerGrid = byId('textureImagePickerGrid');
             if (pickerGrid) {
@@ -49477,6 +49838,20 @@ void primeDefaultSkin();
 
             // Esc 键关闭当前激活的前台浮动窗口，或取消画布选中
             if (e.key === 'Escape') {
+                const textureSearchPopover = document.getElementById('textureImageSearchPopover');
+                const isTextureSearchOpen = !!(
+                    isTextureImageEditorOpen &&
+                    isTextureEditorFront &&
+                    textureSearchPopover &&
+                    textureSearchPopover.classList.contains('is-open')
+                );
+                if (isTextureSearchOpen) {
+                    e.preventDefault();
+                    if (typeof setTextureImageSearchPopoverOpen === 'function') {
+                        setTextureImageSearchPopoverOpen(false);
+                    }
+                    return;
+                }
                 const skinSearchPopover = document.getElementById('skinEditorSearchPopover');
                 const isSkinSearchOpen = !!(
                     isSkinEditorOpen &&

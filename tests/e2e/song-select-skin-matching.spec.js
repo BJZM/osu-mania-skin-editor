@@ -813,4 +813,102 @@ test.describe('选歌界面贴图匹配与绘制优化 (Song Select Skin Matchin
       await page.screenshot({ path: 'test-results/song-select-mutong-difficulty.png' });
     });
   });
+
+  test('star2 仅在节拍窗口从选中选项卡位置纯水平向左发射并在 1000ms 后消失', async ({ page }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/index.html');
+    await page.waitForFunction(() => typeof SongSelectPaintCarousel !== 'undefined' && typeof SongSelectLayout !== 'undefined');
+
+    const starChecks = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1366;
+      canvas.height = 768;
+      const ctx = canvas.getContext('2d');
+
+      const starTex = document.createElement('canvas');
+      starTex.width = 32;
+      starTex.height = 32;
+      const sctx = starTex.getContext('2d');
+      sctx.fillStyle = '#ffffff';
+      sctx.fillRect(0, 0, 32, 32);
+
+      const m = SongSelectLayout.metrics(1366, 768, { w: 690, h: 85, opaqueW: 690 });
+      const selectedY = 260;
+      const selectedH = 85;
+      const placements = [
+        { row: { kind: 'diff', key: 'set:0:0' }, index: 0, y: selectedY, h: selectedH }
+      ];
+
+      const makeView = (now, beatLengthMs, tex) => ({
+        width: 1366,
+        height: 768,
+        now: now,
+        beatTimeMs: now,
+        beatLengthMs: beatLengthMs,
+        beatOffsetMs: 0,
+        metrics: m,
+        placements: placements,
+        selectedKey: 'set:0:0',
+        getTexture: (name) => (name === 'star2' ? tex : null)
+      });
+
+      const countLit = (y0, y1) => {
+        const d = ctx.getImageData(0, y0, 1366, y1 - y0).data;
+        let lit = 0;
+        let minX = 1366;
+        let maxX = -1;
+        for (let y = 0; y < y1 - y0; y++) {
+          for (let x = 0; x < 1366; x++) {
+            const idx = (y * 1366 + x) * 4;
+            if (d[idx] > 20) {
+              lit++;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+            }
+          }
+        }
+        return { lit, minX, maxX };
+      };
+
+      SongSelectPaint.resetFlyers();
+      // beatLength=500ms, lead=300ms -> t=200..249ms 命中节拍窗口（|(t+300)%500| < 50）
+      for (const t of [200, 216, 232, 248]) {
+        ctx.clearRect(0, 0, 1366, 768);
+        SongSelectPaintCarousel.drawFlyers(ctx, makeView(t, 500, starTex));
+      }
+      // 推到 t=460ms（不在节拍窗口，但粒子处于 212~260ms 飞行途中，已向左穿过屏幕中右侧）
+      ctx.clearRect(0, 0, 1366, 768);
+      SongSelectPaintCarousel.drawFlyers(ctx, makeView(460, 500, starTex));
+
+      const band = countLit(220, 390);
+      const upperOutside = countLit(40, 200);
+      const lowerOutside = countLit(410, 660);
+
+      // 推到 t=1400ms 且 beatLength<=150ms 不再生成新粒子，确认 1000ms 生命周期后全部清除
+      ctx.clearRect(0, 0, 1366, 768);
+      SongSelectPaintCarousel.drawFlyers(ctx, makeView(1400, 100, starTex));
+      const expired = countLit(0, 768);
+
+      // 屏蔽 star2 (1x1 透明) 时不绘制任何像素
+      const blankTex = document.createElement('canvas');
+      blankTex.width = 1;
+      blankTex.height = 1;
+      SongSelectPaint.resetFlyers();
+      ctx.clearRect(0, 0, 1366, 768);
+      SongSelectPaintCarousel.drawFlyers(ctx, makeView(200, 500, blankTex));
+      SongSelectPaintCarousel.drawFlyers(ctx, makeView(460, 500, blankTex));
+      const blankLit = countLit(0, 768).lit;
+
+      SongSelectPaint.resetFlyers();
+      return { band, upperOutside, lowerOutside, expired, blankLit };
+    });
+
+    expect(starChecks.band.lit).toBeGreaterThan(200);
+    expect(starChecks.band.minX).toBeLessThan(1200);
+    expect(starChecks.upperOutside.lit).toBe(0);
+    expect(starChecks.lowerOutside.lit).toBe(0);
+    expect(starChecks.expired.lit).toBe(0);
+    expect(starChecks.blankLit).toBe(0);
+  });
 });

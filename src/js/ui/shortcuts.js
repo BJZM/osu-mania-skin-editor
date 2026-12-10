@@ -172,6 +172,20 @@
 
             // Esc 键关闭当前激活的前台浮动窗口，或取消画布选中
             if (e.key === 'Escape') {
+                const textureSearchPopover = document.getElementById('textureImageSearchPopover');
+                const isTextureSearchOpen = !!(
+                    isTextureImageEditorOpen &&
+                    isTextureEditorFront &&
+                    textureSearchPopover &&
+                    textureSearchPopover.classList.contains('is-open')
+                );
+                if (isTextureSearchOpen) {
+                    e.preventDefault();
+                    if (typeof setTextureImageSearchPopoverOpen === 'function') {
+                        setTextureImageSearchPopoverOpen(false);
+                    }
+                    return;
+                }
                 const skinSearchPopover = document.getElementById('skinEditorSearchPopover');
                 const isSkinSearchOpen = !!(
                     isSkinEditorOpen &&

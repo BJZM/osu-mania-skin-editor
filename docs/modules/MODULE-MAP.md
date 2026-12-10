@@ -42,7 +42,7 @@
 | song-select-paint | 绘制选歌背景、轮盘、信息区、分组条和底栏（拆分 carousel / chrome / paint 三层），并返回命中区域 | implemented | stage-ui-shared, song-select-layout |
 | song-select-mods | 管理 mania 选歌 Mod 三行 14 槽位状态机与倍率（mods-model）及浮层绘制（mods） | implemented | stage-ui-shared, i18n |
 | song-select-mode | 绘制选歌模式选择浮层（默认黑底与 mode-*-med 贴图），仅开放 osu!mania 可选 | implemented | stage-ui-shared |
-| song-select-preview | 驱动选歌预览的帧循环、按视图启停的输入路由（song-select-input）与难度切换防抖 | implemented | stage-ui-shared, song-select-layout, song-select-catalog, song-select-paint, song-select-mods, song-select-mode, stage-view-tabs, beatmap-load |
+| song-select-preview | 驱动选歌预览的帧循环与按视图启停的输入路由（song-select-input），选歌切难度仅用于本视图展示 | implemented | stage-ui-shared, song-select-layout, song-select-catalog, song-select-paint, song-select-mods, song-select-mode, stage-view-tabs |
 | pause-paint | 绘制 osu!stable 暂停与失败界面（暗化底图、overlay/fail-background 与按钮），并返回悬停矩形 | implemented | stage-ui-shared |
 | pause-preview | 按需驱动暂停与失败页面的悬停动画、底图快照同步及 `skinWorkspaceRevision` 刷新 | implemented | stage-ui-shared, pause-paint, frame, transport, skin-workspace-revision |
 | ranking-paint | 绘制 osu!stable 两页式结算界面（Page 1 成绩/判定/评级/按钮、Page 2 在线排行/评分条与固定顶栏/返回/滚动条），并返回命中矩形 | implemented | stage-ui-shared |
@@ -152,7 +152,6 @@ graph TD
   songSelectPaint --> songSelectLayout
   songSelectMods --> stageUiShared
   songSelectMode --> stageUiShared
-  songSelectPreview --> beatmapLoad[beatmap-load]
   pausePreview --> stageUiShared
   pausePreview --> pausePaint[pause-paint]
   pausePaint --> stageUiShared

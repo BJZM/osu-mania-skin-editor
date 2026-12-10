@@ -126,7 +126,6 @@
             createFixedPageTextureSchema('结算页面', 'ranking-retry-over', '结算重试按钮悬停贴图', '鼠标悬停在结算页面重试按钮上时显示的贴图 (ranking-retry-over / ranking-retry-hover)。', ['ranking-retry-over', 'ranking-retry-hover']),
             createFixedPageTextureSchema('结算页面', 'ranking-replay', '结算回放按钮贴图', '结算页面右侧 Replay 查看回放按钮默认贴图 (ranking-replay)。', ['ranking-replay', 'pause-replay']),
             createFixedPageTextureSchema('结算页面', 'ranking-replay-over', '结算回放按钮悬停贴图', '鼠标悬停在结算页面回放按钮上时显示的贴图 (ranking-replay-over / ranking-replay-hover)。', ['ranking-replay-over', 'ranking-replay-hover']),
-            createFixedPageTextureSchema('结算页面', 'ranking-background-overlay', '结算背景叠加层贴图', '结算页面覆盖在背景与第 2 页之上、主面板之前的装饰叠加层贴图 (ranking-background-overlay)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-dialog-left', '在线排行横幅左段贴图', '结算页面第 2 页 Online Ranking 分段横幅左侧装饰块贴图，内置 LOCAL / ONLINE / BEATMAP 水印文字；需与 ranking-dialog-middle、ranking-dialog-right 三件同时存在才会替换默认分段带 (ranking-dialog-left)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-dialog-middle', '在线排行横幅中段贴图', '结算页面第 2 页 Online Ranking 分段横幅中间横向拉伸填充贴图；需与 ranking-dialog-left、ranking-dialog-right 三件同时存在才会替换默认分段带 (ranking-dialog-middle)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-dialog-right', '在线排行横幅右段贴图', '结算页面第 2 页 Online Ranking 分段横幅右侧装饰块贴图；需与 ranking-dialog-left、ranking-dialog-middle 三件同时存在才会替换默认分段带 (ranking-dialog-right)。'),

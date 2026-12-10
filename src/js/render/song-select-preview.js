@@ -1,5 +1,6 @@
 // ============================================================================
-// song-select-preview.js - osu!stable 选歌预览的帧循环、默认 UI 资源懒加载与难度切换防抖
+// song-select-preview.js - osu!stable 选歌预览的帧循环与默认 UI 资源懒加载
+// 选歌界面切换难度仅更新本视图展示状态，不联动切换游戏内谱面难度
 // 输入路由见 render/song-select-input.js
 // ============================================================================
 
@@ -33,9 +34,6 @@
     let modeHits = null;
     const images = new Map();
     let sourcesLoaded = false;
-    let difficultyLoadTimer = 0;
-    let difficultyLoadSeq = 0;
-    let pendingDifficultyIndex = null;
     let inputController = null;
 
     const SOURCES = {
@@ -163,9 +161,22 @@
         return (typeof beatmaps !== 'undefined' && Array.isArray(beatmaps)) ? beatmaps : [];
     }
 
+    function computeSourceStamp(list) {
+        const mapSig = list.map(function (bm) {
+            const meta = (bm && bm.data && bm.data.metadata) || {};
+            return [bm && bm.path || '', meta.title || '', meta.artist || '', meta.creator || '', meta.version || ''].join('\u0001');
+        }).join('\u0002');
+        const curVer = (typeof currentBeatmap !== 'undefined' && currentBeatmap && currentBeatmap.metadata)
+            ? (currentBeatmap.metadata.version || '')
+            : '';
+        return list.length + ':' + curVer + ':' + mapSig;
+    }
+
     function updateCarouselData() {
         const current = ensureSession();
-        Catalog().rebuild(current, importedBeatmaps(), typeof currentBeatmap !== 'undefined' ? currentBeatmap : null);
+        const list = importedBeatmaps();
+        current.sourceStamp = computeSourceStamp(list);
+        Catalog().rebuild(current, list, typeof currentBeatmap !== 'undefined' ? currentBeatmap : null);
         target = Catalog().selectedRowIndex(current);
         scroll = target;
     }
@@ -176,52 +187,11 @@
         return Math.max(0, Math.min(rows.length - 1, value));
     }
 
-    function commitDifficultyLoad(beatmapIndex, seq) {
-        if (seq !== difficultyLoadSeq) return;
-        if (typeof loadBeatmapDifficulty !== 'function') return;
-        const source = importedBeatmaps()[beatmapIndex];
-        if (!source || source.data === currentBeatmap) return;
-        Promise.resolve(loadBeatmapDifficulty(beatmapIndex)).catch((err) => {
-            console.warn('[SongSelectPreview] 切换难度加载失败:', err);
-        });
-    }
-
-    function flushPendingDifficultyLoad() {
-        if (difficultyLoadTimer) {
-            clearTimeout(difficultyLoadTimer);
-            difficultyLoadTimer = 0;
-            const idx = pendingDifficultyIndex;
-            pendingDifficultyIndex = null;
-            if (idx != null) commitDifficultyLoad(idx, difficultyLoadSeq);
-        }
-    }
-
-    function applySelection(row, options) {
-        const found = Catalog().selectKey(ensureSession(), row.key, row.groupKey || null);
-        target = Catalog().selectedRowIndex(ensureSession());
-        if (!found || found.diff.beatmapIndex == null) return;
-        if (typeof loadBeatmapDifficulty !== 'function') return;
-        const beatmapIndex = found.diff.beatmapIndex;
-        const source = importedBeatmaps()[beatmapIndex];
-        if (!source || source.data === currentBeatmap) return;
-
-        difficultyLoadSeq += 1;
-        const seq = difficultyLoadSeq;
-        if (difficultyLoadTimer) {
-            clearTimeout(difficultyLoadTimer);
-            difficultyLoadTimer = 0;
-        }
-        if (options && options.debounce) {
-            pendingDifficultyIndex = beatmapIndex;
-            difficultyLoadTimer = setTimeout(() => {
-                difficultyLoadTimer = 0;
-                pendingDifficultyIndex = null;
-                commitDifficultyLoad(beatmapIndex, seq);
-            }, 90);
-        } else {
-            pendingDifficultyIndex = null;
-            commitDifficultyLoad(beatmapIndex, seq);
-        }
+    function applySelection(row) {
+        if (!row) return;
+        const current = ensureSession();
+        Catalog().selectKey(current, row.key, row.groupKey || null);
+        target = Catalog().selectedRowIndex(current);
     }
 
     function pickRandom(restore) {
@@ -238,7 +208,6 @@
     }
 
     function enterGameplay() {
-        flushPendingDifficultyLoad();
         if (typeof window.setStageView === 'function') window.setStageView('gameplay');
     }
 
@@ -380,6 +349,33 @@
         if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode' || hoverTabId) ? 'pointer' : 'default';
     }
 
+    function resolveBeatClock(now, fallbackBpm) {
+        const fallbackLength = 60000 / (fallbackBpm > 0 ? fallbackBpm : 60);
+        if (typeof isPlaying !== 'undefined' && isPlaying && typeof getPlaybackTimeSeconds === 'function') {
+            const timeMs = getPlaybackTimeSeconds() * 1000;
+            if (Number.isFinite(timeMs)) {
+                const points = (typeof currentTimingPoints !== 'undefined' && Array.isArray(currentTimingPoints))
+                    ? currentTimingPoints
+                    : [];
+                let active = null;
+                for (let i = 0; i < points.length; i++) {
+                    const tp = points[i];
+                    if (!tp || tp.uninherited === false || !(tp.beatLength > 0)) continue;
+                    if (!active || tp.time <= timeMs) {
+                        active = tp;
+                    } else {
+                        break;
+                    }
+                }
+                if (active) {
+                    return { beatTimeMs: timeMs, beatLengthMs: active.beatLength, beatOffsetMs: active.time || 0 };
+                }
+                return { beatTimeMs: timeMs, beatLengthMs: fallbackLength, beatOffsetMs: 0 };
+            }
+        }
+        return { beatTimeMs: now || 0, beatLengthMs: fallbackLength, beatOffsetMs: 0 };
+    }
+
     function draw(now) {
         if (!canvas || !ctx) return;
         const sh = Shared();
@@ -390,7 +386,7 @@
         }
         const current = ensureSession();
         const list = importedBeatmaps();
-        const stamp = list.length + ':' + (typeof currentBeatmap !== 'undefined' && currentBeatmap && currentBeatmap.metadata ? currentBeatmap.metadata.version : '');
+        const stamp = computeSourceStamp(list);
         if (current.sourceStamp !== stamp) {
             current.sourceStamp = stamp;
             Catalog().rebuild(current, list, typeof currentBeatmap !== 'undefined' ? currentBeatmap : null);
@@ -421,7 +417,8 @@
         };
         const info = Catalog().infoFor(current);
         const bpm = info.bpm > 0 ? info.bpm : 60;
-        const beat = ((now || 0) / (60000 / bpm)) % 1;
+        const beatClock = resolveBeatClock(now, bpm);
+        const beat = ((((beatClock.beatTimeMs - beatClock.beatOffsetMs) % beatClock.beatLengthMs) + beatClock.beatLengthMs) % beatClock.beatLengthMs) / beatClock.beatLengthMs;
         const speed = (typeof scrollSpeed === 'number' && isFinite(scrollSpeed)) ? scrollSpeed : 24;
         const bg = (typeof canvasBgImage !== 'undefined' && sh.isImageReady(canvasBgImage))
             ? canvasBgImage
@@ -441,6 +438,9 @@
             hoverFooter: (modsOpen || modeMenuOpen) ? null : hoverFooter,
             hoverTab: (modsOpen || modeMenuOpen) ? null : hoverTabId,
             beat: beat,
+            beatTimeMs: beatClock.beatTimeMs,
+            beatLengthMs: beatClock.beatLengthMs,
+            beatOffsetMs: beatClock.beatOffsetMs,
             scrollSpeed: speed,
             activeText: skinColour('SongSelectActiveText', null),
             inactiveText: skinColour('SongSelectInactiveText', null),
@@ -511,11 +511,13 @@
             inputController.detachKeyboard();
             inputController.cancelDrag();
         }
-        flushPendingDifficultyLoad();
         closeMods();
         closeModeMenu();
         if (frame) cancelAnimationFrame(frame);
         frame = 0;
+        if (window.SongSelectPaint && typeof window.SongSelectPaint.resetFlyers === 'function') {
+            window.SongSelectPaint.resetFlyers();
+        }
     }
 
     window.SongSelectPreview = {
@@ -524,6 +526,7 @@
         stop: stop,
         draw: draw,
         updateCarouselData: updateCarouselData,
+        getSelectedKey: function () { return session ? session.selectedKey : null; },
         openMods: openMods,
         closeMods: closeMods,
         isModsOpen: function () { return modsOpen; },

@@ -480,6 +480,9 @@
             const modal = byId('textureImageEditorModal');
             const dialog = byId('textureImageEditorDialog');
 
+            if (typeof setTextureImageSearchPopoverOpen === 'function') {
+                setTextureImageSearchPopoverOpen(false);
+            }
             if (typeof setFloatingWindowPin === 'function') {
                 setFloatingWindowPin('texture-editor', false);
             }
