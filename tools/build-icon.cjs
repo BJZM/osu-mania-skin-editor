@@ -109,61 +109,18 @@ async function renderAssets(svg) {
         iconCtx.drawImage(image, 0, 0, 256, 256);
         const iconPngData = iconCanvas.toDataURL('image/png');
 
-        // 2. Render Splash BMP (460x230)
-        const splashWidth = 460;
-        const splashHeight = 230;
+        // 2. Render Splash BMP (160x160, icon only)
+        const splashWidth = 160;
+        const splashHeight = 160;
         const splashCanvas = document.createElement('canvas');
         splashCanvas.width = splashWidth;
         splashCanvas.height = splashHeight;
         const ctx = splashCanvas.getContext('2d');
 
-        // Background
+        // Fill background to match icon corners without any text or progress bar
         ctx.fillStyle = '#1b1622';
         ctx.fillRect(0, 0, splashWidth, splashHeight);
-
-        // Subtle gradient highlight
-        const grad = ctx.createLinearGradient(0, 0, 0, splashHeight);
-        grad.addColorStop(0, 'rgba(255, 255, 255, 0.04)');
-        grad.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, splashWidth, splashHeight);
-
-        // Inset border
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(0.5, 0.5, splashWidth - 1, splashHeight - 1);
-
-        // Center Icon
-        const iconSize = 64;
-        const iconX = Math.round((splashWidth - iconSize) / 2);
-        const iconY = 28;
-        ctx.drawImage(image, iconX, iconY, iconSize, iconSize);
-
-        // Title
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 18px "Microsoft YaHei", "Segoe UI", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('osu!mania 可视化皮肤编辑器', splashWidth / 2, 122);
-
-        // Extraction hint
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-        ctx.font = '13px "Microsoft YaHei", "Segoe UI", sans-serif';
-        ctx.fillText('便携版正在解压并准备启动，请稍候...', splashWidth / 2, 154);
-
-        // Indicator bar
-        const barW = splashWidth - 80;
-        const barX = 40;
-        const barY = 180;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-        ctx.fillRect(barX, barY, barW, 4);
-        ctx.fillStyle = '#ea68a2'; // osu! pink
-        ctx.fillRect(barX, barY, Math.round(barW * 0.45), 4);
-
-        // Tip text
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-        ctx.font = '11px "Microsoft YaHei", "Segoe UI", sans-serif';
-        ctx.fillText('提示：使用绿色解压版无需每次解压，可实现秒开', splashWidth / 2, 206);
+        ctx.drawImage(image, 0, 0, splashWidth, splashHeight);
 
         const imgData = ctx.getImageData(0, 0, splashWidth, splashHeight);
         URL.revokeObjectURL(image.src);

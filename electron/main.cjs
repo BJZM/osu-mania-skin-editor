@@ -308,9 +308,11 @@ async function createMainWindow() {
 
   if (!staticServer) {
     const packagedFFmpegDir = path.join(process.resourcesPath, 'ffmpeg-lgpl-win64', 'bin');
+    const userDataFFmpegDir = path.join(app.getPath('userData'), 'ffmpeg-lgpl-win64', 'bin');
     staticServer = createStaticServer(app.getAppPath(), {
       videoTranscodeOptions: {
         ffmpegDir: app.isPackaged ? packagedFFmpegDir : undefined,
+        fallbackFFmpegDirs: app.isPackaged ? [userDataFFmpegDir] : [],
         token: videoTranscodeToken
       }
     });

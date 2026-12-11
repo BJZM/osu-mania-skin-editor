@@ -33,6 +33,9 @@
                     const payload = await response.json();
                     detail = payload && payload.error ? `：${payload.error}` : '';
                 } catch (_) {}
+                if (response.status === 503 && typeof showToast === 'function') {
+                    showToast('视频背景无法转码', detail.replace(/^：/, '') || '当前精简版未内置 FFmpeg');
+                }
                 throw new Error(`本机视频转码失败${detail}`);
             }
             return new Blob([await response.arrayBuffer()], { type: 'video/webm' });

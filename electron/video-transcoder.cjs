@@ -19,13 +19,57 @@ function executable(name) {
   return process.platform === 'win32' ? `${name}.exe` : name;
 }
 
-function getFFmpegPaths(ffmpegDir = bundledFFmpegDir()) {
+function findExecutableInPath(name) {
+  const fileName = executable(name);
+  const pathEnv = process.env.PATH || process.env.Path || '';
+  for (const entry of pathEnv.split(path.delimiter)) {
+    const trimmed = entry.trim().replace(/^"(.*)"$/, '$1');
+    if (!trimmed) continue;
+    const candidate = path.join(trimmed, fileName);
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+function getFFmpegPaths(ffmpegDir = bundledFFmpegDir(), fallbackFFmpegDirs = []) {
   const overrideDir = process.env.OSU_SKIN_EDITOR_FFMPEG_DIR;
-  const resolvedDir = overrideDir ? path.resolve(overrideDir) : ffmpegDir;
-  return {
-    ffmpeg: path.join(resolvedDir, executable('ffmpeg')),
-    ffprobe: path.join(resolvedDir, executable('ffprobe'))
-  };
+  if (overrideDir) {
+    const resolvedDir = path.resolve(overrideDir);
+    return {
+      ffmpeg: path.join(resolvedDir, executable('ffmpeg')),
+      ffprobe: path.join(resolvedDir, executable('ffprobe'))
+    };
+  }
+
+  const candidateDirs = [
+    ffmpegDir,
+    ...(Array.isArray(fallbackFFmpegDirs) ? fallbackFFmpegDirs : [])
+  ].filter(Boolean);
+
+  for (const dir of candidateDirs) {
+    const resolvedDir = path.resolve(dir);
+    const ffmpegPath = path.join(resolvedDir, executable('ffmpeg'));
+    if (fs.existsSync(ffmpegPath)) {
+      const ffprobePath = path.join(resolvedDir, executable('ffprobe'));
+      return {
+        ffmpeg: ffmpegPath,
+        ffprobe: fs.existsSync(ffprobePath) ? ffprobePath : (findExecutableInPath('ffprobe') || ffprobePath)
+      };
+    }
+  }
+
+  const pathFFmpeg = findExecutableInPath('ffmpeg');
+  if (pathFFmpeg) {
+    const siblingProbe = path.join(path.dirname(pathFFmpeg), executable('ffprobe'));
+    return {
+      ffmpeg: pathFFmpeg,
+      ffprobe: fs.existsSync(siblingProbe) ? siblingProbe : (findExecutableInPath('ffprobe') || siblingProbe)
+    };
+  }
+
+  return null;
 }
 
 function sourceExtension(sourcePath) {
@@ -162,7 +206,14 @@ function parseProgress(chunk, duration, onProgress) {
 }
 
 async function transcodeInputFileToOutput(inputPath, outputPath, options = {}, session = null) {
-  const { ffmpeg: ffmpegPath, ffprobe: ffprobePath } = getFFmpegPaths(options.ffmpegDir);
+  const ffmpegPaths = getFFmpegPaths(options.ffmpegDir, options.fallbackFFmpegDirs);
+  if (!ffmpegPaths) {
+    throw Object.assign(
+      new Error('当前精简版未内置 FFmpeg，无法转码此视频格式；请使用完整版，或将 ffmpeg-lgpl-win64 放到 resources/ 或 data/ 目录，也可安装系统 FFmpeg。'),
+      { statusCode: 503 }
+    );
+  }
+  const { ffmpeg: ffmpegPath, ffprobe: ffprobePath } = ffmpegPaths;
   const duration = await probeDuration(ffprobePath, inputPath, session);
   if (session && session.aborted) {
     throw createAbortError();

@@ -20,6 +20,7 @@
     "test": "npm run check && npm run test:e2e",
     "desktop": "npm run build:css && npm run build:js && npm run build:html && electron .",
     "dist:win": "node tools/build-exe.mjs",
+    "dist:win:lite": "node tools/build-exe.mjs --lite",
     "deploy:pages": "npm run build:site && node tools/deploy-pages.mjs",
     "build:js": "node tools/build-js.mjs",
     "check:js": "node tools/build-js.mjs --check"
