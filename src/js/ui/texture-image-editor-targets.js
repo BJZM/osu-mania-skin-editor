@@ -337,7 +337,7 @@
             }
 
             const slot = window.SkinIniKeys.parseManiaImageKeySlot(rawKey);
-            if (slot && (slot.kind === 'note' || slot.kind === 'head' || slot.kind === 'tail' || /^noteimage/i.test(rawKey))) {
+            if (slot && (slot.kind === 'note' || slot.kind === 'head' || slot.kind === 'tail')) {
                 return {
                     axis: null,
                     size: 0,

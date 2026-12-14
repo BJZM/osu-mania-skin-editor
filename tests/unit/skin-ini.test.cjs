@@ -154,4 +154,20 @@ test('mania-config.js builds defaults, readonly fallbacks, and ensures editable 
     assert.ok(created5);
     assert.equal(created5.Keys, 5);
     assert.equal(ctx.maniaSkinConfigurations.get(5), created5);
+
+    // Regression guard: parseManiaTextureParamKey & canonicalizeTrackTextureParamKey
+    // must use meta.suffix (not slot.suffix) for HoldNote* and KeyImage*Down aliases
+    assert.equal(ctx.parseManiaTextureParamKey('NoteImage0').canonicalKey, 'NoteImage0');
+    assert.equal(ctx.parseManiaTextureParamKey('NoteImage0H').canonicalKey, 'NoteImage0H');
+    assert.equal(ctx.parseManiaTextureParamKey('HoldNoteHeadImage0').canonicalKey, 'NoteImage0H');
+    assert.equal(ctx.parseManiaTextureParamKey('HoldNoteBodyImage1').canonicalKey, 'NoteImage1L');
+    assert.equal(ctx.parseManiaTextureParamKey('HoldNoteTailImage2').canonicalKey, 'NoteImage2T');
+    assert.equal(ctx.parseManiaTextureParamKey('KeyImage0D').canonicalKey, 'KeyImage0D');
+    assert.equal(ctx.parseManiaTextureParamKey('KeyImage0Down').canonicalKey, 'KeyImage0D');
+    assert.equal(ctx.parseManiaTextureParamKey('KeyImageDown3').canonicalKey, 'KeyImage3D');
+    assert.equal(ctx.canonicalizeTrackTextureParamKey('HoldNoteHeadImage0'), 'NoteImage0H');
+    assert.equal(ctx.canonicalizeTrackTextureParamKey('HoldNoteBodyImage0'), 'NoteImage0L');
+    assert.equal(ctx.canonicalizeTrackTextureParamKey('HoldNoteTailImage0'), 'NoteImage0T');
+    assert.equal(ctx.canonicalizeTrackTextureParamKey('KeyImage0Down'), 'KeyImage0D');
+    assert.equal(ctx.canonicalizeTrackTextureParamKey('HoldNoteHeadImage', 2), 'NoteImage2H');
 });

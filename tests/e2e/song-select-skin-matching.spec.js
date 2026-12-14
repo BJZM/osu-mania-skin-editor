@@ -148,13 +148,19 @@ test.describe('选歌界面贴图匹配与绘制优化 (Song Select Skin Matchin
     await page.setInputFiles('#oskInput', v1SkinPath);
     await page.waitForFunction(() => isSkinLoading === false && currentSkinFileName === 'legacy-v1.osk' && isStartupWorkspaceReady());
     await page.click('#tabViewSongSelect');
-    await page.waitForTimeout(200);
+    await expect(page.locator('#songSelectCanvas')).toBeVisible();
+    await page.waitForFunction(() => {
+      const c = document.getElementById('songSelectCanvas');
+      return !!c && c.width > 0 && c.height > 0;
+    });
 
     const v1Checks = await page.evaluate(() => {
       const canvas = document.getElementById('songSelectCanvas');
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
       const h = canvas.height;
+      // 显式绘制 t=0 首帧，避免高并发 worker 下 200ms 尚未触发 rAF 导致采到空白像素
+      SongSelectPreview.draw(0);
       // 采样 selection-mode (x=224..316) 在 y = h - 89 处应无绿色按钮（1.0 从 h-87 开始），在 y = h - 82 处应有绿色像素
       const s = h / 768;
       const sampleX = Math.round(250 * s);
@@ -167,11 +173,6 @@ test.describe('选歌界面贴图匹配与绘制优化 (Song Select Skin Matchin
       const backAt0 = getSkinAnimationFramesFromStore(skinImageStore, 'menu-back', true);
       const frame0 = backAt0 && backAt0[0];
       const frame1 = backAt0 && backAt0[1];
-      const c2 = document.createElement('canvas');
-      c2.width = w;
-      c2.height = h;
-      const g2 = c2.getContext('2d');
-      SongSelectPreview.draw(0);
       const backPx0 = Array.from(ctx.getImageData(Math.round(50 * s), Math.round(h - 30 * s), 1, 1).data);
       SongSelectPreview.draw(600);
       const backPx600 = Array.from(ctx.getImageData(Math.round(50 * s), Math.round(h - 30 * s), 1, 1).data);
@@ -200,11 +201,11 @@ test.describe('选歌界面贴图匹配与绘制优化 (Song Select Skin Matchin
     // 2. 验证 1x1 不透明黑像素也能屏蔽默认 menu-back（不回退绘出粉色原生 back 按钮）
     await page.setInputFiles('#oskInput', opaque1x1SkinPath);
     await page.waitForFunction(() => isSkinLoading === false && currentSkinFileName === 'opaque-1x1.osk');
-    await page.waitForTimeout(200);
 
     const backSuppressed = await page.evaluate(() => {
       const canvas = document.getElementById('songSelectCanvas');
       const ctx = canvas.getContext('2d');
+      SongSelectPreview.draw(0);
       const h = canvas.height;
       const s = h / 768;
       // 原生粉色 back 按钮中心约在 x=45*s, y=h-35*s（亮粉色 R>200, G<120, B>100）

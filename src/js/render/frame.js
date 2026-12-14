@@ -297,7 +297,7 @@
                     stageLightPreviewActive
                 } = renderFramePlayfield({
                     ctx, keys, colWidths, colSpacings, colXCache, stageSegments,
-                    startX, totalTrackWidth, stageSplitAfter, canvas, isUpsideDown, hitPos,
+                    startX, totalTrackWidth, stageSplitAfter, stageSeparationPx, canvas, isUpsideDown, hitPos,
                     openUpsideDownMirror, currentTime, activeScrollState, speedFactor,
                     scrollDistanceAtTime, currentTimingPoints, isPreviewMode, scale48,
                     scale768, globalSkinVersion, getManiaConfigForKeys,

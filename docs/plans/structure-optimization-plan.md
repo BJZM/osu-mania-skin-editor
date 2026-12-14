@@ -254,9 +254,9 @@
 - 验收：每批 `npm.cmd run check` + `npm.cmd run test:unit` + 全量 e2e。
 - 实测结果（2026-12-15）：
   - 全部 5 批共 **74 个**模块（纯数据/纯函数 12 个、解析器 4 个、渲染子模块 8 个、`ui/texture-*`/`ui/param-*` 45 个、5 个枢纽模块 `core/state.js` / `skin/mania-config.js` / `ui/history.js` / `ui/feedback.js` / `parser/skin-assets.js`）均已迁移为 `'use strict'` 命名空间 IIFE 并在尾部通过 `Object.assign` / `Object.defineProperty` 挂出就地兼容桥。
-  - 全仓真实顶层 `function` 声明由 `1012` 降至 `374`，真实顶层可变 `let` 由 `169` 降至 `42`（IIFE 封装模块由 `24` 增至 `98`）；同时清理 `core/state.js` 3 项零引用死状态（`lastAnimFrameTime`、`canvasBgAlpha`、`canvasBgTargetAlpha`），将 `render/textures.js` 8 项离屏缓存与 `ui/feedback.js` `lastTrackLimitToastAt` 私有化，将 `ui/texture-image-editor-state.js` 短名收口进 `window.TextureImageEditorState`。
-  - 11 处 `NoteImage(\d+)` / `KeyImage(\d+)` 正则解析统一收口至 `window.SkinIniKeys.parseManiaImageKeySlot`（`skin/mania-config.js` 行数由 `852` 降至 `800` 以下）；同层/下层冗余 `typeof` 守卫随迁清理，跨层/向上调用（如 `mania-config.js` → `ui/`、`history.js` → 后加载模块）保留安全守卫。
-  - 同步更新 `src/js/README.md` 与 `docs/modules/global-skin-state.md`，并在 `tests/unit/skin-ini.test.cjs` 补充 `parseManiaImageKeySlot` 与命名空间代理测试。
+  - 全仓真实顶层 `function` 声明由 `1012` 降至 `374`，真实顶层可变 `let` 由 `169` 降至 `42`（IIFE 封装模块由 `24` 增至 `98`）；同时清理 `core/state.js` 3 项零引用死状态（`lastAnimFrameTime`、`canvasBgAlpha`、`canvasBgTargetAlpha`），将 `render/textures.js` 8 项离屏缓存与 `ui/feedback.js` `lastTrackLimitToastAt` 私有化，将 `ui/texture-image-editor-state.js` 收口进 `window.TextureImageEditorState`（移除 `dialog`/`header`/`collapseBtn`/`pinBtn`/`getEl` 全局暴露，`state`/`tabs` 等保留 `window` 兼容代理）。
+  - 11 处 `NoteImage(\d+)` / `KeyImage(\d+)` 正则解析统一收口至 `window.SkinIniKeys.parseManiaImageKeySlot`（`skin/mania-config.js` 行数由 `852` 降至 `821`，已收紧 `tools/size-budget-baseline.json`）；同层/下层冗余 `typeof` 守卫随迁清理，跨层/向上调用（如 `mania-config.js` → `ui/`、`history.js` → 后加载模块）保留安全守卫。
+  - 同步更新 `src/js/README.md` 与 `docs/modules/global-skin-state.md`，升级 `tools/check-js.mjs` 同时检测跨文件 `window` 重复导出，并在 `tests/unit/skin-ini.test.cjs` 补充 `parseManiaImageKeySlot`、`parseManiaTextureParamKey` / `canonicalizeTrackTextureParamKey` 与命名空间代理测试。
 
 **P3-T3 拆分巨型闭包（§1.5）与超预算 JS 文件（§1.4）**
 - 原则：`init*UI` 闭包按“DOM 绑定 / 状态 / 渲染 / 保存”拆为同文件或新文件内的具名函数，闭包内共享状态收拢为显式 `ctx` 对象传递。

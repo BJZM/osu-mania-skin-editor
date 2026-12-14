@@ -743,7 +743,7 @@
                 column: slot.column,
                 baseParamKey: meta.baseParamKey,
                 lookup: meta.lookup,
-                canonicalKey: `${meta.prefix}${slot.column}${slot.suffix}`,
+                canonicalKey: `${meta.prefix}${slot.column}${meta.suffix}`,
                 aliases: buildTrackTextureAliases(slot.kind, slot.column),
                 isIniImageKey: slot.isIniImageKey
             };

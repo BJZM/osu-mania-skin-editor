@@ -9,7 +9,6 @@
         function byId(id) {
             return document.getElementById(id);
         }
-        window.byId = byId;
 
         const MAX_TEXTURE_DIMENSION = 50000;
         const MAX_TEXTURE_PIXELS = 64 * 1024 * 1024;

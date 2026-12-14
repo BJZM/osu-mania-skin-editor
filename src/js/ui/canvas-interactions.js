@@ -459,9 +459,6 @@
                             const effectiveDeltaY = isUpsideDown ? -deltaY : deltaY;
                             const newVal = Math.max(0, Math.min(480, Math.round(canvasDragState.initialVal + effectiveDeltaY)));
                             cfg[elem.paramKey] = newVal;
-                            if (elem.paramKey === 'ScorePosition') {
-                                scorePosFromSkin = (isUpsideDown ? (480 - newVal) : newVal) * scale48;
-                            }
                             if (tooltip) {
                                 tooltip.textContent = `${elem.name}: ${newVal} (480p)`;
                                 tooltip.style.left = `${(e.clientX - rect.left) + 16}px`;

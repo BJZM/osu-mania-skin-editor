@@ -892,6 +892,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '当前贴图没有可修复的单轴拉伸。': 'The current texture has no single-axis stretch to fix.',
                 '无法处理当前贴图': 'Unable to process the current texture',
                 '该贴图在 stable 中按原图宽高比计算高度，不需要通过改贴图尺寸修复单向拉伸。': 'This texture uses its native aspect ratio for height in stable; fixing a single-axis stretch by resizing it is not required.',
+                '长条身体在平铺模式下由 stable 等比计算；整段拉伸模式的高度由长条长度决定，需在画布中观察实际效果。': 'Hold note bodies scale proportionally in tiled mode in stable; in stretch mode height depends on hold length, so check the live canvas.',
                 '当前贴图尺寸无效，无法计算修复结果。': 'The current texture size is invalid; a stretch fix cannot be calculated.',
                 '请先点击“选择贴图”。': 'Select a texture first.',
                 '当前贴图已恢复为打开编辑器时的状态。': 'The current texture was restored to its state when the editor opened.',
@@ -4625,7 +4626,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 column: slot.column,
                 baseParamKey: meta.baseParamKey,
                 lookup: meta.lookup,
-                canonicalKey: `${meta.prefix}${slot.column}${slot.suffix}`,
+                canonicalKey: `${meta.prefix}${slot.column}${meta.suffix}`,
                 aliases: buildTrackTextureAliases(slot.kind, slot.column),
                 isIniImageKey: slot.isIniImageKey
             };
@@ -13139,7 +13140,7 @@ async function getBeatmapDecoder() {
         function renderFramePlayfield(context) {
             const {
                 ctx, keys, colWidths, colSpacings, colXCache, stageSegments,
-                startX, totalTrackWidth, stageSplitAfter, canvas, isUpsideDown, hitPos,
+                startX, totalTrackWidth, stageSplitAfter, stageSeparationPx = 0, canvas, isUpsideDown, hitPos,
                 openUpsideDownMirror, currentTime, activeScrollState, speedFactor,
                 scrollDistanceAtTime, currentTimingPoints, isPreviewMode, scale48,
                 scale768, globalSkinVersion, getManiaConfigForKeys,
@@ -13744,7 +13745,7 @@ async function getBeatmapDecoder() {
                     stageLightPreviewActive
                 } = renderFramePlayfield({
                     ctx, keys, colWidths, colSpacings, colXCache, stageSegments,
-                    startX, totalTrackWidth, stageSplitAfter, canvas, isUpsideDown, hitPos,
+                    startX, totalTrackWidth, stageSplitAfter, stageSeparationPx, canvas, isUpsideDown, hitPos,
                     openUpsideDownMirror, currentTime, activeScrollState, speedFactor,
                     scrollDistanceAtTime, currentTimingPoints, isPreviewMode, scale48,
                     scale768, globalSkinVersion, getManiaConfigForKeys,
@@ -39546,7 +39547,6 @@ void primeDefaultSkin();
         function byId(id) {
             return document.getElementById(id);
         }
-        window.byId = byId;
 
         const MAX_TEXTURE_DIMENSION = 50000;
         const MAX_TEXTURE_PIXELS = 64 * 1024 * 1024;
@@ -44556,7 +44556,7 @@ void primeDefaultSkin();
             }
 
             const slot = window.SkinIniKeys.parseManiaImageKeySlot(rawKey);
-            if (slot && (slot.kind === 'note' || slot.kind === 'head' || slot.kind === 'tail' || /^noteimage/i.test(rawKey))) {
+            if (slot && (slot.kind === 'note' || slot.kind === 'head' || slot.kind === 'tail')) {
                 return {
                     axis: null,
                     size: 0,
@@ -50883,9 +50883,6 @@ void primeDefaultSkin();
                             const effectiveDeltaY = isUpsideDown ? -deltaY : deltaY;
                             const newVal = Math.max(0, Math.min(480, Math.round(canvasDragState.initialVal + effectiveDeltaY)));
                             cfg[elem.paramKey] = newVal;
-                            if (elem.paramKey === 'ScorePosition') {
-                                scorePosFromSkin = (isUpsideDown ? (480 - newVal) : newVal) * scale48;
-                            }
                             if (tooltip) {
                                 tooltip.textContent = `${elem.name}: ${newVal} (480p)`;
                                 tooltip.style.left = `${(e.clientX - rect.left) + 16}px`;

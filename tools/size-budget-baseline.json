@@ -8,12 +8,12 @@
     "src/css/shell-overlays.css": 1019,
     "src/css/shell.css": 834,
     "src/js/render/ranking-paint.js": 1160,
-    "src/js/skin/mania-config.js": 852,
-    "src/js/ui/canvas-key-image-height.js": 869,
-    "src/js/ui/history.js": 826,
-    "src/js/ui/texture-image-editor-longbody-apply.js": 841,
-    "src/js/ui/texture-image-editor-preview-render.js": 944,
-    "src/js/ui/texture-resolve.js": 816
+    "src/js/skin/mania-config.js": 821,
+    "src/js/ui/canvas-key-image-height.js": 863,
+    "src/js/ui/history.js": 809,
+    "src/js/ui/texture-image-editor-longbody-apply.js": 820,
+    "src/js/ui/texture-image-editor-preview-render.js": 942,
+    "src/js/ui/texture-resolve.js": 811
   },
   "functions": {
     "src/js/parser/skin-import.js::importSkinFile": 413,
@@ -25,7 +25,7 @@
     "src/js/ui/agent-session-textures.js::createAgentSessionTextureOps": 658,
     "src/js/ui/animation-editor.js::initAnimationTextureEditorUI": 753,
     "src/js/ui/canvas-element-index.js::updateCanvasInteractiveElements": 469,
-    "src/js/ui/canvas-interactions.js::initCanvasEditorUI": 395,
+    "src/js/ui/canvas-interactions.js::initCanvasEditorUI": 392,
     "src/js/ui/dropdown-select.js::enhanceDropdownSelect": 358,
     "src/js/ui/editor-card-controls.js::initSkinEditorCardControlsUI": 563,
     "src/js/ui/editor-dialog.js::initSkinEditorDialogUI": 318,

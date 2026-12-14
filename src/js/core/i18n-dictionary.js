@@ -514,6 +514,7 @@
                 '当前贴图没有可修复的单轴拉伸。': 'The current texture has no single-axis stretch to fix.',
                 '无法处理当前贴图': 'Unable to process the current texture',
                 '该贴图在 stable 中按原图宽高比计算高度，不需要通过改贴图尺寸修复单向拉伸。': 'This texture uses its native aspect ratio for height in stable; fixing a single-axis stretch by resizing it is not required.',
+                '长条身体在平铺模式下由 stable 等比计算；整段拉伸模式的高度由长条长度决定，需在画布中观察实际效果。': 'Hold note bodies scale proportionally in tiled mode in stable; in stretch mode height depends on hold length, so check the live canvas.',
                 '当前贴图尺寸无效，无法计算修复结果。': 'The current texture size is invalid; a stretch fix cannot be calculated.',
                 '请先点击“选择贴图”。': 'Select a texture first.',
                 '当前贴图已恢复为打开编辑器时的状态。': 'The current texture was restored to its state when the editor opened.',
