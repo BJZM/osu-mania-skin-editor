@@ -102,8 +102,7 @@
                             : (recipe.params.rgbAdjustment ? { ...recipe.params.rgbAdjustment } : null)
                     };
                 } else {
-                    const useDefaultKeyOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                        shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImage);
+                    const useDefaultKeyOnly = window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImage);
                     const currentFrames = (keyInfo.explicit || useDefaultKeyOnly)
                         ? getManiaSkinAnimationFrames(keys, LML.KeyImage, col)
                         : (getSkinAnimationFrames(keyName) || getManiaSkinAnimationFrames(keys, LML.KeyImage, col));
@@ -140,8 +139,7 @@
 
             const base = keyName;
             const storeKey = normalizeSkinKey(base);
-            const useDefaultOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImage);
+            const useDefaultOnly = window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImage);
             const hasRootSkinConflict = useDefaultOnly && !keyInfo.explicit &&
                 typeof getSkinAnimationFromStore === 'function' &&
                 !!getSkinAnimationFromStore(skinImageStore, base, true);
@@ -236,8 +234,7 @@
                             : (recipe.params.rgbAdjustment ? { ...recipe.params.rgbAdjustment } : null)
                     };
                 } else {
-                    const useDefaultDownOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                        shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown);
+                    const useDefaultDownOnly = window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown);
                     const currentFrames = (downInfo.explicit || useDefaultDownOnly)
                         ? getManiaSkinAnimationFrames(keys, LML.KeyImageDown, col)
                         : getSkinAnimationFrames(downName);
@@ -268,8 +265,7 @@
 
             const base = downName;
             const storeKey = normalizeSkinKey(base);
-            const useDefaultOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown);
+            const useDefaultOnly = window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown);
             const hasRootSkinConflict = useDefaultOnly && !downInfo.explicit &&
                 typeof getSkinAnimationFromStore === 'function' &&
                 !!getSkinAnimationFromStore(skinImageStore, base, true);
@@ -393,11 +389,9 @@
             for (let col = 0; col < dragState.keys; col++) {
                 if (col === target.col) continue;
                 // 如果该轨道引用的是当前正在调整的同一个贴图，跳过磁吸（避免跟随变高的图导致自吸附死锁）
-                if (typeof getManiaNoteTextureName === 'function') {
-                    const otherKeyName = getManiaNoteTextureName(dragState.keys, LML.KeyImage, col);
-                    if (normalizeTextureLookupPath(otherKeyName) === normalizeTextureLookupPath(target.base)) {
-                        continue;
-                    }
+                const otherKeyName = window.ParameterSchema.getManiaNoteTextureName(dragState.keys, LML.KeyImage, col);
+                if (normalizeTextureLookupPath(otherKeyName) === normalizeTextureLookupPath(target.base)) {
+                    continue;
                 }
                 const otherHeight = getKeyImageDrawHeight(dragState.keys, col);
                 if (!(otherHeight > 1)) continue;

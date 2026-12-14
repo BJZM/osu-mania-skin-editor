@@ -143,7 +143,7 @@
                                     addImageKeyWithBasename(opaqueStageSideImageKeys, val);
                                 }
                                 // NoteImage*T 指向的文件名不一定包含 T/tail，必须按实际槽位保护其黑色遮罩。
-                                if (/^(?:noteimage\d*t|holdnotetailimage\d*)$/i.test(key)) {
+                                if (window.SkinIniKeys.parseManiaImageKeySlot(key)?.kind === 'tail') {
                                     addImageKeyWithBasename(tailMaskImageKeys, val);
                                 }
                             }
@@ -156,7 +156,7 @@
                         if (isStageSideImageKey(key)) {
                             addImageKeyWithBasename(opaqueStageSideImageKeys, val);
                         }
-                        if (/^(?:noteimage\d*t|holdnotetailimage\d*)$/i.test(key)) {
+                        if (window.SkinIniKeys.parseManiaImageKeySlot(key)?.kind === 'tail') {
                             addImageKeyWithBasename(tailMaskImageKeys, val);
                         }
                     }

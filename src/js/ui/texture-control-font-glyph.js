@@ -3,6 +3,9 @@
 // 从 texture-controls.js 按职责拆分。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function buildFontGlyphBlock(opts) {
             const { title, glyphs, fontType, uploadParamKey, cardIdPrefix, blockClass, keys, q, locate } = opts;
 
@@ -97,16 +100,7 @@
             return block;
         }
 
-        // ===== 逐轨颜色管理器（轨道底色 ColumnColour 与按键动画颜色 ColourLight 共用）=====
-        // 两者数据结构完全同构：cfg 上一个长度 = keys 的 {r,g,b,a} 数组，skin.ini 里逐轨写成
-        //   Colour1..N（轨道底色） / ColourLight1..N（按键发光）。
-        // 因此统一由本函数渲染「全轨统一条 + 逐轨卡片网格」，避免两份几乎一样的实现各自漂移。
-        //
-        // opts:
-        //   arrKey        cfg 上的数组字段名（'ColumnColour' | 'ColourLight'）
-        //   iniPrefix     卡片右上角展示的 ini 键前缀（'Colour' | 'ColourLight'）
-        //   defaultColour 缺省颜色（底色 {0,0,0,255} / 发光 {255,255,255,255}）
-        //   unifiedTitle  「全轨统一…」标题
-        //   what          撤销 / toast 文案里的名词（'底色' | '发光颜色'）
-        //   withPreview   是否附带「预览发光」按钮（仅 ColourLight 需要，见 testLightUntil）
-        //   alphaZeroForcedOpaque  alpha=0 是否会被游戏强制为不透明（仅 ColourLight；底色/小节线的 0 就是透明）
+        const api = Object.freeze({ buildFontGlyphBlock });
+        window.TextureControlFontGlyph = api;
+        Object.assign(window, api);
+})(window);

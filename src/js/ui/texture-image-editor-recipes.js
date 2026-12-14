@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function cloneKeyImageEditSources(sources) {
             const cloned = {};
             for (const [key, source] of Object.entries(sources || {})) {
@@ -568,3 +571,35 @@
             const duration = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 180;
             textureEditorCloseTimer = setTimeout(finishClose, duration);
         }
+
+        const api = {
+            cloneKeyImageEditSources,
+            getTextureEditRecipeKey,
+            removeTextureEditRecipe,
+            renameTextureLibraryEditRecipe,
+            textureEditRecipeOutputMatches,
+            getStoredTextureEditRecipe,
+            captureTextureEditRecipe,
+            rememberTextureEditRecipe,
+            rememberPreparedKeyImageEditRecipes,
+            applyStoredTextureEditRecipe,
+            invalidateKeyImageEditRecipe,
+            applyExternalFramesToTab,
+            applyKeyImageHeightCropInputOverride,
+            refreshExternalBaselineSnapshot,
+            syncExternalFrames,
+            installExternalUpdateFrames,
+            syncTextureEditorSnapshotsWithCurrentManiaConfigs,
+            absorbExternalChanges,
+            removeTab,
+            finalizeEditorClose
+        };
+        Object.assign(window, api);
+        const mutableDescriptors = {
+            textureEditorCloseTimer: { get: () => textureEditorCloseTimer, set: (v) => { textureEditorCloseTimer = v; }, configurable: true, enumerable: true },
+            textureEditorCloseToken: { get: () => textureEditorCloseToken, set: (v) => { textureEditorCloseToken = v; }, configurable: true, enumerable: true }
+        };
+        Object.defineProperties(api, mutableDescriptors);
+        Object.defineProperties(window, mutableDescriptors);
+        window.TextureImageEditorRecipes = Object.freeze(api);
+})(window);

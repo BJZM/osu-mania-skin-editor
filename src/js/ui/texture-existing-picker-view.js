@@ -3,6 +3,9 @@
 // 依赖：ui/texture-existing-sources.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function getTextureExistingTargetLabel(p) {
             if (!p) return '-';
             const schema = (typeof SKIN_INI_PARAM_SCHEMA !== 'undefined')
@@ -123,3 +126,14 @@
             }
             grid.appendChild(fragment);
         }
+
+        const api = Object.freeze({
+            getTextureExistingTargetLabel,
+            paintTextureExistingSourcePreview,
+            appendTextureExistingSourceContent,
+            createTextureExistingSourceCard,
+            renderTextureExistingGrid
+        });
+        window.TextureExistingPickerView = api;
+        Object.assign(window, api);
+})(window);

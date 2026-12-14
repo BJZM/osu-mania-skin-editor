@@ -3,6 +3,9 @@
 // 依赖：skin-assets、history、texture-image-editor-store-serialize、texture-param-lookup
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function normalizeTextureLibraryArchiveName(name) {
             return String(name || '').replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
         }
@@ -489,3 +492,31 @@
                 renamedReferences
             };
         }
+
+        const api = Object.freeze({
+            normalizeTextureLibraryArchiveName,
+            normalizeTextureLibraryCopyPath,
+            validateTextureLibraryCopyPath,
+            removeTextureLibraryReplacementVariants,
+            createTextureLibraryCopyFrame,
+            copyTextureLibrarySource,
+            collectTextureLibraryStoreKeys,
+            deleteTextureLibraryStoreSource,
+            clearTextureLibraryParamReferences,
+            renameTextureLibraryParamReferences,
+            markTextureLibrarySourceDeleted,
+            deleteTextureLibrarySource,
+            getCreatedTextureParams,
+            normalizeCreatedTextureTransparentFillParams,
+            saveCreatedTextureParams,
+            deleteCreatedTextureParams,
+            hasCreatedTextureParams,
+            cloneTextureEditParams,
+            getCreatedTextureGeneralEditParams,
+            saveCreatedTextureGeneralEditParams,
+            cloneCreatedTextureParams,
+            saveSolidTextureToLibrary
+        });
+        window.TextureLibraryOperations = api;
+        Object.assign(window, api);
+})(window);

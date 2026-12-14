@@ -3,6 +3,9 @@
 // 从 render/frame.js 按帧内职责拆分；共享数据通过 context 显式传入。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         // 后台节流或页面卡顿恢复后，不能把已经错过的整段时间集中补播。
         const PLAYBACK_EVENT_MAX_LATENESS_MS = 100;
 
@@ -272,3 +275,16 @@
                 }
             };
         }
+
+        const api = Object.freeze({
+            PLAYBACK_EVENT_MAX_LATENESS_MS,
+            isPlaybackEventFresh,
+            getStableHoldHeadAnchorY,
+            getStableHoldTailAnchorY,
+            getStableHoldNoteGeometry,
+            drawStableHoldBodyTexture,
+            createHoldNotesRenderer
+        });
+        window.HoldNoteGeometry = api;
+        Object.assign(window, api);
+})(window);

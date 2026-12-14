@@ -3,6 +3,9 @@
 // 依赖：ui/texture-existing-sources.js、ui/texture-existing-picker-view.js、ui/texture-param-lookup.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         let textureExistingPickerUi = null;
 
         function openTextureExistingPicker(p, keys) {
@@ -355,3 +358,20 @@
                 })
             };
         }
+
+        const api = {
+            openTextureExistingPicker,
+            initTextureExistingPickerUI
+        };
+        const proxyDesc = {
+            get: () => textureExistingPickerUi,
+            set: (v) => { textureExistingPickerUi = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'textureExistingPickerUi', proxyDesc);
+        Object.defineProperty(window, 'textureExistingPickerUi', proxyDesc);
+        window.TextureExistingPicker = Object.freeze(api);
+        window.openTextureExistingPicker = openTextureExistingPicker;
+        window.initTextureExistingPickerUI = initTextureExistingPickerUI;
+})(window);

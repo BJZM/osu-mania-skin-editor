@@ -3,6 +3,9 @@
 // 依赖：无（由 parameter-schema.js 汇总）
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function createFixedPageTextureSchema(category, key, zhName, desc, fallbackCandidates = null, sharedCategories = null) {
             const entry = {
                 key,
@@ -136,3 +139,12 @@
             createFixedPageTextureSchema('结算页面', 'levelbar-bg', '等级进度条底槽贴图', '结算页面第 2 页个人资料卡等级进度条背景槽贴图 (levelbar-bg)。'),
             createFixedPageTextureSchema('结算页面', 'levelbar', '等级进度条填充贴图', '结算页面第 2 页个人资料卡等级进度条前景填充贴图，绘制时按金色 #fcb806 乘色 (levelbar)。')
         ];
+
+        const api = Object.freeze({
+            createFixedPageTextureSchema,
+            SONG_SELECT_MOD_TEXTURE_SPECS,
+            SKIN_INI_PARAM_SCHEMA_PAGE_TEXTURES
+        });
+        window.ParameterSchemaPageTextures = api;
+        Object.assign(window, api);
+})(window);

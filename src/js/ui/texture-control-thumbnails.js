@@ -3,6 +3,9 @@
 // 从 texture-controls.js 按职责拆分。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function drawThumbFrameToCanvas(canvas, imgObj, targetW, targetH) {
             const c = canvas.getContext('2d');
             if (!c || !imgObj) return;
@@ -166,3 +169,14 @@
                 container.innerHTML = `<span class="no-img">${fallbackText}</span>`;
             }
         }
+
+        const api = Object.freeze({
+            drawThumbFrameToCanvas,
+            drawStageLightPreviewFrame,
+            pumpAnimatedThumbnails,
+            registerAnimatedThumbnail,
+            renderTextureThumbnail
+        });
+        window.TextureControlThumbnails = api;
+        Object.assign(window, api);
+})(window);

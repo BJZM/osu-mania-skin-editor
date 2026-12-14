@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function getSelectedAliases(selected) {
             const p = selected.p;
             const aliases = new Set([p.key, selected.base]);
@@ -303,3 +306,16 @@
             renderSkinEditorParams();
             return prepared;
         }
+
+        const api = Object.freeze({
+            getSelectedAliases,
+            getKeyImageParamKind,
+            isEditingKeyImageParam,
+            collectKeyImageEditGroups,
+            pointKeyImageParamToBase,
+            chooseKeyImageGroupBase,
+            persistKeyImageEditGroups
+        });
+        window.TextureImageEditorKeyimageGroups = api;
+        Object.assign(window, api);
+})(window);

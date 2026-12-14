@@ -3,6 +3,9 @@
 // 依赖：ui/texture-existing-picker-view.js、ui/texture-existing-sources.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function createTextureLibraryCard(source, options = {}) {
             const { selectedPath, onSelect } = options;
             const card = document.createElement('div');
@@ -63,3 +66,11 @@
             }
             grid.appendChild(fragment);
         }
+
+        const api = Object.freeze({
+            createTextureLibraryCard,
+            renderTextureLibraryGrid
+        });
+        window.TextureLibraryView = api;
+        Object.assign(window, api);
+})(window);

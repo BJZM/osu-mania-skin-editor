@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function clampPreviewZoom(value) {
             const numeric = Number(value);
             if (!Number.isFinite(numeric)) return 1;
@@ -116,9 +119,8 @@
                 ? getEffectiveParamForTarget(state.selected)
                 : (state.selected && state.selected.p);
             if (!p) return false;
-            return p._trackLookup === LML.HoldNoteBodyImage ||
-                /^holdnotebodyimage/i.test(p.key || '') ||
-                /^noteimage\d*l$/i.test(p.key || '');
+            const slot = window.SkinIniKeys.parseManiaImageKeySlot(p.key);
+            return p._trackLookup === LML.HoldNoteBodyImage || !!(slot && slot.kind === 'body');
         }
 
         function getSelectedTrackIndex() {
@@ -144,7 +146,7 @@
             return getTextureTabParams().find((p) =>
                 p._trackCol === column && (
                     p._trackLookup === LML.HoldNoteTailImage ||
-                    /^noteimage\d*t$/i.test(p.key || '')
+                    (window.SkinIniKeys.parseManiaImageKeySlot(p.key) || {}).kind === 'tail'
                 )
             ) || null;
         }
@@ -357,3 +359,25 @@
             if (typeof renderSkinEditorParams === 'function') renderSkinEditorParams();
             drawFrame();
         }
+
+        const api = Object.freeze({
+            clampPreviewZoom,
+            updatePreviewZoomControls,
+            getLongBodyCenteredOffsetY,
+            calculateZoomedPreviewViewport,
+            refreshPreviewZoom,
+            setPreviewZoom,
+            getPreviewCanvasPoint,
+            isHoldBodySelected,
+            getSelectedTrackIndex,
+            getTailParamForSelectedBody,
+            getLongBodySourceInfo,
+            getLongBodySessionKey,
+            updateLongBodyControlValues,
+            updateLongBodyComposerUI,
+            setNoteBodyStyleOne,
+            restoreNoteBodyStyle
+        });
+        window.TextureImageEditorPreviewZoom = api;
+        Object.assign(window, api);
+})(window);

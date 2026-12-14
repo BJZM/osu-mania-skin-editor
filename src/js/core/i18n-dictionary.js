@@ -1447,6 +1447,8 @@
                 [/^已载入 (.+?)，点击可更换$/, 'Loaded $1 (click to replace)'],
                 [/^已使用 (.+?)，等待导入谱面（点击可更换）$/, 'Using $1; waiting for a beatmap (click to replace)'],
                 [/^已使用 (.+?)，点击可更换$/, 'Using $1 (click to replace)'],
+                [/^未找到与\s*"([^"]*)"\s*匹配的参数$/, (_full, query) =>
+                    query ? `No parameters matching "${query}"` : 'No matching parameters found'],
                 [/^难度版本: (.+)$/, 'Difficulty version: $1'],
                 [/^第 (\d+) 轨按键贴图(?: · (.+))?$/, (_full, column, path) => `Column ${column} key texture${path ? ` · ${path}` : ''}`],
                 [/^第 (\d+) 轨(.+?)(?: · (.+))?$/, (_full, column, label, path) => `Column ${column} ${window.OSU_I18N_EN.exact[label] || label}${path ? ` · ${path}` : ''}`],

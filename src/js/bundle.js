@@ -1825,6 +1825,8 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 [/^已载入 (.+?)，点击可更换$/, 'Loaded $1 (click to replace)'],
                 [/^已使用 (.+?)，等待导入谱面（点击可更换）$/, 'Using $1; waiting for a beatmap (click to replace)'],
                 [/^已使用 (.+?)，点击可更换$/, 'Using $1 (click to replace)'],
+                [/^未找到与\s*"([^"]*)"\s*匹配的参数$/, (_full, query) =>
+                    query ? `No parameters matching "${query}"` : 'No matching parameters found'],
                 [/^难度版本: (.+)$/, 'Difficulty version: $1'],
                 [/^第 (\d+) 轨按键贴图(?: · (.+))?$/, (_full, column, path) => `Column ${column} key texture${path ? ` · ${path}` : ''}`],
                 [/^第 (\d+) 轨(.+?)(?: · (.+))?$/, (_full, column, label, path) => `Column ${column} ${window.OSU_I18N_EN.exact[label] || label}${path ? ` · ${path}` : ''}`],
@@ -2389,6 +2391,139 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
         })();
 // --- END core/i18n.js ---
 
+// --- BEGIN core/constants.js ---
+// ============================================================================
+// constants.js - 无 DOM 共享常量与枚举（LML、判定序列、布局默认值等）
+// 依赖：无
+// ============================================================================
+
+(function (window) {
+        'use strict';
+
+        const LML = Object.freeze({
+            ColumnBackgroundColour: 'ColumnBackgroundColour',
+            ColumnWidth: 'ColumnWidth',
+            ColumnSpacing: 'ColumnSpacing',
+            ColumnStart: 'ColumnStart',
+            ColumnRight: 'ColumnRight',
+            SplitStages: 'SplitStages',
+            StageSeparation: 'StageSeparation',
+            UpsideDown: 'UpsideDown',
+            HitPosition: 'HitPosition',
+            ScorePosition: 'ScorePosition',
+            ComboPosition: 'ComboPosition',
+            LightPosition: 'LightPosition',
+            WidthForNoteHeightScale: 'WidthForNoteHeightScale',
+            MinimumColumnWidth: 'MinimumColumnWidth',
+            BarLineHeight: 'BarLineHeight',
+            ColourBarline: 'ColourBarline',
+            NoteBodyStyle: 'NoteBodyStyle',
+            ShowJudgementLine: 'ShowJudgementLine',
+            KeysUnderNotes: 'KeysUnderNotes',
+            LightFramePerSecond: 'LightFramePerSecond',
+            ExplosionWidth: 'ExplosionWidth',
+            ExplosionScale: 'ExplosionScale',
+            ComboBurstStyle: 'ComboBurstStyle',
+            ComboBreakColour: 'ComboBreakColour',
+            ColourHold: 'ColourHold',
+            ColourLight: 'ColourLight',
+            HoldNoteLightWidth: 'HoldNoteLightWidth',
+            HoldNoteLightScale: 'HoldNoteLightScale',
+            KeyImage: 'KeyImage',
+            KeyImageDown: 'KeyImageDown',
+            NoteImage: 'NoteImage',
+            HoldNoteHeadImage: 'HoldNoteHeadImage',
+            HoldNoteTailImage: 'HoldNoteTailImage',
+            HoldNoteBodyImage: 'HoldNoteBodyImage',
+            HoldNoteLightImage: 'HoldNoteLightImage',
+            HitTargetImage: 'HitTargetImage',
+            ExplosionImage: 'ExplosionImage',
+            LightImage: 'LightImage',
+            LeftStageImage: 'LeftStageImage',
+            RightStageImage: 'RightStageImage',
+            BottomStageImage: 'BottomStageImage',
+            Hit300g: 'Hit300g', Hit300: 'Hit300', Hit200: 'Hit200', Hit100: 'Hit100', Hit50: 'Hit50', Hit0: 'Hit0',
+        });
+
+        const NOTE_BODY_STYLE = Object.freeze({
+            Stretch: 0,
+            RepeatFromTail: 1,
+            RepeatFromHead: 2,
+            RepeatTopAndBottom: 3,
+        });
+
+        const DEFAULT_HIT_POSITION = 402;
+        const DEFAULT_COMBO_POSITION = 111;
+        const DEFAULT_SCORE_POSITION = 300;
+
+        // 判定演示分布序列 (对齐实际高水平结算比例：300及以上占比超94%，300g与300保持约2.5:1，中间穿插少量200/100/50，末尾Miss断连)
+        const JUDGEMENT_PREVIEW_PATTERN = (() => {
+            const G = LML.Hit300g;
+            const P = LML.Hit300;
+            const pattern = [];
+            const add300s = (countG, countP) => {
+                const total = countG + countP;
+                let nextP = countP > 0 ? (total / countP) / 2 : Infinity;
+                let g = 0, p = 0;
+                for (let i = 0; i < total; i++) {
+                    if (p < countP && (i >= nextP || g >= countG)) {
+                        pattern.push(P);
+                        p++;
+                        nextP += total / countP;
+                    } else {
+                        pattern.push(G);
+                        g++;
+                    }
+                }
+            };
+            // 300g (MAX / ★) 90 个，300 (PERFECT) 36 个 (比例 2.5 : 1)
+            // 穿插 4 次 200 (GREAT), 1 次 100 (GOOD), 1 次 50 (BAD), 1 次 0 (MISS)
+            add300s(13, 5);
+            pattern.push(LML.Hit200);
+            add300s(13, 5);
+            pattern.push(LML.Hit200);
+            add300s(13, 5);
+            pattern.push(LML.Hit100);
+            add300s(13, 5);
+            pattern.push(LML.Hit200);
+            add300s(13, 5);
+            pattern.push(LML.Hit200);
+            add300s(13, 5);
+            pattern.push(LML.Hit50);
+            add300s(12, 6);
+            pattern.push(LML.Hit0);
+            return pattern;
+        })();
+
+        // 判定贴图参数键集合：画布上的「判定提示 / 判定结果评价」元素并非对应单张贴图，
+        // 而是由这 6 张判定贴图共同决定 (彩300g / 黄300 / 绿200 / 蓝100 / 灰50 / Miss)。
+        // 选中判定提示后点击「替换贴图」按钮时，会一次性定位并高亮这些参数卡片。
+        const JUDGEMENT_TEXTURE_PARAM_KEYS = ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0'];
+
+        // osu!lazer LegacyColumnBackground 里写死的「松开按键」动画时长 (ms)：
+        //   FadeTo(0, 250) + ScaleTo(new Vector2(1, 0), 250)，ini 不可配。
+        const STAGE_LIGHT_FADE_DURATION_MS = 250;
+        // 面板缩略图循环预览里的「按住」停留时长，仅影响预览观感，不参与画布渲染。
+        const STAGE_LIGHT_PREVIEW_HOLD_MS = 500;
+        const BG_FADE_DURATION = 450; // 背景切换淡入淡出动画时长 (ms)
+
+        const api = Object.freeze({
+            LML,
+            NOTE_BODY_STYLE,
+            DEFAULT_HIT_POSITION,
+            DEFAULT_COMBO_POSITION,
+            DEFAULT_SCORE_POSITION,
+            JUDGEMENT_PREVIEW_PATTERN,
+            JUDGEMENT_TEXTURE_PARAM_KEYS,
+            STAGE_LIGHT_FADE_DURATION_MS,
+            STAGE_LIGHT_PREVIEW_HOLD_MS,
+            BG_FADE_DURATION
+        });
+        window.CoreConstants = api;
+        Object.assign(window, api);
+})(window);
+// --- END core/constants.js ---
+
 // --- BEGIN core/stage-layout.js ---
 // ============================================================================
 // stage-layout.js - 480p 轨道布局计算、宽度上限与数值收敛
@@ -2579,67 +2714,14 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 
 // --- BEGIN core/state.js ---
 // ============================================================================
-// state.js - 全局状态、DOM 引用、动画时钟与共享常量
-// 依赖：core/stage-layout.js
+// state.js - 全局状态、DOM 引用与动画时钟
+// 依赖：core/constants.js、core/stage-layout.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         let isSkinLoading = false; // 皮肤加载状态标记
-
-        const LML = Object.freeze({
-            ColumnBackgroundColour: 'ColumnBackgroundColour',
-            ColumnWidth: 'ColumnWidth',
-            ColumnSpacing: 'ColumnSpacing',
-            ColumnStart: 'ColumnStart',
-            ColumnRight: 'ColumnRight',
-            SplitStages: 'SplitStages',
-            StageSeparation: 'StageSeparation',
-            UpsideDown: 'UpsideDown',
-            HitPosition: 'HitPosition',
-            ScorePosition: 'ScorePosition',
-            ComboPosition: 'ComboPosition',
-            LightPosition: 'LightPosition',
-            WidthForNoteHeightScale: 'WidthForNoteHeightScale',
-            MinimumColumnWidth: 'MinimumColumnWidth',
-            BarLineHeight: 'BarLineHeight',
-            ColourBarline: 'ColourBarline',
-            NoteBodyStyle: 'NoteBodyStyle',
-            ShowJudgementLine: 'ShowJudgementLine',
-            KeysUnderNotes: 'KeysUnderNotes',
-            LightFramePerSecond: 'LightFramePerSecond',
-            ExplosionWidth: 'ExplosionWidth',
-            ExplosionScale: 'ExplosionScale',
-            ComboBurstStyle: 'ComboBurstStyle',
-            ComboBreakColour: 'ComboBreakColour',
-            ColourHold: 'ColourHold',
-            ColourLight: 'ColourLight',
-            HoldNoteLightWidth: 'HoldNoteLightWidth',
-            HoldNoteLightScale: 'HoldNoteLightScale',
-            KeyImage: 'KeyImage',
-            KeyImageDown: 'KeyImageDown',
-            NoteImage: 'NoteImage',
-            HoldNoteHeadImage: 'HoldNoteHeadImage',
-            HoldNoteTailImage: 'HoldNoteTailImage',
-            HoldNoteBodyImage: 'HoldNoteBodyImage',
-            HoldNoteLightImage: 'HoldNoteLightImage',
-            HitTargetImage: 'HitTargetImage',
-            ExplosionImage: 'ExplosionImage',
-            LightImage: 'LightImage',
-            LeftStageImage: 'LeftStageImage',
-            RightStageImage: 'RightStageImage',
-            BottomStageImage: 'BottomStageImage',
-            Hit300g: 'Hit300g', Hit300: 'Hit300', Hit200: 'Hit200', Hit100: 'Hit100', Hit50: 'Hit50', Hit0: 'Hit0',
-        });
-
-        const NOTE_BODY_STYLE = Object.freeze({
-            Stretch: 0,
-            RepeatFromTail: 1,
-            RepeatFromHead: 2,
-            RepeatTopAndBottom: 3,
-        });
-
-        const DEFAULT_HIT_POSITION = 402;
-        const DEFAULT_COMBO_POSITION = 111;
-        const DEFAULT_SCORE_POSITION = 300;
 
         let skinImageStore = new Map();
         let skinFallbackImageStore = new Map();
@@ -2758,52 +2840,6 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
         // 连击提示图仅控制编辑器内预览；osu!stable 的游戏内总开关无法由皮肤控制。
         let isComboburstPreviewEnabled = false;
 
-        // 判定演示分布序列 (对齐实际高水平结算比例：300及以上占比超94%，300g与300保持约2.5:1，中间穿插少量200/100/50，末尾Miss断连)
-        const JUDGEMENT_PREVIEW_PATTERN = (() => {
-            const G = LML.Hit300g;
-            const P = LML.Hit300;
-            const pattern = [];
-            const add300s = (countG, countP) => {
-                const total = countG + countP;
-                let nextP = countP > 0 ? (total / countP) / 2 : Infinity;
-                let g = 0, p = 0;
-                for (let i = 0; i < total; i++) {
-                    if (p < countP && (i >= nextP || g >= countG)) {
-                        pattern.push(P);
-                        p++;
-                        nextP += total / countP;
-                    } else {
-                        pattern.push(G);
-                        g++;
-                    }
-                }
-            };
-            // 300g (MAX / ★) 90 个，300 (PERFECT) 36 个 (比例 2.5 : 1)
-            // 穿插 4 次 200 (GREAT), 1 次 100 (GOOD), 1 次 50 (BAD), 1 次 0 (MISS)
-            add300s(13, 5);
-            pattern.push(LML.Hit200);
-            add300s(13, 5);
-            pattern.push(LML.Hit200);
-            add300s(13, 5);
-            pattern.push(LML.Hit100);
-            add300s(13, 5);
-            pattern.push(LML.Hit200);
-            add300s(13, 5);
-            pattern.push(LML.Hit200);
-            add300s(13, 5);
-            pattern.push(LML.Hit50);
-            add300s(12, 6);
-            pattern.push(LML.Hit0);
-            return pattern;
-        })();
-
-
-        // 判定贴图参数键集合：画布上的「判定提示 / 判定结果评价」元素并非对应单张贴图，
-        // 而是由这 6 张判定贴图共同决定 (彩300g / 黄300 / 绿200 / 蓝100 / 灰50 / Miss)。
-        // 选中判定提示后点击「替换贴图」按钮时，会一次性定位并高亮这些参数卡片。
-        const JUDGEMENT_TEXTURE_PARAM_KEYS = ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0'];
-
-
         // osu! wiki 规范: [Fonts] 及 Mania 模式数字贴图与重叠量配置
         let skinFontsConfig = {
             scorePrefix: 'score',
@@ -2841,7 +2877,6 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
         let isPlaying = false;
         let animationId;
         let judgements = [];
-        let lastAnimFrameTime = performance.now();
         let activeExplosions = [];
 
         // ===== 画布特效动画时钟（暂停即冻结）=====
@@ -2862,11 +2897,6 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             return effectAnimClockMs;
         }
 
-        // osu!lazer LegacyColumnBackground 里写死的「松开按键」动画时长 (ms)：
-        //   FadeTo(0, 250) + ScaleTo(new Vector2(1, 0), 250)，ini 不可配。
-        const STAGE_LIGHT_FADE_DURATION_MS = 250;
-        // 面板缩略图循环预览里的「按住」停留时长，仅影响预览观感，不参与画布渲染。
-        const STAGE_LIGHT_PREVIEW_HOLD_MS = 500;
         let debugMode = false;
 
         let comboAnimState = {
@@ -2926,11 +2956,8 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             canvasWrapper: document.getElementById('canvasWrapper'),
             fullscreenBtn: document.getElementById('fullscreenBtn')
         };
-        let canvasBgAlpha = 0;
-        let canvasBgTargetAlpha = 0;
         let prevCanvasBgImage = null;
         let bgFadeStartTime = 0;
-        const BG_FADE_DURATION = 450; // 背景切换淡入淡出动画时长 (ms)
         let bgDim = 80; // 背景暗化百分比 (0 ~ 100)，默认 80%
         let pageBgUrl = null;
         let loadedOszForBg = false;
@@ -2948,6 +2975,116 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             if (p.endsWith('-') || p.endsWith('/')) return p;
             return p + '-';
         }
+
+        const api = {
+            ui,
+            getCanvasKeyCount,
+            isKeyCountModalActive,
+            getEditorKeyCount,
+            getActiveKeyCount,
+            updateEffectAnimClock,
+            formatPlayerTime,
+            formatFontPrefix
+        };
+        Object.assign(window, api);
+
+        const mutableBindings = {
+            isSkinLoading: [() => isSkinLoading, (v) => { isSkinLoading = v; }],
+            skinImageStore: [() => skinImageStore, (v) => { skinImageStore = v; }],
+            skinFallbackImageStore: [() => skinFallbackImageStore, (v) => { skinFallbackImageStore = v; }],
+            skinHitsoundCatalog: [() => skinHitsoundCatalog, (v) => { skinHitsoundCatalog = v; }],
+            skinHitsoundSummary: [() => skinHitsoundSummary, (v) => { skinHitsoundSummary = v; }],
+            skinHitsoundReplacements: [() => skinHitsoundReplacements, (v) => { skinHitsoundReplacements = v; }],
+            defaultSkinImageStore: [() => defaultSkinImageStore, (v) => { defaultSkinImageStore = v; }],
+            defaultSkinFallbackStore: [() => defaultSkinFallbackStore, (v) => { defaultSkinFallbackStore = v; }],
+            isDefaultSkinLoaded: [() => isDefaultSkinLoaded, (v) => { isDefaultSkinLoaded = v; }],
+            maniaSkinConfigurations: [() => maniaSkinConfigurations, (v) => { maniaSkinConfigurations = v; }],
+            globalSkinImageLookups: [() => globalSkinImageLookups, (v) => { globalSkinImageLookups = v; }],
+            globalSkinVersion: [() => globalSkinVersion, (v) => { globalSkinVersion = v; }],
+            activeSkinBlobUrls: [() => activeSkinBlobUrls, (v) => { activeSkinBlobUrls = v; }],
+            currentSkinZip: [() => currentSkinZip, (v) => { currentSkinZip = v; }],
+            currentSkinFileName: [() => currentSkinFileName, (v) => { currentSkinFileName = v; }],
+            currentSkinMetadata: [() => currentSkinMetadata, (v) => { currentSkinMetadata = v; }],
+            userReplacedTextures: [() => userReplacedTextures, (v) => { userReplacedTextures = v; }],
+            deletedSkinTexturePaths: [() => deletedSkinTexturePaths, (v) => { deletedSkinTexturePaths = v; }],
+            createdSkinTextureParams: [() => createdSkinTextureParams, (v) => { createdSkinTextureParams = v; }],
+            scorePercentSourceImages: [() => scorePercentSourceImages, (v) => { scorePercentSourceImages = v; }],
+            initialSkinSnapshot: [() => initialSkinSnapshot, (v) => { initialSkinSnapshot = v; }],
+            canvasEditMode: [() => canvasEditMode, (v) => { canvasEditMode = v; }],
+            selectedCanvasElement: [() => selectedCanvasElement, (v) => { selectedCanvasElement = v; }],
+            canvasInteractiveElements: [() => canvasInteractiveElements, (v) => { canvasInteractiveElements = v; }],
+            isDraggingCanvasElement: [() => isDraggingCanvasElement, (v) => { isDraggingCanvasElement = v; }],
+            canvasDragState: [() => canvasDragState, (v) => { canvasDragState = v; }],
+            selectionAnimStartTime: [() => selectionAnimStartTime, (v) => { selectionAnimStartTime = v; }],
+            currentTrackDragMode: [() => currentTrackDragMode, (v) => { currentTrackDragMode = v; }],
+            activeEditorTab: [() => activeEditorTab, (v) => { activeEditorTab = v; }],
+            activeEditorKeyCount: [() => activeEditorKeyCount, (v) => { activeEditorKeyCount = v; }],
+            paramSearchQuery: [() => paramSearchQuery, (v) => { paramSearchQuery = v; }],
+            isFontsAdvancedExpanded: [() => isFontsAdvancedExpanded, (v) => { isFontsAdvancedExpanded = v; }],
+            collapsedParamCategories: [() => collapsedParamCategories, (v) => { collapsedParamCategories = v; }],
+            targetTextureUploadKey: [() => targetTextureUploadKey, (v) => { targetTextureUploadKey = v; }],
+            targetTextureUploadFilename: [() => targetTextureUploadFilename, (v) => { targetTextureUploadFilename = v; }],
+            targetTextureUploadParamKey: [() => targetTextureUploadParamKey, (v) => { targetTextureUploadParamKey = v; }],
+            targetTextureUploadColIndex: [() => targetTextureUploadColIndex, (v) => { targetTextureUploadColIndex = v; }],
+            targetTextureUploadKeyCount: [() => targetTextureUploadKeyCount, (v) => { targetTextureUploadKeyCount = v; }],
+            openAnimTextureEditor: [() => openAnimTextureEditor, (v) => { openAnimTextureEditor = v; }],
+            closeAnimTextureEditor: [() => closeAnimTextureEditor, (v) => { closeAnimTextureEditor = v; }],
+            textureUploadUi: [() => textureUploadUi, (v) => { textureUploadUi = v; }],
+            testHoldingUntil: [() => testHoldingUntil, (v) => { testHoldingUntil = v; }],
+            testComboBreakUntil: [() => testComboBreakUntil, (v) => { testComboBreakUntil = v; }],
+            testLightUntil: [() => testLightUntil, (v) => { testLightUntil = v; }],
+            isPreviewJudgementActive: [() => isPreviewJudgementActive, (v) => { isPreviewJudgementActive = v; }],
+            judgementPreviewIndex: [() => judgementPreviewIndex, (v) => { judgementPreviewIndex = v; }],
+            lastPreviewTickTime: [() => lastPreviewTickTime, (v) => { lastPreviewTickTime = v; }],
+            previewSimCombo: [() => previewSimCombo, (v) => { previewSimCombo = v; }],
+            previewSavedCombo: [() => previewSavedCombo, (v) => { previewSavedCombo = v; }],
+            previewBreakResumeTime: [() => previewBreakResumeTime, (v) => { previewBreakResumeTime = v; }],
+            playbackBreakResumeTime: [() => playbackBreakResumeTime, (v) => { playbackBreakResumeTime = v; }],
+            playbackSavedCombo: [() => playbackSavedCombo, (v) => { playbackSavedCombo = v; }],
+            isComboburstPreviewEnabled: [() => isComboburstPreviewEnabled, (v) => { isComboburstPreviewEnabled = v; }],
+            skinFontsConfig: [() => skinFontsConfig, (v) => { skinFontsConfig = v; }],
+            beatmaps: [() => beatmaps, (v) => { beatmaps = v; }],
+            currentBeatmap: [() => currentBeatmap, (v) => { currentBeatmap = v; }],
+            currentTimingPoints: [() => currentTimingPoints, (v) => { currentTimingPoints = v; }],
+            currentManiaScrollState: [() => currentManiaScrollState, (v) => { currentManiaScrollState = v; }],
+            enableStoryboard: [() => enableStoryboard, (v) => { enableStoryboard = v; }],
+            enableVideo: [() => enableVideo, (v) => { enableVideo = v; }],
+            activeNotes: [() => activeNotes, (v) => { activeNotes = v; }],
+            isPreviewMode: [() => isPreviewMode, (v) => { isPreviewMode = v; }],
+            musicVolume: [() => musicVolume, (v) => { musicVolume = v; }],
+            effectVolume: [() => effectVolume, (v) => { effectVolume = v; }],
+            musicMuted: [() => musicMuted, (v) => { musicMuted = v; }],
+            effectMuted: [() => effectMuted, (v) => { effectMuted = v; }],
+            audio: [() => audio, (v) => { audio = v; }],
+            audioBlobUrl: [() => audioBlobUrl, (v) => { audioBlobUrl = v; }],
+            hasBeatmapAudioSource: [() => hasBeatmapAudioSource, (v) => { hasBeatmapAudioSource = v; }],
+            virtualPlaybackTimeSec: [() => virtualPlaybackTimeSec, (v) => { virtualPlaybackTimeSec = v; }],
+            virtualPlaybackLastPerfMs: [() => virtualPlaybackLastPerfMs, (v) => { virtualPlaybackLastPerfMs = v; }],
+            virtualPlaybackDurationSec: [() => virtualPlaybackDurationSec, (v) => { virtualPlaybackDurationSec = v; }],
+            scrollSpeed: [() => scrollSpeed, (v) => { scrollSpeed = v; }],
+            isPlaying: [() => isPlaying, (v) => { isPlaying = v; }],
+            animationId: [() => animationId, (v) => { animationId = v; }],
+            judgements: [() => judgements, (v) => { judgements = v; }],
+            activeExplosions: [() => activeExplosions, (v) => { activeExplosions = v; }],
+            effectAnimClockMs: [() => effectAnimClockMs, (v) => { effectAnimClockMs = v; }],
+            effectAnimClockLastReal: [() => effectAnimClockLastReal, (v) => { effectAnimClockLastReal = v; }],
+            debugMode: [() => debugMode, (v) => { debugMode = v; }],
+            comboAnimState: [() => comboAnimState, (v) => { comboAnimState = v; }],
+            canvasBgImage: [() => canvasBgImage, (v) => { canvasBgImage = v; }],
+            hasCanvasBg: [() => hasCanvasBg, (v) => { hasCanvasBg = v; }],
+            prevCanvasBgImage: [() => prevCanvasBgImage, (v) => { prevCanvasBgImage = v; }],
+            bgFadeStartTime: [() => bgFadeStartTime, (v) => { bgFadeStartTime = v; }],
+            bgDim: [() => bgDim, (v) => { bgDim = v; }],
+            pageBgUrl: [() => pageBgUrl, (v) => { pageBgUrl = v; }],
+            loadedOszForBg: [() => loadedOszForBg, (v) => { loadedOszForBg = v; }]
+        };
+        for (const [key, [get, set]] of Object.entries(mutableBindings)) {
+            const desc = { get, set, configurable: true, enumerable: true };
+            Object.defineProperty(api, key, desc);
+            Object.defineProperty(window, key, desc);
+        }
+        window.CoreState = Object.freeze(api);
+})(window);
 // --- END core/state.js ---
 
 // --- BEGIN skin/skin-ini-keys.js ---
@@ -2956,6 +3093,9 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 // 来源：https://osu.ppy.sh/wiki/en/Skinning/skin.ini
 // 只承认页面上写出的节名和键名。大小写、英式 Colour 拼写、后缀都要对上。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         const OFFICIAL_SKIN_INI_SECTIONS = new Set([
             'General',
@@ -3157,6 +3297,94 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             if (!(index >= 1 && index <= 18)) return null;
             return index - 1;
         }
+
+        function parseManiaImageKeySlot(key) {
+            const raw = String(key || '').trim();
+            if (!raw) return null;
+            const low = raw.toLowerCase();
+
+            const mNote = low.match(/^noteimage(\d*)([hlt])?$/);
+            if (mNote) {
+                const column = mNote[1] !== '' ? parseInt(mNote[1], 10) : null;
+                const suffix = mNote[2] ? mNote[2].toUpperCase() : '';
+                const kind = suffix === 'H' ? 'head' : (suffix === 'L' ? 'body' : (suffix === 'T' ? 'tail' : 'note'));
+                return {
+                    kind,
+                    column,
+                    suffix,
+                    downSuffix: '',
+                    isGeneric: column === null,
+                    isIniImageKey: column !== null && column >= 0 && column <= 17
+                };
+            }
+
+            const mHold = low.match(/^holdnote(head|body|tail)image(\d*)$/);
+            if (mHold) {
+                const column = mHold[2] !== '' ? parseInt(mHold[2], 10) : null;
+                return {
+                    kind: mHold[1],
+                    column,
+                    suffix: '',
+                    downSuffix: '',
+                    isGeneric: column === null,
+                    isIniImageKey: false
+                };
+            }
+
+            const mKey = low.match(/^keyimage(\d*)(d|down)?$/);
+            if (mKey) {
+                const column = mKey[1] !== '' ? parseInt(mKey[1], 10) : null;
+                const downSuffix = mKey[2] || '';
+                const kind = downSuffix ? 'keydown' : 'key';
+                return {
+                    kind,
+                    column,
+                    suffix: downSuffix === 'd' ? 'D' : (downSuffix === 'down' ? 'Down' : ''),
+                    downSuffix,
+                    isGeneric: column === null,
+                    isIniImageKey: column !== null && (!downSuffix || downSuffix === 'd') && column >= 0 && column <= 17
+                };
+            }
+
+            const mKeyDownPrefix = low.match(/^keyimagedown(\d*)$/);
+            if (mKeyDownPrefix) {
+                const column = mKeyDownPrefix[1] !== '' ? parseInt(mKeyDownPrefix[1], 10) : null;
+                return {
+                    kind: 'keydown',
+                    column,
+                    suffix: 'Down',
+                    downSuffix: 'down',
+                    isGeneric: column === null,
+                    isIniImageKey: false
+                };
+            }
+
+            return null;
+        }
+
+        const api = Object.freeze({
+            OFFICIAL_SKIN_INI_SECTIONS,
+            OFFICIAL_GENERAL_KEYS,
+            OFFICIAL_COLOUR_KEYS,
+            OFFICIAL_FONT_KEYS,
+            OFFICIAL_CATCH_KEYS,
+            EDITOR_MANIA_FONT_KEYS,
+            OFFICIAL_MANIA_EXACT_KEYS,
+            OFFICIAL_MANIA_IMAGE_EXACT,
+            MANIA_COLUMN_INDEX,
+            MANIA_COLOUR_INDEX,
+            officialSkinIniSection,
+            isOfficialManiaImageKey,
+            isOfficialManiaKey,
+            officialSkinIniKeyName,
+            skinIniExportKeyIdentity,
+            maniaColumnIndex,
+            maniaColourColumnIndex,
+            parseManiaImageKeySlot
+        });
+        window.SkinIniKeys = api;
+        Object.assign(window, api);
+})(window);
 // --- END skin/skin-ini-keys.js ---
 
 // --- BEGIN skin/skin-ini.js ---
@@ -3164,6 +3392,16 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 // skin-ini.js - skin.ini 解析、字体前缀规则与 Mania 配置写入
 // 依赖：core/state.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
+
+        const NOTE_BODY_STYLE = window.CoreConstants.NOTE_BODY_STYLE;
+        const {
+            isOfficialManiaImageKey,
+            maniaColumnIndex,
+            maniaColourColumnIndex
+        } = window.SkinIniKeys;
 
         // skin.ini NoteBodyStyle: 0=Stretch, 1=FromTail, 2=FromHead, 3=TopAndBottom。
         // 同时兼容部分旧 skin 使用的 4=TopAndBottom。
@@ -3630,6 +3868,15 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             for (const c of output) maniaSkinConfigurations.set(c.Keys, c);
             updateSkinEditorKeyPills();
         }
+
+        const api = Object.freeze({
+            normalizeNoteBodyStyleValue,
+            getExplicitComboFontPrefix,
+            parseSkinIniLazer
+        });
+        window.SkinIni = api;
+        Object.assign(window, api);
+})(window);
 // --- END skin/skin-ini.js ---
 
 // --- BEGIN skin/mania-config.js ---
@@ -3637,6 +3884,9 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 // mania-config.js - 默认 Mania 配置、字段读取与逐轨贴图名解析
 // 依赖：core/state.js、skin/skin-ini.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         let editableDefaultSkinWorkspaceActive = false;
         const fallbackManiaSkinConfigurationsCache = new Map();
@@ -4356,92 +4606,12 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
         }
 
         function parseManiaTextureParamKey(paramKey) {
-            const raw = String(paramKey || '').trim();
-            if (!raw) return null;
-            const low = raw.toLowerCase();
-
-            const mNote = low.match(/^noteimage(\d+)([hlt])?$/);
-            if (mNote) {
-                const column = parseInt(mNote[1], 10);
-                const suffix = mNote[2] ? mNote[2].toUpperCase() : '';
-                const kind = suffix === 'H' ? 'head' : (suffix === 'L' ? 'body' : (suffix === 'T' ? 'tail' : 'note'));
-                const meta = MANIA_TRACK_TEXTURE_META[kind];
+            const slot = window.SkinIniKeys.parseManiaImageKeySlot(paramKey);
+            if (!slot) return null;
+            const meta = MANIA_TRACK_TEXTURE_META[slot.kind];
+            if (slot.column === null) {
                 return {
-                    kind,
-                    column,
-                    baseParamKey: meta.baseParamKey,
-                    lookup: meta.lookup,
-                    canonicalKey: `${meta.prefix}${column}${meta.suffix}`,
-                    aliases: buildTrackTextureAliases(kind, column),
-                    isIniImageKey: column >= 0 && column <= 17
-                };
-            }
-
-            const mHold = low.match(/^holdnote(head|body|tail)image(\d+)$/);
-            if (mHold) {
-                const kind = mHold[1];
-                const column = parseInt(mHold[2], 10);
-                const meta = MANIA_TRACK_TEXTURE_META[kind];
-                return {
-                    kind,
-                    column,
-                    baseParamKey: meta.baseParamKey,
-                    lookup: meta.lookup,
-                    canonicalKey: `${meta.prefix}${column}${meta.suffix}`,
-                    aliases: buildTrackTextureAliases(kind, column),
-                    isIniImageKey: false
-                };
-            }
-
-            const mKey = low.match(/^keyimage(\d+)(d|down)?$/);
-            if (mKey) {
-                const column = parseInt(mKey[1], 10);
-                const downSuffix = mKey[2] || '';
-                const kind = downSuffix ? 'keydown' : 'key';
-                const meta = MANIA_TRACK_TEXTURE_META[kind];
-                return {
-                    kind,
-                    column,
-                    baseParamKey: meta.baseParamKey,
-                    lookup: meta.lookup,
-                    canonicalKey: `${meta.prefix}${column}${meta.suffix}`,
-                    aliases: buildTrackTextureAliases(kind, column),
-                    isIniImageKey: (!downSuffix || downSuffix === 'd') && column >= 0 && column <= 17
-                };
-            }
-
-            const mKeyDownPrefix = low.match(/^keyimagedown(\d+)$/);
-            if (mKeyDownPrefix) {
-                const column = parseInt(mKeyDownPrefix[1], 10);
-                const meta = MANIA_TRACK_TEXTURE_META.keydown;
-                return {
-                    kind: 'keydown',
-                    column,
-                    baseParamKey: meta.baseParamKey,
-                    lookup: meta.lookup,
-                    canonicalKey: `${meta.prefix}${column}${meta.suffix}`,
-                    aliases: buildTrackTextureAliases('keydown', column),
-                    isIniImageKey: false
-                };
-            }
-
-            const genericKinds = {
-                noteimage: 'note',
-                holdnoteheadimage: 'head',
-                noteimageh: 'head',
-                holdnotebodyimage: 'body',
-                noteimagel: 'body',
-                holdnotetailimage: 'tail',
-                noteimaget: 'tail',
-                keyimage: 'key',
-                keyimagedown: 'keydown',
-                keyimaged: 'keydown'
-            };
-            const genericKind = genericKinds[low];
-            if (genericKind) {
-                const meta = MANIA_TRACK_TEXTURE_META[genericKind];
-                return {
-                    kind: genericKind,
+                    kind: slot.kind,
                     column: null,
                     baseParamKey: meta.baseParamKey,
                     lookup: meta.lookup,
@@ -4450,8 +4620,15 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                     isIniImageKey: false
                 };
             }
-
-            return null;
+            return {
+                kind: slot.kind,
+                column: slot.column,
+                baseParamKey: meta.baseParamKey,
+                lookup: meta.lookup,
+                canonicalKey: `${meta.prefix}${slot.column}${slot.suffix}`,
+                aliases: buildTrackTextureAliases(slot.kind, slot.column),
+                isIniImageKey: slot.isIniImageKey
+            };
         }
 
         function canonicalizeTrackTextureParamKey(paramKey, column) {
@@ -4484,12 +4661,54 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
         // 获取某个逐轨贴图「当前实际生效」的贴图名。
         // out（可选）会带上 { explicit, explicitValue, matchedKey }，用于区分
         // 「ini 里显式写了」与「没写、只是按默认文件名回退」——面板据此决定提示文案。
+
+        const api = {
+            fallbackManiaSkinConfigurationsCache,
+            getManiaConfigForKeys,
+            createDefaultManiaSkinConfiguration,
+            ensureManiaConfigForKeys,
+            requireEditableManiaConfigForKeys,
+            mapColumnIndex,
+            cloneColorObject,
+            createManiaKeyConfigFromExisting,
+            createEditableDefaultSkinMetadata,
+            isEditableDefaultSkinWorkspaceActive,
+            activateEditableDefaultSkinWorkspace,
+            deactivateEditableDefaultSkinWorkspace,
+            isDummyBlankName,
+            computeFallbackColumnIndex,
+            imageLookupToIniPrefixSuffix,
+            defaultFilenameForLookup,
+            getManiaSkinConfig,
+            PER_TRACK_TEXTURE_LOOKUPS,
+            buildPerTrackTextureSearchKeys,
+            buildStageLightSearchKeys,
+            MANIA_TRACK_TEXTURE_META,
+            buildTrackTextureAliases,
+            parseManiaTextureParamKey,
+            canonicalizeTrackTextureParamKey,
+            findExplicitImageLookupValue
+        };
+        Object.assign(window, api);
+        const wsDesc = {
+            get: () => editableDefaultSkinWorkspaceActive,
+            set: (v) => { editableDefaultSkinWorkspaceActive = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'editableDefaultSkinWorkspaceActive', wsDesc);
+        Object.defineProperty(window, 'editableDefaultSkinWorkspaceActive', wsDesc);
+        window.ManiaConfig = Object.freeze(api);
+})(window);
 // --- END skin/mania-config.js ---
 
 // --- BEGIN skin/parameter-schema-mania.js ---
 // ============================================================================
 // parameter-schema-mania.js - Mania 布局、颜色与高级选项参数元数据
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         const SKIN_INI_PARAM_SCHEMA_MANIA = [
             {
@@ -4897,12 +5116,19 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 
             // [Mania] 贴图映射
         ];
+
+        window.ParameterSchemaMania = Object.freeze({ SKIN_INI_PARAM_SCHEMA_MANIA });
+        window.SKIN_INI_PARAM_SCHEMA_MANIA = SKIN_INI_PARAM_SCHEMA_MANIA;
+})(window);
 // --- END skin/parameter-schema-mania.js ---
 
 // --- BEGIN skin/parameter-schema-textures.js ---
 // ============================================================================
 // parameter-schema-textures.js - 贴图映射参数元数据
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         const SKIN_INI_PARAM_SCHEMA_TEXTURES = [
             {
@@ -5172,6 +5398,10 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 
             // [Fonts] 字体与数字
         ];
+
+        window.ParameterSchemaTextures = Object.freeze({ SKIN_INI_PARAM_SCHEMA_TEXTURES });
+        window.SKIN_INI_PARAM_SCHEMA_TEXTURES = SKIN_INI_PARAM_SCHEMA_TEXTURES;
+})(window);
 // --- END skin/parameter-schema-textures.js ---
 
 // --- BEGIN skin/parameter-schema-page-textures.js ---
@@ -5179,6 +5409,9 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 // parameter-schema-page-textures.js - 其他界面读取的固定贴图元数据
 // 依赖：无（由 parameter-schema.js 汇总）
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function createFixedPageTextureSchema(category, key, zhName, desc, fallbackCandidates = null, sharedCategories = null) {
             const entry = {
@@ -5313,12 +5546,24 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             createFixedPageTextureSchema('结算页面', 'levelbar-bg', '等级进度条底槽贴图', '结算页面第 2 页个人资料卡等级进度条背景槽贴图 (levelbar-bg)。'),
             createFixedPageTextureSchema('结算页面', 'levelbar', '等级进度条填充贴图', '结算页面第 2 页个人资料卡等级进度条前景填充贴图，绘制时按金色 #fcb806 乘色 (levelbar)。')
         ];
+
+        const api = Object.freeze({
+            createFixedPageTextureSchema,
+            SONG_SELECT_MOD_TEXTURE_SPECS,
+            SKIN_INI_PARAM_SCHEMA_PAGE_TEXTURES
+        });
+        window.ParameterSchemaPageTextures = api;
+        Object.assign(window, api);
+})(window);
 // --- END skin/parameter-schema-page-textures.js ---
 
 // --- BEGIN skin/parameter-schema-fonts.js ---
 // ============================================================================
 // parameter-schema-fonts.js - 字体排版参数元数据
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         const SKIN_INI_PARAM_SCHEMA_FONTS = [
             {
@@ -5403,12 +5648,19 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 
             // [General] 基础设置
         ];
+
+        window.ParameterSchemaFonts = Object.freeze({ SKIN_INI_PARAM_SCHEMA_FONTS });
+        window.SKIN_INI_PARAM_SCHEMA_FONTS = SKIN_INI_PARAM_SCHEMA_FONTS;
+})(window);
 // --- END skin/parameter-schema-fonts.js ---
 
 // --- BEGIN skin/parameter-schema-general.js ---
 // ============================================================================
 // parameter-schema-general.js - 基础信息参数元数据
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         const SKIN_INI_PARAM_SCHEMA_GENERAL = [
             {
@@ -5510,6 +5762,10 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 default: false
             }
         ];
+
+        window.ParameterSchemaGeneral = Object.freeze({ SKIN_INI_PARAM_SCHEMA_GENERAL });
+        window.SKIN_INI_PARAM_SCHEMA_GENERAL = SKIN_INI_PARAM_SCHEMA_GENERAL;
+})(window);
 // --- END skin/parameter-schema-general.js ---
 
 // --- BEGIN skin/parameter-schema.js ---
@@ -5517,6 +5773,9 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 // parameter-schema.js - skin.ini 可视化参数元数据
 // 依赖：core/state.js、skin/mania-config.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function getManiaNoteTextureName(keys, lookup, columnIndex, out) {
             if (out) { out.explicit = false; out.explicitValue = ''; out.matchedKey = ''; }
@@ -5532,12 +5791,20 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
         }
 
         const SKIN_INI_PARAM_SCHEMA = [
-            ...SKIN_INI_PARAM_SCHEMA_MANIA,
-            ...SKIN_INI_PARAM_SCHEMA_TEXTURES,
-            ...SKIN_INI_PARAM_SCHEMA_PAGE_TEXTURES,
-            ...SKIN_INI_PARAM_SCHEMA_FONTS,
-            ...SKIN_INI_PARAM_SCHEMA_GENERAL,
+            ...window.ParameterSchemaMania.SKIN_INI_PARAM_SCHEMA_MANIA,
+            ...window.ParameterSchemaTextures.SKIN_INI_PARAM_SCHEMA_TEXTURES,
+            ...window.ParameterSchemaPageTextures.SKIN_INI_PARAM_SCHEMA_PAGE_TEXTURES,
+            ...window.ParameterSchemaFonts.SKIN_INI_PARAM_SCHEMA_FONTS,
+            ...window.ParameterSchemaGeneral.SKIN_INI_PARAM_SCHEMA_GENERAL,
         ];
+
+        const api = Object.freeze({
+            getManiaNoteTextureName,
+            SKIN_INI_PARAM_SCHEMA
+        });
+        window.ParameterSchema = api;
+        Object.assign(window, api);
+})(window);
 // --- END skin/parameter-schema.js ---
 
 // --- BEGIN skin/texture-lookup-map.js ---
@@ -5545,6 +5812,12 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 // texture-lookup-map.js - 参数键到 skin.ini lookup 的映射
 // 依赖：skin/parameter-schema.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
+
+        const LML = window.CoreConstants.LML;
+        const parseManiaImageKeySlot = window.SkinIniKeys.parseManiaImageKeySlot;
 
         // 4. 生成规范标准的 skin.ini 文本 (结构清晰、分组明确并附带详尽注释)
         const TEXTURE_PARAM_LOOKUP_MAP = {
@@ -5574,8 +5847,6 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
         // 血条背景 scorebar-bg 同样不可动画，而 scorebar-colour 可动画。
         // 这里的白名单只覆盖编辑器当前允许导入的贴图；未知目标默认不开放动态序列。
         const ANIMATABLE_TEXTURE_PARAM_PATTERNS = [
-            /^noteimage\d*[hlt]?$/,
-            /^holdnote(?:head|body|tail)image\d*$/,
             /^stagebottom$/,
             /^stagelight$/,
             /^lighting[ln]$/,
@@ -5603,11 +5874,17 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 .replace(/-\d+$/, '');
         }
 
+        function isAnimatableManiaTextureParam(value) {
+            const slot = parseManiaImageKeySlot(value);
+            return !!(slot && (slot.kind === 'note' || slot.kind === 'head' || slot.kind === 'body' || slot.kind === 'tail'));
+        }
+
         function isTextureAnimationSupported(paramKey, targetKey, targetFilename) {
             const paramCandidates = [paramKey, targetKey]
                 .map(normalizeTextureAnimationTarget)
                 .filter(Boolean);
             if (paramCandidates.some(value =>
+                isAnimatableManiaTextureParam(value) ||
                 ANIMATABLE_TEXTURE_PARAM_PATTERNS.some(pattern => pattern.test(value))
             )) {
                 return true;
@@ -5620,13 +5897,27 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
 
             return false;
         }
+
+        const api = Object.freeze({
+            TEXTURE_PARAM_LOOKUP_MAP,
+            ANIMATABLE_TEXTURE_PARAM_PATTERNS,
+            ANIMATABLE_TEXTURE_FILE_PATTERNS,
+            normalizeTextureAnimationTarget,
+            isTextureAnimationSupported
+        });
+        window.TextureLookupMap = api;
+        Object.assign(window, api);
+})(window);
 // --- END skin/texture-lookup-map.js ---
 
 // --- BEGIN parser/beatmap-format.js ---
 // ============================================================================
 // beatmap-format.js - BeatmapDecoder 获取与 .osu 文本解析
-// 依赖：core/state.js
+// 依赖：无（纯文本解析函数）
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
 // 获取可选的 BeatmapDecoder；主解析流程使用本地原生 parseOsuBeatmap。
 // 该全局入口用于兼容 kionell/osu-parsers (MIT) 等提供
@@ -5651,9 +5942,6 @@ async function getBeatmapDecoder() {
             };
         }
 
-
-        ui.osz.addEventListener('click', (e) => { e.target.value = ''; });
-        ui.osk.addEventListener('click', (e) => { e.target.value = ''; });
 
         // 纯原生高性能 .osu 谱面解析器 (零外部网络依赖、兼容各版本规范、容错性强、支持 BOM 与单文件直接导入)
         function parseOsuBeatmap(text) {
@@ -5759,6 +6047,15 @@ async function getBeatmapDecoder() {
                 bgPath: bgPath
             };
         }
+
+        const api = Object.freeze({
+            getBeatmapDecoder,
+            parseOsuHitSample,
+            parseOsuBeatmap
+        });
+        window.BeatmapFormat = api;
+        Object.assign(window, api);
+})(window);
 // --- END parser/beatmap-format.js ---
 
 // --- BEGIN parser/storyboard.js ---
@@ -5767,6 +6064,9 @@ async function getBeatmapDecoder() {
 // Stable event behavior cross-checked against kionell/osu-parsers (MIT).
 // 依赖：无
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         const STORYBOARD_COMMAND_NAMES = new Set([
             'F', 'M', 'MX', 'MY', 'S', 'V', 'VX', 'VY', 'R', 'C', 'P'
@@ -6102,6 +6402,25 @@ async function getBeatmapDecoder() {
                 return entryDir === beatmapDir;
             }) || entries.find(entry => !normalize(entry.path).includes('/')) || entries[0];
         }
+
+        const api = Object.freeze({
+            STORYBOARD_COMMAND_NAMES,
+            STORYBOARD_MAX_SPRITES,
+            STORYBOARD_MAX_COMMANDS_PER_ELEMENT,
+            STORYBOARD_MAX_LOOP_ITERATIONS,
+            splitStoryboardCsv,
+            normalizeStoryboardPath,
+            decodeStoryboardVariables,
+            storyboardNumber,
+            parseStoryboardColor,
+            parseStoryboardCommand,
+            parseStoryboardEvents,
+            mergeStoryboardData,
+            findStoryboardEntryForBeatmap
+        });
+        window.StoryboardParser = api;
+        Object.assign(window, api);
+})(window);
 // --- END parser/storyboard.js ---
 
 // --- BEGIN parser/zip-timing.js ---
@@ -7214,13 +7533,11 @@ async function getBeatmapDecoder() {
             const entries = [];
             for (const keys of BUILTIN_BEATMAP_KEY_COUNTS) {
                 const osuText = buildBuiltinBeatmapOsuText(keys);
-                const parsedMap = parseOsuBeatmap(osuText);
+                const parsedMap = window.BeatmapFormat.parseOsuBeatmap(osuText);
                 const timingPoints = parseTimingPointsFromOsuText(osuText);
                 if (!parsedMap) continue;
 
-                const storyboard = typeof parseStoryboardEvents === 'function'
-                    ? parseStoryboardEvents(osuText, parsedMap.formatVersion || 14)
-                    : { backgroundPath: null, video: null, elements: [] };
+                const storyboard = window.StoryboardParser.parseStoryboardEvents(osuText, parsedMap.formatVersion || 14);
                 parsedMap.storyboard = storyboard;
 
                 let noteCnt = 0;
@@ -7326,6 +7643,9 @@ async function getBeatmapDecoder() {
 // skin-assets.js - 皮肤图片注册、资源存储、默认皮肤与序列帧读取
 // 依赖：core/state.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         const SKIN_ARCHIVE_UNSAFE_EXTENSION_RE = /\.(?:exe|dll|bat|cmd|com|scr|msi|ps1|vbs|vbe|js|jse|wsf|wsh|hta|cpl|jar|lnk|url)$/i;
         const SKIN_ARCHIVE_INVALID_NAME_RE = /[\u0000-\u001F\u007F-\u009F\uFFFD]/;
@@ -7544,6 +7864,8 @@ async function getBeatmapDecoder() {
             /^scorebar-(?:bg|colour|marker)(?:@2x)?\.png$/i
         ];
         let defaultSkinPrimePromise = null;
+        let defaultSkinLoadPromise = null;
+        let isDefaultSkinFullyLoaded = false;
 
         function getDefaultSkinAssetList() {
             return (typeof window !== 'undefined' && window.DEFAULT_SKIN_ASSETS) || [];
@@ -7600,54 +7922,64 @@ async function getBeatmapDecoder() {
             return defaultSkinPrimePromise;
         }
 
-        async function loadDefaultSkin() {
+        function loadDefaultSkin() {
+            if (defaultSkinLoadPromise) return defaultSkinLoadPromise;
             const assetList = getDefaultSkinAssetList();
-            if (!assetList || assetList.length === 0) return;
-
-            await primeDefaultSkin();
-
-            if (document.readyState !== 'complete') {
-                await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+            if (!assetList || assetList.length === 0) {
+                isDefaultSkinFullyLoaded = true;
+                return Promise.resolve();
             }
 
-            const remainingAssets = assetList.filter((filename) => !isDefaultSkinPriorityAsset(filename));
-            await loadDefaultSkinImages(remainingAssets, 8);
-            isDefaultSkinLoaded = true;
-            if (typeof updateSkinInfoDisplay === 'function') updateSkinInfoDisplay();
-            if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
-            if (window.PausePreview && typeof window.PausePreview.requestRedraw === 'function') {
-                window.PausePreview.requestRedraw(false);
-            }
-            if (window.FailPreview && typeof window.FailPreview.requestRedraw === 'function') {
-                window.FailPreview.requestRedraw(false);
-            }
-            if (window.RankingPreview && typeof window.RankingPreview.requestRedraw === 'function') {
-                window.RankingPreview.requestRedraw();
-            }
-            const skinEditorModal = document.getElementById('skinEditorModal');
-            if (skinEditorModal && skinEditorModal.classList.contains('active') &&
-                typeof renderSkinEditorParams === 'function') {
-                renderSkinEditorParams();
-            }
-            const imageEditorModal = document.getElementById('textureImageEditorModal');
-            const imageEditorPicker = document.getElementById('textureImagePickerView');
-            const imageEditorLibrary = document.getElementById('textureImageLibraryView');
-            if (imageEditorModal && imageEditorModal.classList.contains('active')) {
-                if (imageEditorPicker && getComputedStyle(imageEditorPicker).display !== 'none' &&
-                    typeof renderPicker === 'function') {
-                    renderPicker();
+            defaultSkinLoadPromise = (async () => {
+                await primeDefaultSkin();
+
+                if (document.readyState !== 'complete') {
+                    await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
                 }
-                if (imageEditorLibrary && getComputedStyle(imageEditorLibrary).display !== 'none' &&
-                    typeof textureLibraryUi !== 'undefined' && textureLibraryUi &&
-                    typeof textureLibraryUi.refresh === 'function') {
-                    textureLibraryUi.refresh();
+
+                const remainingAssets = assetList.filter((filename) => !isDefaultSkinPriorityAsset(filename));
+                await loadDefaultSkinImages(remainingAssets, 8);
+                isDefaultSkinLoaded = true;
+                isDefaultSkinFullyLoaded = true;
+                if (typeof updateSkinInfoDisplay === 'function') updateSkinInfoDisplay();
+                if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
+                if (window.PausePreview && typeof window.PausePreview.requestRedraw === 'function') {
+                    window.PausePreview.requestRedraw(false);
                 }
-            }
-            if (typeof textureExistingPickerUi !== 'undefined' && textureExistingPickerUi &&
-                typeof textureExistingPickerUi.refresh === 'function') {
-                textureExistingPickerUi.refresh();
-            }
-            drawFrame();
+                if (window.FailPreview && typeof window.FailPreview.requestRedraw === 'function') {
+                    window.FailPreview.requestRedraw(false);
+                }
+                if (window.RankingPreview && typeof window.RankingPreview.requestRedraw === 'function') {
+                    window.RankingPreview.requestRedraw();
+                }
+                const skinEditorModal = document.getElementById('skinEditorModal');
+                const activeTab = typeof activeEditorTab !== 'undefined' ? activeEditorTab : '';
+                if (skinEditorModal && skinEditorModal.classList.contains('active') &&
+                    (activeTab === 'textures' || activeTab === 'fonts') &&
+                    typeof renderSkinEditorParams === 'function') {
+                    renderSkinEditorParams();
+                }
+                const imageEditorModal = document.getElementById('textureImageEditorModal');
+                const imageEditorPicker = document.getElementById('textureImagePickerView');
+                const imageEditorLibrary = document.getElementById('textureImageLibraryView');
+                if (imageEditorModal && imageEditorModal.classList.contains('active')) {
+                    if (imageEditorPicker && getComputedStyle(imageEditorPicker).display !== 'none' &&
+                        typeof renderPicker === 'function') {
+                        renderPicker();
+                    }
+                    if (imageEditorLibrary && getComputedStyle(imageEditorLibrary).display !== 'none' &&
+                        typeof textureLibraryUi !== 'undefined' && textureLibraryUi &&
+                        typeof textureLibraryUi.refresh === 'function') {
+                        textureLibraryUi.refresh();
+                    }
+                }
+                if (typeof textureExistingPickerUi !== 'undefined' && textureExistingPickerUi &&
+                    typeof textureExistingPickerUi.refresh === 'function') {
+                    textureExistingPickerUi.refresh();
+                }
+                drawFrame();
+            })();
+            return defaultSkinLoadPromise;
         }
 
         // osu! 规范贴图解析优先级：动态贴图 @2x > 动态贴图 1x > 普通静态贴图 @2x > 普通静态贴图 1x
@@ -7777,6 +8109,47 @@ async function getBeatmapDecoder() {
             if (userFrames && userFrames.length > 0) return userFrames;
             return getSkinAnimationFramesFromStore(defaultSkinImageStore, namePrefix, allowNestedFallback) || null;
         }
+
+        const api = {
+            SKIN_ARCHIVE_UNSAFE_EXTENSION_RE,
+            SKIN_ARCHIVE_INVALID_NAME_RE,
+            isUnsafeSkinArchiveEntryName,
+            stripUnsafeSkinArchiveEntries,
+            isStageSideImageKey,
+            isStageSideImagePath,
+            isOpaqueUiAssetPath,
+            processSkinImage,
+            normalizeSkinKey,
+            normalizeSkinAssetStoreKey,
+            getOrCreateSkinAssetEntry,
+            shouldReplaceSkinAsset,
+            saveSkinAssetToStore,
+            registerSkinImage,
+            registerDefaultSkinImage,
+            DEFAULT_SKIN_PRIORITY_PATTERNS,
+            getDefaultSkinAssetList,
+            isDefaultSkinPriorityAsset,
+            loadDefaultSkinImages,
+            finalizeDefaultSkinPrime,
+            primeDefaultSkin,
+            loadDefaultSkin,
+            resolveEntryFrames,
+            resolveEntrySingle,
+            getSkinAnimationFromStore,
+            getSkinAnimationFramesFromStore,
+            getSkinAnimation,
+            getSkinAnimationFrames
+        };
+        Object.assign(window, api);
+        const mutableDescriptors = {
+            defaultSkinPrimePromise: { get: () => defaultSkinPrimePromise, set: (v) => { defaultSkinPrimePromise = v; }, configurable: true, enumerable: true },
+            defaultSkinLoadPromise: { get: () => defaultSkinLoadPromise, set: (v) => { defaultSkinLoadPromise = v; }, configurable: true, enumerable: true },
+            isDefaultSkinFullyLoaded: { get: () => isDefaultSkinFullyLoaded, set: (v) => { isDefaultSkinFullyLoaded = v; }, configurable: true, enumerable: true }
+        };
+        Object.defineProperties(api, mutableDescriptors);
+        Object.defineProperties(window, mutableDescriptors);
+        window.SkinAssets = Object.freeze(api);
+})(window);
 // --- END parser/skin-assets.js ---
 
 // --- BEGIN parser/skin-hitsound-assets.js ---
@@ -8064,6 +8437,9 @@ async function getBeatmapDecoder() {
 // 依赖：vendor/utif.min.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         // ===== 兼容方案：解析 TIFF 格式图片（兼容伪装成 .png 的 TIFF 图像） =====
         async function decodeTiffToImageOrCanvas(arrayBuffer) {
             if (typeof UTIF === 'undefined') return null;
@@ -8106,6 +8482,13 @@ async function getBeatmapDecoder() {
                 return null;
             }
         }
+
+        const api = Object.freeze({
+            decodeTiffToImageOrCanvas
+        });
+        window.TiffDecoder = api;
+        Object.assign(window, api);
+})(window);
 // --- END parser/tiff.js ---
 
 // --- BEGIN parser/skin-import.js ---
@@ -8254,7 +8637,7 @@ async function getBeatmapDecoder() {
                                     addImageKeyWithBasename(opaqueStageSideImageKeys, val);
                                 }
                                 // NoteImage*T 指向的文件名不一定包含 T/tail，必须按实际槽位保护其黑色遮罩。
-                                if (/^(?:noteimage\d*t|holdnotetailimage\d*)$/i.test(key)) {
+                                if (window.SkinIniKeys.parseManiaImageKeySlot(key)?.kind === 'tail') {
                                     addImageKeyWithBasename(tailMaskImageKeys, val);
                                 }
                             }
@@ -8267,7 +8650,7 @@ async function getBeatmapDecoder() {
                         if (isStageSideImageKey(key)) {
                             addImageKeyWithBasename(opaqueStageSideImageKeys, val);
                         }
-                        if (/^(?:noteimage\d*t|holdnotetailimage\d*)$/i.test(key)) {
+                        if (window.SkinIniKeys.parseManiaImageKeySlot(key)?.kind === 'tail') {
                             addImageKeyWithBasename(tailMaskImageKeys, val);
                         }
                     }
@@ -8564,6 +8947,9 @@ async function getBeatmapDecoder() {
 // fonts.js - 皮肤字体贴图查找、重叠量与数字绘制
 // 依赖：skin/mania-config.js、parser/skin-assets.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function getFontCharacterCandidates(prefix, char) {
             if (!prefix) return [];
@@ -8923,6 +9309,21 @@ async function getBeatmapDecoder() {
             ctx.restore();
             return totalSdW * drawScale;
         }
+
+        const api = Object.freeze({
+            getFontCharacterCandidates,
+            getSkinFontImage,
+            getScorePercentTextureName,
+            getScorePercentPaddingWidth,
+            getScorePercentVisibility,
+            getScorePercentPaddingShiftPx,
+            getSkinFontOverlap,
+            drawSkinNumber,
+            drawSkinSpriteText
+        });
+        window.RenderFonts = api;
+        Object.assign(window, api);
+})(window);
 // --- END render/fonts.js ---
 
 // --- BEGIN render/textures.js ---
@@ -8930,6 +9331,9 @@ async function getBeatmapDecoder() {
 // textures.js - Mania 贴图、动画帧、缩略缓存与着色辅助
 // 依赖：skin/mania-config.js、parser/skin-assets.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         // 导入皮肤流程
         let transparent1x1Canvas = null;
@@ -9394,6 +9798,29 @@ async function getBeatmapDecoder() {
             digitTintCtx.putImageData(digitTintImageData, 0, 0);
             return digitTintCanvas;
         }
+
+        const api = Object.freeze({
+            getTransparent1x1Image,
+            getDefaultTextureFilenameCandidates,
+            getSkinAnimationFramerate,
+            LEGACY_NOTE_ANIMATION_INITIAL_LIFETIME_OFFSET_MS,
+            getLegacyNoteAnimationClockMs,
+            selectSkinAnimationFrame,
+            findExplicitKeyInLookupMap,
+            shouldUseDefaultSkinOnlyForManiaLookup,
+            resolveManiaImageLookupSpec,
+            getManiaSkinImage,
+            getManiaSkinAnimationFrames,
+            getManiaNoteDrawHeight,
+            getManiaColourLight,
+            getStageLightFrames,
+            getTintedLightCanvas,
+            getDigitTintSourceData,
+            getTintedDigitCanvas
+        });
+        window.RenderTextures = api;
+        Object.assign(window, api);
+})(window);
 // --- END render/textures.js ---
 
 // --- BEGIN render/combo.js ---
@@ -11435,6 +11862,9 @@ async function getBeatmapDecoder() {
 // 从 render/frame.js 按帧内职责拆分；共享数据通过 context 显式传入。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         // 后台节流或页面卡顿恢复后，不能把已经错过的整段时间集中补播。
         const PLAYBACK_EVENT_MAX_LATENESS_MS = 100;
 
@@ -11704,6 +12134,19 @@ async function getBeatmapDecoder() {
                 }
             };
         }
+
+        const api = Object.freeze({
+            PLAYBACK_EVENT_MAX_LATENESS_MS,
+            isPlaybackEventFresh,
+            getStableHoldHeadAnchorY,
+            getStableHoldTailAnchorY,
+            getStableHoldNoteGeometry,
+            drawStableHoldBodyTexture,
+            createHoldNotesRenderer
+        });
+        window.HoldNoteGeometry = api;
+        Object.assign(window, api);
+})(window);
 // --- END render/hold-note-geometry.js ---
 
 // --- BEGIN render/frame-judgement.js ---
@@ -11711,6 +12154,9 @@ async function getBeatmapDecoder() {
 // frame-judgement.js - 帧内判定触发与无缝动画衔接
 // 从 render/frame.js 按帧内职责拆分；共享数据通过 context 显式传入。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function createJudgementTrigger(context) {
             const {
@@ -11777,6 +12223,11 @@ async function getBeatmapDecoder() {
                 }];
             };
         }
+
+        const api = Object.freeze({ createJudgementTrigger });
+        window.FrameJudgement = api;
+        Object.assign(window, api);
+})(window);
 // --- END render/frame-judgement.js ---
 
 // --- BEGIN render/frame-key-images.js ---
@@ -11784,6 +12235,9 @@ async function getBeatmapDecoder() {
 // frame-key-images.js - 帧内 KeyImage 与按下态绘制
 // 从 render/frame.js 按帧内职责拆分；共享数据通过 context 显式传入。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function createKeyImageRenderer(context) {
             const { keys, colWidths, rawColWidths, colXCache, columnPressed, hitPos, canvas } = context;
@@ -11855,6 +12309,11 @@ async function getBeatmapDecoder() {
                 }
             };
         }
+
+        const api = Object.freeze({ createKeyImageRenderer });
+        window.FrameKeyImages = api;
+        Object.assign(window, api);
+})(window);
 // --- END render/frame-key-images.js ---
 
 // --- BEGIN render/frame-notes.js ---
@@ -11862,6 +12321,9 @@ async function getBeatmapDecoder() {
 // frame-notes.js - 帧内 Note 与长条头绘制及有序音符索引
 // 从 render/frame.js 按帧内职责拆分；共享数据通过 context 显式传入。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         const notesRenderIndexCache = new WeakMap();
 
@@ -12358,6 +12820,27 @@ async function getBeatmapDecoder() {
                 }
             }
         }
+
+        const api = Object.freeze({
+            upperBoundByStartTime,
+            lowerBoundByStartTime,
+            upperBoundByEndTime,
+            lowerBoundByEndTime,
+            lowerBoundByScrollStart,
+            upperBoundByScrollStart,
+            upperBoundInt32,
+            upperBoundFloat64,
+            buildNotesRenderIndex,
+            getOrBuildNotesRenderIndex,
+            syncNotesRenderIndexCursors,
+            createNoteRenderer,
+            buildPreviewDummyNotes,
+            computeFrameNotePressAndComboState,
+            advanceFrameNoteHitCursors
+        });
+        window.FrameNotes = api;
+        Object.assign(window, api);
+})(window);
 // --- END render/frame-notes.js ---
 
 // --- BEGIN render/frame-stage-light.js ---
@@ -12365,6 +12848,9 @@ async function getBeatmapDecoder() {
 // frame-stage-light.js - 帧内 StageLight 按键光柱绘制
 // 从 render/frame.js 按帧内职责拆分；共享数据通过 context 显式传入。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function renderStageLightColumns(context) {
             const {
@@ -12447,6 +12933,11 @@ async function getBeatmapDecoder() {
             }
             return activeStageLightBoxes;
         }
+
+        const api = Object.freeze({ renderStageLightColumns });
+        window.FrameStageLight = api;
+        Object.assign(window, api);
+})(window);
 // --- END render/frame-stage-light.js ---
 
 // --- BEGIN render/frame-lighting.js ---
@@ -12454,6 +12945,9 @@ async function getBeatmapDecoder() {
 // frame-lighting.js - 帧内 LightingN 与 LightingL 打击特效
 // 从 render/frame.js 按帧内职责拆分；共享数据通过 context 显式传入。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function renderLightingEffects(context) {
             const {
@@ -12626,6 +13120,11 @@ async function getBeatmapDecoder() {
             }
             return activeLightingBoxes;
         }
+
+        const api = Object.freeze({ renderLightingEffects });
+        window.FrameLighting = api;
+        Object.assign(window, api);
+})(window);
 // --- END render/frame-lighting.js ---
 
 // --- BEGIN render/frame-playfield.js ---
@@ -12633,6 +13132,9 @@ async function getBeatmapDecoder() {
 // frame-playfield.js - Mania 轨道背景、分界线、小节线与判定线绘制
 // 从 render/frame.js 按帧内职责拆分；共享数据通过 context 显式传入。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function renderFramePlayfield(context) {
             const {
@@ -12935,6 +13437,11 @@ async function getBeatmapDecoder() {
                 stageLightPreviewActive
             };
         }
+
+        const api = Object.freeze({ renderFramePlayfield });
+        window.FramePlayfield = api;
+        Object.assign(window, api);
+})(window);
 // --- END render/frame-playfield.js ---
 
 // --- BEGIN render/frame.js ---
@@ -13189,8 +13696,8 @@ async function getBeatmapDecoder() {
                 }
 
                 const KEY_PRESS_DURATION = 90; // 单键音符贴图触碰判定线后的按键高亮时长(ms)
-                const notesIndex = (!isPreviewMode && notesList.length > 0 && typeof getOrBuildNotesRenderIndex === 'function')
-                    ? getOrBuildNotesRenderIndex(notesList)
+                const notesIndex = (!isPreviewMode && notesList.length > 0)
+                    ? window.FrameNotes.getOrBuildNotesRenderIndex(notesList)
                     : null;
                 const useIndexedNotes = !!(notesIndex && notesIndex.sorted);
                 let {
@@ -14405,9 +14912,7 @@ async function getBeatmapDecoder() {
                     note.hit = (currentTimeMs >= note.startTime);
                 }
             }
-            if (typeof syncNotesRenderIndexCursors === 'function') {
-                syncNotesRenderIndexCursors(activeNotes, currentTimeMs);
-            }
+            window.FrameNotes.syncNotesRenderIndexCursors(activeNotes, currentTimeMs);
             if (typeof reconcileManiaHitsoundCues === 'function') {
                 reconcileManiaHitsoundCues(currentTimeMs);
             }
@@ -14841,16 +15346,11 @@ async function getBeatmapDecoder() {
     function pickAnimFrame(frames, timeMs) {
         if (!frames || !frames.length) return null;
         if (frames.length === 1) return frames[0];
-        if (typeof selectSkinAnimationFrame === 'function' && typeof getSkinAnimationFramerate === 'function') {
-            return selectSkinAnimationFrame(frames, timeMs, getSkinAnimationFramerate(frames.length));
-        }
-        const general = (typeof currentSkinMetadata !== 'undefined' && currentSkinMetadata && currentSkinMetadata.general)
-            ? currentSkinMetadata.general
-            : null;
-        const rawFps = general ? parseFloat(general.AnimationFramerate) : NaN;
-        const fps = (Number.isFinite(rawFps) && rawFps > 0) ? rawFps : frames.length;
-        const idx = Math.floor(Math.max(0, timeMs || 0) / 1000 * Math.max(1, fps)) % frames.length;
-        return frames[idx] || frames[0];
+        return window.RenderTextures.selectSkinAnimationFrame(
+            frames,
+            timeMs,
+            window.RenderTextures.getSkinAnimationFramerate(frames.length)
+        );
     }
 
     function resolveFromStore(store, name, timeMs) {
@@ -21029,25 +21529,18 @@ async function getBeatmapDecoder() {
         const sh = Shared();
         const keyCount = getCurrentKeyCount();
         const lookup = (typeof LML !== 'undefined' && LML[lookupName]) ? LML[lookupName] : lookupName;
-        if (typeof resolveManiaImageLookupSpec === 'function' &&
-            typeof imageLookupToIniPrefixSuffix === 'function' &&
+        if (typeof imageLookupToIniPrefixSuffix === 'function' &&
             imageLookupToIniPrefixSuffix(lookup) &&
-            !resolveManiaImageLookupSpec(keyCount, lookup)) {
-            return typeof getTransparent1x1Image === 'function'
-                ? getTransparent1x1Image()
-                : { _isBlankPlaceholder: true, width: 1, height: 1 };
+            !window.RenderTextures.resolveManiaImageLookupSpec(keyCount, lookup)) {
+            return window.RenderTextures.getTransparent1x1Image();
         }
-        if (typeof getManiaSkinAnimationFrames === 'function') {
-            const frames = getManiaSkinAnimationFrames(keyCount, lookup);
-            if (frames && frames.length > 0) {
-                const picked = sh.pickAnimFrame(frames, timeMs);
-                if (sh.isImageReady(picked)) return picked;
-            }
+        const frames = window.RenderTextures.getManiaSkinAnimationFrames(keyCount, lookup);
+        if (frames && frames.length > 0) {
+            const picked = sh.pickAnimFrame(frames, timeMs);
+            if (sh.isImageReady(picked)) return picked;
         }
-        if (typeof getManiaSkinImage === 'function') {
-            const img = getManiaSkinImage(keyCount, lookup);
-            if (sh.isImageReady(img)) return img;
-        }
+        const img = window.RenderTextures.getManiaSkinImage(keyCount, lookup);
+        if (sh.isImageReady(img)) return img;
         return null;
     }
 
@@ -21159,8 +21652,8 @@ async function getBeatmapDecoder() {
             getDefaultTexture: function (name, timeMs) { return sh.getDefaultTexture(name, timeMs !== undefined ? timeMs : ts, fallbackImages); },
             getJudgementTexture: function (lookup) { return resolveJudgementTexture(lookup, ts); },
             hasUserTexture: sh.hasUserTextureEntry,
-            drawSkinNumber: typeof drawSkinNumber === 'function' ? drawSkinNumber : null,
-            drawSkinSpriteText: typeof drawSkinSpriteText === 'function' ? drawSkinSpriteText : null,
+            drawSkinNumber: window.RenderFonts.drawSkinNumber,
+            drawSkinSpriteText: window.RenderFonts.drawSkinSpriteText,
             hoverId: hoverId,
             hoverScales: hoverScales
         });
@@ -21911,6 +22404,9 @@ void primeDefaultSkin();
 // 依赖：core/state.js、render/frame.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function setPreviewJudgementActive(active) {
             isPreviewJudgementActive = active;
             judgementPreviewIndex = 0;
@@ -22074,6 +22570,19 @@ void primeDefaultSkin();
                 5600
             );
         }
+
+        const api = Object.freeze({
+            setPreviewJudgementActive,
+            updateStoryboardControlAvailability,
+            showProgress,
+            updateProgress,
+            hideProgress,
+            showToast,
+            notifyTrackWidthLimit
+        });
+        window.UiFeedback = api;
+        Object.assign(window, api);
+})(window);
 
 // --- END ui/feedback.js ---
 
@@ -22834,6 +23343,13 @@ void primeDefaultSkin();
             const requiredImportButtons = document.querySelectorAll('[data-skin-source-action="import"]');
             const requiredDefaultButtons = document.querySelectorAll('[data-skin-source-action="default"]');
             const requiredBeatmapButtons = document.querySelectorAll('[data-startup-required-action="beatmap"]');
+
+            if (ui.osz) {
+                ui.osz.addEventListener('click', (e) => { e.target.value = ''; });
+            }
+            if (ui.osk) {
+                ui.osk.addEventListener('click', (e) => { e.target.value = ''; });
+            }
 
             if (importBeatmapBtn && ui.osz) {
                 importBeatmapBtn.onclick = () => ui.osz.click();
@@ -24266,12 +24782,8 @@ void primeDefaultSkin();
         }
 
         function noteHitsoundIsTooLate(note, currentTimeMs) {
-            const lateness = currentTimeMs - note.startTime;
-            if (lateness <= 0) return false;
-            if (typeof isPlaybackEventFresh === 'function') {
-                return !isPlaybackEventFresh(note.startTime, currentTimeMs);
-            }
-            return lateness > MANIA_HITSOUND_MAX_LATENESS_MS;
+            if (currentTimeMs - note.startTime <= 0) return false;
+            return !window.HoldNoteGeometry.isPlaybackEventFresh(note.startTime, currentTimeMs);
         }
 
         function scheduleManiaHitsounds(currentTimeMs) {
@@ -25634,6 +26146,9 @@ void primeDefaultSkin();
 // 依赖：skin/mania-config.js、ui/ini-export.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function computeLayoutOccupiedWidth(cfg, keys) {
             let sum = 0;
             for (let i = 0; i < keys; i++) {
@@ -26271,6 +26786,21 @@ void primeDefaultSkin();
                 setViews(true);
             }
         }
+
+        const api = Object.freeze({
+            computeLayoutOccupiedWidth,
+            syncColumnRightFromLayout,
+            onParamChange,
+            syncSingleParamCardValue,
+            syncParamInputValue,
+            syncKeyPillActionButtons,
+            updateSkinEditorKeyPills,
+            switchEditorTab,
+            refreshSkinEditorAfterSkinImport
+        });
+        window.ParamCore = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/param-core.js ---
 
 // --- BEGIN ui/texture-resolve.js ---
@@ -26278,7 +26808,8 @@ void primeDefaultSkin();
 // texture-resolve.js - 贴图参数别名、回退候选、实时图片与透明检测
 // 依赖：parser/skin-assets.js、skin/mania-config.js
 // ============================================================================
-
+(function (window) {
+        'use strict';
         function getTextureParamAliases(pKey, keys = 4) {
             const aliases = [pKey];
             const low = pKey.toLowerCase();
@@ -26363,8 +26894,7 @@ void primeDefaultSkin();
             }
             const lookup = p._trackLookup || TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
             if (!lookup) return false;
-            return typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                shouldUseDefaultSkinOnlyForManiaLookup(keyCount, lookup);
+            return window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keyCount, lookup);
         }
 
         function getEffectiveTextureSourceName(keys, lookup, columnIndex) {
@@ -26374,8 +26904,7 @@ void primeDefaultSkin();
 
             const info = imageLookupToIniPrefixSuffix(lookup);
             const candidates = getDefaultTextureFilenameCandidates(keys, lookup, columnIndex, info);
-            const useDefaultOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                shouldUseDefaultSkinOnlyForManiaLookup(keys, lookup);
+            const useDefaultOnly = window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keys, lookup);
             for (const candidate of candidates) {
                 const img = useDefaultOnly
                     ? getSkinAnimationFromStore(defaultSkinImageStore, candidate, lookup !== LML.BottomStageImage)
@@ -26391,8 +26920,7 @@ void primeDefaultSkin();
         // 由导出阶段统一编码写入 ZIP，避免异步编码与撤回/导出产生竞态。
         function materializeIsolatedDefaultTexture(keys, lookup, textureName) {
             if (!textureName) return { isolatedPath: textureName, missingDefault: false };
-            if (typeof shouldUseDefaultSkinOnlyForManiaLookup !== 'function' ||
-                !shouldUseDefaultSkinOnlyForManiaLookup(keys, lookup) ||
+            if (!window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keys, lookup) ||
                 !getSkinAnimationFromStore(skinImageStore, textureName, true)) {
                 return { isolatedPath: textureName, missingDefault: false };
             }
@@ -26462,9 +26990,7 @@ void primeDefaultSkin();
             cfg[headParamKey] = headName;
             cfg.ImageLookups.set(headParamKey, headName);
             cfg.ImageLookups.set(headParamKey.toLowerCase(), headName);
-            if (options.syncInput && typeof syncParamInputValue === 'function') {
-                syncParamInputValue(headParamKey, headName);
-            }
+            if (options.syncInput) window.ParamCore.syncParamInputValue(headParamKey, headName);
             return true;
         }
 
@@ -26472,12 +26998,12 @@ void primeDefaultSkin();
             if (!p) return 0;
             const pKey = String(p.key || '');
             const lookup = p._trackLookup;
-            const isNote = lookup === LML.NoteImage || /^NoteImage(?:\d+)?$/i.test(pKey);
+            const slot = window.SkinIniKeys.parseManiaImageKeySlot(pKey);
+            const isNote = lookup === LML.NoteImage || slot?.kind === 'note';
             if (!isNote) return 0;
-
             const explicitColumn = p._trackCol != null
                 ? Number(p._trackCol)
-                : (pKey.match(/^NoteImage(\d+)$/i) ? Number(pKey.match(/^NoteImage(\d+)$/i)[1]) : null);
+                : (slot?.kind === 'note' && slot.column != null ? slot.column : null);
             const columns = explicitColumn != null && Number.isFinite(explicitColumn)
                 ? [explicitColumn]
                 : Array.from({ length: Math.max(1, Math.min(18, keys || 4)) }, (_, column) => column);
@@ -26521,9 +27047,7 @@ void primeDefaultSkin();
             cfg[downParamKey] = downName;
             cfg.ImageLookups.set(downParamKey, downName);
             cfg.ImageLookups.set(downParamKey.toLowerCase(), downName);
-            if (options.syncInput && typeof syncParamInputValue === 'function') {
-                syncParamInputValue(downParamKey, downName);
-            }
+            if (options.syncInput) window.ParamCore.syncParamInputValue(downParamKey, downName);
             return true;
         }
 
@@ -26766,10 +27290,8 @@ void primeDefaultSkin();
         }
 
         function getSongSelectCoverageState() {
-            const sh = typeof window !== 'undefined' ? window.StageUiShared : null;
-            if (!sh || typeof getSkinAnimation !== 'function') {
-                return { footerOversized: false, topOversized: false, modeOverlayOversized: false };
-            }
+            const sh = window.StageUiShared;
+            if (!sh) return { footerOversized: false, topOversized: false, modeOverlayOversized: false };
             const modeSmallTex = getSkinAnimation('mode-mania-small', true);
             const modeSmallBox = modeSmallTex ? sh.sdBox(modeSmallTex) : null;
             const modeSmallOversized = !!(modeSmallTex && sh.oversized(modeSmallTex, 64, 64));
@@ -27089,6 +27611,9 @@ void primeDefaultSkin();
             fullyTransparentCache.set(imgObj, box);
             return result;
         }
+        const api = Object.freeze({ getTextureParamAliases, shouldUseDefaultSkinOnlyForTextureParam, getEffectiveTextureSourceName, materializeIsolatedDefaultTexture, preserveTrackHoldHeadBeforeNoteEdit, preserveHoldHeadsBeforeNoteEdit, preserveTrackKeyImageDownBeforeKeyImageEdit, PER_COLUMN_TEXTURE_PREFIX, getTextureParamColumnKeys, PER_TRACK_TEXTURE_PARAMS, expandPerTrackTextureParams, isFixedSkinAssetParam, getTextureParamIniValue, lookupTextureByName, isFixedSkinAssetCrossSlotFallback, getFixedSkinAssetTargetPath, PAGE_TEXTURE_HOVER_BASE_MAP, resolveFixedSkinAssetByKeys, getSongSelectCoverageState, getPageTextureStatusBadges, getTextureParamFallbackCandidates, resolveTextureParam, getTextureParamLiveImage, resolveTextureParamFrames, isFullyTransparentImage });
+        window.TextureResolve = api; Object.assign(window, api);
+})(window);
 // --- END ui/texture-resolve.js ---
 
 // --- BEGIN ui/texture-font-glyphs.js ---
@@ -27096,6 +27621,9 @@ void primeDefaultSkin();
 // texture-font-glyphs.js - score / combo 字形贴图目标与路径解析
 // 依赖：core/state.js、render/fonts.js、skin/mania-config.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         const FONT_GLYPH_TEXTURE_GROUPS = {
             score: {
@@ -27137,9 +27665,7 @@ void primeDefaultSkin();
         }
 
         function getEffectiveComboFontPrefix(keys) {
-            const explicit = typeof getExplicitComboFontPrefix === 'function'
-                ? getExplicitComboFontPrefix(keys)
-                : '';
+            const explicit = window.SkinIni.getExplicitComboFontPrefix(keys);
             if (explicit) return String(explicit).trim();
             // 未显式指定 ComboPrefix / FontCombo 时，stable 与画布均沿用 score 字体。
             return getEffectiveScoreFontPrefix(keys);
@@ -27223,9 +27749,7 @@ void primeDefaultSkin();
             const group = p._fontGlyph.group;
             const char = p._fontGlyph.char;
             const expectedPath = p._fontGlyph.path || p.default;
-            const img = typeof getSkinFontImage === 'function'
-                ? getSkinFontImage(group, char, keys)
-                : null;
+            const img = window.RenderFonts.getSkinFontImage(group, char, keys);
             if (img) {
                 return {
                     img,
@@ -27327,6 +27851,27 @@ void primeDefaultSkin();
             if (!source) return false;
             return copyExistingTextureToFontGlyph(p, source, keys);
         }
+
+        const api = Object.freeze({
+            FONT_GLYPH_TEXTURE_GROUPS,
+            isFontGlyphTextureParam,
+            getEffectiveScoreFontPrefix,
+            getEffectiveComboFontPrefix,
+            getFontGlyphEffectivePrefix,
+            getFontGlyphCharacterSuffix,
+            getFontGlyphTexturePath,
+            getFontGlyphTextureKey,
+            buildFontGlyphTextureParams,
+            resolveFontGlyphTextureParam,
+            resolveFontGlyphTextureFrames,
+            deriveFontPrefixFromGlyphPath,
+            applyFontGlyphPrefixFromExistingTexture,
+            copyExistingTextureToFontGlyph,
+            applyExistingTextureToFontGlyph
+        });
+        window.TextureFontGlyphs = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-font-glyphs.js ---
 
 // --- BEGIN ui/texture-param-lookup.js ---
@@ -27334,6 +27879,9 @@ void primeDefaultSkin();
 // texture-param-lookup.js - 把贴图参数映射到当前皮肤中的已有路径
 // 依赖：skin/mania-config.js、ui/texture-resolve.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function normalizeTextureLookupPath(path) {
             return String(path || '')
@@ -27601,7 +28149,8 @@ void primeDefaultSkin();
             if (!cfg) return null;
             if (!cfg.ImageLookups) cfg.ImageLookups = new Map();
 
-            const isNote = p._trackLookup === LML.NoteImage || /^NoteImage(?:\d+)?$/i.test(p.key);
+            const slot = window.SkinIniKeys.parseManiaImageKeySlot(p.key);
+            const isNote = p._trackLookup === LML.NoteImage || !!(slot && slot.kind === 'note');
             if (isNote && typeof preserveHoldHeadsBeforeNoteEdit === 'function') {
                 preserveHoldHeadsBeforeNoteEdit(
                     keyCount,
@@ -27610,11 +28159,10 @@ void primeDefaultSkin();
                 );
             }
 
-            const keyImageMatch = String(p.key).match(/^KeyImage(\d+)$/i);
             const keyImageColumn = p._trackLookup === LML.KeyImage && p._trackCol != null
                 ? Number(p._trackCol)
-                : (keyImageMatch ? Number(keyImageMatch[1]) : null);
-            const isKeyImage = p._trackLookup === LML.KeyImage || /^KeyImage(?:\d+)?$/i.test(p.key);
+                : (slot && slot.kind === 'key' && slot.column != null ? slot.column : null);
+            const isKeyImage = p._trackLookup === LML.KeyImage || !!(slot && slot.kind === 'key');
             if (isKeyImage && typeof preserveTrackKeyImageDownBeforeKeyImageEdit === 'function') {
                 const targetCols = keyImageColumn != null && Number.isFinite(keyImageColumn)
                     ? [keyImageColumn]
@@ -27787,9 +28335,15 @@ void primeDefaultSkin();
             return candidate;
         }
 
-        function pointTextureEditParamToPath(paramKey, targetPath) {
+        function pointTextureEditParamToPath(paramKey, targetPath, keysOverride = null) {
             if (!paramKey || !targetPath) return false;
-            const params = typeof getTextureTabParams === 'function' ? getTextureTabParams() : [];
+            const targetKeys = keysOverride ||
+                (typeof getEditorKeyCount === 'function'
+                    ? getEditorKeyCount()
+                    : (typeof getActiveKeyCount === 'function' ? getActiveKeyCount() : 4));
+            const params = typeof getTextureTabParamsForKeys === 'function'
+                ? getTextureTabParamsForKeys(targetKeys)
+                : (typeof getTextureTabParams === 'function' ? getTextureTabParams() : []);
             const p = params.find((item) => item.key === paramKey) ||
                 (typeof SKIN_INI_PARAM_SCHEMA !== 'undefined'
                     ? SKIN_INI_PARAM_SCHEMA.find((item) => item.key === paramKey)
@@ -27799,19 +28353,37 @@ void primeDefaultSkin();
                 (typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(p))) {
                 return false;
             }
-            const keys = typeof getEditorKeyCount === 'function'
-                ? getEditorKeyCount()
-                : (typeof getActiveKeyCount === 'function' ? getActiveKeyCount() : 4);
             if (typeof preserveHoldHeadsBeforeNoteEdit === 'function') {
                 preserveHoldHeadsBeforeNoteEdit(
-                    keys,
+                    targetKeys,
                     p,
                     { syncInput: true }
                 );
             }
-            assignTextureParamLookup(keys, p, targetPath);
+            assignTextureParamLookup(targetKeys, p, targetPath);
             return true;
         }
+
+        const api = Object.freeze({
+            normalizeTextureLookupPath,
+            shouldOverwriteDefaultKeyImageSource,
+            getTextureParamLookupInfo,
+            isGlobalManiaLookupParam,
+            doesTexturePathExistInSkin,
+            isTextureBaseReferencedByOtherKeyCount,
+            isTextureBaseReferencedByOtherTarget,
+            hasKeyCountNamespacePrefix,
+            resolveIsolatedPerKTextureBase,
+            resolveIsolatedPerTrackTextureBase,
+            assignTextureParamLookup,
+            clearTextureParamLookup,
+            collectTexturePathReferences,
+            createIndependentTexturePath,
+            pointTextureEditParamToPath
+        });
+        window.TextureParamLookup = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-param-lookup.js ---
 
 // --- BEGIN ui/texture-solid-shape-geometry.js ---
@@ -27819,6 +28391,9 @@ void primeDefaultSkin();
 // texture-solid-shape-geometry.js - 纯色图层规格校验与矢量几何路径绘制
 // 从 texture-solid-shape-factory.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         const TEXTURE_SOLID_SHAPE_MAX_DIMENSION = 50000;
         const TEXTURE_SOLID_SHAPE_MAX_PIXELS = 64 * 1024 * 1024;
@@ -28390,6 +28965,30 @@ void primeDefaultSkin();
             );
             ctx.fill();
         }
+
+        const api = Object.freeze({
+            TEXTURE_SOLID_SHAPE_MAX_DIMENSION,
+            TEXTURE_SOLID_SHAPE_MAX_PIXELS,
+            TEXTURE_SOLID_SHAPE_IDS,
+            normalizeTextureShape,
+            normalizeTextureHexColor,
+            normalizeTextureSolidAlpha,
+            normalizeTextureSolidRatio,
+            normalizeTextureSolidPercent,
+            normalizeTextureSolidStrokeWidth,
+            textureHexToRgba,
+            appendTextureRoundedRectPath,
+            appendTextureRoundedPolygonPath,
+            appendTextureRoundedSegmentPath,
+            getTextureArrowHeadMetrics,
+            appendTextureArrowHeadPath,
+            drawTextureArrow,
+            appendTextureSolidShapePath,
+            drawTextureSolidShape
+        });
+        window.TextureSolidShapeGeometry = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-solid-shape-geometry.js ---
 
 // --- BEGIN ui/texture-solid-shape-factory.js ---
@@ -28397,6 +28996,9 @@ void primeDefaultSkin();
 // texture-solid-shape-factory.js - 像素描边光栅化器与纯色图层合成工厂
 // 依赖：ui/texture-solid-shape-geometry.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function createTexturePixelBoundaryStrokeCanvas(fillCanvas, options = {}) {
             const width = Number(fillCanvas && fillCanvas.width);
@@ -28695,6 +29297,14 @@ void primeDefaultSkin();
 
             return canvas;
         }
+
+        const api = Object.freeze({
+            createTexturePixelBoundaryStrokeCanvas,
+            createSolidShapeTexture
+        });
+        window.TextureSolidShapeFactory = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-solid-shape-factory.js ---
 
 // --- BEGIN ui/texture-existing-sources.js ---
@@ -28702,6 +29312,9 @@ void primeDefaultSkin();
 // texture-existing-sources.js - 枚举当前皮肤中可供贴图参数引用的图片资源
 // 依赖：parser/skin-assets.js、core/state.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function getExistingTextureOriginalBasePath(zipName) {
             return String(zipName || '')
@@ -28936,6 +29549,22 @@ void primeDefaultSkin();
                     String(source.basename || '').toLowerCase().includes(needle);
             });
         }
+
+        const api = Object.freeze({
+            getExistingTextureOriginalBasePath,
+            buildExistingTexturePathCaseMap,
+            countExistingTexturePathSegments,
+            compareExistingTextureSources,
+            isDefaultSkinWorkspaceActive,
+            resolveEffectiveTextureStoreMap,
+            isExistingTextureSourceDeleted,
+            buildExistingTextureSource,
+            collectExistingTextureSources,
+            filterExistingTextureSources
+        });
+        window.TextureExistingSources = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-existing-sources.js ---
 
 // --- BEGIN ui/texture-existing-picker-view.js ---
@@ -28943,6 +29572,9 @@ void primeDefaultSkin();
 // texture-existing-picker-view.js - 已有贴图候选卡片与预览渲染
 // 依赖：ui/texture-existing-sources.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function getTextureExistingTargetLabel(p) {
             if (!p) return '-';
@@ -29064,6 +29696,17 @@ void primeDefaultSkin();
             }
             grid.appendChild(fragment);
         }
+
+        const api = Object.freeze({
+            getTextureExistingTargetLabel,
+            paintTextureExistingSourcePreview,
+            appendTextureExistingSourceContent,
+            createTextureExistingSourceCard,
+            renderTextureExistingGrid
+        });
+        window.TextureExistingPickerView = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-existing-picker-view.js ---
 
 // --- BEGIN ui/texture-existing-picker.js ---
@@ -29071,6 +29714,9 @@ void primeDefaultSkin();
 // texture-existing-picker.js - 选择当前皮肤已有贴图并写入参数路径
 // 依赖：ui/texture-existing-sources.js、ui/texture-existing-picker-view.js、ui/texture-param-lookup.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         let textureExistingPickerUi = null;
 
@@ -29424,6 +30070,23 @@ void primeDefaultSkin();
                 })
             };
         }
+
+        const api = {
+            openTextureExistingPicker,
+            initTextureExistingPickerUI
+        };
+        const proxyDesc = {
+            get: () => textureExistingPickerUi,
+            set: (v) => { textureExistingPickerUi = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'textureExistingPickerUi', proxyDesc);
+        Object.defineProperty(window, 'textureExistingPickerUi', proxyDesc);
+        window.TextureExistingPicker = Object.freeze(api);
+        window.openTextureExistingPicker = openTextureExistingPicker;
+        window.initTextureExistingPickerUI = initTextureExistingPickerUI;
+})(window);
 // --- END ui/texture-existing-picker.js ---
 
 // --- BEGIN ui/texture-library-operations.js ---
@@ -29431,6 +30094,9 @@ void primeDefaultSkin();
 // texture-library-operations.js - 复制、删除与参数引用清理
 // 依赖：skin-assets、history、texture-image-editor-store-serialize、texture-param-lookup
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function normalizeTextureLibraryArchiveName(name) {
             return String(name || '').replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
@@ -29918,6 +30584,34 @@ void primeDefaultSkin();
                 renamedReferences
             };
         }
+
+        const api = Object.freeze({
+            normalizeTextureLibraryArchiveName,
+            normalizeTextureLibraryCopyPath,
+            validateTextureLibraryCopyPath,
+            removeTextureLibraryReplacementVariants,
+            createTextureLibraryCopyFrame,
+            copyTextureLibrarySource,
+            collectTextureLibraryStoreKeys,
+            deleteTextureLibraryStoreSource,
+            clearTextureLibraryParamReferences,
+            renameTextureLibraryParamReferences,
+            markTextureLibrarySourceDeleted,
+            deleteTextureLibrarySource,
+            getCreatedTextureParams,
+            normalizeCreatedTextureTransparentFillParams,
+            saveCreatedTextureParams,
+            deleteCreatedTextureParams,
+            hasCreatedTextureParams,
+            cloneTextureEditParams,
+            getCreatedTextureGeneralEditParams,
+            saveCreatedTextureGeneralEditParams,
+            cloneCreatedTextureParams,
+            saveSolidTextureToLibrary
+        });
+        window.TextureLibraryOperations = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-library-operations.js ---
 
 // --- BEGIN ui/texture-replacement.js ---
@@ -29925,6 +30619,9 @@ void primeDefaultSkin();
 // texture-replacement.js - 单贴图替换后的旧资源引用回收
 // 依赖：texture-existing-sources、texture-library-operations、texture-param-lookup
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function normalizeTextureReplacementIdentity(path) {
             const raw = String(path || '').trim();
@@ -30077,6 +30774,18 @@ void primeDefaultSkin();
                 result
             };
         }
+
+        const api = Object.freeze({
+            normalizeTextureReplacementIdentity,
+            getEffectiveTextureReplacementPath,
+            collectTextureReplacementStoreKeys,
+            isTextureReplacementSourceOwned,
+            prepareTextureReplacement,
+            completeTextureReplacement
+        });
+        window.TextureReplacement = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-replacement.js ---
 
 // --- BEGIN ui/texture-library-view.js ---
@@ -30084,6 +30793,9 @@ void primeDefaultSkin();
 // texture-library-view.js - 全部贴图标签的卡片网格
 // 依赖：ui/texture-existing-picker-view.js、ui/texture-existing-sources.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function createTextureLibraryCard(source, options = {}) {
             const { selectedPath, onSelect } = options;
@@ -30145,6 +30857,14 @@ void primeDefaultSkin();
             }
             grid.appendChild(fragment);
         }
+
+        const api = Object.freeze({
+            createTextureLibraryCard,
+            renderTextureLibraryGrid
+        });
+        window.TextureLibraryView = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-library-view.js ---
 
 // --- BEGIN ui/texture-library-tab.js ---
@@ -30152,6 +30872,9 @@ void primeDefaultSkin();
 // texture-library-tab.js - 常驻“全部贴图”标签控制器
 // 依赖：ui/texture-existing-sources.js、ui/texture-library-view.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         let textureLibraryUi = null;
 
@@ -30391,6 +31114,19 @@ void primeDefaultSkin();
             window.renderTextureLibrary = renderTextureLibrary;
             renderTextureLibrary();
         }
+
+        const api = { initTextureLibraryUI };
+        const proxyDesc = {
+            get: () => textureLibraryUi,
+            set: (v) => { textureLibraryUi = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'textureLibraryUi', proxyDesc);
+        Object.defineProperty(window, 'textureLibraryUi', proxyDesc);
+        window.TextureLibraryTab = Object.freeze(api);
+        window.initTextureLibraryUI = initTextureLibraryUI;
+})(window);
 // --- END ui/texture-library-tab.js ---
 
 // --- BEGIN ui/texture-control-thumbnails.js ---
@@ -30398,6 +31134,9 @@ void primeDefaultSkin();
 // texture-control-thumbnails.js - 贴图缩略图与动画播放
 // 从 texture-controls.js 按职责拆分。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function drawThumbFrameToCanvas(canvas, imgObj, targetW, targetH) {
             const c = canvas.getContext('2d');
@@ -30562,6 +31301,17 @@ void primeDefaultSkin();
                 container.innerHTML = `<span class="no-img">${fallbackText}</span>`;
             }
         }
+
+        const api = Object.freeze({
+            drawThumbFrameToCanvas,
+            drawStageLightPreviewFrame,
+            pumpAnimatedThumbnails,
+            registerAnimatedThumbnail,
+            renderTextureThumbnail
+        });
+        window.TextureControlThumbnails = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-control-thumbnails.js ---
 
 // --- BEGIN ui/texture-control-score-percent.js ---
@@ -30569,6 +31319,9 @@ void primeDefaultSkin();
 // texture-control-score-percent.js - 准度透明垫片贴图控制
 // 从 texture-controls.js 按职责拆分。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function clampScorePercentPaddingWidth(value) {
             const num = Math.round(Number(value));
@@ -30679,9 +31432,17 @@ void primeDefaultSkin();
             writeScorePercentTexture(canvas, textureName, canvas._is2x);
         }
 
-        // 8.5 构建「贴图参数」控件 (缩略图 + 路径输入 + 上传下拉)
-        // 普通卡片与「逐轨道分组框」内的每一行共用此实现，保证两者功能与样式完全一致。
-        // hoverHost: 上传菜单展开时需要提升 z-index 的容器 (普通卡片传卡片本身，逐轨行传所属分组框)
+        const api = Object.freeze({
+            clampScorePercentPaddingWidth,
+            dataUrlToArrayBuffer,
+            getScorePercentVisibleGlyphSource,
+            writeScorePercentTexture,
+            setScorePercentPaddingWidth,
+            restoreOriginalScorePercentTexture
+        });
+        window.TextureControlScorePercent = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-control-score-percent.js ---
 
 // --- BEGIN ui/texture-control-param.js ---
@@ -30689,6 +31450,9 @@ void primeDefaultSkin();
 // texture-control-param.js - 单个贴图参数控件
 // 从 texture-controls.js 按职责拆分。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         let activeTextureEditModeDropdown = null;
 
@@ -31265,9 +32029,26 @@ void primeDefaultSkin();
             return combo;
         }
 
-        // 8.6 构建「逐轨道贴图分组框」
-        // 同一贴图类型 (单键音符 / 长条头 / 长条身 / 长条尾 / 按键 / 按键按下) 的所有轨道
-        // 统一收纳进同一个带边框的框内，每轨一行，功能与普通贴图卡片完全一致。
+        const api = {
+            appendPageTextureStatusBadges,
+            closeActiveTextureEditModeMenu,
+            buildTextureUploadDropdown,
+            buildTextureParamControl
+        };
+        const proxyDesc = {
+            get: () => activeTextureEditModeDropdown,
+            set: (v) => { activeTextureEditModeDropdown = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'activeTextureEditModeDropdown', proxyDesc);
+        Object.defineProperty(window, 'activeTextureEditModeDropdown', proxyDesc);
+        window.TextureControlParam = Object.freeze(api);
+        window.appendPageTextureStatusBadges = appendPageTextureStatusBadges;
+        window.closeActiveTextureEditModeMenu = closeActiveTextureEditModeMenu;
+        window.buildTextureUploadDropdown = buildTextureUploadDropdown;
+        window.buildTextureParamControl = buildTextureParamControl;
+})(window);
 // --- END ui/texture-control-param.js ---
 
 // --- BEGIN ui/texture-control-track-group.js ---
@@ -31275,6 +32056,9 @@ void primeDefaultSkin();
 // texture-control-track-group.js - 逐轨贴图参数分组
 // 从 texture-controls.js 按职责拆分。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function buildPerTrackTextureGroup(unit, keys, options = {}) {
             const first = unit.items[0];
@@ -31369,12 +32153,10 @@ void primeDefaultSkin();
             return group;
         }
 
-        // 9. 渲染参数配置列表
-        // 构建「数字贴图」字形网格块 —— 分数 (score) 与连击 (combo) 共用同一套实现，
-        // 保证两块贴图面板的外观、上传与定位交互完全一致。
-        // opts: { title, glyphs, fontType, uploadParamKey, cardIdPrefix, blockClass, keys, q, locate }
-        //   glyphs: [{ char, label, tex, targetId }]
-        //   locate: (glyph) => 画布可交互元素 | null
+        const api = Object.freeze({ buildPerTrackTextureGroup });
+        window.TextureControlTrackGroup = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-control-track-group.js ---
 
 // --- BEGIN ui/texture-control-font-glyph.js ---
@@ -31382,6 +32164,9 @@ void primeDefaultSkin();
 // texture-control-font-glyph.js - 字体字形贴图预览
 // 从 texture-controls.js 按职责拆分。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function buildFontGlyphBlock(opts) {
             const { title, glyphs, fontType, uploadParamKey, cardIdPrefix, blockClass, keys, q, locate } = opts;
@@ -31477,19 +32262,10 @@ void primeDefaultSkin();
             return block;
         }
 
-        // ===== 逐轨颜色管理器（轨道底色 ColumnColour 与按键动画颜色 ColourLight 共用）=====
-        // 两者数据结构完全同构：cfg 上一个长度 = keys 的 {r,g,b,a} 数组，skin.ini 里逐轨写成
-        //   Colour1..N（轨道底色） / ColourLight1..N（按键发光）。
-        // 因此统一由本函数渲染「全轨统一条 + 逐轨卡片网格」，避免两份几乎一样的实现各自漂移。
-        //
-        // opts:
-        //   arrKey        cfg 上的数组字段名（'ColumnColour' | 'ColourLight'）
-        //   iniPrefix     卡片右上角展示的 ini 键前缀（'Colour' | 'ColourLight'）
-        //   defaultColour 缺省颜色（底色 {0,0,0,255} / 发光 {255,255,255,255}）
-        //   unifiedTitle  「全轨统一…」标题
-        //   what          撤销 / toast 文案里的名词（'底色' | '发光颜色'）
-        //   withPreview   是否附带「预览发光」按钮（仅 ColourLight 需要，见 testLightUntil）
-        //   alphaZeroForcedOpaque  alpha=0 是否会被游戏强制为不透明（仅 ColourLight；底色/小节线的 0 就是透明）
+        const api = Object.freeze({ buildFontGlyphBlock });
+        window.TextureControlFontGlyph = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-control-font-glyph.js ---
 
 // --- BEGIN ui/texture-control-colours.js ---
@@ -31497,6 +32273,9 @@ void primeDefaultSkin();
 // texture-control-colours.js - 逐轨颜色管理器
 // 从 texture-controls.js 按职责拆分。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function buildPerTrackColourManager(cfg, keys, opts) {
             const arrKey = opts.arrKey;
@@ -31693,7 +32472,10 @@ void primeDefaultSkin();
             return wrapper;
         }
 
-        // 展开某个元素所在的分类块（focusParameter 定位参数时用：目标若在折叠分类里会看不见）
+        const api = Object.freeze({ buildPerTrackColourManager });
+        window.TextureControlColours = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-control-colours.js ---
 
 // --- BEGIN ui/texture-controls.js ---
@@ -31701,6 +32483,9 @@ void primeDefaultSkin();
 // texture-controls.js - 贴图缩略图、参数控件、逐轨分组与颜色管理器
 // 依赖：ui/texture-resolve.js、skin/parameter-schema.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         // 高性能内存贴图缩略图渲染器：直接从 Image/Canvas 实例显存位图绘制到微型画布，绝不通过外部网络/失效 blob URL，杜绝破损图标
         // ===== 动态贴图缩略图播放器 =====
@@ -31717,6 +32502,23 @@ void primeDefaultSkin();
             blk.classList.remove('collapsed');
             if (blk.dataset && blk.dataset.categoryKey) collapsedParamCategories.delete(blk.dataset.categoryKey);
         }
+
+        const api = {
+            animatedThumbnails,
+            expandCategoryBlockFor
+        };
+        const timerDesc = {
+            get: () => animatedThumbTimer,
+            set: (v) => { animatedThumbTimer = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'animatedThumbTimer', timerDesc);
+        Object.defineProperty(window, 'animatedThumbTimer', timerDesc);
+        window.TextureControls = Object.freeze(api);
+        window.animatedThumbnails = animatedThumbnails;
+        window.expandCategoryBlockFor = expandCategoryBlockFor;
+})(window);
 // --- END ui/texture-controls.js ---
 
 // --- BEGIN ui/hitsound-editor.js ---
@@ -32943,20 +33745,33 @@ void primeDefaultSkin();
 
             const dropdown = document.createElement('div');
             dropdown.className = 'texture-upload-dropdown';
+            let closeMenuTimer = null;
             const openMenu = () => {
+                if (closeMenuTimer) clearTimeout(closeMenuTimer);
+                closeMenuTimer = null;
                 dropdown.classList.add('is-open');
                 if (hoverHost) hoverHost.style.zIndex = '500';
             };
             const closeMenu = () => {
+                if (closeMenuTimer) clearTimeout(closeMenuTimer);
+                closeMenuTimer = null;
                 dropdown.classList.remove('is-open');
                 if (hoverHost) hoverHost.style.zIndex = '';
             };
+            const scheduleCloseMenu = () => {
+                if (closeMenuTimer) clearTimeout(closeMenuTimer);
+                closeMenuTimer = setTimeout(() => {
+                    closeMenuTimer = null;
+                    if (dropdown.matches(':hover') || dropdown.contains(document.activeElement)) {
+                        return;
+                    }
+                    closeMenu();
+                }, 350);
+            };
             dropdown.addEventListener('pointerenter', openMenu);
-            dropdown.addEventListener('pointerleave', closeMenu);
+            dropdown.addEventListener('pointerleave', scheduleCloseMenu);
             dropdown.addEventListener('focusin', openMenu);
-            dropdown.addEventListener('focusout', (event) => {
-                if (!dropdown.contains(event.relatedTarget)) closeMenu();
-            });
+            dropdown.addEventListener('focusout', scheduleCloseMenu);
 
             const mainBtn = document.createElement('button');
             mainBtn.type = 'button';
@@ -33164,6 +33979,9 @@ void primeDefaultSkin();
 // param-render-controls.js - 皮肤参数控件卡片渲染辅助
 // 从 param-render.js 按控件类型拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function getSkinParamDisplayValue(p, cfg, keys) {
             let val = p.default;
@@ -33748,6 +34566,22 @@ void primeDefaultSkin();
             card.appendChild(controlRow);
             return card;
         }
+
+        const api = Object.freeze({
+            getSkinParamDisplayValue,
+            buildSkinParamNumberControl,
+            buildSkinParamBooleanControl,
+            buildSkinParamSelectControl,
+            buildSkinParamColorControl,
+            buildSkinParamColourHoldControl,
+            buildSkinParamColourBarlineControl,
+            appendSkinParamArrayNumberControls,
+            buildSkinParamTextControl,
+            buildSkinParamCard
+        });
+        window.ParamRenderControls = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/param-render-controls.js ---
 
 // --- BEGIN ui/param-render.js ---
@@ -33755,6 +34589,9 @@ void primeDefaultSkin();
 // param-render.js - 皮肤编辑器参数面板渲染入口
 // 依赖：ui/param-core.js、ui/texture-controls.js、ui/param-render-controls.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function renderFontsTabGlyphBlocks(container, fontGlyphParams, keys, q) {
             const scoreTargetIds = {
@@ -33934,6 +34771,7 @@ void primeDefaultSkin();
         function renderSkinEditorParams() {
             const container = document.getElementById('paramListContainer');
             if (!container) return;
+            if (activeEditorTab === 'raw') return;
             container.innerHTML = '';
             if (typeof isSkinEditingWorkspaceReady === 'function' && !isSkinEditingWorkspaceReady()) {
                 if (typeof syncSkinEditingAvailabilityUI === 'function') syncSkinEditingAvailabilityUI();
@@ -34050,6 +34888,15 @@ void primeDefaultSkin();
                 buildParamCategoryBlock(container, catName, items, cfg, keys, q, groupIndex++);
             }
         }
+
+        const api = Object.freeze({
+            renderFontsTabGlyphBlocks,
+            buildParamCategoryBlock,
+            renderSkinEditorParams
+        });
+        window.ParamRender = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/param-render.js ---
 
 // --- BEGIN ui/texture-project-archive.js ---
@@ -34057,6 +34904,9 @@ void primeDefaultSkin();
 // texture-project-archive.js - 可续编贴图工程数据在皮肤归档内的读写
 // 依赖：skin-assets、texture-image-editor-recipes、texture-image-editor-state、JSZip
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         const TEXTURE_PROJECT_FORMAT = 'osu-mania-skin-editor/texture-project';
         const TEXTURE_PROJECT_VERSION = 1;
@@ -34288,8 +35138,9 @@ void primeDefaultSkin();
         }
 
         function textureProjectLongBodyColumn(sessionKey) {
-            const match = String(sessionKey || '').match(/NoteImage(\d+)L$/i);
-            return match ? Number(match[1]) : null;
+            const keyPart = String(sessionKey || '').split('|').pop();
+            const slot = window.SkinIniKeys.parseManiaImageKeySlot(keyPart);
+            return slot && slot.kind === 'body' && slot.column != null ? slot.column : null;
         }
 
         async function captureTextureProjectLongBody(zip, sessionKey, session, writeState) {
@@ -34662,6 +35513,54 @@ void primeDefaultSkin();
                 return null;
             }
         }
+
+        const api = {
+            TEXTURE_PROJECT_FORMAT,
+            TEXTURE_PROJECT_VERSION,
+            TEXTURE_PROJECT_ROOT,
+            TEXTURE_PROJECT_MANIFEST_PATH,
+            TEXTURE_PROJECT_SOURCE_ROOT,
+            normalizeTextureProjectEntryPath,
+            isTextureProjectInternalPath,
+            clearTextureProjectImportState,
+            hasActiveTextureProjectImport,
+            stripTextureProjectFromArchive,
+            cloneTextureProjectValue,
+            textureProjectFrameFlags,
+            sanitizeTextureProjectSourceName,
+            frameFromTextureProjectDescriptor,
+            textureProjectCanvasToBlob,
+            hashTextureProjectBuffer,
+            writeTextureProjectFrame,
+            writeTextureProjectFrames,
+            collectTextureProjectOutputFiles,
+            textureProjectReferenceIsCreated,
+            captureTextureProjectRecipe,
+            textureProjectLongBodyColumn,
+            captureTextureProjectLongBody,
+            writeTextureProjectToArchive,
+            findTextureProjectManifestEntry,
+            parseTextureProjectManifest,
+            readTextureProjectFrame,
+            readTextureProjectFrames,
+            resolveTextureProjectFrames,
+            resolveTextureProjectRecipeOutputFrames,
+            restoreTextureProjectCreated,
+            restoreTextureProjectRecipes,
+            restoreTextureProjectLongBodies,
+            readTextureProjectFromArchive
+        };
+        const activeDesc = {
+            get: () => activeTextureProjectImport,
+            set: (v) => { activeTextureProjectImport = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.assign(window, api);
+        Object.defineProperty(api, 'activeTextureProjectImport', activeDesc);
+        Object.defineProperty(window, 'activeTextureProjectImport', activeDesc);
+        window.TextureProjectArchive = Object.freeze(api);
+})(window);
 // --- END ui/texture-project-archive.js ---
 
 // --- BEGIN ui/skin-workspace-revision.js ---
@@ -35274,7 +36173,8 @@ void primeDefaultSkin();
 // history.js - 皮肤快照、撤销、重做与初始状态复原
 // 依赖：parser/skin-assets.js、ui/param-core.js
 // ============================================================================
-
+(function (window) {
+        'use strict';
         // ===== 皮肤快照与复原系统 (Skin Snapshot & Restore System) =====
         function cloneSkinAssetEntry(entry) {
             if (!entry) return null;
@@ -35348,12 +36248,8 @@ void primeDefaultSkin();
                 '_isDefaultFallback',
                 '_useDefaultSkinForUnsetManiaTextures'
             ];
-            if (typeof SKIN_INI_PARAM_SCHEMA_MANIA !== 'undefined' && Array.isArray(SKIN_INI_PARAM_SCHEMA_MANIA)) {
-                for (const p of SKIN_INI_PARAM_SCHEMA_MANIA) {
-                    if (p && p.key && !nonTextureKeys.includes(p.key)) {
-                        nonTextureKeys.push(p.key);
-                    }
-                }
+            for (const p of window.ParameterSchemaMania.SKIN_INI_PARAM_SCHEMA_MANIA) {
+                if (p && p.key && !nonTextureKeys.includes(p.key)) nonTextureKeys.push(p.key);
             }
             for (const key of nonTextureKeys) {
                 if (key in sourceCfg) {
@@ -35474,30 +36370,7 @@ void primeDefaultSkin();
 
         function cloneCreatedTextureParamsEntryForHistory(entry) {
             if (!entry || typeof entry !== 'object') return entry;
-            if (typeof cloneTextureEditParams === 'function') {
-                return cloneTextureEditParams(entry);
-            }
-            try {
-                return JSON.parse(JSON.stringify(entry));
-            } catch (_) {
-                return {
-                    ...entry,
-                    generalEditParams: entry.generalEditParams
-                        ? {
-                            ...entry.generalEditParams,
-                            cropRect: entry.generalEditParams.cropRect
-                                ? { ...entry.generalEditParams.cropRect }
-                                : null,
-                            imageTransform: entry.generalEditParams.imageTransform
-                                ? { ...entry.generalEditParams.imageTransform }
-                                : null,
-                            rgbAdjustment: entry.generalEditParams.rgbAdjustment
-                                ? { ...entry.generalEditParams.rgbAdjustment }
-                                : null
-                        }
-                        : undefined
-                };
-            }
+            return window.TextureLibraryOperations.cloneTextureEditParams(entry);
         }
 
         function cloneTextureEditRecipeParams(params, rgbOverride = undefined) {
@@ -36077,9 +36950,7 @@ void primeDefaultSkin();
                 typeof textureImageEditorUi.refreshPicker === 'function') {
                 textureImageEditorUi.refreshPicker();
             }
-            if (typeof refreshSkinEditorAfterSkinImport === 'function') {
-                refreshSkinEditorAfterSkinImport();
-            }
+            window.ParamCore.refreshSkinEditorAfterSkinImport();
             if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
             if (currentBeatmap) {
                 const currentTimeMs = (typeof getPlaybackTimeSeconds === 'function')
@@ -36095,6 +36966,17 @@ void primeDefaultSkin();
             showToast('已切换到默认皮肤', '当前工作区已重置为 osu!stable 默认皮肤');
             return true;
         }
+        const api = { cloneSkinAssetEntry, cloneSkinImageStore, cloneManiaSkinConfig, copyNonTextureManiaProperties, cloneManiaSkinConfigs, undoStack, redoStack, MAX_UNDO_STACK, clearContinuousActionState, isHistoryTransactionActive, updateUndoButtonState, cloneLongBodyComposerSessionForHistory, cloneLongBodyComposerSessionsForHistory, cloneCreatedTextureParamsEntryForHistory, cloneTextureEditRecipeParams, cloneTextureEditRecipeEntry, cloneTextureEditRecipesForHistory, createSkinSnapshot, recordSkinUndoBeforeChange, beginHistoryTransaction, commitHistoryTransaction, rollbackHistoryTransaction, rollbackLastRecordedSkinUndo, syncTextureEditorNonTextureSettings, applySkinSnapshot, syncTextureEditorBaseAfterSkinHistory, performSkinUndo, performSkinRedo, saveInitialSkinSnapshot, revertSkinToInitial, startFromDefaultSkin };
+        Object.assign(window, api);
+        const mutableDescriptors = {
+            isPerformingUndoRedo: { get: () => isPerformingUndoRedo, set: (v) => { isPerformingUndoRedo = v; }, configurable: true, enumerable: true },
+            continuousActionActive: { get: () => continuousActionActive, set: (v) => { continuousActionActive = v; }, configurable: true, enumerable: true },
+            continuousActionTimer: { get: () => continuousActionTimer, set: (v) => { continuousActionTimer = v; }, configurable: true, enumerable: true },
+            activeHistoryTransaction: { get: () => activeHistoryTransaction, set: (v) => { activeHistoryTransaction = v; }, configurable: true, enumerable: true }
+        };
+        Object.defineProperties(api, mutableDescriptors); Object.defineProperties(window, mutableDescriptors);
+        window.SkinHistory = Object.freeze(api);
+})(window);
 // --- END ui/history.js ---
 
 // --- BEGIN ui/editor-card-controls.js ---
@@ -37983,6 +38865,9 @@ void primeDefaultSkin();
 // 依赖：parser/skin-assets.js、ui/history.js、ui/texture-controls.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function initTextureUploadUI() {
             // ===== 贴图上传规格选择弹窗管理系统 (1x 普通贴图 vs @2x 高清贴图) =====
             let pendingTextureUpload = null;
@@ -38537,6 +39422,11 @@ void primeDefaultSkin();
                 updateSpecCards: updateTextureUploadSpecCards
             };
         }
+
+        const api = Object.freeze({ initTextureUploadUI });
+        window.TextureUpload = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-upload.js ---
 
 // --- BEGIN ui/texture-image-editor-rgb-adjustment.js ---
@@ -38544,6 +39434,9 @@ void primeDefaultSkin();
 // texture-image-editor-rgb-adjustment.js - 贴图 RGB 通道增益处理
 // 由 texture-image-editor-frame-edit.js 与长条输出流程复用。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         const RGB_ADJUSTMENT_MIN = 0;
         const RGB_ADJUSTMENT_MAX = 200;
@@ -38622,6 +39515,23 @@ void primeDefaultSkin();
             ctx.putImageData(imageData, 0, 0);
             return canvas;
         }
+
+        const api = Object.freeze({
+            RGB_ADJUSTMENT_MIN,
+            RGB_ADJUSTMENT_MAX,
+            RGB_ADJUSTMENT_DEFAULT,
+            normalizeRgbAdjustmentChannel,
+            createDefaultRgbAdjustment,
+            normalizeRgbAdjustment,
+            cloneRgbAdjustment,
+            rgbAdjustmentsEqual,
+            hasRgbAdjustment,
+            createRgbChannelLookup,
+            applyRgbAdjustmentToCanvas
+        });
+        window.TextureImageEditorRgbAdjustment = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-rgb-adjustment.js ---
 
 // --- BEGIN ui/texture-image-editor-state.js ---
@@ -38629,6 +39539,9 @@ void primeDefaultSkin();
 // texture-image-editor-state.js - 贴图图像编辑状态与几何变换
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function byId(id) {
             return document.getElementById(id);
@@ -39041,6 +39954,59 @@ void primeDefaultSkin();
                 allLabel: options.allLabel || '同步替换'
             });
         }
+
+        const api = {
+            byId,
+            MAX_TEXTURE_DIMENSION,
+            MAX_TEXTURE_PIXELS,
+            PREVIEW_ZOOM_MIN,
+            PREVIEW_ZOOM_MAX,
+            PREVIEW_ZOOM_STEP,
+            LONG_BODY_DEFAULT_HEIGHT,
+            LONG_BODY_OPEN_HEIGHT_LIMIT,
+            LONG_BODY_PREVIEW_HEIGHT,
+            LONG_BODY_FADE_MAX,
+            LONG_BODY_EDIT_LOCK_MESSAGE,
+            longBodyComposerSessions,
+            textureEditRecipes,
+            createEditorState,
+            menuState,
+            menuTab,
+            libraryTab,
+            externalFrameUpdates,
+            MAX_EDITOR_HISTORY,
+            createDefaultImageTransform,
+            cloneImageTransform,
+            cloneLongBodyPreComposerState,
+            imageTransformsEqual,
+            hasImageTransform,
+            getImageCropOutputScale,
+            getImageTransformScales,
+            getImageScaleAnchor,
+            getTransformedOutputRect,
+            updateImageTransformInputs,
+            updateImageTransformControlAvailability,
+            updateRgbAdjustmentInputs,
+            updateTextureRangeFill,
+            updateTextureRangeFills,
+            updateRgbAdjustmentControlAvailability,
+            resetRgbAdjustmentInputs,
+            collectOtherTrackTextureReferences,
+            requestSharedTextureReferenceDecision
+        };
+        Object.assign(window, api);
+        const mutableDescriptors = {
+            state: { get: () => state, set: (v) => { state = v; }, configurable: true, enumerable: true },
+            editorBaseSnapshot: { get: () => editorBaseSnapshot, set: (v) => { editorBaseSnapshot = v; }, configurable: true, enumerable: true },
+            tabs: { get: () => tabs, set: (v) => { tabs = v; }, configurable: true, enumerable: true },
+            activeTabId: { get: () => activeTabId, set: (v) => { activeTabId = v; }, configurable: true, enumerable: true },
+            nextTextureTabId: { get: () => nextTextureTabId, set: (v) => { nextTextureTabId = v; }, configurable: true, enumerable: true },
+            externalChangesPending: { get: () => externalChangesPending, set: (v) => { externalChangesPending = v; }, configurable: true, enumerable: true }
+        };
+        Object.defineProperties(api, mutableDescriptors);
+        Object.defineProperties(window, mutableDescriptors);
+        window.TextureImageEditorState = Object.freeze(api);
+})(window);
 // --- END ui/texture-image-editor-state.js ---
 
 // --- BEGIN ui/texture-image-editor-tabs.js ---
@@ -39048,6 +40014,9 @@ void primeDefaultSkin();
 // texture-image-editor-tabs.js - 贴图编辑器标签页与活动状态同步
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function getTabById(tabId) {
             return tabs.find((tab) => tab.id === tabId) || null;
@@ -39401,6 +40370,27 @@ void primeDefaultSkin();
                 }
             }
         }
+
+        const api = Object.freeze({
+            getTabById,
+            getActiveTab,
+            getTextureTabs,
+            getTabTitle,
+            captureLongBodyComposerState,
+            longBodyComposerStatesEqual,
+            isTabDirty,
+            clearEditorStateTimers,
+            createTextureTabElement,
+            renderTabs,
+            flushActiveTabState,
+            commitActiveTabState,
+            syncActiveTabView,
+            activateTab,
+            updateEditorBaseAfterSave
+        });
+        window.TextureImageEditorTabs = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-tabs.js ---
 
 // --- BEGIN ui/texture-image-editor-create-state.js ---
@@ -39408,6 +40398,9 @@ void primeDefaultSkin();
 // texture-image-editor-create-state.js - 纯色贴图创建器状态与预览渲染
 // 从 texture-image-editor-create.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         let nextTextureCreatorTabId = 1;
         let textureCreatorPreviewTimer = null;
@@ -39778,6 +40771,37 @@ void primeDefaultSkin();
                 return false;
             }
         }
+
+        const api = {
+            cancelScheduledTextureCreatorPreview,
+            updateTextureCreatorPreviewLabels,
+            scheduleTextureCreatorPreview,
+            createTextureCreatorState,
+            captureTextureCreatorBaseline,
+            isTextureCreatorStateDirty,
+            generateDefaultTextureName,
+            resetTextureCreatorState,
+            textureCreatorShapeUsesCornerRadius,
+            getTextureCreatorCornerRadiusMax,
+            normalizeTextureCreatorCornerRadius,
+            updateTextureCreatorShapeSelection,
+            renderTextureCreatorShapePreviews,
+            refreshTextureCreatorPreview,
+            buildTextureCreatorCanvasPreviewFrame,
+            syncActiveCreatorTabDirtyDot,
+            refreshTextureCreatorCanvasPreview
+        };
+        Object.assign(window, api);
+        const mutableDescriptors = {
+            nextTextureCreatorTabId: { get: () => nextTextureCreatorTabId, set: (v) => { nextTextureCreatorTabId = v; }, configurable: true, enumerable: true },
+            textureCreatorPreviewTimer: { get: () => textureCreatorPreviewTimer, set: (v) => { textureCreatorPreviewTimer = v; }, configurable: true, enumerable: true },
+            textureCreatorPreviewRaf: { get: () => textureCreatorPreviewRaf, set: (v) => { textureCreatorPreviewRaf = v; }, configurable: true, enumerable: true },
+            textureCreatorState: { get: () => textureCreatorState, set: (v) => { textureCreatorState = v; }, configurable: true, enumerable: true }
+        };
+        Object.defineProperties(api, mutableDescriptors);
+        Object.defineProperties(window, mutableDescriptors);
+        window.TextureImageEditorCreateState = Object.freeze(api);
+})(window);
 // --- END ui/texture-image-editor-create-state.js ---
 
 // --- BEGIN ui/texture-image-editor-create-inputs.js ---
@@ -39785,6 +40809,9 @@ void primeDefaultSkin();
 // texture-image-editor-create-inputs.js - 纯色贴图创建器表单同步与 DOM 事件绑定
 // 从 texture-image-editor-create.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function updateTextureCreatorCornerInputs() {
             const usesRadius = textureCreatorShapeUsesCornerRadius(
@@ -40241,6 +41268,29 @@ void primeDefaultSkin();
                 });
             }
         }
+
+        const api = Object.freeze({
+            updateTextureCreatorCornerInputs,
+            updateTextureCreatorAlphaInputs,
+            updateTextureCreatorStrokeInputs,
+            updateTextureCreatorFillTransparentInputs,
+            updateTextureCreatorArrowInputs,
+            renderTextureCreatorForm,
+            applyTextureCreatorAlpha,
+            applyTextureCreatorStrokeEnabled,
+            applyTextureCreatorStrokeColor,
+            applyTextureCreatorStrokeWidth,
+            applyTextureCreatorStrokeAlpha,
+            applyTextureCreatorFillTransparentColor,
+            applyTextureCreatorFillTransparentAlpha,
+            applyTextureCreatorCornerRadius,
+            applyTextureCreatorArrowThickness,
+            applyTextureCreatorArrowRoundness,
+            initTextureCreatorUI
+        });
+        window.TextureImageEditorCreateInputs = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-create-inputs.js ---
 
 // --- BEGIN ui/texture-image-editor-create.js ---
@@ -40248,6 +41298,9 @@ void primeDefaultSkin();
 // texture-image-editor-create.js - 纯色贴图创建与二次编辑保存控制器
 // 依赖：ui/texture-image-editor-create-state.js、ui/texture-image-editor-create-inputs.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function getTextureCreatorTabs() {
             return tabs.filter((tab) => tab.kind === 'creator' && tab.creatorState);
@@ -40580,7 +41633,20 @@ void primeDefaultSkin();
             }
         }
 
-        window.openTextureCreator = openTextureCreator;
+        const api = Object.freeze({
+            getTextureCreatorTabs,
+            getTextureCreatorTabForEditPath,
+            getNextTextureCreatorTabId,
+            getTextureCreatorTabTitle,
+            updateActiveTextureCreatorTabTitle,
+            openTextureCreator,
+            closeTextureCreator,
+            readTextureCreatorPayload,
+            createTextureFromCreator
+        });
+        window.TextureImageEditorCreate = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-create.js ---
 
 // --- BEGIN ui/texture-image-editor-recipes.js ---
@@ -40588,6 +41654,9 @@ void primeDefaultSkin();
 // texture-image-editor-recipes.js - 贴图编辑配方与外部帧同步
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function cloneKeyImageEditSources(sources) {
             const cloned = {};
@@ -41154,6 +42223,38 @@ void primeDefaultSkin();
             const duration = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 180;
             textureEditorCloseTimer = setTimeout(finishClose, duration);
         }
+
+        const api = {
+            cloneKeyImageEditSources,
+            getTextureEditRecipeKey,
+            removeTextureEditRecipe,
+            renameTextureLibraryEditRecipe,
+            textureEditRecipeOutputMatches,
+            getStoredTextureEditRecipe,
+            captureTextureEditRecipe,
+            rememberTextureEditRecipe,
+            rememberPreparedKeyImageEditRecipes,
+            applyStoredTextureEditRecipe,
+            invalidateKeyImageEditRecipe,
+            applyExternalFramesToTab,
+            applyKeyImageHeightCropInputOverride,
+            refreshExternalBaselineSnapshot,
+            syncExternalFrames,
+            installExternalUpdateFrames,
+            syncTextureEditorSnapshotsWithCurrentManiaConfigs,
+            absorbExternalChanges,
+            removeTab,
+            finalizeEditorClose
+        };
+        Object.assign(window, api);
+        const mutableDescriptors = {
+            textureEditorCloseTimer: { get: () => textureEditorCloseTimer, set: (v) => { textureEditorCloseTimer = v; }, configurable: true, enumerable: true },
+            textureEditorCloseToken: { get: () => textureEditorCloseToken, set: (v) => { textureEditorCloseToken = v; }, configurable: true, enumerable: true }
+        };
+        Object.defineProperties(api, mutableDescriptors);
+        Object.defineProperties(window, mutableDescriptors);
+        window.TextureImageEditorRecipes = Object.freeze(api);
+})(window);
 // --- END ui/texture-image-editor-recipes.js ---
 
 // --- BEGIN ui/texture-image-editor-preview-zoom.js ---
@@ -41161,6 +42262,9 @@ void primeDefaultSkin();
 // texture-image-editor-preview-zoom.js - 贴图预览缩放、选中摘要与长条控件状态
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function clampPreviewZoom(value) {
             const numeric = Number(value);
@@ -41275,9 +42379,8 @@ void primeDefaultSkin();
                 ? getEffectiveParamForTarget(state.selected)
                 : (state.selected && state.selected.p);
             if (!p) return false;
-            return p._trackLookup === LML.HoldNoteBodyImage ||
-                /^holdnotebodyimage/i.test(p.key || '') ||
-                /^noteimage\d*l$/i.test(p.key || '');
+            const slot = window.SkinIniKeys.parseManiaImageKeySlot(p.key);
+            return p._trackLookup === LML.HoldNoteBodyImage || !!(slot && slot.kind === 'body');
         }
 
         function getSelectedTrackIndex() {
@@ -41303,7 +42406,7 @@ void primeDefaultSkin();
             return getTextureTabParams().find((p) =>
                 p._trackCol === column && (
                     p._trackLookup === LML.HoldNoteTailImage ||
-                    /^noteimage\d*t$/i.test(p.key || '')
+                    (window.SkinIniKeys.parseManiaImageKeySlot(p.key) || {}).kind === 'tail'
                 )
             ) || null;
         }
@@ -41516,6 +42619,28 @@ void primeDefaultSkin();
             if (typeof renderSkinEditorParams === 'function') renderSkinEditorParams();
             drawFrame();
         }
+
+        const api = Object.freeze({
+            clampPreviewZoom,
+            updatePreviewZoomControls,
+            getLongBodyCenteredOffsetY,
+            calculateZoomedPreviewViewport,
+            refreshPreviewZoom,
+            setPreviewZoom,
+            getPreviewCanvasPoint,
+            isHoldBodySelected,
+            getSelectedTrackIndex,
+            getTailParamForSelectedBody,
+            getLongBodySourceInfo,
+            getLongBodySessionKey,
+            updateLongBodyControlValues,
+            updateLongBodyComposerUI,
+            setNoteBodyStyleOne,
+            restoreNoteBodyStyle
+        });
+        window.TextureImageEditorPreviewZoom = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-preview-zoom.js ---
 
 // --- BEGIN ui/texture-image-editor-longbody-compose.js ---
@@ -41523,6 +42648,9 @@ void primeDefaultSkin();
 // texture-image-editor-longbody-compose.js - 长条身体合成、进度提示与异步构建
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function getLongBodyTailDisplayHeight(tailFrame, targetWidth, fade) {
             if (!tailFrame || tailFrame._isBlankPlaceholder) return 0;
@@ -41990,6 +43118,37 @@ void primeDefaultSkin();
 
         const longBodySourceFrameIds = new WeakMap();
         let nextLongBodySourceFrameId = 1;
+
+        const api = {
+            getLongBodyTailDisplayHeight,
+            drawTailForLongBody,
+            applyLongBodyOverallFade,
+            getLongBodyBaseContentBounds,
+            getLongBodyDefaultPresetHeight,
+            applyLongBodyTailPreset,
+            buildLongBodyComposite,
+            waitForUiPaint,
+            setLongBodyProgress,
+            hideLongBodyProgress,
+            requestUnsavedDecision,
+            requestLongBodyApplyScope,
+            buildLongBodyCompositeForSourceAsync,
+            buildLongBodyCompositeAsync,
+            regenerateLongBodyComposite,
+            scheduleLongBodyRegenerate,
+            longBodySourceFrameIds
+        };
+        Object.assign(window, api);
+        const frameIdDesc = {
+            get: () => nextLongBodySourceFrameId,
+            set: (v) => { nextLongBodySourceFrameId = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'nextLongBodySourceFrameId', frameIdDesc);
+        Object.defineProperty(window, 'nextLongBodySourceFrameId', frameIdDesc);
+        window.TextureImageEditorLongbodyCompose = Object.freeze(api);
+})(window);
 // --- END ui/texture-image-editor-longbody-compose.js ---
 
 // --- BEGIN ui/texture-image-editor-longbody-apply.js ---
@@ -41997,7 +43156,8 @@ void primeDefaultSkin();
 // texture-image-editor-longbody-apply.js - 长条身体来源解析与全轨应用
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
-
+(function (window) {
+        'use strict';
         function normalizeLongBodyTextureSourceName(value) {
             return String(value || '')
                 .trim()
@@ -42057,16 +43217,16 @@ void primeDefaultSkin();
             const tailFrame = (tailFrames && tailFrames[0]) || (tailResolved && tailResolved.img) || null;
             if (bodyFrame && bodyResolved && bodyResolved.name) {
                 const normPath = normalizeTextureLookupPath(bodyResolved.name);
-                const cParams = typeof getCreatedTextureParams === 'function' ? getCreatedTextureParams(normPath) : null;
+                const cParams = window.TextureLibraryOperations.getCreatedTextureParams(normPath);
                 if (cParams && cParams.generalEditParams && typeof buildEditedFrames === 'function') {
-                    const baseFrame = (typeof createSolidShapeTexture === 'function') ? createSolidShapeTexture(cParams) : bodyFrame;
+                    const baseFrame = window.TextureSolidShapeFactory.createSolidShapeTexture(cParams);
                     baseFrame._is2x = cParams.spec === '2x';
                     baseFrame._isRootLevel = !normPath.includes('/');
                     const edited = buildEditedFrames([baseFrame], cParams.generalEditParams);
                     if (edited && edited.frames && edited.frames[0]) {
                         bodyFrame = edited.frames[0];
-                        if (cParams.generalEditParams.rgbAdjustment && typeof applyRgbAdjustmentToCanvas === 'function') {
-                            bodyFrame = applyRgbAdjustmentToCanvas(bodyFrame, cParams.generalEditParams.rgbAdjustment);
+                        if (cParams.generalEditParams.rgbAdjustment) {
+                            bodyFrame = window.TextureImageEditorRgbAdjustment.applyRgbAdjustmentToCanvas(bodyFrame, cParams.generalEditParams.rgbAdjustment);
                         }
                     }
                 }
@@ -42130,13 +43290,8 @@ void primeDefaultSkin();
             if (recipe) return createLongBodyPreComposerStateFromRecipe(recipe);
             const resolved = target && target.resolved;
             const sourcePath = resolved ? normalizeTextureLookupPath(resolved.name) : '';
-            const createdParams = sourcePath && typeof getCreatedTextureParams === 'function'
-                ? getCreatedTextureParams(sourcePath)
-                : null;
-            if (!createdParams || !createdParams.generalEditParams ||
-                typeof createSolidShapeTexture !== 'function') {
-                return null;
-            }
+            const createdParams = sourcePath ? window.TextureLibraryOperations.getCreatedTextureParams(sourcePath) : null;
+            if (!createdParams || !createdParams.generalEditParams) return null;
             const generated = createSolidShapeTexture(createdParams);
             generated._is2x = createdParams.spec === '2x';
             generated._isRootLevel = !sourcePath.includes('/');
@@ -42211,12 +43366,8 @@ void primeDefaultSkin();
             const colNum = Number(column) + 1;
             const plainBase = `longbody-body_col${colNum}l`;
             const namespacedBase = `longbody-body_${keys}k_col${colNum}l`;
-            const usedByOtherKeyCount = typeof isTextureBaseReferencedByOtherKeyCount === 'function'
-                ? isTextureBaseReferencedByOtherKeyCount(plainBase, keys)
-                : false;
-            const currentSession = typeof longBodyComposerSessions !== 'undefined'
-                ? longBodyComposerSessions.get(`${keys}|NoteImage${column}L`)
-                : null;
+            const usedByOtherKeyCount = window.TextureParamLookup.isTextureBaseReferencedByOtherKeyCount(plainBase, keys);
+            const currentSession = window.TextureImageEditorState.longBodyComposerSessions.get(`${keys}|NoteImage${column}L`);
             const cfg = typeof maniaSkinConfigurations !== 'undefined'
                 ? maniaSkinConfigurations.get(keys)
                 : null;
@@ -42232,9 +43383,7 @@ void primeDefaultSkin();
                     }
                 }
             }
-            const existsInSkin = typeof doesTexturePathExistInSkin === 'function'
-                ? doesTexturePathExistInSkin(plainBase)
-                : false;
+            const existsInSkin = window.TextureParamLookup.doesTexturePathExistInSkin(plainBase);
             if (usedByOtherKeyCount || (existsInSkin && !ownedByCurrentK)) {
                 return namespacedBase;
             }
@@ -42254,12 +43403,9 @@ void primeDefaultSkin();
                 cfg.ImageLookups.set(alias, base);
                 cfg.ImageLookups.set(alias.toLowerCase(), base);
             }
-            if (typeof syncParamInputValue === 'function') {
-                syncParamInputValue(`NoteImage${column}L`, base);
-            }
+            window.ParamCore.syncParamInputValue(`NoteImage${column}L`, base);
             return true;
         }
-
         function setLongBodyEditorSourceReference(sourceName) {
             const sourcePath = normalizeTextureLookupPath(sourceName);
             if (!sourcePath || !state.selected) return false;
@@ -42270,7 +43416,6 @@ void primeDefaultSkin();
             state.selected.resolved.state = 'set';
             return true;
         }
-
         function createLongBodyRestoreItems(scope) {
             const keys = getLongBodyTargetKeyCount();
             const selectedColumn = getSelectedTrackIndex();
@@ -42325,7 +43470,6 @@ void primeDefaultSkin();
             }
             return true;
         }
-
         function setLongBodyTrackParamSource(column, suffix, sourceName) {
             const keys = getLongBodyTargetKeyCount();
             const paramKey = `NoteImage${column}${suffix}`;
@@ -42341,7 +43485,6 @@ void primeDefaultSkin();
             }
             return true;
         }
-
         function deleteLongBodyGeneratedTexture(baseName) {
             const base = normalizeTextureLookupPath(baseName);
             if (!base || !/^longbody-body(?:$|[_-])/i.test(base.split('/').pop() || '')) {
@@ -42375,7 +43518,6 @@ void primeDefaultSkin();
             }
             return true;
         }
-
         function deleteLongBodyTransparentTailBase(baseName) {
             const base = normalizeTextureLookupPath(baseName);
             if (!base || !/^longbody-tail-transparent(?:$|[_-])/i.test(base.split('/').pop() || '')) {
@@ -42402,7 +43544,6 @@ void primeDefaultSkin();
             }
             return true;
         }
-
         function deleteLongBodyTransparentTail(column) {
             const columnSuffix = `longbody-tail-transparent_col${Number(column) + 1}`;
             deleteLongBodyTransparentTailBase(columnSuffix);
@@ -42486,7 +43627,6 @@ void primeDefaultSkin();
             }
             return true;
         }
-
         function finalizeLongBodyRestore(items) {
             if (!Array.isArray(items) || items.length === 0) {
                 return false;
@@ -42510,7 +43650,6 @@ void primeDefaultSkin();
             cleanupUnreferencedLongBodyArtifacts();
             return true;
         }
-
         async function requestDisableLongBodyComposer() {
             const composer = state.longBodyComposer;
             if (!composer.active) return false;
@@ -42551,7 +43690,6 @@ void primeDefaultSkin();
             );
             return true;
         }
-
         function enableLongBodyComposer(session = null, options = {}) {
             if (!isHoldBodySelected()) return false;
             const composer = state.longBodyComposer;
@@ -42649,7 +43787,6 @@ void primeDefaultSkin();
             renderTabs();
             return true;
         }
-
         function disableLongBodyComposer(options = {}) {
             const composer = state.longBodyComposer;
             if (!composer.active) return;
@@ -42741,7 +43878,6 @@ void primeDefaultSkin();
             syncParamInputValue(paramKey, base);
             return true;
         }
-
         async function applyLongBodyToTracks(bodyFrame, plans, settings, onProgress) {
             if (!bodyFrame) return false;
             const targetPlans = plans && plans.length > 0
@@ -42793,7 +43929,6 @@ void primeDefaultSkin();
             }
             return true;
         }
-
         async function applyTransparentTailsToTracks(columns, onProgress) {
             const transparent = document.createElement('canvas');
             transparent.width = 1;
@@ -42833,6 +43968,9 @@ void primeDefaultSkin();
             }
             return true;
         }
+        const api = Object.freeze({ normalizeLongBodyTextureSourceName, getLongBodySourceFrameKey, getLongBodyTextureSourceKey, getLongBodyParamForTrack, getLongBodyTargetKeyCount, readLongBodyTrackSource, getLongBodyComposerSource, createLongBodyPreComposerStateFromRecipe, getLongBodyPreComposerStateForColumn, getLongBodyApplyPlan, createLongBodyApplyPlans, getLongBodyGeneratedBaseName, setLongBodyTrackReference, setLongBodyEditorSourceReference, createLongBodyRestoreItems, getLongBodySessionTailRestoreExplicit, hasAllTrackLongBodySessions, setLongBodyTrackParamSource, deleteLongBodyGeneratedTexture, deleteLongBodyTransparentTailBase, deleteLongBodyTransparentTail, collectLongBodyArtifactBases, collectLongBodyReferencedBases, cleanupUnreferencedLongBodyArtifacts, applyLongBodyRestoreItems, finalizeLongBodyRestore, requestDisableLongBodyComposer, enableLongBodyComposer, disableLongBodyComposer, persistLongBodyComposerSessions, persistLongBodyGeneratedBody, applyLongBodyToTracks, applyTransparentTailsToTracks });
+        window.TextureImageEditorLongbodyApply = api; Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-longbody-apply.js ---
 
 // --- BEGIN ui/texture-image-editor-history.js ---
@@ -42840,6 +43978,9 @@ void primeDefaultSkin();
 // texture-image-editor-history.js - 贴图编辑器局部撤销与重做历史
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function captureEditorHistoryState() {
             return {
@@ -43058,6 +44199,21 @@ void primeDefaultSkin();
             );
             return true;
         }
+
+        const api = Object.freeze({
+            captureEditorHistoryState,
+            editorHistoryStatesEqual,
+            updateEditorHistoryButtons,
+            resetEditorHistory,
+            beginEditorHistory,
+            commitEditorHistory,
+            applyEditorHistoryState,
+            undoEditorHistory,
+            redoEditorHistory
+        });
+        window.TextureImageEditorHistory = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-history.js ---
 
 // --- BEGIN ui/texture-image-editor-targets.js ---
@@ -43065,6 +44221,9 @@ void primeDefaultSkin();
 // texture-image-editor-targets.js - 贴图编辑目标、尺寸与拉伸修复解析
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function cloneFrame(source) {
             const width = source.naturalWidth || source.videoWidth || source.width || 0;
@@ -43396,7 +44555,8 @@ void primeDefaultSkin();
                 };
             }
 
-            if (/^(noteimage|holdnoteheadimage|holdnotetailimage)/i.test(rawKey)) {
+            const slot = window.SkinIniKeys.parseManiaImageKeySlot(rawKey);
+            if (slot && (slot.kind === 'note' || slot.kind === 'head' || slot.kind === 'tail' || /^noteimage/i.test(rawKey))) {
                 return {
                     axis: null,
                     size: 0,
@@ -43404,7 +44564,7 @@ void primeDefaultSkin();
                 };
             }
 
-            if (/^holdnotebodyimage/i.test(rawKey) || /^noteimage\d*l$/i.test(rawKey)) {
+            if (slot && slot.kind === 'body') {
                 return {
                     axis: null,
                     size: 0,
@@ -43419,8 +44579,25 @@ void primeDefaultSkin();
             };
         }
 
-        window.openTextureLibraryGeneralEditor = openTextureLibraryGeneralEditor;
-        window.getEffectiveParamForTarget = getEffectiveParamForTarget;
+        const api = Object.freeze({
+            cloneFrame,
+            stripTextureName,
+            getTargetBaseName,
+            getTextureTabParamsForKeys,
+            getTextureTabParams,
+            getTextureLibraryTargetKey,
+            buildTextureLibraryEditorTarget,
+            openTextureLibraryGeneralEditor,
+            buildEditorTarget,
+            getParamTrackIndex,
+            getConfiguredColumnWidth,
+            getUniformResizeResult,
+            getEffectiveParamForTarget,
+            getStretchFixTarget
+        });
+        window.TextureImageEditorTargets = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-targets.js ---
 
 // --- BEGIN ui/texture-image-editor-preview-render.js ---
@@ -43428,7 +44605,8 @@ void primeDefaultSkin();
 // texture-image-editor-preview-render.js - 贴图预览画布与贴图选择器渲染
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
-
+(function (window) {
+        'use strict';
         function setViews(mode) {
             const picker = byId('textureImagePickerView');
             const editor = byId('textureImageEditorView');
@@ -43440,12 +44618,8 @@ void primeDefaultSkin();
             const isCreator = mode === 'creator';
             const isLibrary = mode === 'library';
             const isEditor = mode === false || mode === 'editor';
-            if (typeof closeActiveTextureEditModeMenu === 'function') {
-                closeActiveTextureEditModeMenu();
-            }
-            if (typeof closeTextureImageSaveMenu === 'function') {
-                closeTextureImageSaveMenu();
-            }
+            window.TextureControlParam.closeActiveTextureEditModeMenu();
+            closeTextureImageSaveMenu();
 
             if (picker) picker.style.display = isPicker ? 'flex' : 'none';
             if (editor) editor.style.display = isEditor ? 'flex' : 'none';
@@ -44153,9 +45327,7 @@ void primeDefaultSkin();
                     notice.textContent = p.notice;
                     names.appendChild(notice);
                 }
-                if (typeof appendPageTextureStatusBadges === 'function') {
-                    appendPageTextureStatusBadges(names, p, null, keys);
-                }
+                window.TextureControlParam.appendPageTextureStatusBadges(names, p, null, keys);
 
                 meta.appendChild(names);
                 row.appendChild(meta);
@@ -44367,6 +45539,9 @@ void primeDefaultSkin();
             cards[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
             return true;
         }
+        const api = Object.freeze({ setViews, isKeyImageSaveMenuAvailable, closeTextureImageSaveMenu, toggleTextureImageSaveMenu, updateSelectionSummary, resetTransformInputs, calculatePreviewViewport, drawPreviewTransparencyBackground, fillPreviewOutsideBounds, renderPreview, updateMeta, TEXTURE_PICKER_SUBGROUP_DEFS, TEXTURE_PICKER_SUBGROUP_INDEX, resolveTexturePickerSubgroup, matchesTexturePickerQuery, buildTexturePickerSubgroupCard, appendPickerGroupItem, renderPicker, focusTexturePickerParams });
+        window.TextureImageEditorPreviewRender = api; Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-preview-render.js ---
 
 // --- BEGIN ui/texture-image-editor-target-init.js ---
@@ -44374,6 +45549,9 @@ void primeDefaultSkin();
 // texture-image-editor-target-init.js - 贴图编辑目标初始化与输出尺寸校验
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function captureKeyImagePairOriginalSources(target) {
             const sources = {};
@@ -44580,6 +45758,17 @@ void primeDefaultSkin();
                 throw new Error(`输出尺寸过大，单边不能超过 ${MAX_TEXTURE_DIMENSION}px`);
             }
         }
+
+        const api = Object.freeze({
+            captureKeyImagePairOriginalSources,
+            initializeTextureTab,
+            selectTarget,
+            parseIntegerInput,
+            validateOutputSize
+        });
+        window.TextureImageEditorTargetInit = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-target-init.js ---
 
 // --- BEGIN ui/texture-image-editor-crop-math.js ---
@@ -44587,6 +45776,9 @@ void primeDefaultSkin();
 // texture-image-editor-crop-math.js - 裁剪矩形、吸附、缩放输入与输出映射
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function getCropHandlePoints(left, top, right, bottom) {
             const centerX = (left + right) / 2;
@@ -44916,6 +46108,24 @@ void primeDefaultSkin();
                 height
             };
         }
+
+        const api = Object.freeze({
+            getCropHandlePoints,
+            getNonTransparentContentBounds,
+            getSnapTargets,
+            findSnap,
+            getCropOutputScales,
+            getCropInputValues,
+            cropRectsEqual,
+            getCropRectFromInputValues,
+            updateCropInputs,
+            setCropRect,
+            setImageTransform,
+            getCropRectForOutputRect
+        });
+        window.TextureImageEditorCropMath = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-crop-math.js ---
 
 // --- BEGIN ui/texture-image-editor-crop-pointers.js ---
@@ -44923,6 +46133,9 @@ void primeDefaultSkin();
 // texture-image-editor-crop-pointers.js - 裁剪画布指针状态与光标反馈
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function getCropPointerState(event) {
             const canvas = byId('textureImagePreviewCanvas');
@@ -45018,6 +46231,16 @@ void primeDefaultSkin();
             if (px < left || px > right || py < top - 8 || py > bottom + 8) return null;
             return { px, py };
         }
+
+        const api = Object.freeze({
+            getCropPointerState,
+            getTransformPointerState,
+            updateCropCursor,
+            getLongBodyTailPointerState
+        });
+        window.TextureImageEditorCropPointers = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-crop-pointers.js ---
 
 // --- BEGIN ui/texture-image-editor-crop-interactions.js ---
@@ -45025,6 +46248,9 @@ void primeDefaultSkin();
 // texture-image-editor-crop-interactions.js - 裁剪画布拖动、缩放、平移与调整把手交互
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function initCropCanvasInteractions() {
             const canvas = byId('textureImagePreviewCanvas');
@@ -45348,6 +46574,11 @@ void primeDefaultSkin();
                 if (!state.cropDragState) updateCropCursor(null);
             });
         }
+
+        const api = Object.freeze({ initCropCanvasInteractions });
+        window.TextureImageEditorCropInteractions = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-crop-interactions.js ---
 
 // --- BEGIN ui/texture-image-editor-frame-edit.js ---
@@ -45355,6 +46586,9 @@ void primeDefaultSkin();
 // texture-image-editor-frame-edit.js - 编辑帧构建、预览帧与等比拉伸修复
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function getCurrentEditParams() {
             const baseFrame = state.workingFrames[0];
@@ -45627,6 +46861,18 @@ void primeDefaultSkin();
                 showToast('拉伸修复失败', err.message || '无法处理当前贴图');
             }
         }
+
+        const api = Object.freeze({
+            getCurrentEditParams,
+            buildEditedFrames,
+            buildPreviewFrames,
+            updateStretchFixUI,
+            resizeFramesUniform,
+            applyStretchFix
+        });
+        window.TextureImageEditorFrameEdit = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-frame-edit.js ---
 
 // --- BEGIN ui/texture-image-editor-keyimage-groups.js ---
@@ -45634,6 +46880,9 @@ void primeDefaultSkin();
 // texture-image-editor-keyimage-groups.js - KeyImage 编辑组收集与全轨分组持久化
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function getSelectedAliases(selected) {
             const p = selected.p;
@@ -45935,6 +47184,19 @@ void primeDefaultSkin();
             renderSkinEditorParams();
             return prepared;
         }
+
+        const api = Object.freeze({
+            getSelectedAliases,
+            getKeyImageParamKind,
+            isEditingKeyImageParam,
+            collectKeyImageEditGroups,
+            pointKeyImageParamToBase,
+            chooseKeyImageGroupBase,
+            persistKeyImageEditGroups
+        });
+        window.TextureImageEditorKeyimageGroups = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-keyimage-groups.js ---
 
 // --- BEGIN ui/texture-image-editor-store-serialize.js ---
@@ -45942,6 +47204,9 @@ void primeDefaultSkin();
 // texture-image-editor-store-serialize.js - 贴图仓库写入、Blob 序列化与空白贴图
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function installFramesToStores(frames, selected, options = {}) {
             if (!selected || !frames || frames.length === 0) return null;
@@ -46438,6 +47703,28 @@ void primeDefaultSkin();
                 updateImageTransformControlAvailability();
             }
         }
+
+        const api = Object.freeze({
+            installFramesToStores,
+            clearTextureLibraryFrameKeys,
+            installTextureLibraryFramesToStores,
+            installTextureFramesAtPath,
+            removeTextureLibraryFrameReplacementVariants,
+            persistTextureFramesAtPath,
+            persistTextureLibraryEditedFrames,
+            refreshLivePreview,
+            scheduleLivePreview,
+            canvasToBlob,
+            loadImageFromBlob,
+            serializeFrames,
+            serializeLongBodyFrame,
+            persistEditedSequence,
+            createBlankTextureFrame,
+            setCurrentTextureBlank
+        });
+        window.TextureImageEditorStoreSerialize = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-store-serialize.js ---
 
 // --- BEGIN ui/texture-image-editor-save-close.js ---
@@ -46445,6 +47732,9 @@ void primeDefaultSkin();
 // texture-image-editor-save-close.js - 贴图保存管线、目标刷新与单图重置
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function resolveRefreshedTabTarget(tab) {
             if (!tab || tab.kind !== 'texture' || !tab.target) {
@@ -46584,33 +47874,6 @@ void primeDefaultSkin();
                 mode: 'independent',
                 otherReferences
             };
-        }
-
-        function pointTextureEditParamToPath(paramKey, targetPath, keysOverride = null) {
-            if (!paramKey || !targetPath) return false;
-            const targetKeys = keysOverride || (state.selected && state.selected.keys)
-                || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
-            const tabParams = typeof getTextureTabParamsForKeys === 'function'
-                ? getTextureTabParamsForKeys(targetKeys)
-                : getTextureTabParams();
-            const p = tabParams.find((item) => item.key === paramKey) ||
-                (typeof SKIN_INI_PARAM_SCHEMA !== 'undefined'
-                    ? SKIN_INI_PARAM_SCHEMA.find((item) => item.key === paramKey)
-                    : null);
-            if (!p || typeof assignTextureParamLookup !== 'function') return false;
-            if (isFontGlyphTextureParam(p) ||
-                (typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(p))) {
-                return false;
-            }
-            if (typeof preserveHoldHeadsBeforeNoteEdit === 'function') {
-                preserveHoldHeadsBeforeNoteEdit(
-                    targetKeys,
-                    p,
-                    { syncInput: true }
-                );
-            }
-            assignTextureParamLookup(targetKeys, p, targetPath);
-            return true;
         }
 
         function completeSavedTab(options = {}) {
@@ -46920,7 +48183,8 @@ void primeDefaultSkin();
             }
             pointTextureEditParamToPath(
                 savePlan.paramKey,
-                savePlan.savePath
+                savePlan.savePath,
+                state.selected && state.selected.keys
             );
             if (savePlan.mode === 'overwrite') {
                 if (Array.isArray(savePlan.otherReferences)) {
@@ -46933,7 +48197,7 @@ void primeDefaultSkin();
                 if (savePlan.paramKey && typeof getTextureParamColumnKeys === 'function') {
                     const columnKeys = getTextureParamColumnKeys(savePlan.paramKey, targetKeys);
                     for (const colKey of columnKeys) {
-                        pointTextureEditParamToPath(colKey, savePlan.savePath);
+                        pointTextureEditParamToPath(colKey, savePlan.savePath, state.selected && state.selected.keys);
                     }
                 }
             }
@@ -47178,6 +48442,23 @@ void primeDefaultSkin();
             commitEditorHistory();
             showToast('已重置', '当前贴图已恢复为打开编辑器时的状态。');
         }
+
+        const api = Object.freeze({
+            resolveRefreshedTabTarget,
+            refreshSavedTabTarget,
+            getTextureEditSourcePath,
+            getTextureEditParamKey,
+            resolveTextureEditSavePlan,
+            completeSavedTab,
+            applyKeyImageTextureEditPipeline,
+            applyStandardTextureEditPipeline,
+            applyLongBodyComposerEditPipeline,
+            applySelectedTexture,
+            resetCurrentTexture
+        });
+        window.TextureImageEditorSaveClose = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-save-close.js ---
 
 // --- BEGIN ui/texture-image-editor-window.js ---
@@ -47185,6 +48466,9 @@ void primeDefaultSkin();
 // texture-image-editor-window.js - 贴图编辑器历史同步、打开/关闭与窗口拖拽
 // 从 texture-image-editor-save-close.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         function refreshTextureImageEditorAfterSkinHistory() {
             const modal = byId('textureImageEditorModal');
@@ -47708,6 +48992,22 @@ void primeDefaultSkin();
                 syncFloatingWindowPinButtons();
             }
         }
+
+        const api = Object.freeze({
+            refreshTextureImageEditorAfterSkinHistory,
+            refreshTextureImageEditorAfterSkinImport,
+            open,
+            getTextureImageSearchContext,
+            syncTextureImageSearchPopoverPosition,
+            syncTextureImageSearchUI,
+            setTextureImageSearchPopoverOpen,
+            closeTab,
+            discardAndCloseEditor,
+            close
+        });
+        window.TextureImageEditorWindow = api;
+        Object.assign(window, api);
+})(window);
 // --- END ui/texture-image-editor-window.js ---
 
 // --- BEGIN ui/texture-image-editor.js ---
@@ -47715,6 +49015,9 @@ void primeDefaultSkin();
 // texture-image-editor.js - 裁剪贴图与透明扩边编辑器
 // 依赖：ui/texture-resolve.js、ui/texture-upload.js、parser/skin-assets.js
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
         let textureImageEditorUi = null;
 
@@ -48238,6 +49541,19 @@ void primeDefaultSkin();
                 })
             };
         }
+
+        const api = { initTextureImageEditorUI };
+        const uiDesc = {
+            get: () => textureImageEditorUi,
+            set: (v) => { textureImageEditorUi = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'textureImageEditorUi', uiDesc);
+        Object.defineProperty(window, 'textureImageEditorUi', uiDesc);
+        window.TextureImageEditor = Object.freeze(api);
+        window.initTextureImageEditorUI = initTextureImageEditorUI;
+})(window);
 // --- END ui/texture-image-editor.js ---
 
 // --- BEGIN ui/canvas-key-image-height.js ---
@@ -48345,8 +49661,7 @@ void primeDefaultSkin();
                             : (recipe.params.rgbAdjustment ? { ...recipe.params.rgbAdjustment } : null)
                     };
                 } else {
-                    const useDefaultKeyOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                        shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImage);
+                    const useDefaultKeyOnly = window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImage);
                     const currentFrames = (keyInfo.explicit || useDefaultKeyOnly)
                         ? getManiaSkinAnimationFrames(keys, LML.KeyImage, col)
                         : (getSkinAnimationFrames(keyName) || getManiaSkinAnimationFrames(keys, LML.KeyImage, col));
@@ -48383,8 +49698,7 @@ void primeDefaultSkin();
 
             const base = keyName;
             const storeKey = normalizeSkinKey(base);
-            const useDefaultOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImage);
+            const useDefaultOnly = window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImage);
             const hasRootSkinConflict = useDefaultOnly && !keyInfo.explicit &&
                 typeof getSkinAnimationFromStore === 'function' &&
                 !!getSkinAnimationFromStore(skinImageStore, base, true);
@@ -48479,8 +49793,7 @@ void primeDefaultSkin();
                             : (recipe.params.rgbAdjustment ? { ...recipe.params.rgbAdjustment } : null)
                     };
                 } else {
-                    const useDefaultDownOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                        shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown);
+                    const useDefaultDownOnly = window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown);
                     const currentFrames = (downInfo.explicit || useDefaultDownOnly)
                         ? getManiaSkinAnimationFrames(keys, LML.KeyImageDown, col)
                         : getSkinAnimationFrames(downName);
@@ -48511,8 +49824,7 @@ void primeDefaultSkin();
 
             const base = downName;
             const storeKey = normalizeSkinKey(base);
-            const useDefaultOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown);
+            const useDefaultOnly = window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keys, LML.KeyImageDown);
             const hasRootSkinConflict = useDefaultOnly && !downInfo.explicit &&
                 typeof getSkinAnimationFromStore === 'function' &&
                 !!getSkinAnimationFromStore(skinImageStore, base, true);
@@ -48636,11 +49948,9 @@ void primeDefaultSkin();
             for (let col = 0; col < dragState.keys; col++) {
                 if (col === target.col) continue;
                 // 如果该轨道引用的是当前正在调整的同一个贴图，跳过磁吸（避免跟随变高的图导致自吸附死锁）
-                if (typeof getManiaNoteTextureName === 'function') {
-                    const otherKeyName = getManiaNoteTextureName(dragState.keys, LML.KeyImage, col);
-                    if (normalizeTextureLookupPath(otherKeyName) === normalizeTextureLookupPath(target.base)) {
-                        continue;
-                    }
+                const otherKeyName = window.ParameterSchema.getManiaNoteTextureName(dragState.keys, LML.KeyImage, col);
+                if (normalizeTextureLookupPath(otherKeyName) === normalizeTextureLookupPath(target.base)) {
+                    continue;
                 }
                 const otherHeight = getKeyImageDrawHeight(dragState.keys, col);
                 if (!(otherHeight > 1)) continue;
@@ -52194,23 +53504,17 @@ void primeDefaultSkin();
                     spec: params.spec === '2x' ? '2x' : '1x',
                     width: Math.max(1, Math.min(50000, Number(params.width) || 256)),
                     height: Math.max(1, Math.min(50000, Number(params.height) || 256)),
-                    shape: normalizeTextureShape(params.shape || 'rectangle'),
-                    color: typeof normalizeTextureHexColor === 'function'
-                        ? normalizeTextureHexColor(params.color || '#ffffff')
-                        : (params.color || '#ffffff'),
+                    shape: window.TextureSolidShapeGeometry.normalizeTextureShape(params.shape || 'rectangle'),
+                    color: window.TextureSolidShapeGeometry.normalizeTextureHexColor(params.color || '#ffffff'),
                     alpha: Math.max(0, Math.min(100, Number(params.alpha != null ? params.alpha : 100))),
                     cornerRadius: Math.max(0, Number(params.cornerRadius != null ? params.cornerRadius : 24)),
                     arrowThickness: Math.max(8, Math.min(50, Number(params.arrowThickness != null ? params.arrowThickness : 20))),
                     arrowRoundness: Math.max(0, Math.min(100, Number(params.arrowRoundness != null ? params.arrowRoundness : 50))),
                     strokeEnabled: !!params.strokeEnabled,
-                    strokeColor: typeof normalizeTextureHexColor === 'function'
-                        ? normalizeTextureHexColor(params.strokeColor || '#000000')
-                        : (params.strokeColor || '#000000'),
+                    strokeColor: window.TextureSolidShapeGeometry.normalizeTextureHexColor(params.strokeColor || '#000000'),
                     strokeWidth: Math.max(0, Math.min(64, Number(params.strokeWidth || 0))),
                     strokeAlpha: Math.max(0, Math.min(100, Number(params.strokeAlpha != null ? params.strokeAlpha : 100))),
-                    fillTransparentColor: typeof normalizeTextureHexColor === 'function'
-                        ? normalizeTextureHexColor(params.fillTransparentColor || '#000000')
-                        : (params.fillTransparentColor || '#000000'),
+                    fillTransparentColor: window.TextureSolidShapeGeometry.normalizeTextureHexColor(params.fillTransparentColor || '#000000'),
                     fillTransparentAlpha: Math.max(0, Math.min(100, Number(params.fillTransparentAlpha || 0)))
                 };
 

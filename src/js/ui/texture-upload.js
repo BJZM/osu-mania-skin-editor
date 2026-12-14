@@ -3,6 +3,9 @@
 // 依赖：parser/skin-assets.js、ui/history.js、ui/texture-controls.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function initTextureUploadUI() {
             // ===== 贴图上传规格选择弹窗管理系统 (1x 普通贴图 vs @2x 高清贴图) =====
             let pendingTextureUpload = null;
@@ -557,3 +560,8 @@
                 updateSpecCards: updateTextureUploadSpecCards
             };
         }
+
+        const api = Object.freeze({ initTextureUploadUI });
+        window.TextureUpload = api;
+        Object.assign(window, api);
+})(window);

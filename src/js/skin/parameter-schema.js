@@ -3,6 +3,9 @@
 // 依赖：core/state.js、skin/mania-config.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function getManiaNoteTextureName(keys, lookup, columnIndex, out) {
             if (out) { out.explicit = false; out.explicitValue = ''; out.matchedKey = ''; }
             const mCfg = maniaSkinConfigurations.get(keys) || getManiaConfigForKeys(keys);
@@ -17,9 +20,17 @@
         }
 
         const SKIN_INI_PARAM_SCHEMA = [
-            ...SKIN_INI_PARAM_SCHEMA_MANIA,
-            ...SKIN_INI_PARAM_SCHEMA_TEXTURES,
-            ...SKIN_INI_PARAM_SCHEMA_PAGE_TEXTURES,
-            ...SKIN_INI_PARAM_SCHEMA_FONTS,
-            ...SKIN_INI_PARAM_SCHEMA_GENERAL,
+            ...window.ParameterSchemaMania.SKIN_INI_PARAM_SCHEMA_MANIA,
+            ...window.ParameterSchemaTextures.SKIN_INI_PARAM_SCHEMA_TEXTURES,
+            ...window.ParameterSchemaPageTextures.SKIN_INI_PARAM_SCHEMA_PAGE_TEXTURES,
+            ...window.ParameterSchemaFonts.SKIN_INI_PARAM_SCHEMA_FONTS,
+            ...window.ParameterSchemaGeneral.SKIN_INI_PARAM_SCHEMA_GENERAL,
         ];
+
+        const api = Object.freeze({
+            getManiaNoteTextureName,
+            SKIN_INI_PARAM_SCHEMA
+        });
+        window.ParameterSchema = api;
+        Object.assign(window, api);
+})(window);

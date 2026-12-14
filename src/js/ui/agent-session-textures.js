@@ -528,23 +528,17 @@
                     spec: params.spec === '2x' ? '2x' : '1x',
                     width: Math.max(1, Math.min(50000, Number(params.width) || 256)),
                     height: Math.max(1, Math.min(50000, Number(params.height) || 256)),
-                    shape: normalizeTextureShape(params.shape || 'rectangle'),
-                    color: typeof normalizeTextureHexColor === 'function'
-                        ? normalizeTextureHexColor(params.color || '#ffffff')
-                        : (params.color || '#ffffff'),
+                    shape: window.TextureSolidShapeGeometry.normalizeTextureShape(params.shape || 'rectangle'),
+                    color: window.TextureSolidShapeGeometry.normalizeTextureHexColor(params.color || '#ffffff'),
                     alpha: Math.max(0, Math.min(100, Number(params.alpha != null ? params.alpha : 100))),
                     cornerRadius: Math.max(0, Number(params.cornerRadius != null ? params.cornerRadius : 24)),
                     arrowThickness: Math.max(8, Math.min(50, Number(params.arrowThickness != null ? params.arrowThickness : 20))),
                     arrowRoundness: Math.max(0, Math.min(100, Number(params.arrowRoundness != null ? params.arrowRoundness : 50))),
                     strokeEnabled: !!params.strokeEnabled,
-                    strokeColor: typeof normalizeTextureHexColor === 'function'
-                        ? normalizeTextureHexColor(params.strokeColor || '#000000')
-                        : (params.strokeColor || '#000000'),
+                    strokeColor: window.TextureSolidShapeGeometry.normalizeTextureHexColor(params.strokeColor || '#000000'),
                     strokeWidth: Math.max(0, Math.min(64, Number(params.strokeWidth || 0))),
                     strokeAlpha: Math.max(0, Math.min(100, Number(params.strokeAlpha != null ? params.strokeAlpha : 100))),
-                    fillTransparentColor: typeof normalizeTextureHexColor === 'function'
-                        ? normalizeTextureHexColor(params.fillTransparentColor || '#000000')
-                        : (params.fillTransparentColor || '#000000'),
+                    fillTransparentColor: window.TextureSolidShapeGeometry.normalizeTextureHexColor(params.fillTransparentColor || '#000000'),
                     fillTransparentAlpha: Math.max(0, Math.min(100, Number(params.fillTransparentAlpha || 0)))
                 };
 

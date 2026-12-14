@@ -503,12 +503,8 @@
         }
 
         function noteHitsoundIsTooLate(note, currentTimeMs) {
-            const lateness = currentTimeMs - note.startTime;
-            if (lateness <= 0) return false;
-            if (typeof isPlaybackEventFresh === 'function') {
-                return !isPlaybackEventFresh(note.startTime, currentTimeMs);
-            }
-            return lateness > MANIA_HITSOUND_MAX_LATENESS_MS;
+            if (currentTimeMs - note.startTime <= 0) return false;
+            return !window.HoldNoteGeometry.isPlaybackEventFresh(note.startTime, currentTimeMs);
         }
 
         function scheduleManiaHitsounds(currentTimeMs) {

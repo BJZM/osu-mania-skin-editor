@@ -253,9 +253,12 @@ function writeAgentBridgeDiscovery(port) {
     pid: process.pid,
     updatedAt: new Date().toISOString()
   };
+  const tempDiscoveryPath = process.env.OSU_SKIN_EDITOR_BRIDGE_DISCOVERY_PATH
+    ? path.resolve(process.env.OSU_SKIN_EDITOR_BRIDGE_DISCOVERY_PATH)
+    : path.join(app.getPath('temp'), 'osu-mania-skin-editor-agent-bridge.json');
   agentBridgeDiscoveryPaths = [
     path.join(app.getPath('userData'), 'agent-bridge.json'),
-    path.join(app.getPath('temp'), 'osu-mania-skin-editor-agent-bridge.json')
+    tempDiscoveryPath
   ];
   for (const discoveryPath of agentBridgeDiscoveryPaths) {
     fs.mkdirSync(path.dirname(discoveryPath), { recursive: true });

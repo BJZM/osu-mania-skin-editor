@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function resolveRefreshedTabTarget(tab) {
             if (!tab || tab.kind !== 'texture' || !tab.target) {
                 return null;
@@ -141,33 +144,6 @@
                 mode: 'independent',
                 otherReferences
             };
-        }
-
-        function pointTextureEditParamToPath(paramKey, targetPath, keysOverride = null) {
-            if (!paramKey || !targetPath) return false;
-            const targetKeys = keysOverride || (state.selected && state.selected.keys)
-                || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
-            const tabParams = typeof getTextureTabParamsForKeys === 'function'
-                ? getTextureTabParamsForKeys(targetKeys)
-                : getTextureTabParams();
-            const p = tabParams.find((item) => item.key === paramKey) ||
-                (typeof SKIN_INI_PARAM_SCHEMA !== 'undefined'
-                    ? SKIN_INI_PARAM_SCHEMA.find((item) => item.key === paramKey)
-                    : null);
-            if (!p || typeof assignTextureParamLookup !== 'function') return false;
-            if (isFontGlyphTextureParam(p) ||
-                (typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(p))) {
-                return false;
-            }
-            if (typeof preserveHoldHeadsBeforeNoteEdit === 'function') {
-                preserveHoldHeadsBeforeNoteEdit(
-                    targetKeys,
-                    p,
-                    { syncInput: true }
-                );
-            }
-            assignTextureParamLookup(targetKeys, p, targetPath);
-            return true;
         }
 
         function completeSavedTab(options = {}) {
@@ -477,7 +453,8 @@
             }
             pointTextureEditParamToPath(
                 savePlan.paramKey,
-                savePlan.savePath
+                savePlan.savePath,
+                state.selected && state.selected.keys
             );
             if (savePlan.mode === 'overwrite') {
                 if (Array.isArray(savePlan.otherReferences)) {
@@ -490,7 +467,7 @@
                 if (savePlan.paramKey && typeof getTextureParamColumnKeys === 'function') {
                     const columnKeys = getTextureParamColumnKeys(savePlan.paramKey, targetKeys);
                     for (const colKey of columnKeys) {
-                        pointTextureEditParamToPath(colKey, savePlan.savePath);
+                        pointTextureEditParamToPath(colKey, savePlan.savePath, state.selected && state.selected.keys);
                     }
                 }
             }
@@ -735,3 +712,20 @@
             commitEditorHistory();
             showToast('已重置', '当前贴图已恢复为打开编辑器时的状态。');
         }
+
+        const api = Object.freeze({
+            resolveRefreshedTabTarget,
+            refreshSavedTabTarget,
+            getTextureEditSourcePath,
+            getTextureEditParamKey,
+            resolveTextureEditSavePlan,
+            completeSavedTab,
+            applyKeyImageTextureEditPipeline,
+            applyStandardTextureEditPipeline,
+            applyLongBodyComposerEditPipeline,
+            applySelectedTexture,
+            resetCurrentTexture
+        });
+        window.TextureImageEditorSaveClose = api;
+        Object.assign(window, api);
+})(window);

@@ -2,7 +2,8 @@
 // texture-resolve.js - 贴图参数别名、回退候选、实时图片与透明检测
 // 依赖：parser/skin-assets.js、skin/mania-config.js
 // ============================================================================
-
+(function (window) {
+        'use strict';
         function getTextureParamAliases(pKey, keys = 4) {
             const aliases = [pKey];
             const low = pKey.toLowerCase();
@@ -87,8 +88,7 @@
             }
             const lookup = p._trackLookup || TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
             if (!lookup) return false;
-            return typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                shouldUseDefaultSkinOnlyForManiaLookup(keyCount, lookup);
+            return window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keyCount, lookup);
         }
 
         function getEffectiveTextureSourceName(keys, lookup, columnIndex) {
@@ -98,8 +98,7 @@
 
             const info = imageLookupToIniPrefixSuffix(lookup);
             const candidates = getDefaultTextureFilenameCandidates(keys, lookup, columnIndex, info);
-            const useDefaultOnly = typeof shouldUseDefaultSkinOnlyForManiaLookup === 'function' &&
-                shouldUseDefaultSkinOnlyForManiaLookup(keys, lookup);
+            const useDefaultOnly = window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keys, lookup);
             for (const candidate of candidates) {
                 const img = useDefaultOnly
                     ? getSkinAnimationFromStore(defaultSkinImageStore, candidate, lookup !== LML.BottomStageImage)
@@ -115,8 +114,7 @@
         // 由导出阶段统一编码写入 ZIP，避免异步编码与撤回/导出产生竞态。
         function materializeIsolatedDefaultTexture(keys, lookup, textureName) {
             if (!textureName) return { isolatedPath: textureName, missingDefault: false };
-            if (typeof shouldUseDefaultSkinOnlyForManiaLookup !== 'function' ||
-                !shouldUseDefaultSkinOnlyForManiaLookup(keys, lookup) ||
+            if (!window.RenderTextures.shouldUseDefaultSkinOnlyForManiaLookup(keys, lookup) ||
                 !getSkinAnimationFromStore(skinImageStore, textureName, true)) {
                 return { isolatedPath: textureName, missingDefault: false };
             }
@@ -186,9 +184,7 @@
             cfg[headParamKey] = headName;
             cfg.ImageLookups.set(headParamKey, headName);
             cfg.ImageLookups.set(headParamKey.toLowerCase(), headName);
-            if (options.syncInput && typeof syncParamInputValue === 'function') {
-                syncParamInputValue(headParamKey, headName);
-            }
+            if (options.syncInput) window.ParamCore.syncParamInputValue(headParamKey, headName);
             return true;
         }
 
@@ -196,12 +192,12 @@
             if (!p) return 0;
             const pKey = String(p.key || '');
             const lookup = p._trackLookup;
-            const isNote = lookup === LML.NoteImage || /^NoteImage(?:\d+)?$/i.test(pKey);
+            const slot = window.SkinIniKeys.parseManiaImageKeySlot(pKey);
+            const isNote = lookup === LML.NoteImage || slot?.kind === 'note';
             if (!isNote) return 0;
-
             const explicitColumn = p._trackCol != null
                 ? Number(p._trackCol)
-                : (pKey.match(/^NoteImage(\d+)$/i) ? Number(pKey.match(/^NoteImage(\d+)$/i)[1]) : null);
+                : (slot?.kind === 'note' && slot.column != null ? slot.column : null);
             const columns = explicitColumn != null && Number.isFinite(explicitColumn)
                 ? [explicitColumn]
                 : Array.from({ length: Math.max(1, Math.min(18, keys || 4)) }, (_, column) => column);
@@ -245,9 +241,7 @@
             cfg[downParamKey] = downName;
             cfg.ImageLookups.set(downParamKey, downName);
             cfg.ImageLookups.set(downParamKey.toLowerCase(), downName);
-            if (options.syncInput && typeof syncParamInputValue === 'function') {
-                syncParamInputValue(downParamKey, downName);
-            }
+            if (options.syncInput) window.ParamCore.syncParamInputValue(downParamKey, downName);
             return true;
         }
 
@@ -490,10 +484,8 @@
         }
 
         function getSongSelectCoverageState() {
-            const sh = typeof window !== 'undefined' ? window.StageUiShared : null;
-            if (!sh || typeof getSkinAnimation !== 'function') {
-                return { footerOversized: false, topOversized: false, modeOverlayOversized: false };
-            }
+            const sh = window.StageUiShared;
+            if (!sh) return { footerOversized: false, topOversized: false, modeOverlayOversized: false };
             const modeSmallTex = getSkinAnimation('mode-mania-small', true);
             const modeSmallBox = modeSmallTex ? sh.sdBox(modeSmallTex) : null;
             const modeSmallOversized = !!(modeSmallTex && sh.oversized(modeSmallTex, 64, 64));
@@ -813,3 +805,6 @@
             fullyTransparentCache.set(imgObj, box);
             return result;
         }
+        const api = Object.freeze({ getTextureParamAliases, shouldUseDefaultSkinOnlyForTextureParam, getEffectiveTextureSourceName, materializeIsolatedDefaultTexture, preserveTrackHoldHeadBeforeNoteEdit, preserveHoldHeadsBeforeNoteEdit, preserveTrackKeyImageDownBeforeKeyImageEdit, PER_COLUMN_TEXTURE_PREFIX, getTextureParamColumnKeys, PER_TRACK_TEXTURE_PARAMS, expandPerTrackTextureParams, isFixedSkinAssetParam, getTextureParamIniValue, lookupTextureByName, isFixedSkinAssetCrossSlotFallback, getFixedSkinAssetTargetPath, PAGE_TEXTURE_HOVER_BASE_MAP, resolveFixedSkinAssetByKeys, getSongSelectCoverageState, getPageTextureStatusBadges, getTextureParamFallbackCandidates, resolveTextureParam, getTextureParamLiveImage, resolveTextureParamFrames, isFullyTransparentImage });
+        window.TextureResolve = api; Object.assign(window, api);
+})(window);

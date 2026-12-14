@@ -2,7 +2,8 @@
 // texture-image-editor-preview-render.js - 贴图预览画布与贴图选择器渲染
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
-
+(function (window) {
+        'use strict';
         function setViews(mode) {
             const picker = byId('textureImagePickerView');
             const editor = byId('textureImageEditorView');
@@ -14,12 +15,8 @@
             const isCreator = mode === 'creator';
             const isLibrary = mode === 'library';
             const isEditor = mode === false || mode === 'editor';
-            if (typeof closeActiveTextureEditModeMenu === 'function') {
-                closeActiveTextureEditModeMenu();
-            }
-            if (typeof closeTextureImageSaveMenu === 'function') {
-                closeTextureImageSaveMenu();
-            }
+            window.TextureControlParam.closeActiveTextureEditModeMenu();
+            closeTextureImageSaveMenu();
 
             if (picker) picker.style.display = isPicker ? 'flex' : 'none';
             if (editor) editor.style.display = isEditor ? 'flex' : 'none';
@@ -727,9 +724,7 @@
                     notice.textContent = p.notice;
                     names.appendChild(notice);
                 }
-                if (typeof appendPageTextureStatusBadges === 'function') {
-                    appendPageTextureStatusBadges(names, p, null, keys);
-                }
+                window.TextureControlParam.appendPageTextureStatusBadges(names, p, null, keys);
 
                 meta.appendChild(names);
                 row.appendChild(meta);
@@ -941,3 +936,6 @@
             cards[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
             return true;
         }
+        const api = Object.freeze({ setViews, isKeyImageSaveMenuAvailable, closeTextureImageSaveMenu, toggleTextureImageSaveMenu, updateSelectionSummary, resetTransformInputs, calculatePreviewViewport, drawPreviewTransparencyBackground, fillPreviewOutsideBounds, renderPreview, updateMeta, TEXTURE_PICKER_SUBGROUP_DEFS, TEXTURE_PICKER_SUBGROUP_INDEX, resolveTexturePickerSubgroup, matchesTexturePickerQuery, buildTexturePickerSubgroupCard, appendPickerGroupItem, renderPicker, focusTexturePickerParams });
+        window.TextureImageEditorPreviewRender = api; Object.assign(window, api);
+})(window);

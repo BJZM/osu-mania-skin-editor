@@ -3,6 +3,9 @@
 // 依赖：skin/mania-config.js、parser/skin-assets.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         // 导入皮肤流程
         let transparent1x1Canvas = null;
         function getTransparent1x1Image() {
@@ -466,3 +469,26 @@
             digitTintCtx.putImageData(digitTintImageData, 0, 0);
             return digitTintCanvas;
         }
+
+        const api = Object.freeze({
+            getTransparent1x1Image,
+            getDefaultTextureFilenameCandidates,
+            getSkinAnimationFramerate,
+            LEGACY_NOTE_ANIMATION_INITIAL_LIFETIME_OFFSET_MS,
+            getLegacyNoteAnimationClockMs,
+            selectSkinAnimationFrame,
+            findExplicitKeyInLookupMap,
+            shouldUseDefaultSkinOnlyForManiaLookup,
+            resolveManiaImageLookupSpec,
+            getManiaSkinImage,
+            getManiaSkinAnimationFrames,
+            getManiaNoteDrawHeight,
+            getManiaColourLight,
+            getStageLightFrames,
+            getTintedLightCanvas,
+            getDigitTintSourceData,
+            getTintedDigitCanvas
+        });
+        window.RenderTextures = api;
+        Object.assign(window, api);
+})(window);

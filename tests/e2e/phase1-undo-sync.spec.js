@@ -45,7 +45,7 @@ test('ColourBarline 拖动与透明度调整支持 Ctrl+Z 撤回至拖动前初�
     el.value = '#112233';
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  await page.waitForTimeout(650);
+  await page.waitForFunction(() => continuousActionActive === false, null, { timeout: 5000 });
   await picker.evaluate((el) => {
     el.dispatchEvent(new Event('change', { bubbles: true }));
   });

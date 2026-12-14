@@ -27,14 +27,16 @@ test('从已有贴图导入会改写路径且不复制图片', async ({ page }) 
   await page.click('#openTextureImageEditorBtn');
   await page.waitForFunction(() => document.getElementById('textureImageEditorModal').classList.contains('active'));
 
-  const targetRow = page.locator('#param-card-NoteImage0');
-  await expect(targetRow).toBeVisible();
-  await targetRow.locator('.texture-upload-dropdown').hover();
-  const existingItem = targetRow.locator('.texture-upload-menu-item.item-existing');
-  await expect(existingItem).toBeVisible();
-  await existingItem.click();
-
-  await expect(page.locator('#textureExistingPickerModal')).toHaveCSS('display', 'flex');
+  await expect(async () => {
+    const targetRow = page.locator('#param-card-NoteImage0');
+    await expect(targetRow).toBeVisible();
+    await targetRow.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'nearest' }));
+    await targetRow.locator('.texture-upload-dropdown').hover();
+    const existingItem = targetRow.locator('.texture-upload-menu-item.item-existing');
+    await expect(existingItem).toBeVisible();
+    await existingItem.click({ timeout: 3000 });
+    await expect(page.locator('#textureExistingPickerModal')).toHaveCSS('display', 'flex', { timeout: 3000 });
+  }).toPass({ timeout: 15000 });
   expect(await page.evaluate(() => textureExistingPickerUi.getState().sourceCount)).toBeGreaterThan(1);
 
   const candidatePath = await page.evaluate(() => {

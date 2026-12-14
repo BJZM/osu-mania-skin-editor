@@ -2,7 +2,8 @@
 // history.js - 皮肤快照、撤销、重做与初始状态复原
 // 依赖：parser/skin-assets.js、ui/param-core.js
 // ============================================================================
-
+(function (window) {
+        'use strict';
         // ===== 皮肤快照与复原系统 (Skin Snapshot & Restore System) =====
         function cloneSkinAssetEntry(entry) {
             if (!entry) return null;
@@ -76,12 +77,8 @@
                 '_isDefaultFallback',
                 '_useDefaultSkinForUnsetManiaTextures'
             ];
-            if (typeof SKIN_INI_PARAM_SCHEMA_MANIA !== 'undefined' && Array.isArray(SKIN_INI_PARAM_SCHEMA_MANIA)) {
-                for (const p of SKIN_INI_PARAM_SCHEMA_MANIA) {
-                    if (p && p.key && !nonTextureKeys.includes(p.key)) {
-                        nonTextureKeys.push(p.key);
-                    }
-                }
+            for (const p of window.ParameterSchemaMania.SKIN_INI_PARAM_SCHEMA_MANIA) {
+                if (p && p.key && !nonTextureKeys.includes(p.key)) nonTextureKeys.push(p.key);
             }
             for (const key of nonTextureKeys) {
                 if (key in sourceCfg) {
@@ -202,30 +199,7 @@
 
         function cloneCreatedTextureParamsEntryForHistory(entry) {
             if (!entry || typeof entry !== 'object') return entry;
-            if (typeof cloneTextureEditParams === 'function') {
-                return cloneTextureEditParams(entry);
-            }
-            try {
-                return JSON.parse(JSON.stringify(entry));
-            } catch (_) {
-                return {
-                    ...entry,
-                    generalEditParams: entry.generalEditParams
-                        ? {
-                            ...entry.generalEditParams,
-                            cropRect: entry.generalEditParams.cropRect
-                                ? { ...entry.generalEditParams.cropRect }
-                                : null,
-                            imageTransform: entry.generalEditParams.imageTransform
-                                ? { ...entry.generalEditParams.imageTransform }
-                                : null,
-                            rgbAdjustment: entry.generalEditParams.rgbAdjustment
-                                ? { ...entry.generalEditParams.rgbAdjustment }
-                                : null
-                        }
-                        : undefined
-                };
-            }
+            return window.TextureLibraryOperations.cloneTextureEditParams(entry);
         }
 
         function cloneTextureEditRecipeParams(params, rgbOverride = undefined) {
@@ -805,9 +779,7 @@
                 typeof textureImageEditorUi.refreshPicker === 'function') {
                 textureImageEditorUi.refreshPicker();
             }
-            if (typeof refreshSkinEditorAfterSkinImport === 'function') {
-                refreshSkinEditorAfterSkinImport();
-            }
+            window.ParamCore.refreshSkinEditorAfterSkinImport();
             if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
             if (currentBeatmap) {
                 const currentTimeMs = (typeof getPlaybackTimeSeconds === 'function')
@@ -823,3 +795,14 @@
             showToast('已切换到默认皮肤', '当前工作区已重置为 osu!stable 默认皮肤');
             return true;
         }
+        const api = { cloneSkinAssetEntry, cloneSkinImageStore, cloneManiaSkinConfig, copyNonTextureManiaProperties, cloneManiaSkinConfigs, undoStack, redoStack, MAX_UNDO_STACK, clearContinuousActionState, isHistoryTransactionActive, updateUndoButtonState, cloneLongBodyComposerSessionForHistory, cloneLongBodyComposerSessionsForHistory, cloneCreatedTextureParamsEntryForHistory, cloneTextureEditRecipeParams, cloneTextureEditRecipeEntry, cloneTextureEditRecipesForHistory, createSkinSnapshot, recordSkinUndoBeforeChange, beginHistoryTransaction, commitHistoryTransaction, rollbackHistoryTransaction, rollbackLastRecordedSkinUndo, syncTextureEditorNonTextureSettings, applySkinSnapshot, syncTextureEditorBaseAfterSkinHistory, performSkinUndo, performSkinRedo, saveInitialSkinSnapshot, revertSkinToInitial, startFromDefaultSkin };
+        Object.assign(window, api);
+        const mutableDescriptors = {
+            isPerformingUndoRedo: { get: () => isPerformingUndoRedo, set: (v) => { isPerformingUndoRedo = v; }, configurable: true, enumerable: true },
+            continuousActionActive: { get: () => continuousActionActive, set: (v) => { continuousActionActive = v; }, configurable: true, enumerable: true },
+            continuousActionTimer: { get: () => continuousActionTimer, set: (v) => { continuousActionTimer = v; }, configurable: true, enumerable: true },
+            activeHistoryTransaction: { get: () => activeHistoryTransaction, set: (v) => { activeHistoryTransaction = v; }, configurable: true, enumerable: true }
+        };
+        Object.defineProperties(api, mutableDescriptors); Object.defineProperties(window, mutableDescriptors);
+        window.SkinHistory = Object.freeze(api);
+})(window);

@@ -4,6 +4,9 @@
 // 依赖：无
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         const STORYBOARD_COMMAND_NAMES = new Set([
             'F', 'M', 'MX', 'MY', 'S', 'V', 'VX', 'VY', 'R', 'C', 'P'
         ]);
@@ -338,3 +341,22 @@
                 return entryDir === beatmapDir;
             }) || entries.find(entry => !normalize(entry.path).includes('/')) || entries[0];
         }
+
+        const api = Object.freeze({
+            STORYBOARD_COMMAND_NAMES,
+            STORYBOARD_MAX_SPRITES,
+            STORYBOARD_MAX_COMMANDS_PER_ELEMENT,
+            STORYBOARD_MAX_LOOP_ITERATIONS,
+            splitStoryboardCsv,
+            normalizeStoryboardPath,
+            decodeStoryboardVariables,
+            storyboardNumber,
+            parseStoryboardColor,
+            parseStoryboardCommand,
+            parseStoryboardEvents,
+            mergeStoryboardData,
+            findStoryboardEntryForBeatmap
+        });
+        window.StoryboardParser = api;
+        Object.assign(window, api);
+})(window);

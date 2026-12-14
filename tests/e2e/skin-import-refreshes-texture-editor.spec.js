@@ -3,6 +3,7 @@ const os = require('os');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const JSZip = require('../../vendor/jszip.min.js');
+const { attachErrorCollector } = require('./helpers/app');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SKIN = path.join(ROOT, 'samples', 'skins', 'Kumakalerki.osk');
@@ -24,12 +25,7 @@ test.afterAll(() => {
 });
 
 function collectPageErrors(page) {
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(`console: ${message.text()}`);
-  });
-  return errors;
+  return attachErrorCollector(page, { ignoreNetworkNoise: true });
 }
 
 async function bootWorkspace(page) {

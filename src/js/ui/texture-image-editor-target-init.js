@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function captureKeyImagePairOriginalSources(target) {
             const sources = {};
             const effParam = (typeof getEffectiveParamForTarget === 'function')
@@ -208,3 +211,14 @@
                 throw new Error(`输出尺寸过大，单边不能超过 ${MAX_TEXTURE_DIMENSION}px`);
             }
         }
+
+        const api = Object.freeze({
+            captureKeyImagePairOriginalSources,
+            initializeTextureTab,
+            selectTarget,
+            parseIntegerInput,
+            validateOutputSize
+        });
+        window.TextureImageEditorTargetInit = api;
+        Object.assign(window, api);
+})(window);

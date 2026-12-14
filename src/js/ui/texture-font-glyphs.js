@@ -3,6 +3,9 @@
 // 依赖：core/state.js、render/fonts.js、skin/mania-config.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         const FONT_GLYPH_TEXTURE_GROUPS = {
             score: {
                 prefixKey: 'ScorePrefix',
@@ -43,9 +46,7 @@
         }
 
         function getEffectiveComboFontPrefix(keys) {
-            const explicit = typeof getExplicitComboFontPrefix === 'function'
-                ? getExplicitComboFontPrefix(keys)
-                : '';
+            const explicit = window.SkinIni.getExplicitComboFontPrefix(keys);
             if (explicit) return String(explicit).trim();
             // 未显式指定 ComboPrefix / FontCombo 时，stable 与画布均沿用 score 字体。
             return getEffectiveScoreFontPrefix(keys);
@@ -129,9 +130,7 @@
             const group = p._fontGlyph.group;
             const char = p._fontGlyph.char;
             const expectedPath = p._fontGlyph.path || p.default;
-            const img = typeof getSkinFontImage === 'function'
-                ? getSkinFontImage(group, char, keys)
-                : null;
+            const img = window.RenderFonts.getSkinFontImage(group, char, keys);
             if (img) {
                 return {
                     img,
@@ -233,3 +232,24 @@
             if (!source) return false;
             return copyExistingTextureToFontGlyph(p, source, keys);
         }
+
+        const api = Object.freeze({
+            FONT_GLYPH_TEXTURE_GROUPS,
+            isFontGlyphTextureParam,
+            getEffectiveScoreFontPrefix,
+            getEffectiveComboFontPrefix,
+            getFontGlyphEffectivePrefix,
+            getFontGlyphCharacterSuffix,
+            getFontGlyphTexturePath,
+            getFontGlyphTextureKey,
+            buildFontGlyphTextureParams,
+            resolveFontGlyphTextureParam,
+            resolveFontGlyphTextureFrames,
+            deriveFontPrefixFromGlyphPath,
+            applyFontGlyphPrefixFromExistingTexture,
+            copyExistingTextureToFontGlyph,
+            applyExistingTextureToFontGlyph
+        });
+        window.TextureFontGlyphs = api;
+        Object.assign(window, api);
+})(window);

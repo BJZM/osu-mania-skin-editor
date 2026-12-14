@@ -3,6 +3,9 @@
 // 依赖：vendor/utif.min.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         // ===== 兼容方案：解析 TIFF 格式图片（兼容伪装成 .png 的 TIFF 图像） =====
         async function decodeTiffToImageOrCanvas(arrayBuffer) {
             if (typeof UTIF === 'undefined') return null;
@@ -45,3 +48,10 @@
                 return null;
             }
         }
+
+        const api = Object.freeze({
+            decodeTiffToImageOrCanvas
+        });
+        window.TiffDecoder = api;
+        Object.assign(window, api);
+})(window);

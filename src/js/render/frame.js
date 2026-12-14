@@ -249,8 +249,8 @@
                 }
 
                 const KEY_PRESS_DURATION = 90; // 单键音符贴图触碰判定线后的按键高亮时长(ms)
-                const notesIndex = (!isPreviewMode && notesList.length > 0 && typeof getOrBuildNotesRenderIndex === 'function')
-                    ? getOrBuildNotesRenderIndex(notesList)
+                const notesIndex = (!isPreviewMode && notesList.length > 0)
+                    ? window.FrameNotes.getOrBuildNotesRenderIndex(notesList)
                     : null;
                 const useIndexedNotes = !!(notesIndex && notesIndex.sorted);
                 let {

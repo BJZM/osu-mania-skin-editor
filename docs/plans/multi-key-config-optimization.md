@@ -1,5 +1,6 @@
 # Spec: Multi-K Configuration Creation & Isolation Optimization
 
+> 状态：已完成（历史归档；Batch 1/2 全部核心能力已落地）
 > Target: `osu!mania Skin Editor` (osu!stable compatibility).
 > Audience: Coding agents implementing this refactor.
 

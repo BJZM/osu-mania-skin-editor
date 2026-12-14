@@ -3,6 +3,9 @@
 // 依赖：ui/texture-resolve.js、ui/texture-upload.js、parser/skin-assets.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         let textureImageEditorUi = null;
 
         function initTextureImageEditorUI() {
@@ -525,3 +528,16 @@
                 })
             };
         }
+
+        const api = { initTextureImageEditorUI };
+        const uiDesc = {
+            get: () => textureImageEditorUi,
+            set: (v) => { textureImageEditorUi = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'textureImageEditorUi', uiDesc);
+        Object.defineProperty(window, 'textureImageEditorUi', uiDesc);
+        window.TextureImageEditor = Object.freeze(api);
+        window.initTextureImageEditorUI = initTextureImageEditorUI;
+})(window);

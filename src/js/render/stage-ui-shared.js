@@ -284,16 +284,11 @@
     function pickAnimFrame(frames, timeMs) {
         if (!frames || !frames.length) return null;
         if (frames.length === 1) return frames[0];
-        if (typeof selectSkinAnimationFrame === 'function' && typeof getSkinAnimationFramerate === 'function') {
-            return selectSkinAnimationFrame(frames, timeMs, getSkinAnimationFramerate(frames.length));
-        }
-        const general = (typeof currentSkinMetadata !== 'undefined' && currentSkinMetadata && currentSkinMetadata.general)
-            ? currentSkinMetadata.general
-            : null;
-        const rawFps = general ? parseFloat(general.AnimationFramerate) : NaN;
-        const fps = (Number.isFinite(rawFps) && rawFps > 0) ? rawFps : frames.length;
-        const idx = Math.floor(Math.max(0, timeMs || 0) / 1000 * Math.max(1, fps)) % frames.length;
-        return frames[idx] || frames[0];
+        return window.RenderTextures.selectSkinAnimationFrame(
+            frames,
+            timeMs,
+            window.RenderTextures.getSkinAnimationFramerate(frames.length)
+        );
     }
 
     function resolveFromStore(store, name, timeMs) {

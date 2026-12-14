@@ -2,6 +2,9 @@
 // parameter-schema-mania.js - Mania 布局、颜色与高级选项参数元数据
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         const SKIN_INI_PARAM_SCHEMA_MANIA = [
             {
                 key: 'ColumnStart',
@@ -408,3 +411,7 @@
 
             // [Mania] 贴图映射
         ];
+
+        window.ParameterSchemaMania = Object.freeze({ SKIN_INI_PARAM_SCHEMA_MANIA });
+        window.SKIN_INI_PARAM_SCHEMA_MANIA = SKIN_INI_PARAM_SCHEMA_MANIA;
+})(window);

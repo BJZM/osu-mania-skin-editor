@@ -3,6 +3,9 @@
 // 从 param-render.js 按控件类型拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function getSkinParamDisplayValue(p, cfg, keys) {
             let val = p.default;
             if (p.key === 'ScorePercentWidth') {
@@ -586,3 +589,19 @@
             card.appendChild(controlRow);
             return card;
         }
+
+        const api = Object.freeze({
+            getSkinParamDisplayValue,
+            buildSkinParamNumberControl,
+            buildSkinParamBooleanControl,
+            buildSkinParamSelectControl,
+            buildSkinParamColorControl,
+            buildSkinParamColourHoldControl,
+            buildSkinParamColourBarlineControl,
+            appendSkinParamArrayNumberControls,
+            buildSkinParamTextControl,
+            buildSkinParamCard
+        });
+        window.ParamRenderControls = api;
+        Object.assign(window, api);
+})(window);

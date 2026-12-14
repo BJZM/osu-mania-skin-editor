@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function getLongBodyTailDisplayHeight(tailFrame, targetWidth, fade) {
             if (!tailFrame || tailFrame._isBlankPlaceholder) return 0;
             const naturalHeight = Math.max(1, Math.round(tailFrame.height * targetWidth / Math.max(1, tailFrame.width)));
@@ -469,3 +472,34 @@
 
         const longBodySourceFrameIds = new WeakMap();
         let nextLongBodySourceFrameId = 1;
+
+        const api = {
+            getLongBodyTailDisplayHeight,
+            drawTailForLongBody,
+            applyLongBodyOverallFade,
+            getLongBodyBaseContentBounds,
+            getLongBodyDefaultPresetHeight,
+            applyLongBodyTailPreset,
+            buildLongBodyComposite,
+            waitForUiPaint,
+            setLongBodyProgress,
+            hideLongBodyProgress,
+            requestUnsavedDecision,
+            requestLongBodyApplyScope,
+            buildLongBodyCompositeForSourceAsync,
+            buildLongBodyCompositeAsync,
+            regenerateLongBodyComposite,
+            scheduleLongBodyRegenerate,
+            longBodySourceFrameIds
+        };
+        Object.assign(window, api);
+        const frameIdDesc = {
+            get: () => nextLongBodySourceFrameId,
+            set: (v) => { nextLongBodySourceFrameId = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'nextLongBodySourceFrameId', frameIdDesc);
+        Object.defineProperty(window, 'nextLongBodySourceFrameId', frameIdDesc);
+        window.TextureImageEditorLongbodyCompose = Object.freeze(api);
+})(window);

@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function captureEditorHistoryState() {
             return {
                 workingFrames: state.workingFrames.slice(),
@@ -220,3 +223,18 @@
             );
             return true;
         }
+
+        const api = Object.freeze({
+            captureEditorHistoryState,
+            editorHistoryStatesEqual,
+            updateEditorHistoryButtons,
+            resetEditorHistory,
+            beginEditorHistory,
+            commitEditorHistory,
+            applyEditorHistoryState,
+            undoEditorHistory,
+            redoEditorHistory
+        });
+        window.TextureImageEditorHistory = api;
+        Object.assign(window, api);
+})(window);

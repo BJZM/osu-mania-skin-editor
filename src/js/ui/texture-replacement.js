@@ -3,6 +3,9 @@
 // 依赖：texture-existing-sources、texture-library-operations、texture-param-lookup
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function normalizeTextureReplacementIdentity(path) {
             const raw = String(path || '').trim();
             if (!raw) return '';
@@ -154,3 +157,15 @@
                 result
             };
         }
+
+        const api = Object.freeze({
+            normalizeTextureReplacementIdentity,
+            getEffectiveTextureReplacementPath,
+            collectTextureReplacementStoreKeys,
+            isTextureReplacementSourceOwned,
+            prepareTextureReplacement,
+            completeTextureReplacement
+        });
+        window.TextureReplacement = api;
+        Object.assign(window, api);
+})(window);

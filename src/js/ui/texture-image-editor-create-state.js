@@ -3,6 +3,9 @@
 // 从 texture-image-editor-create.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         let nextTextureCreatorTabId = 1;
         let textureCreatorPreviewTimer = null;
         let textureCreatorPreviewRaf = 0;
@@ -372,3 +375,34 @@
                 return false;
             }
         }
+
+        const api = {
+            cancelScheduledTextureCreatorPreview,
+            updateTextureCreatorPreviewLabels,
+            scheduleTextureCreatorPreview,
+            createTextureCreatorState,
+            captureTextureCreatorBaseline,
+            isTextureCreatorStateDirty,
+            generateDefaultTextureName,
+            resetTextureCreatorState,
+            textureCreatorShapeUsesCornerRadius,
+            getTextureCreatorCornerRadiusMax,
+            normalizeTextureCreatorCornerRadius,
+            updateTextureCreatorShapeSelection,
+            renderTextureCreatorShapePreviews,
+            refreshTextureCreatorPreview,
+            buildTextureCreatorCanvasPreviewFrame,
+            syncActiveCreatorTabDirtyDot,
+            refreshTextureCreatorCanvasPreview
+        };
+        Object.assign(window, api);
+        const mutableDescriptors = {
+            nextTextureCreatorTabId: { get: () => nextTextureCreatorTabId, set: (v) => { nextTextureCreatorTabId = v; }, configurable: true, enumerable: true },
+            textureCreatorPreviewTimer: { get: () => textureCreatorPreviewTimer, set: (v) => { textureCreatorPreviewTimer = v; }, configurable: true, enumerable: true },
+            textureCreatorPreviewRaf: { get: () => textureCreatorPreviewRaf, set: (v) => { textureCreatorPreviewRaf = v; }, configurable: true, enumerable: true },
+            textureCreatorState: { get: () => textureCreatorState, set: (v) => { textureCreatorState = v; }, configurable: true, enumerable: true }
+        };
+        Object.defineProperties(api, mutableDescriptors);
+        Object.defineProperties(window, mutableDescriptors);
+        window.TextureImageEditorCreateState = Object.freeze(api);
+})(window);

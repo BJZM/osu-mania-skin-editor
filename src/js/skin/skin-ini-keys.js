@@ -4,6 +4,9 @@
 // 只承认页面上写出的节名和键名。大小写、英式 Colour 拼写、后缀都要对上。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         const OFFICIAL_SKIN_INI_SECTIONS = new Set([
             'General',
             'Colours',
@@ -204,3 +207,91 @@
             if (!(index >= 1 && index <= 18)) return null;
             return index - 1;
         }
+
+        function parseManiaImageKeySlot(key) {
+            const raw = String(key || '').trim();
+            if (!raw) return null;
+            const low = raw.toLowerCase();
+
+            const mNote = low.match(/^noteimage(\d*)([hlt])?$/);
+            if (mNote) {
+                const column = mNote[1] !== '' ? parseInt(mNote[1], 10) : null;
+                const suffix = mNote[2] ? mNote[2].toUpperCase() : '';
+                const kind = suffix === 'H' ? 'head' : (suffix === 'L' ? 'body' : (suffix === 'T' ? 'tail' : 'note'));
+                return {
+                    kind,
+                    column,
+                    suffix,
+                    downSuffix: '',
+                    isGeneric: column === null,
+                    isIniImageKey: column !== null && column >= 0 && column <= 17
+                };
+            }
+
+            const mHold = low.match(/^holdnote(head|body|tail)image(\d*)$/);
+            if (mHold) {
+                const column = mHold[2] !== '' ? parseInt(mHold[2], 10) : null;
+                return {
+                    kind: mHold[1],
+                    column,
+                    suffix: '',
+                    downSuffix: '',
+                    isGeneric: column === null,
+                    isIniImageKey: false
+                };
+            }
+
+            const mKey = low.match(/^keyimage(\d*)(d|down)?$/);
+            if (mKey) {
+                const column = mKey[1] !== '' ? parseInt(mKey[1], 10) : null;
+                const downSuffix = mKey[2] || '';
+                const kind = downSuffix ? 'keydown' : 'key';
+                return {
+                    kind,
+                    column,
+                    suffix: downSuffix === 'd' ? 'D' : (downSuffix === 'down' ? 'Down' : ''),
+                    downSuffix,
+                    isGeneric: column === null,
+                    isIniImageKey: column !== null && (!downSuffix || downSuffix === 'd') && column >= 0 && column <= 17
+                };
+            }
+
+            const mKeyDownPrefix = low.match(/^keyimagedown(\d*)$/);
+            if (mKeyDownPrefix) {
+                const column = mKeyDownPrefix[1] !== '' ? parseInt(mKeyDownPrefix[1], 10) : null;
+                return {
+                    kind: 'keydown',
+                    column,
+                    suffix: 'Down',
+                    downSuffix: 'down',
+                    isGeneric: column === null,
+                    isIniImageKey: false
+                };
+            }
+
+            return null;
+        }
+
+        const api = Object.freeze({
+            OFFICIAL_SKIN_INI_SECTIONS,
+            OFFICIAL_GENERAL_KEYS,
+            OFFICIAL_COLOUR_KEYS,
+            OFFICIAL_FONT_KEYS,
+            OFFICIAL_CATCH_KEYS,
+            EDITOR_MANIA_FONT_KEYS,
+            OFFICIAL_MANIA_EXACT_KEYS,
+            OFFICIAL_MANIA_IMAGE_EXACT,
+            MANIA_COLUMN_INDEX,
+            MANIA_COLOUR_INDEX,
+            officialSkinIniSection,
+            isOfficialManiaImageKey,
+            isOfficialManiaKey,
+            officialSkinIniKeyName,
+            skinIniExportKeyIdentity,
+            maniaColumnIndex,
+            maniaColourColumnIndex,
+            parseManiaImageKeySlot
+        });
+        window.SkinIniKeys = api;
+        Object.assign(window, api);
+})(window);

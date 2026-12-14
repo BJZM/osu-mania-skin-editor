@@ -277,6 +277,12 @@
             z-index: 120 !important;
         }
 
+        .texture-image-picker-grid .param-card:has(.texture-upload-dropdown:hover),
+        .texture-image-picker-grid .param-card:has(.texture-upload-dropdown.is-open),
+        .texture-image-picker-grid .param-card:has(.texture-upload-dropdown:focus-within) {
+            z-index: 500 !important;
+        }
+
         .texture-edit-main-btn:disabled {
             opacity: 0.45;
             cursor: not-allowed;

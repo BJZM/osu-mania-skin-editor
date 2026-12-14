@@ -3,6 +3,9 @@
 // 从 texture-controls.js 按职责拆分。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function buildPerTrackColourManager(cfg, keys, opts) {
             const arrKey = opts.arrKey;
             const defaultColour = opts.defaultColour || { r: 0, g: 0, b: 0, a: 255 };
@@ -198,4 +201,7 @@
             return wrapper;
         }
 
-        // 展开某个元素所在的分类块（focusParameter 定位参数时用：目标若在折叠分类里会看不见）
+        const api = Object.freeze({ buildPerTrackColourManager });
+        window.TextureControlColours = api;
+        Object.assign(window, api);
+})(window);

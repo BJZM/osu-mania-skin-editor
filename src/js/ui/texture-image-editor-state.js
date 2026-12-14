@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function byId(id) {
             return document.getElementById(id);
         }
@@ -414,3 +417,56 @@
                 allLabel: options.allLabel || '同步替换'
             });
         }
+
+        const api = {
+            byId,
+            MAX_TEXTURE_DIMENSION,
+            MAX_TEXTURE_PIXELS,
+            PREVIEW_ZOOM_MIN,
+            PREVIEW_ZOOM_MAX,
+            PREVIEW_ZOOM_STEP,
+            LONG_BODY_DEFAULT_HEIGHT,
+            LONG_BODY_OPEN_HEIGHT_LIMIT,
+            LONG_BODY_PREVIEW_HEIGHT,
+            LONG_BODY_FADE_MAX,
+            LONG_BODY_EDIT_LOCK_MESSAGE,
+            longBodyComposerSessions,
+            textureEditRecipes,
+            createEditorState,
+            menuState,
+            menuTab,
+            libraryTab,
+            externalFrameUpdates,
+            MAX_EDITOR_HISTORY,
+            createDefaultImageTransform,
+            cloneImageTransform,
+            cloneLongBodyPreComposerState,
+            imageTransformsEqual,
+            hasImageTransform,
+            getImageCropOutputScale,
+            getImageTransformScales,
+            getImageScaleAnchor,
+            getTransformedOutputRect,
+            updateImageTransformInputs,
+            updateImageTransformControlAvailability,
+            updateRgbAdjustmentInputs,
+            updateTextureRangeFill,
+            updateTextureRangeFills,
+            updateRgbAdjustmentControlAvailability,
+            resetRgbAdjustmentInputs,
+            collectOtherTrackTextureReferences,
+            requestSharedTextureReferenceDecision
+        };
+        Object.assign(window, api);
+        const mutableDescriptors = {
+            state: { get: () => state, set: (v) => { state = v; }, configurable: true, enumerable: true },
+            editorBaseSnapshot: { get: () => editorBaseSnapshot, set: (v) => { editorBaseSnapshot = v; }, configurable: true, enumerable: true },
+            tabs: { get: () => tabs, set: (v) => { tabs = v; }, configurable: true, enumerable: true },
+            activeTabId: { get: () => activeTabId, set: (v) => { activeTabId = v; }, configurable: true, enumerable: true },
+            nextTextureTabId: { get: () => nextTextureTabId, set: (v) => { nextTextureTabId = v; }, configurable: true, enumerable: true },
+            externalChangesPending: { get: () => externalChangesPending, set: (v) => { externalChangesPending = v; }, configurable: true, enumerable: true }
+        };
+        Object.defineProperties(api, mutableDescriptors);
+        Object.defineProperties(window, mutableDescriptors);
+        window.TextureImageEditorState = Object.freeze(api);
+})(window);

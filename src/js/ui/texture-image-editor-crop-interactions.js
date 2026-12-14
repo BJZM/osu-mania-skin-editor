@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function initCropCanvasInteractions() {
             const canvas = byId('textureImagePreviewCanvas');
             if (!canvas) return;
@@ -325,3 +328,8 @@
                 if (!state.cropDragState) updateCropCursor(null);
             });
         }
+
+        const api = Object.freeze({ initCropCanvasInteractions });
+        window.TextureImageEditorCropInteractions = api;
+        Object.assign(window, api);
+})(window);

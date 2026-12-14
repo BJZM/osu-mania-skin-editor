@@ -3,6 +3,9 @@
 // 依赖：core/state.js、render/frame.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function setPreviewJudgementActive(active) {
             isPreviewJudgementActive = active;
             judgementPreviewIndex = 0;
@@ -166,4 +169,17 @@
                 5600
             );
         }
+
+        const api = Object.freeze({
+            setPreviewJudgementActive,
+            updateStoryboardControlAvailability,
+            showProgress,
+            updateProgress,
+            hideProgress,
+            showToast,
+            notifyTrackWidthLimit
+        });
+        window.UiFeedback = api;
+        Object.assign(window, api);
+})(window);
 

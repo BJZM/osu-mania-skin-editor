@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function getTabById(tabId) {
             return tabs.find((tab) => tab.id === tabId) || null;
         }
@@ -355,3 +358,24 @@
                 }
             }
         }
+
+        const api = Object.freeze({
+            getTabById,
+            getActiveTab,
+            getTextureTabs,
+            getTabTitle,
+            captureLongBodyComposerState,
+            longBodyComposerStatesEqual,
+            isTabDirty,
+            clearEditorStateTimers,
+            createTextureTabElement,
+            renderTabs,
+            flushActiveTabState,
+            commitActiveTabState,
+            syncActiveTabView,
+            activateTab,
+            updateEditorBaseAfterSave
+        });
+        window.TextureImageEditorTabs = api;
+        Object.assign(window, api);
+})(window);

@@ -2,7 +2,8 @@
 // texture-image-editor-longbody-apply.js - 长条身体来源解析与全轨应用
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
-
+(function (window) {
+        'use strict';
         function normalizeLongBodyTextureSourceName(value) {
             return String(value || '')
                 .trim()
@@ -62,16 +63,16 @@
             const tailFrame = (tailFrames && tailFrames[0]) || (tailResolved && tailResolved.img) || null;
             if (bodyFrame && bodyResolved && bodyResolved.name) {
                 const normPath = normalizeTextureLookupPath(bodyResolved.name);
-                const cParams = typeof getCreatedTextureParams === 'function' ? getCreatedTextureParams(normPath) : null;
+                const cParams = window.TextureLibraryOperations.getCreatedTextureParams(normPath);
                 if (cParams && cParams.generalEditParams && typeof buildEditedFrames === 'function') {
-                    const baseFrame = (typeof createSolidShapeTexture === 'function') ? createSolidShapeTexture(cParams) : bodyFrame;
+                    const baseFrame = window.TextureSolidShapeFactory.createSolidShapeTexture(cParams);
                     baseFrame._is2x = cParams.spec === '2x';
                     baseFrame._isRootLevel = !normPath.includes('/');
                     const edited = buildEditedFrames([baseFrame], cParams.generalEditParams);
                     if (edited && edited.frames && edited.frames[0]) {
                         bodyFrame = edited.frames[0];
-                        if (cParams.generalEditParams.rgbAdjustment && typeof applyRgbAdjustmentToCanvas === 'function') {
-                            bodyFrame = applyRgbAdjustmentToCanvas(bodyFrame, cParams.generalEditParams.rgbAdjustment);
+                        if (cParams.generalEditParams.rgbAdjustment) {
+                            bodyFrame = window.TextureImageEditorRgbAdjustment.applyRgbAdjustmentToCanvas(bodyFrame, cParams.generalEditParams.rgbAdjustment);
                         }
                     }
                 }
@@ -135,13 +136,8 @@
             if (recipe) return createLongBodyPreComposerStateFromRecipe(recipe);
             const resolved = target && target.resolved;
             const sourcePath = resolved ? normalizeTextureLookupPath(resolved.name) : '';
-            const createdParams = sourcePath && typeof getCreatedTextureParams === 'function'
-                ? getCreatedTextureParams(sourcePath)
-                : null;
-            if (!createdParams || !createdParams.generalEditParams ||
-                typeof createSolidShapeTexture !== 'function') {
-                return null;
-            }
+            const createdParams = sourcePath ? window.TextureLibraryOperations.getCreatedTextureParams(sourcePath) : null;
+            if (!createdParams || !createdParams.generalEditParams) return null;
             const generated = createSolidShapeTexture(createdParams);
             generated._is2x = createdParams.spec === '2x';
             generated._isRootLevel = !sourcePath.includes('/');
@@ -216,12 +212,8 @@
             const colNum = Number(column) + 1;
             const plainBase = `longbody-body_col${colNum}l`;
             const namespacedBase = `longbody-body_${keys}k_col${colNum}l`;
-            const usedByOtherKeyCount = typeof isTextureBaseReferencedByOtherKeyCount === 'function'
-                ? isTextureBaseReferencedByOtherKeyCount(plainBase, keys)
-                : false;
-            const currentSession = typeof longBodyComposerSessions !== 'undefined'
-                ? longBodyComposerSessions.get(`${keys}|NoteImage${column}L`)
-                : null;
+            const usedByOtherKeyCount = window.TextureParamLookup.isTextureBaseReferencedByOtherKeyCount(plainBase, keys);
+            const currentSession = window.TextureImageEditorState.longBodyComposerSessions.get(`${keys}|NoteImage${column}L`);
             const cfg = typeof maniaSkinConfigurations !== 'undefined'
                 ? maniaSkinConfigurations.get(keys)
                 : null;
@@ -237,9 +229,7 @@
                     }
                 }
             }
-            const existsInSkin = typeof doesTexturePathExistInSkin === 'function'
-                ? doesTexturePathExistInSkin(plainBase)
-                : false;
+            const existsInSkin = window.TextureParamLookup.doesTexturePathExistInSkin(plainBase);
             if (usedByOtherKeyCount || (existsInSkin && !ownedByCurrentK)) {
                 return namespacedBase;
             }
@@ -259,12 +249,9 @@
                 cfg.ImageLookups.set(alias, base);
                 cfg.ImageLookups.set(alias.toLowerCase(), base);
             }
-            if (typeof syncParamInputValue === 'function') {
-                syncParamInputValue(`NoteImage${column}L`, base);
-            }
+            window.ParamCore.syncParamInputValue(`NoteImage${column}L`, base);
             return true;
         }
-
         function setLongBodyEditorSourceReference(sourceName) {
             const sourcePath = normalizeTextureLookupPath(sourceName);
             if (!sourcePath || !state.selected) return false;
@@ -275,7 +262,6 @@
             state.selected.resolved.state = 'set';
             return true;
         }
-
         function createLongBodyRestoreItems(scope) {
             const keys = getLongBodyTargetKeyCount();
             const selectedColumn = getSelectedTrackIndex();
@@ -330,7 +316,6 @@
             }
             return true;
         }
-
         function setLongBodyTrackParamSource(column, suffix, sourceName) {
             const keys = getLongBodyTargetKeyCount();
             const paramKey = `NoteImage${column}${suffix}`;
@@ -346,7 +331,6 @@
             }
             return true;
         }
-
         function deleteLongBodyGeneratedTexture(baseName) {
             const base = normalizeTextureLookupPath(baseName);
             if (!base || !/^longbody-body(?:$|[_-])/i.test(base.split('/').pop() || '')) {
@@ -380,7 +364,6 @@
             }
             return true;
         }
-
         function deleteLongBodyTransparentTailBase(baseName) {
             const base = normalizeTextureLookupPath(baseName);
             if (!base || !/^longbody-tail-transparent(?:$|[_-])/i.test(base.split('/').pop() || '')) {
@@ -407,7 +390,6 @@
             }
             return true;
         }
-
         function deleteLongBodyTransparentTail(column) {
             const columnSuffix = `longbody-tail-transparent_col${Number(column) + 1}`;
             deleteLongBodyTransparentTailBase(columnSuffix);
@@ -491,7 +473,6 @@
             }
             return true;
         }
-
         function finalizeLongBodyRestore(items) {
             if (!Array.isArray(items) || items.length === 0) {
                 return false;
@@ -515,7 +496,6 @@
             cleanupUnreferencedLongBodyArtifacts();
             return true;
         }
-
         async function requestDisableLongBodyComposer() {
             const composer = state.longBodyComposer;
             if (!composer.active) return false;
@@ -556,7 +536,6 @@
             );
             return true;
         }
-
         function enableLongBodyComposer(session = null, options = {}) {
             if (!isHoldBodySelected()) return false;
             const composer = state.longBodyComposer;
@@ -654,7 +633,6 @@
             renderTabs();
             return true;
         }
-
         function disableLongBodyComposer(options = {}) {
             const composer = state.longBodyComposer;
             if (!composer.active) return;
@@ -746,7 +724,6 @@
             syncParamInputValue(paramKey, base);
             return true;
         }
-
         async function applyLongBodyToTracks(bodyFrame, plans, settings, onProgress) {
             if (!bodyFrame) return false;
             const targetPlans = plans && plans.length > 0
@@ -798,7 +775,6 @@
             }
             return true;
         }
-
         async function applyTransparentTailsToTracks(columns, onProgress) {
             const transparent = document.createElement('canvas');
             transparent.width = 1;
@@ -838,3 +814,6 @@
             }
             return true;
         }
+        const api = Object.freeze({ normalizeLongBodyTextureSourceName, getLongBodySourceFrameKey, getLongBodyTextureSourceKey, getLongBodyParamForTrack, getLongBodyTargetKeyCount, readLongBodyTrackSource, getLongBodyComposerSource, createLongBodyPreComposerStateFromRecipe, getLongBodyPreComposerStateForColumn, getLongBodyApplyPlan, createLongBodyApplyPlans, getLongBodyGeneratedBaseName, setLongBodyTrackReference, setLongBodyEditorSourceReference, createLongBodyRestoreItems, getLongBodySessionTailRestoreExplicit, hasAllTrackLongBodySessions, setLongBodyTrackParamSource, deleteLongBodyGeneratedTexture, deleteLongBodyTransparentTailBase, deleteLongBodyTransparentTail, collectLongBodyArtifactBases, collectLongBodyReferencedBases, cleanupUnreferencedLongBodyArtifacts, applyLongBodyRestoreItems, finalizeLongBodyRestore, requestDisableLongBodyComposer, enableLongBodyComposer, disableLongBodyComposer, persistLongBodyComposerSessions, persistLongBodyGeneratedBody, applyLongBodyToTracks, applyTransparentTailsToTracks });
+        window.TextureImageEditorLongbodyApply = api; Object.assign(window, api);
+})(window);

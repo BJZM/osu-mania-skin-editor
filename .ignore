@@ -1,0 +1,11 @@
+# Generated build artifacts (edit source files under src/ instead)
+src/js/bundle.js
+src/css/style.css
+index.html
+
+# Build, test, and local fixture directories
+site/
+dist/
+test-results/
+samples/
+tools/bin/

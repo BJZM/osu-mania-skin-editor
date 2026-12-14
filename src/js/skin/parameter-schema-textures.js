@@ -2,6 +2,9 @@
 // parameter-schema-textures.js - 贴图映射参数元数据
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         const SKIN_INI_PARAM_SCHEMA_TEXTURES = [
             {
                 key: 'NoteImage',
@@ -270,3 +273,7 @@
 
             // [Fonts] 字体与数字
         ];
+
+        window.ParameterSchemaTextures = Object.freeze({ SKIN_INI_PARAM_SCHEMA_TEXTURES });
+        window.SKIN_INI_PARAM_SCHEMA_TEXTURES = SKIN_INI_PARAM_SCHEMA_TEXTURES;
+})(window);

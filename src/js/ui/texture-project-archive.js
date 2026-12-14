@@ -3,6 +3,9 @@
 // 依赖：skin-assets、texture-image-editor-recipes、texture-image-editor-state、JSZip
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         const TEXTURE_PROJECT_FORMAT = 'osu-mania-skin-editor/texture-project';
         const TEXTURE_PROJECT_VERSION = 1;
         const TEXTURE_PROJECT_ROOT = '_skin-editor';
@@ -233,8 +236,9 @@
         }
 
         function textureProjectLongBodyColumn(sessionKey) {
-            const match = String(sessionKey || '').match(/NoteImage(\d+)L$/i);
-            return match ? Number(match[1]) : null;
+            const keyPart = String(sessionKey || '').split('|').pop();
+            const slot = window.SkinIniKeys.parseManiaImageKeySlot(keyPart);
+            return slot && slot.kind === 'body' && slot.column != null ? slot.column : null;
         }
 
         async function captureTextureProjectLongBody(zip, sessionKey, session, writeState) {
@@ -607,3 +611,51 @@
                 return null;
             }
         }
+
+        const api = {
+            TEXTURE_PROJECT_FORMAT,
+            TEXTURE_PROJECT_VERSION,
+            TEXTURE_PROJECT_ROOT,
+            TEXTURE_PROJECT_MANIFEST_PATH,
+            TEXTURE_PROJECT_SOURCE_ROOT,
+            normalizeTextureProjectEntryPath,
+            isTextureProjectInternalPath,
+            clearTextureProjectImportState,
+            hasActiveTextureProjectImport,
+            stripTextureProjectFromArchive,
+            cloneTextureProjectValue,
+            textureProjectFrameFlags,
+            sanitizeTextureProjectSourceName,
+            frameFromTextureProjectDescriptor,
+            textureProjectCanvasToBlob,
+            hashTextureProjectBuffer,
+            writeTextureProjectFrame,
+            writeTextureProjectFrames,
+            collectTextureProjectOutputFiles,
+            textureProjectReferenceIsCreated,
+            captureTextureProjectRecipe,
+            textureProjectLongBodyColumn,
+            captureTextureProjectLongBody,
+            writeTextureProjectToArchive,
+            findTextureProjectManifestEntry,
+            parseTextureProjectManifest,
+            readTextureProjectFrame,
+            readTextureProjectFrames,
+            resolveTextureProjectFrames,
+            resolveTextureProjectRecipeOutputFrames,
+            restoreTextureProjectCreated,
+            restoreTextureProjectRecipes,
+            restoreTextureProjectLongBodies,
+            readTextureProjectFromArchive
+        };
+        const activeDesc = {
+            get: () => activeTextureProjectImport,
+            set: (v) => { activeTextureProjectImport = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.assign(window, api);
+        Object.defineProperty(api, 'activeTextureProjectImport', activeDesc);
+        Object.defineProperty(window, 'activeTextureProjectImport', activeDesc);
+        window.TextureProjectArchive = Object.freeze(api);
+})(window);

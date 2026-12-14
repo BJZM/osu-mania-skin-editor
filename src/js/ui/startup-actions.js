@@ -282,6 +282,13 @@
             const requiredDefaultButtons = document.querySelectorAll('[data-skin-source-action="default"]');
             const requiredBeatmapButtons = document.querySelectorAll('[data-startup-required-action="beatmap"]');
 
+            if (ui.osz) {
+                ui.osz.addEventListener('click', (e) => { e.target.value = ''; });
+            }
+            if (ui.osk) {
+                ui.osk.addEventListener('click', (e) => { e.target.value = ''; });
+            }
+
             if (importBeatmapBtn && ui.osz) {
                 importBeatmapBtn.onclick = () => ui.osz.click();
             }

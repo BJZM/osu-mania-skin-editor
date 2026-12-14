@@ -1,5 +1,7 @@
 # `exp/stage-view-preview` 新增页面移植到 `main` 注意事项
 
+> 状态：已完成（历史归档；9 个选歌/暂停/失败模块与 `stage-ui-shared.js` 均已合入 `main`）
+
 本文档梳理将 `exp/stage-view-preview` 分支新增的场景页面（选歌页面 `song-select`、暂停页面 `pause`、失败页面 `fail` 及右侧场景切换栏 `stage-nav-rail`）移植到当前 `main` 分支时需要处理的技术差异、兼容性风险与验收清单。
 
 ---

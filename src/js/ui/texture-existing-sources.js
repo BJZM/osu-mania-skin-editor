@@ -3,6 +3,9 @@
 // 依赖：parser/skin-assets.js、core/state.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function getExistingTextureOriginalBasePath(zipName) {
             return String(zipName || '')
                 .replace(/\\/g, '/')
@@ -236,3 +239,19 @@
                     String(source.basename || '').toLowerCase().includes(needle);
             });
         }
+
+        const api = Object.freeze({
+            getExistingTextureOriginalBasePath,
+            buildExistingTexturePathCaseMap,
+            countExistingTexturePathSegments,
+            compareExistingTextureSources,
+            isDefaultSkinWorkspaceActive,
+            resolveEffectiveTextureStoreMap,
+            isExistingTextureSourceDeleted,
+            buildExistingTextureSource,
+            collectExistingTextureSources,
+            filterExistingTextureSources
+        });
+        window.TextureExistingSources = api;
+        Object.assign(window, api);
+})(window);

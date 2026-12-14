@@ -11,6 +11,7 @@ export const modules = [
   'default_skin.js',
   'core/i18n-dictionary.js',
   'core/i18n.js',
+  'core/constants.js',
   'core/stage-layout.js',
   'core/state.js',
   'skin/skin-ini-keys.js',

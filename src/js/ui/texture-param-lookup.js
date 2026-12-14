@@ -3,6 +3,9 @@
 // 依赖：skin/mania-config.js、ui/texture-resolve.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function normalizeTextureLookupPath(path) {
             return String(path || '')
                 .trim()
@@ -269,7 +272,8 @@
             if (!cfg) return null;
             if (!cfg.ImageLookups) cfg.ImageLookups = new Map();
 
-            const isNote = p._trackLookup === LML.NoteImage || /^NoteImage(?:\d+)?$/i.test(p.key);
+            const slot = window.SkinIniKeys.parseManiaImageKeySlot(p.key);
+            const isNote = p._trackLookup === LML.NoteImage || !!(slot && slot.kind === 'note');
             if (isNote && typeof preserveHoldHeadsBeforeNoteEdit === 'function') {
                 preserveHoldHeadsBeforeNoteEdit(
                     keyCount,
@@ -278,11 +282,10 @@
                 );
             }
 
-            const keyImageMatch = String(p.key).match(/^KeyImage(\d+)$/i);
             const keyImageColumn = p._trackLookup === LML.KeyImage && p._trackCol != null
                 ? Number(p._trackCol)
-                : (keyImageMatch ? Number(keyImageMatch[1]) : null);
-            const isKeyImage = p._trackLookup === LML.KeyImage || /^KeyImage(?:\d+)?$/i.test(p.key);
+                : (slot && slot.kind === 'key' && slot.column != null ? slot.column : null);
+            const isKeyImage = p._trackLookup === LML.KeyImage || !!(slot && slot.kind === 'key');
             if (isKeyImage && typeof preserveTrackKeyImageDownBeforeKeyImageEdit === 'function') {
                 const targetCols = keyImageColumn != null && Number.isFinite(keyImageColumn)
                     ? [keyImageColumn]
@@ -455,9 +458,15 @@
             return candidate;
         }
 
-        function pointTextureEditParamToPath(paramKey, targetPath) {
+        function pointTextureEditParamToPath(paramKey, targetPath, keysOverride = null) {
             if (!paramKey || !targetPath) return false;
-            const params = typeof getTextureTabParams === 'function' ? getTextureTabParams() : [];
+            const targetKeys = keysOverride ||
+                (typeof getEditorKeyCount === 'function'
+                    ? getEditorKeyCount()
+                    : (typeof getActiveKeyCount === 'function' ? getActiveKeyCount() : 4));
+            const params = typeof getTextureTabParamsForKeys === 'function'
+                ? getTextureTabParamsForKeys(targetKeys)
+                : (typeof getTextureTabParams === 'function' ? getTextureTabParams() : []);
             const p = params.find((item) => item.key === paramKey) ||
                 (typeof SKIN_INI_PARAM_SCHEMA !== 'undefined'
                     ? SKIN_INI_PARAM_SCHEMA.find((item) => item.key === paramKey)
@@ -467,16 +476,34 @@
                 (typeof isFixedSkinAssetParam === 'function' && isFixedSkinAssetParam(p))) {
                 return false;
             }
-            const keys = typeof getEditorKeyCount === 'function'
-                ? getEditorKeyCount()
-                : (typeof getActiveKeyCount === 'function' ? getActiveKeyCount() : 4);
             if (typeof preserveHoldHeadsBeforeNoteEdit === 'function') {
                 preserveHoldHeadsBeforeNoteEdit(
-                    keys,
+                    targetKeys,
                     p,
                     { syncInput: true }
                 );
             }
-            assignTextureParamLookup(keys, p, targetPath);
+            assignTextureParamLookup(targetKeys, p, targetPath);
             return true;
         }
+
+        const api = Object.freeze({
+            normalizeTextureLookupPath,
+            shouldOverwriteDefaultKeyImageSource,
+            getTextureParamLookupInfo,
+            isGlobalManiaLookupParam,
+            doesTexturePathExistInSkin,
+            isTextureBaseReferencedByOtherKeyCount,
+            isTextureBaseReferencedByOtherTarget,
+            hasKeyCountNamespacePrefix,
+            resolveIsolatedPerKTextureBase,
+            resolveIsolatedPerTrackTextureBase,
+            assignTextureParamLookup,
+            clearTextureParamLookup,
+            collectTexturePathReferences,
+            createIndependentTexturePath,
+            pointTextureEditParamToPath
+        });
+        window.TextureParamLookup = api;
+        Object.assign(window, api);
+})(window);

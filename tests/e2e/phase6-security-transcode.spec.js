@@ -244,7 +244,10 @@ test('Electron 桌面端视频转码鉴权与切难度中止转码正常', async
   const oszPath = path.join(tmpDir, 'avi-desktop.osz');
   await fsp.writeFile(oszPath, await aviZip.generateAsync({ type: 'nodebuffer' }));
 
-  const env = { ...process.env };
+  const env = {
+    ...process.env,
+    OSU_SKIN_EDITOR_BRIDGE_DISCOVERY_PATH: path.join(tmpDir, 'temp-agent-bridge.json')
+  };
   delete env.ELECTRON_RUN_AS_NODE;
   let app = null;
 

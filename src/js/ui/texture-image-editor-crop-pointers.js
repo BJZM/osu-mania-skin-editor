@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function getCropPointerState(event) {
             const canvas = byId('textureImagePreviewCanvas');
             const cropRect = state.cropRect;
@@ -97,3 +100,13 @@
             if (px < left || px > right || py < top - 8 || py > bottom + 8) return null;
             return { px, py };
         }
+
+        const api = Object.freeze({
+            getCropPointerState,
+            getTransformPointerState,
+            updateCropCursor,
+            getLongBodyTailPointerState
+        });
+        window.TextureImageEditorCropPointers = api;
+        Object.assign(window, api);
+})(window);

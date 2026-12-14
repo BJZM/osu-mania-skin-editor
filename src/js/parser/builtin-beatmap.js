@@ -223,13 +223,11 @@
             const entries = [];
             for (const keys of BUILTIN_BEATMAP_KEY_COUNTS) {
                 const osuText = buildBuiltinBeatmapOsuText(keys);
-                const parsedMap = parseOsuBeatmap(osuText);
+                const parsedMap = window.BeatmapFormat.parseOsuBeatmap(osuText);
                 const timingPoints = parseTimingPointsFromOsuText(osuText);
                 if (!parsedMap) continue;
 
-                const storyboard = typeof parseStoryboardEvents === 'function'
-                    ? parseStoryboardEvents(osuText, parsedMap.formatVersion || 14)
-                    : { backgroundPath: null, video: null, elements: [] };
+                const storyboard = window.StoryboardParser.parseStoryboardEvents(osuText, parsedMap.formatVersion || 14);
                 parsedMap.storyboard = storyboard;
 
                 let noteCnt = 0;

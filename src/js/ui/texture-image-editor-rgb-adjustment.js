@@ -3,6 +3,9 @@
 // 由 texture-image-editor-frame-edit.js 与长条输出流程复用。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         const RGB_ADJUSTMENT_MIN = 0;
         const RGB_ADJUSTMENT_MAX = 200;
         const RGB_ADJUSTMENT_DEFAULT = 100;
@@ -80,3 +83,20 @@
             ctx.putImageData(imageData, 0, 0);
             return canvas;
         }
+
+        const api = Object.freeze({
+            RGB_ADJUSTMENT_MIN,
+            RGB_ADJUSTMENT_MAX,
+            RGB_ADJUSTMENT_DEFAULT,
+            normalizeRgbAdjustmentChannel,
+            createDefaultRgbAdjustment,
+            normalizeRgbAdjustment,
+            cloneRgbAdjustment,
+            rgbAdjustmentsEqual,
+            hasRgbAdjustment,
+            createRgbChannelLookup,
+            applyRgbAdjustmentToCanvas
+        });
+        window.TextureImageEditorRgbAdjustment = api;
+        Object.assign(window, api);
+})(window);

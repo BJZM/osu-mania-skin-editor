@@ -1,0 +1,40 @@
+{
+  "maxFileLines": 800,
+  "maxFunctionLines": 300,
+  "exemptFiles": [
+    "src/js/core/i18n-dictionary.js"
+  ],
+  "files": {
+    "src/css/shell-overlays.css": 1019,
+    "src/css/shell.css": 834,
+    "src/js/render/ranking-paint.js": 1160,
+    "src/js/skin/mania-config.js": 852,
+    "src/js/ui/canvas-key-image-height.js": 869,
+    "src/js/ui/history.js": 826,
+    "src/js/ui/texture-image-editor-longbody-apply.js": 841,
+    "src/js/ui/texture-image-editor-preview-render.js": 944,
+    "src/js/ui/texture-resolve.js": 816
+  },
+  "functions": {
+    "src/js/parser/skin-import.js::importSkinFile": 413,
+    "src/js/render/frame-playfield.js::renderFramePlayfield": 301,
+    "src/js/render/frame.js::drawFrame": 646,
+    "src/js/render/song-select-input.js::createController": 323,
+    "src/js/skin/skin-ini.js::parseSkinIniLazer": 417,
+    "src/js/ui/agent-session-config-hitsounds.js::createAgentSessionConfigHitsoundsOps": 365,
+    "src/js/ui/agent-session-textures.js::createAgentSessionTextureOps": 658,
+    "src/js/ui/animation-editor.js::initAnimationTextureEditorUI": 753,
+    "src/js/ui/canvas-element-index.js::updateCanvasInteractiveElements": 469,
+    "src/js/ui/canvas-interactions.js::initCanvasEditorUI": 395,
+    "src/js/ui/dropdown-select.js::enhanceDropdownSelect": 358,
+    "src/js/ui/editor-card-controls.js::initSkinEditorCardControlsUI": 563,
+    "src/js/ui/editor-dialog.js::initSkinEditorDialogUI": 318,
+    "src/js/ui/ini-export.js::generateSkinIniText": 307,
+    "src/js/ui/texture-control-param.js::buildTextureParamControl": 421,
+    "src/js/ui/texture-existing-picker.js::initTextureExistingPickerUI": 345,
+    "src/js/ui/texture-image-editor-crop-interactions.js::initCropCanvasInteractions": 322,
+    "src/js/ui/texture-image-editor.js::initTextureImageEditorUI": 520,
+    "src/js/ui/texture-upload.js::applyUploadedTexture": 304,
+    "src/js/ui/texture-upload.js::initTextureUploadUI": 554
+  }
+}

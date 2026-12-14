@@ -26,3 +26,6 @@ tools/bin/
 .DS_Store
 Thumbs.db
 *.log
+
+# Wrangler local state
+.wrangler/

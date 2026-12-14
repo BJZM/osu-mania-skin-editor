@@ -1,65 +1,12 @@
 // ============================================================================
-// state.js - 全局状态、DOM 引用、动画时钟与共享常量
-// 依赖：core/stage-layout.js
+// state.js - 全局状态、DOM 引用与动画时钟
+// 依赖：core/constants.js、core/stage-layout.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         let isSkinLoading = false; // 皮肤加载状态标记
-
-        const LML = Object.freeze({
-            ColumnBackgroundColour: 'ColumnBackgroundColour',
-            ColumnWidth: 'ColumnWidth',
-            ColumnSpacing: 'ColumnSpacing',
-            ColumnStart: 'ColumnStart',
-            ColumnRight: 'ColumnRight',
-            SplitStages: 'SplitStages',
-            StageSeparation: 'StageSeparation',
-            UpsideDown: 'UpsideDown',
-            HitPosition: 'HitPosition',
-            ScorePosition: 'ScorePosition',
-            ComboPosition: 'ComboPosition',
-            LightPosition: 'LightPosition',
-            WidthForNoteHeightScale: 'WidthForNoteHeightScale',
-            MinimumColumnWidth: 'MinimumColumnWidth',
-            BarLineHeight: 'BarLineHeight',
-            ColourBarline: 'ColourBarline',
-            NoteBodyStyle: 'NoteBodyStyle',
-            ShowJudgementLine: 'ShowJudgementLine',
-            KeysUnderNotes: 'KeysUnderNotes',
-            LightFramePerSecond: 'LightFramePerSecond',
-            ExplosionWidth: 'ExplosionWidth',
-            ExplosionScale: 'ExplosionScale',
-            ComboBurstStyle: 'ComboBurstStyle',
-            ComboBreakColour: 'ComboBreakColour',
-            ColourHold: 'ColourHold',
-            ColourLight: 'ColourLight',
-            HoldNoteLightWidth: 'HoldNoteLightWidth',
-            HoldNoteLightScale: 'HoldNoteLightScale',
-            KeyImage: 'KeyImage',
-            KeyImageDown: 'KeyImageDown',
-            NoteImage: 'NoteImage',
-            HoldNoteHeadImage: 'HoldNoteHeadImage',
-            HoldNoteTailImage: 'HoldNoteTailImage',
-            HoldNoteBodyImage: 'HoldNoteBodyImage',
-            HoldNoteLightImage: 'HoldNoteLightImage',
-            HitTargetImage: 'HitTargetImage',
-            ExplosionImage: 'ExplosionImage',
-            LightImage: 'LightImage',
-            LeftStageImage: 'LeftStageImage',
-            RightStageImage: 'RightStageImage',
-            BottomStageImage: 'BottomStageImage',
-            Hit300g: 'Hit300g', Hit300: 'Hit300', Hit200: 'Hit200', Hit100: 'Hit100', Hit50: 'Hit50', Hit0: 'Hit0',
-        });
-
-        const NOTE_BODY_STYLE = Object.freeze({
-            Stretch: 0,
-            RepeatFromTail: 1,
-            RepeatFromHead: 2,
-            RepeatTopAndBottom: 3,
-        });
-
-        const DEFAULT_HIT_POSITION = 402;
-        const DEFAULT_COMBO_POSITION = 111;
-        const DEFAULT_SCORE_POSITION = 300;
 
         let skinImageStore = new Map();
         let skinFallbackImageStore = new Map();
@@ -178,52 +125,6 @@
         // 连击提示图仅控制编辑器内预览；osu!stable 的游戏内总开关无法由皮肤控制。
         let isComboburstPreviewEnabled = false;
 
-        // 判定演示分布序列 (对齐实际高水平结算比例：300及以上占比超94%，300g与300保持约2.5:1，中间穿插少量200/100/50，末尾Miss断连)
-        const JUDGEMENT_PREVIEW_PATTERN = (() => {
-            const G = LML.Hit300g;
-            const P = LML.Hit300;
-            const pattern = [];
-            const add300s = (countG, countP) => {
-                const total = countG + countP;
-                let nextP = countP > 0 ? (total / countP) / 2 : Infinity;
-                let g = 0, p = 0;
-                for (let i = 0; i < total; i++) {
-                    if (p < countP && (i >= nextP || g >= countG)) {
-                        pattern.push(P);
-                        p++;
-                        nextP += total / countP;
-                    } else {
-                        pattern.push(G);
-                        g++;
-                    }
-                }
-            };
-            // 300g (MAX / ★) 90 个，300 (PERFECT) 36 个 (比例 2.5 : 1)
-            // 穿插 4 次 200 (GREAT), 1 次 100 (GOOD), 1 次 50 (BAD), 1 次 0 (MISS)
-            add300s(13, 5);
-            pattern.push(LML.Hit200);
-            add300s(13, 5);
-            pattern.push(LML.Hit200);
-            add300s(13, 5);
-            pattern.push(LML.Hit100);
-            add300s(13, 5);
-            pattern.push(LML.Hit200);
-            add300s(13, 5);
-            pattern.push(LML.Hit200);
-            add300s(13, 5);
-            pattern.push(LML.Hit50);
-            add300s(12, 6);
-            pattern.push(LML.Hit0);
-            return pattern;
-        })();
-
-
-        // 判定贴图参数键集合：画布上的「判定提示 / 判定结果评价」元素并非对应单张贴图，
-        // 而是由这 6 张判定贴图共同决定 (彩300g / 黄300 / 绿200 / 蓝100 / 灰50 / Miss)。
-        // 选中判定提示后点击「替换贴图」按钮时，会一次性定位并高亮这些参数卡片。
-        const JUDGEMENT_TEXTURE_PARAM_KEYS = ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0'];
-
-
         // osu! wiki 规范: [Fonts] 及 Mania 模式数字贴图与重叠量配置
         let skinFontsConfig = {
             scorePrefix: 'score',
@@ -261,7 +162,6 @@
         let isPlaying = false;
         let animationId;
         let judgements = [];
-        let lastAnimFrameTime = performance.now();
         let activeExplosions = [];
 
         // ===== 画布特效动画时钟（暂停即冻结）=====
@@ -282,11 +182,6 @@
             return effectAnimClockMs;
         }
 
-        // osu!lazer LegacyColumnBackground 里写死的「松开按键」动画时长 (ms)：
-        //   FadeTo(0, 250) + ScaleTo(new Vector2(1, 0), 250)，ini 不可配。
-        const STAGE_LIGHT_FADE_DURATION_MS = 250;
-        // 面板缩略图循环预览里的「按住」停留时长，仅影响预览观感，不参与画布渲染。
-        const STAGE_LIGHT_PREVIEW_HOLD_MS = 500;
         let debugMode = false;
 
         let comboAnimState = {
@@ -346,11 +241,8 @@
             canvasWrapper: document.getElementById('canvasWrapper'),
             fullscreenBtn: document.getElementById('fullscreenBtn')
         };
-        let canvasBgAlpha = 0;
-        let canvasBgTargetAlpha = 0;
         let prevCanvasBgImage = null;
         let bgFadeStartTime = 0;
-        const BG_FADE_DURATION = 450; // 背景切换淡入淡出动画时长 (ms)
         let bgDim = 80; // 背景暗化百分比 (0 ~ 100)，默认 80%
         let pageBgUrl = null;
         let loadedOszForBg = false;
@@ -368,3 +260,113 @@
             if (p.endsWith('-') || p.endsWith('/')) return p;
             return p + '-';
         }
+
+        const api = {
+            ui,
+            getCanvasKeyCount,
+            isKeyCountModalActive,
+            getEditorKeyCount,
+            getActiveKeyCount,
+            updateEffectAnimClock,
+            formatPlayerTime,
+            formatFontPrefix
+        };
+        Object.assign(window, api);
+
+        const mutableBindings = {
+            isSkinLoading: [() => isSkinLoading, (v) => { isSkinLoading = v; }],
+            skinImageStore: [() => skinImageStore, (v) => { skinImageStore = v; }],
+            skinFallbackImageStore: [() => skinFallbackImageStore, (v) => { skinFallbackImageStore = v; }],
+            skinHitsoundCatalog: [() => skinHitsoundCatalog, (v) => { skinHitsoundCatalog = v; }],
+            skinHitsoundSummary: [() => skinHitsoundSummary, (v) => { skinHitsoundSummary = v; }],
+            skinHitsoundReplacements: [() => skinHitsoundReplacements, (v) => { skinHitsoundReplacements = v; }],
+            defaultSkinImageStore: [() => defaultSkinImageStore, (v) => { defaultSkinImageStore = v; }],
+            defaultSkinFallbackStore: [() => defaultSkinFallbackStore, (v) => { defaultSkinFallbackStore = v; }],
+            isDefaultSkinLoaded: [() => isDefaultSkinLoaded, (v) => { isDefaultSkinLoaded = v; }],
+            maniaSkinConfigurations: [() => maniaSkinConfigurations, (v) => { maniaSkinConfigurations = v; }],
+            globalSkinImageLookups: [() => globalSkinImageLookups, (v) => { globalSkinImageLookups = v; }],
+            globalSkinVersion: [() => globalSkinVersion, (v) => { globalSkinVersion = v; }],
+            activeSkinBlobUrls: [() => activeSkinBlobUrls, (v) => { activeSkinBlobUrls = v; }],
+            currentSkinZip: [() => currentSkinZip, (v) => { currentSkinZip = v; }],
+            currentSkinFileName: [() => currentSkinFileName, (v) => { currentSkinFileName = v; }],
+            currentSkinMetadata: [() => currentSkinMetadata, (v) => { currentSkinMetadata = v; }],
+            userReplacedTextures: [() => userReplacedTextures, (v) => { userReplacedTextures = v; }],
+            deletedSkinTexturePaths: [() => deletedSkinTexturePaths, (v) => { deletedSkinTexturePaths = v; }],
+            createdSkinTextureParams: [() => createdSkinTextureParams, (v) => { createdSkinTextureParams = v; }],
+            scorePercentSourceImages: [() => scorePercentSourceImages, (v) => { scorePercentSourceImages = v; }],
+            initialSkinSnapshot: [() => initialSkinSnapshot, (v) => { initialSkinSnapshot = v; }],
+            canvasEditMode: [() => canvasEditMode, (v) => { canvasEditMode = v; }],
+            selectedCanvasElement: [() => selectedCanvasElement, (v) => { selectedCanvasElement = v; }],
+            canvasInteractiveElements: [() => canvasInteractiveElements, (v) => { canvasInteractiveElements = v; }],
+            isDraggingCanvasElement: [() => isDraggingCanvasElement, (v) => { isDraggingCanvasElement = v; }],
+            canvasDragState: [() => canvasDragState, (v) => { canvasDragState = v; }],
+            selectionAnimStartTime: [() => selectionAnimStartTime, (v) => { selectionAnimStartTime = v; }],
+            currentTrackDragMode: [() => currentTrackDragMode, (v) => { currentTrackDragMode = v; }],
+            activeEditorTab: [() => activeEditorTab, (v) => { activeEditorTab = v; }],
+            activeEditorKeyCount: [() => activeEditorKeyCount, (v) => { activeEditorKeyCount = v; }],
+            paramSearchQuery: [() => paramSearchQuery, (v) => { paramSearchQuery = v; }],
+            isFontsAdvancedExpanded: [() => isFontsAdvancedExpanded, (v) => { isFontsAdvancedExpanded = v; }],
+            collapsedParamCategories: [() => collapsedParamCategories, (v) => { collapsedParamCategories = v; }],
+            targetTextureUploadKey: [() => targetTextureUploadKey, (v) => { targetTextureUploadKey = v; }],
+            targetTextureUploadFilename: [() => targetTextureUploadFilename, (v) => { targetTextureUploadFilename = v; }],
+            targetTextureUploadParamKey: [() => targetTextureUploadParamKey, (v) => { targetTextureUploadParamKey = v; }],
+            targetTextureUploadColIndex: [() => targetTextureUploadColIndex, (v) => { targetTextureUploadColIndex = v; }],
+            targetTextureUploadKeyCount: [() => targetTextureUploadKeyCount, (v) => { targetTextureUploadKeyCount = v; }],
+            openAnimTextureEditor: [() => openAnimTextureEditor, (v) => { openAnimTextureEditor = v; }],
+            closeAnimTextureEditor: [() => closeAnimTextureEditor, (v) => { closeAnimTextureEditor = v; }],
+            textureUploadUi: [() => textureUploadUi, (v) => { textureUploadUi = v; }],
+            testHoldingUntil: [() => testHoldingUntil, (v) => { testHoldingUntil = v; }],
+            testComboBreakUntil: [() => testComboBreakUntil, (v) => { testComboBreakUntil = v; }],
+            testLightUntil: [() => testLightUntil, (v) => { testLightUntil = v; }],
+            isPreviewJudgementActive: [() => isPreviewJudgementActive, (v) => { isPreviewJudgementActive = v; }],
+            judgementPreviewIndex: [() => judgementPreviewIndex, (v) => { judgementPreviewIndex = v; }],
+            lastPreviewTickTime: [() => lastPreviewTickTime, (v) => { lastPreviewTickTime = v; }],
+            previewSimCombo: [() => previewSimCombo, (v) => { previewSimCombo = v; }],
+            previewSavedCombo: [() => previewSavedCombo, (v) => { previewSavedCombo = v; }],
+            previewBreakResumeTime: [() => previewBreakResumeTime, (v) => { previewBreakResumeTime = v; }],
+            playbackBreakResumeTime: [() => playbackBreakResumeTime, (v) => { playbackBreakResumeTime = v; }],
+            playbackSavedCombo: [() => playbackSavedCombo, (v) => { playbackSavedCombo = v; }],
+            isComboburstPreviewEnabled: [() => isComboburstPreviewEnabled, (v) => { isComboburstPreviewEnabled = v; }],
+            skinFontsConfig: [() => skinFontsConfig, (v) => { skinFontsConfig = v; }],
+            beatmaps: [() => beatmaps, (v) => { beatmaps = v; }],
+            currentBeatmap: [() => currentBeatmap, (v) => { currentBeatmap = v; }],
+            currentTimingPoints: [() => currentTimingPoints, (v) => { currentTimingPoints = v; }],
+            currentManiaScrollState: [() => currentManiaScrollState, (v) => { currentManiaScrollState = v; }],
+            enableStoryboard: [() => enableStoryboard, (v) => { enableStoryboard = v; }],
+            enableVideo: [() => enableVideo, (v) => { enableVideo = v; }],
+            activeNotes: [() => activeNotes, (v) => { activeNotes = v; }],
+            isPreviewMode: [() => isPreviewMode, (v) => { isPreviewMode = v; }],
+            musicVolume: [() => musicVolume, (v) => { musicVolume = v; }],
+            effectVolume: [() => effectVolume, (v) => { effectVolume = v; }],
+            musicMuted: [() => musicMuted, (v) => { musicMuted = v; }],
+            effectMuted: [() => effectMuted, (v) => { effectMuted = v; }],
+            audio: [() => audio, (v) => { audio = v; }],
+            audioBlobUrl: [() => audioBlobUrl, (v) => { audioBlobUrl = v; }],
+            hasBeatmapAudioSource: [() => hasBeatmapAudioSource, (v) => { hasBeatmapAudioSource = v; }],
+            virtualPlaybackTimeSec: [() => virtualPlaybackTimeSec, (v) => { virtualPlaybackTimeSec = v; }],
+            virtualPlaybackLastPerfMs: [() => virtualPlaybackLastPerfMs, (v) => { virtualPlaybackLastPerfMs = v; }],
+            virtualPlaybackDurationSec: [() => virtualPlaybackDurationSec, (v) => { virtualPlaybackDurationSec = v; }],
+            scrollSpeed: [() => scrollSpeed, (v) => { scrollSpeed = v; }],
+            isPlaying: [() => isPlaying, (v) => { isPlaying = v; }],
+            animationId: [() => animationId, (v) => { animationId = v; }],
+            judgements: [() => judgements, (v) => { judgements = v; }],
+            activeExplosions: [() => activeExplosions, (v) => { activeExplosions = v; }],
+            effectAnimClockMs: [() => effectAnimClockMs, (v) => { effectAnimClockMs = v; }],
+            effectAnimClockLastReal: [() => effectAnimClockLastReal, (v) => { effectAnimClockLastReal = v; }],
+            debugMode: [() => debugMode, (v) => { debugMode = v; }],
+            comboAnimState: [() => comboAnimState, (v) => { comboAnimState = v; }],
+            canvasBgImage: [() => canvasBgImage, (v) => { canvasBgImage = v; }],
+            hasCanvasBg: [() => hasCanvasBg, (v) => { hasCanvasBg = v; }],
+            prevCanvasBgImage: [() => prevCanvasBgImage, (v) => { prevCanvasBgImage = v; }],
+            bgFadeStartTime: [() => bgFadeStartTime, (v) => { bgFadeStartTime = v; }],
+            bgDim: [() => bgDim, (v) => { bgDim = v; }],
+            pageBgUrl: [() => pageBgUrl, (v) => { pageBgUrl = v; }],
+            loadedOszForBg: [() => loadedOszForBg, (v) => { loadedOszForBg = v; }]
+        };
+        for (const [key, [get, set]] of Object.entries(mutableBindings)) {
+            const desc = { get, set, configurable: true, enumerable: true };
+            Object.defineProperty(api, key, desc);
+            Object.defineProperty(window, key, desc);
+        }
+        window.CoreState = Object.freeze(api);
+})(window);

@@ -121,12 +121,21 @@ async function openTextureGroupEditor(page, skinPath) {
     () => document.getElementById('textureImageEditorModal').classList.contains('active')
   );
   const textureMapping = page.locator('.param-category-block').filter({ hasText: '贴图映射' });
-  await expect(textureMapping.locator('#param-card-Comboburst')).toBeVisible();
-  await page.hover('#param-card-Comboburst .texture-upload-dropdown');
-  await expect(
-    page.locator('#param-card-Comboburst [data-upload-mode="multi"] .upload-menu-tag')
-  ).toHaveText('批量');
-  await page.click('#param-card-Comboburst [data-upload-mode="multi"]');
+  await expect(async () => {
+    const comboburstCard = textureMapping.locator('#param-card-Comboburst');
+    await expect(comboburstCard).toBeVisible();
+    await comboburstCard.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'nearest' }));
+    await page.waitForFunction(() => {
+      const grid = document.getElementById('textureImagePickerGrid');
+      return !grid || !grid.classList.contains('is-scrolling');
+    });
+    await comboburstCard.locator('.texture-upload-dropdown > .texture-upload-main-btn').focus();
+    await page.hover('#param-card-Comboburst .texture-upload-dropdown');
+    await expect(
+      page.locator('#param-card-Comboburst [data-upload-mode="multi"] .upload-menu-tag')
+    ).toHaveText('批量');
+    await page.click('#param-card-Comboburst [data-upload-mode="multi"]', { timeout: 3000 });
+  }).toPass({ timeout: 15000 });
   await page.waitForFunction(
     () => document.getElementById('comboburstGroupModal').style.display === 'flex'
   );

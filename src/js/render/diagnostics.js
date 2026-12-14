@@ -167,9 +167,7 @@
                     note.hit = (currentTimeMs >= note.startTime);
                 }
             }
-            if (typeof syncNotesRenderIndexCursors === 'function') {
-                syncNotesRenderIndexCursors(activeNotes, currentTimeMs);
-            }
+            window.FrameNotes.syncNotesRenderIndexCursors(activeNotes, currentTimeMs);
             if (typeof reconcileManiaHitsoundCues === 'function') {
                 reconcileManiaHitsoundCues(currentTimeMs);
             }

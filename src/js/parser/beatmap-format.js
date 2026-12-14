@@ -1,7 +1,10 @@
 // ============================================================================
 // beatmap-format.js - BeatmapDecoder 获取与 .osu 文本解析
-// 依赖：core/state.js
+// 依赖：无（纯文本解析函数）
 // ============================================================================
+
+(function (window) {
+        'use strict';
 
 // 获取可选的 BeatmapDecoder；主解析流程使用本地原生 parseOsuBeatmap。
 // 该全局入口用于兼容 kionell/osu-parsers (MIT) 等提供
@@ -26,9 +29,6 @@ async function getBeatmapDecoder() {
             };
         }
 
-
-        ui.osz.addEventListener('click', (e) => { e.target.value = ''; });
-        ui.osk.addEventListener('click', (e) => { e.target.value = ''; });
 
         // 纯原生高性能 .osu 谱面解析器 (零外部网络依赖、兼容各版本规范、容错性强、支持 BOM 与单文件直接导入)
         function parseOsuBeatmap(text) {
@@ -134,3 +134,12 @@ async function getBeatmapDecoder() {
                 bgPath: bgPath
             };
         }
+
+        const api = Object.freeze({
+            getBeatmapDecoder,
+            parseOsuHitSample,
+            parseOsuBeatmap
+        });
+        window.BeatmapFormat = api;
+        Object.assign(window, api);
+})(window);

@@ -3,6 +3,9 @@
 // 从 render/frame.js 按帧内职责拆分；共享数据通过 context 显式传入。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function renderLightingEffects(context) {
             const {
                 ctx, isPreviewMode, notesList, activeHoldNotes, currentTime, keys, colXCache, colWidths,
@@ -174,3 +177,8 @@
             }
             return activeLightingBoxes;
         }
+
+        const api = Object.freeze({ renderLightingEffects });
+        window.FrameLighting = api;
+        Object.assign(window, api);
+})(window);

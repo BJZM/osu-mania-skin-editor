@@ -366,6 +366,10 @@ test('一键投皮导出可编辑包后，再次导入仍能找到并继续编�
   await openTexturePicker(page, 'NoteImage0L');
   await page.fill('#textureImageCropLeft', '-5');
   await page.fill('#textureImageCropRight', '-5');
+  await page.waitForFunction(() => {
+    const rect = textureImageEditorUi.getState().cropRect;
+    return rect && rect.x === 5;
+  });
   await page.click('.texture-image-switch-track');
   await page.waitForFunction(() => textureImageEditorUi.getState().longBody.active);
   await page.click('#textureImageApplyBtn');

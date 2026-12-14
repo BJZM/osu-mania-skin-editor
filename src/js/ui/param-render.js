@@ -3,6 +3,9 @@
 // 依赖：ui/param-core.js、ui/texture-controls.js、ui/param-render-controls.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function renderFontsTabGlyphBlocks(container, fontGlyphParams, keys, q) {
             const scoreTargetIds = {
                 '0': 'hud_score_digit_0',
@@ -181,6 +184,7 @@
         function renderSkinEditorParams() {
             const container = document.getElementById('paramListContainer');
             if (!container) return;
+            if (activeEditorTab === 'raw') return;
             container.innerHTML = '';
             if (typeof isSkinEditingWorkspaceReady === 'function' && !isSkinEditingWorkspaceReady()) {
                 if (typeof syncSkinEditingAvailabilityUI === 'function') syncSkinEditingAvailabilityUI();
@@ -297,3 +301,12 @@
                 buildParamCategoryBlock(container, catName, items, cfg, keys, q, groupIndex++);
             }
         }
+
+        const api = Object.freeze({
+            renderFontsTabGlyphBlocks,
+            buildParamCategoryBlock,
+            renderSkinEditorParams
+        });
+        window.ParamRender = api;
+        Object.assign(window, api);
+})(window);

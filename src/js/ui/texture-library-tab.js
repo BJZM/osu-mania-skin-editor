@@ -3,6 +3,9 @@
 // 依赖：ui/texture-existing-sources.js、ui/texture-library-view.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         let textureLibraryUi = null;
 
         function initTextureLibraryUI() {
@@ -241,3 +244,16 @@
             window.renderTextureLibrary = renderTextureLibrary;
             renderTextureLibrary();
         }
+
+        const api = { initTextureLibraryUI };
+        const proxyDesc = {
+            get: () => textureLibraryUi,
+            set: (v) => { textureLibraryUi = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'textureLibraryUi', proxyDesc);
+        Object.defineProperty(window, 'textureLibraryUi', proxyDesc);
+        window.TextureLibraryTab = Object.freeze(api);
+        window.initTextureLibraryUI = initTextureLibraryUI;
+})(window);

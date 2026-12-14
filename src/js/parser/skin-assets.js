@@ -3,6 +3,9 @@
 // 依赖：core/state.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         const SKIN_ARCHIVE_UNSAFE_EXTENSION_RE = /\.(?:exe|dll|bat|cmd|com|scr|msi|ps1|vbs|vbe|js|jse|wsf|wsh|hta|cpl|jar|lnk|url)$/i;
         const SKIN_ARCHIVE_INVALID_NAME_RE = /[\u0000-\u001F\u007F-\u009F\uFFFD]/;
 
@@ -220,6 +223,8 @@
             /^scorebar-(?:bg|colour|marker)(?:@2x)?\.png$/i
         ];
         let defaultSkinPrimePromise = null;
+        let defaultSkinLoadPromise = null;
+        let isDefaultSkinFullyLoaded = false;
 
         function getDefaultSkinAssetList() {
             return (typeof window !== 'undefined' && window.DEFAULT_SKIN_ASSETS) || [];
@@ -276,54 +281,64 @@
             return defaultSkinPrimePromise;
         }
 
-        async function loadDefaultSkin() {
+        function loadDefaultSkin() {
+            if (defaultSkinLoadPromise) return defaultSkinLoadPromise;
             const assetList = getDefaultSkinAssetList();
-            if (!assetList || assetList.length === 0) return;
-
-            await primeDefaultSkin();
-
-            if (document.readyState !== 'complete') {
-                await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+            if (!assetList || assetList.length === 0) {
+                isDefaultSkinFullyLoaded = true;
+                return Promise.resolve();
             }
 
-            const remainingAssets = assetList.filter((filename) => !isDefaultSkinPriorityAsset(filename));
-            await loadDefaultSkinImages(remainingAssets, 8);
-            isDefaultSkinLoaded = true;
-            if (typeof updateSkinInfoDisplay === 'function') updateSkinInfoDisplay();
-            if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
-            if (window.PausePreview && typeof window.PausePreview.requestRedraw === 'function') {
-                window.PausePreview.requestRedraw(false);
-            }
-            if (window.FailPreview && typeof window.FailPreview.requestRedraw === 'function') {
-                window.FailPreview.requestRedraw(false);
-            }
-            if (window.RankingPreview && typeof window.RankingPreview.requestRedraw === 'function') {
-                window.RankingPreview.requestRedraw();
-            }
-            const skinEditorModal = document.getElementById('skinEditorModal');
-            if (skinEditorModal && skinEditorModal.classList.contains('active') &&
-                typeof renderSkinEditorParams === 'function') {
-                renderSkinEditorParams();
-            }
-            const imageEditorModal = document.getElementById('textureImageEditorModal');
-            const imageEditorPicker = document.getElementById('textureImagePickerView');
-            const imageEditorLibrary = document.getElementById('textureImageLibraryView');
-            if (imageEditorModal && imageEditorModal.classList.contains('active')) {
-                if (imageEditorPicker && getComputedStyle(imageEditorPicker).display !== 'none' &&
-                    typeof renderPicker === 'function') {
-                    renderPicker();
+            defaultSkinLoadPromise = (async () => {
+                await primeDefaultSkin();
+
+                if (document.readyState !== 'complete') {
+                    await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
                 }
-                if (imageEditorLibrary && getComputedStyle(imageEditorLibrary).display !== 'none' &&
-                    typeof textureLibraryUi !== 'undefined' && textureLibraryUi &&
-                    typeof textureLibraryUi.refresh === 'function') {
-                    textureLibraryUi.refresh();
+
+                const remainingAssets = assetList.filter((filename) => !isDefaultSkinPriorityAsset(filename));
+                await loadDefaultSkinImages(remainingAssets, 8);
+                isDefaultSkinLoaded = true;
+                isDefaultSkinFullyLoaded = true;
+                if (typeof updateSkinInfoDisplay === 'function') updateSkinInfoDisplay();
+                if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
+                if (window.PausePreview && typeof window.PausePreview.requestRedraw === 'function') {
+                    window.PausePreview.requestRedraw(false);
                 }
-            }
-            if (typeof textureExistingPickerUi !== 'undefined' && textureExistingPickerUi &&
-                typeof textureExistingPickerUi.refresh === 'function') {
-                textureExistingPickerUi.refresh();
-            }
-            drawFrame();
+                if (window.FailPreview && typeof window.FailPreview.requestRedraw === 'function') {
+                    window.FailPreview.requestRedraw(false);
+                }
+                if (window.RankingPreview && typeof window.RankingPreview.requestRedraw === 'function') {
+                    window.RankingPreview.requestRedraw();
+                }
+                const skinEditorModal = document.getElementById('skinEditorModal');
+                const activeTab = typeof activeEditorTab !== 'undefined' ? activeEditorTab : '';
+                if (skinEditorModal && skinEditorModal.classList.contains('active') &&
+                    (activeTab === 'textures' || activeTab === 'fonts') &&
+                    typeof renderSkinEditorParams === 'function') {
+                    renderSkinEditorParams();
+                }
+                const imageEditorModal = document.getElementById('textureImageEditorModal');
+                const imageEditorPicker = document.getElementById('textureImagePickerView');
+                const imageEditorLibrary = document.getElementById('textureImageLibraryView');
+                if (imageEditorModal && imageEditorModal.classList.contains('active')) {
+                    if (imageEditorPicker && getComputedStyle(imageEditorPicker).display !== 'none' &&
+                        typeof renderPicker === 'function') {
+                        renderPicker();
+                    }
+                    if (imageEditorLibrary && getComputedStyle(imageEditorLibrary).display !== 'none' &&
+                        typeof textureLibraryUi !== 'undefined' && textureLibraryUi &&
+                        typeof textureLibraryUi.refresh === 'function') {
+                        textureLibraryUi.refresh();
+                    }
+                }
+                if (typeof textureExistingPickerUi !== 'undefined' && textureExistingPickerUi &&
+                    typeof textureExistingPickerUi.refresh === 'function') {
+                    textureExistingPickerUi.refresh();
+                }
+                drawFrame();
+            })();
+            return defaultSkinLoadPromise;
         }
 
         // osu! 规范贴图解析优先级：动态贴图 @2x > 动态贴图 1x > 普通静态贴图 @2x > 普通静态贴图 1x
@@ -453,3 +468,44 @@
             if (userFrames && userFrames.length > 0) return userFrames;
             return getSkinAnimationFramesFromStore(defaultSkinImageStore, namePrefix, allowNestedFallback) || null;
         }
+
+        const api = {
+            SKIN_ARCHIVE_UNSAFE_EXTENSION_RE,
+            SKIN_ARCHIVE_INVALID_NAME_RE,
+            isUnsafeSkinArchiveEntryName,
+            stripUnsafeSkinArchiveEntries,
+            isStageSideImageKey,
+            isStageSideImagePath,
+            isOpaqueUiAssetPath,
+            processSkinImage,
+            normalizeSkinKey,
+            normalizeSkinAssetStoreKey,
+            getOrCreateSkinAssetEntry,
+            shouldReplaceSkinAsset,
+            saveSkinAssetToStore,
+            registerSkinImage,
+            registerDefaultSkinImage,
+            DEFAULT_SKIN_PRIORITY_PATTERNS,
+            getDefaultSkinAssetList,
+            isDefaultSkinPriorityAsset,
+            loadDefaultSkinImages,
+            finalizeDefaultSkinPrime,
+            primeDefaultSkin,
+            loadDefaultSkin,
+            resolveEntryFrames,
+            resolveEntrySingle,
+            getSkinAnimationFromStore,
+            getSkinAnimationFramesFromStore,
+            getSkinAnimation,
+            getSkinAnimationFrames
+        };
+        Object.assign(window, api);
+        const mutableDescriptors = {
+            defaultSkinPrimePromise: { get: () => defaultSkinPrimePromise, set: (v) => { defaultSkinPrimePromise = v; }, configurable: true, enumerable: true },
+            defaultSkinLoadPromise: { get: () => defaultSkinLoadPromise, set: (v) => { defaultSkinLoadPromise = v; }, configurable: true, enumerable: true },
+            isDefaultSkinFullyLoaded: { get: () => isDefaultSkinFullyLoaded, set: (v) => { isDefaultSkinFullyLoaded = v; }, configurable: true, enumerable: true }
+        };
+        Object.defineProperties(api, mutableDescriptors);
+        Object.defineProperties(window, mutableDescriptors);
+        window.SkinAssets = Object.freeze(api);
+})(window);

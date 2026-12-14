@@ -3,6 +3,9 @@
 // 从 texture-image-editor-save-close.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function refreshTextureImageEditorAfterSkinHistory() {
             const modal = byId('textureImageEditorModal');
             if (!modal || !modal.classList.contains('active')) return false;
@@ -525,3 +528,19 @@
                 syncFloatingWindowPinButtons();
             }
         }
+
+        const api = Object.freeze({
+            refreshTextureImageEditorAfterSkinHistory,
+            refreshTextureImageEditorAfterSkinImport,
+            open,
+            getTextureImageSearchContext,
+            syncTextureImageSearchPopoverPosition,
+            syncTextureImageSearchUI,
+            setTextureImageSearchPopoverOpen,
+            closeTab,
+            discardAndCloseEditor,
+            close
+        });
+        window.TextureImageEditorWindow = api;
+        Object.assign(window, api);
+})(window);

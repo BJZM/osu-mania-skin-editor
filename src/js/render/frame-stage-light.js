@@ -3,6 +3,9 @@
 // 从 render/frame.js 按帧内职责拆分；共享数据通过 context 显式传入。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function renderStageLightColumns(context) {
             const {
                 ctx, keys, columnPressed, columnLastReleaseTime, currentTime,
@@ -84,3 +87,8 @@
             }
             return activeStageLightBoxes;
         }
+
+        const api = Object.freeze({ renderStageLightColumns });
+        window.FrameStageLight = api;
+        Object.assign(window, api);
+})(window);

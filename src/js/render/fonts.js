@@ -3,6 +3,9 @@
 // 依赖：skin/mania-config.js、parser/skin-assets.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function getFontCharacterCandidates(prefix, char) {
             if (!prefix) return [];
             const rawPrefix = prefix.trim();
@@ -361,3 +364,18 @@
             ctx.restore();
             return totalSdW * drawScale;
         }
+
+        const api = Object.freeze({
+            getFontCharacterCandidates,
+            getSkinFontImage,
+            getScorePercentTextureName,
+            getScorePercentPaddingWidth,
+            getScorePercentVisibility,
+            getScorePercentPaddingShiftPx,
+            getSkinFontOverlap,
+            drawSkinNumber,
+            drawSkinSpriteText
+        });
+        window.RenderFonts = api;
+        Object.assign(window, api);
+})(window);

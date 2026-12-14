@@ -3,6 +3,9 @@
 // 从 texture-controls.js 按职责拆分。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function buildPerTrackTextureGroup(unit, keys, options = {}) {
             const first = unit.items[0];
 
@@ -96,9 +99,7 @@
             return group;
         }
 
-        // 9. 渲染参数配置列表
-        // 构建「数字贴图」字形网格块 —— 分数 (score) 与连击 (combo) 共用同一套实现，
-        // 保证两块贴图面板的外观、上传与定位交互完全一致。
-        // opts: { title, glyphs, fontType, uploadParamKey, cardIdPrefix, blockClass, keys, q, locate }
-        //   glyphs: [{ char, label, tex, targetId }]
-        //   locate: (glyph) => 画布可交互元素 | null
+        const api = Object.freeze({ buildPerTrackTextureGroup });
+        window.TextureControlTrackGroup = api;
+        Object.assign(window, api);
+})(window);

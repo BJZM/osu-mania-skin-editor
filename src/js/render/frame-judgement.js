@@ -3,6 +3,9 @@
 // 从 render/frame.js 按帧内职责拆分；共享数据通过 context 显式传入。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function createJudgementTrigger(context) {
             const {
                 isUpsideDown, scorePosFromSkin, scale48, startX, totalTrackWidth, keys
@@ -68,3 +71,8 @@
                 }];
             };
         }
+
+        const api = Object.freeze({ createJudgementTrigger });
+        window.FrameJudgement = api;
+        Object.assign(window, api);
+})(window);

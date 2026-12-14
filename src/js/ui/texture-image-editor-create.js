@@ -3,6 +3,9 @@
 // 依赖：ui/texture-image-editor-create-state.js、ui/texture-image-editor-create-inputs.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function getTextureCreatorTabs() {
             return tabs.filter((tab) => tab.kind === 'creator' && tab.creatorState);
         }
@@ -334,4 +337,17 @@
             }
         }
 
-        window.openTextureCreator = openTextureCreator;
+        const api = Object.freeze({
+            getTextureCreatorTabs,
+            getTextureCreatorTabForEditPath,
+            getNextTextureCreatorTabId,
+            getTextureCreatorTabTitle,
+            updateActiveTextureCreatorTabTitle,
+            openTextureCreator,
+            closeTextureCreator,
+            readTextureCreatorPayload,
+            createTextureFromCreator
+        });
+        window.TextureImageEditorCreate = api;
+        Object.assign(window, api);
+})(window);

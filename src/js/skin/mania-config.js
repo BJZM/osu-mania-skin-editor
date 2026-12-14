@@ -3,6 +3,9 @@
 // 依赖：core/state.js、skin/skin-ini.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         let editableDefaultSkinWorkspaceActive = false;
         const fallbackManiaSkinConfigurationsCache = new Map();
 
@@ -721,92 +724,12 @@
         }
 
         function parseManiaTextureParamKey(paramKey) {
-            const raw = String(paramKey || '').trim();
-            if (!raw) return null;
-            const low = raw.toLowerCase();
-
-            const mNote = low.match(/^noteimage(\d+)([hlt])?$/);
-            if (mNote) {
-                const column = parseInt(mNote[1], 10);
-                const suffix = mNote[2] ? mNote[2].toUpperCase() : '';
-                const kind = suffix === 'H' ? 'head' : (suffix === 'L' ? 'body' : (suffix === 'T' ? 'tail' : 'note'));
-                const meta = MANIA_TRACK_TEXTURE_META[kind];
+            const slot = window.SkinIniKeys.parseManiaImageKeySlot(paramKey);
+            if (!slot) return null;
+            const meta = MANIA_TRACK_TEXTURE_META[slot.kind];
+            if (slot.column === null) {
                 return {
-                    kind,
-                    column,
-                    baseParamKey: meta.baseParamKey,
-                    lookup: meta.lookup,
-                    canonicalKey: `${meta.prefix}${column}${meta.suffix}`,
-                    aliases: buildTrackTextureAliases(kind, column),
-                    isIniImageKey: column >= 0 && column <= 17
-                };
-            }
-
-            const mHold = low.match(/^holdnote(head|body|tail)image(\d+)$/);
-            if (mHold) {
-                const kind = mHold[1];
-                const column = parseInt(mHold[2], 10);
-                const meta = MANIA_TRACK_TEXTURE_META[kind];
-                return {
-                    kind,
-                    column,
-                    baseParamKey: meta.baseParamKey,
-                    lookup: meta.lookup,
-                    canonicalKey: `${meta.prefix}${column}${meta.suffix}`,
-                    aliases: buildTrackTextureAliases(kind, column),
-                    isIniImageKey: false
-                };
-            }
-
-            const mKey = low.match(/^keyimage(\d+)(d|down)?$/);
-            if (mKey) {
-                const column = parseInt(mKey[1], 10);
-                const downSuffix = mKey[2] || '';
-                const kind = downSuffix ? 'keydown' : 'key';
-                const meta = MANIA_TRACK_TEXTURE_META[kind];
-                return {
-                    kind,
-                    column,
-                    baseParamKey: meta.baseParamKey,
-                    lookup: meta.lookup,
-                    canonicalKey: `${meta.prefix}${column}${meta.suffix}`,
-                    aliases: buildTrackTextureAliases(kind, column),
-                    isIniImageKey: (!downSuffix || downSuffix === 'd') && column >= 0 && column <= 17
-                };
-            }
-
-            const mKeyDownPrefix = low.match(/^keyimagedown(\d+)$/);
-            if (mKeyDownPrefix) {
-                const column = parseInt(mKeyDownPrefix[1], 10);
-                const meta = MANIA_TRACK_TEXTURE_META.keydown;
-                return {
-                    kind: 'keydown',
-                    column,
-                    baseParamKey: meta.baseParamKey,
-                    lookup: meta.lookup,
-                    canonicalKey: `${meta.prefix}${column}${meta.suffix}`,
-                    aliases: buildTrackTextureAliases('keydown', column),
-                    isIniImageKey: false
-                };
-            }
-
-            const genericKinds = {
-                noteimage: 'note',
-                holdnoteheadimage: 'head',
-                noteimageh: 'head',
-                holdnotebodyimage: 'body',
-                noteimagel: 'body',
-                holdnotetailimage: 'tail',
-                noteimaget: 'tail',
-                keyimage: 'key',
-                keyimagedown: 'keydown',
-                keyimaged: 'keydown'
-            };
-            const genericKind = genericKinds[low];
-            if (genericKind) {
-                const meta = MANIA_TRACK_TEXTURE_META[genericKind];
-                return {
-                    kind: genericKind,
+                    kind: slot.kind,
                     column: null,
                     baseParamKey: meta.baseParamKey,
                     lookup: meta.lookup,
@@ -815,8 +738,15 @@
                     isIniImageKey: false
                 };
             }
-
-            return null;
+            return {
+                kind: slot.kind,
+                column: slot.column,
+                baseParamKey: meta.baseParamKey,
+                lookup: meta.lookup,
+                canonicalKey: `${meta.prefix}${slot.column}${slot.suffix}`,
+                aliases: buildTrackTextureAliases(slot.kind, slot.column),
+                isIniImageKey: slot.isIniImageKey
+            };
         }
 
         function canonicalizeTrackTextureParamKey(paramKey, column) {
@@ -849,3 +779,42 @@
         // 获取某个逐轨贴图「当前实际生效」的贴图名。
         // out（可选）会带上 { explicit, explicitValue, matchedKey }，用于区分
         // 「ini 里显式写了」与「没写、只是按默认文件名回退」——面板据此决定提示文案。
+
+        const api = {
+            fallbackManiaSkinConfigurationsCache,
+            getManiaConfigForKeys,
+            createDefaultManiaSkinConfiguration,
+            ensureManiaConfigForKeys,
+            requireEditableManiaConfigForKeys,
+            mapColumnIndex,
+            cloneColorObject,
+            createManiaKeyConfigFromExisting,
+            createEditableDefaultSkinMetadata,
+            isEditableDefaultSkinWorkspaceActive,
+            activateEditableDefaultSkinWorkspace,
+            deactivateEditableDefaultSkinWorkspace,
+            isDummyBlankName,
+            computeFallbackColumnIndex,
+            imageLookupToIniPrefixSuffix,
+            defaultFilenameForLookup,
+            getManiaSkinConfig,
+            PER_TRACK_TEXTURE_LOOKUPS,
+            buildPerTrackTextureSearchKeys,
+            buildStageLightSearchKeys,
+            MANIA_TRACK_TEXTURE_META,
+            buildTrackTextureAliases,
+            parseManiaTextureParamKey,
+            canonicalizeTrackTextureParamKey,
+            findExplicitImageLookupValue
+        };
+        Object.assign(window, api);
+        const wsDesc = {
+            get: () => editableDefaultSkinWorkspaceActive,
+            set: (v) => { editableDefaultSkinWorkspaceActive = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'editableDefaultSkinWorkspaceActive', wsDesc);
+        Object.defineProperty(window, 'editableDefaultSkinWorkspaceActive', wsDesc);
+        window.ManiaConfig = Object.freeze(api);
+})(window);

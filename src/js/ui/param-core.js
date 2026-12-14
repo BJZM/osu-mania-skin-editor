@@ -3,6 +3,9 @@
 // 依赖：skin/mania-config.js、ui/ini-export.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function computeLayoutOccupiedWidth(cfg, keys) {
             let sum = 0;
             for (let i = 0; i < keys; i++) {
@@ -640,3 +643,18 @@
                 setViews(true);
             }
         }
+
+        const api = Object.freeze({
+            computeLayoutOccupiedWidth,
+            syncColumnRightFromLayout,
+            onParamChange,
+            syncSingleParamCardValue,
+            syncParamInputValue,
+            syncKeyPillActionButtons,
+            updateSkinEditorKeyPills,
+            switchEditorTab,
+            refreshSkinEditorAfterSkinImport
+        });
+        window.ParamCore = api;
+        Object.assign(window, api);
+})(window);

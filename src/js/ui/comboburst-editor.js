@@ -517,20 +517,33 @@
 
             const dropdown = document.createElement('div');
             dropdown.className = 'texture-upload-dropdown';
+            let closeMenuTimer = null;
             const openMenu = () => {
+                if (closeMenuTimer) clearTimeout(closeMenuTimer);
+                closeMenuTimer = null;
                 dropdown.classList.add('is-open');
                 if (hoverHost) hoverHost.style.zIndex = '500';
             };
             const closeMenu = () => {
+                if (closeMenuTimer) clearTimeout(closeMenuTimer);
+                closeMenuTimer = null;
                 dropdown.classList.remove('is-open');
                 if (hoverHost) hoverHost.style.zIndex = '';
             };
+            const scheduleCloseMenu = () => {
+                if (closeMenuTimer) clearTimeout(closeMenuTimer);
+                closeMenuTimer = setTimeout(() => {
+                    closeMenuTimer = null;
+                    if (dropdown.matches(':hover') || dropdown.contains(document.activeElement)) {
+                        return;
+                    }
+                    closeMenu();
+                }, 350);
+            };
             dropdown.addEventListener('pointerenter', openMenu);
-            dropdown.addEventListener('pointerleave', closeMenu);
+            dropdown.addEventListener('pointerleave', scheduleCloseMenu);
             dropdown.addEventListener('focusin', openMenu);
-            dropdown.addEventListener('focusout', (event) => {
-                if (!dropdown.contains(event.relatedTarget)) closeMenu();
-            });
+            dropdown.addEventListener('focusout', scheduleCloseMenu);
 
             const mainBtn = document.createElement('button');
             mainBtn.type = 'button';

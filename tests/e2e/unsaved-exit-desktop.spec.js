@@ -10,7 +10,10 @@ test.setTimeout(60000);
 
 async function launchApp() {
   const userDataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'osu-mania-skin-editor-exit-'));
-  const env = { ...process.env };
+  const env = {
+    ...process.env,
+    OSU_SKIN_EDITOR_BRIDGE_DISCOVERY_PATH: path.join(userDataDir, 'temp-agent-bridge.json')
+  };
   delete env.ELECTRON_RUN_AS_NODE;
   const app = await electron.launch({
     args: [`--user-data-dir=${userDataDir}`, '.'],

@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function getCropHandlePoints(left, top, right, bottom) {
             const centerX = (left + right) / 2;
             const centerY = (top + bottom) / 2;
@@ -331,3 +334,21 @@
                 height
             };
         }
+
+        const api = Object.freeze({
+            getCropHandlePoints,
+            getNonTransparentContentBounds,
+            getSnapTargets,
+            findSnap,
+            getCropOutputScales,
+            getCropInputValues,
+            cropRectsEqual,
+            getCropRectFromInputValues,
+            updateCropInputs,
+            setCropRect,
+            setImageTransform,
+            getCropRectForOutputRect
+        });
+        window.TextureImageEditorCropMath = api;
+        Object.assign(window, api);
+})(window);

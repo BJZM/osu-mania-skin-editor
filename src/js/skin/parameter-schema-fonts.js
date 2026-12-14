@@ -2,6 +2,9 @@
 // parameter-schema-fonts.js - 字体排版参数元数据
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         const SKIN_INI_PARAM_SCHEMA_FONTS = [
             {
                 key: 'ScorePrefix',
@@ -85,3 +88,7 @@
 
             // [General] 基础设置
         ];
+
+        window.ParameterSchemaFonts = Object.freeze({ SKIN_INI_PARAM_SCHEMA_FONTS });
+        window.SKIN_INI_PARAM_SCHEMA_FONTS = SKIN_INI_PARAM_SCHEMA_FONTS;
+})(window);

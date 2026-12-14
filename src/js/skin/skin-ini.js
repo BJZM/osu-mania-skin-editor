@@ -3,6 +3,16 @@
 // 依赖：core/state.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
+        const NOTE_BODY_STYLE = window.CoreConstants.NOTE_BODY_STYLE;
+        const {
+            isOfficialManiaImageKey,
+            maniaColumnIndex,
+            maniaColourColumnIndex
+        } = window.SkinIniKeys;
+
         // skin.ini NoteBodyStyle: 0=Stretch, 1=FromTail, 2=FromHead, 3=TopAndBottom。
         // 同时兼容部分旧 skin 使用的 4=TopAndBottom。
         // 内部统一使用 0=Stretch, 1=FromTail, 2=FromHead, 3=TopAndBottom。
@@ -468,3 +478,12 @@
             for (const c of output) maniaSkinConfigurations.set(c.Keys, c);
             updateSkinEditorKeyPills();
         }
+
+        const api = Object.freeze({
+            normalizeNoteBodyStyleValue,
+            getExplicitComboFontPrefix,
+            parseSkinIniLazer
+        });
+        window.SkinIni = api;
+        Object.assign(window, api);
+})(window);

@@ -1,5 +1,14 @@
 # Architecture
 
+## Documentation Roles
+
+- `docs/architecture.md`: runtime loading model, module responsibilities, and maintenance rules.
+- `docs/i18n-terminology.md`: Chinese-English osu!mania terminology conventions.
+- `src/js/README.md`: per-file JavaScript module index (load-ordered).
+- `docs/modules/MODULE-MAP.md` & `docs/modules/*.md`: capability/interface cards maintained by `module-contract`.
+- `docs/plans/`: active and historical optimization/evolution plans (with verification status).
+- `docs/lazer-reference/`: read-only osu!lazer source excerpts for osu!stable compatibility reference.
+
 ## Runtime Loading
 
 `index.html` loads the runtime as ordered classic scripts. `defer` keeps network

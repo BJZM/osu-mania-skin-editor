@@ -3,6 +3,9 @@
 // 从 texture-image-editor-create.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function updateTextureCreatorCornerInputs() {
             const usesRadius = textureCreatorShapeUsesCornerRadius(
                 textureCreatorState.shape
@@ -458,3 +461,26 @@
                 });
             }
         }
+
+        const api = Object.freeze({
+            updateTextureCreatorCornerInputs,
+            updateTextureCreatorAlphaInputs,
+            updateTextureCreatorStrokeInputs,
+            updateTextureCreatorFillTransparentInputs,
+            updateTextureCreatorArrowInputs,
+            renderTextureCreatorForm,
+            applyTextureCreatorAlpha,
+            applyTextureCreatorStrokeEnabled,
+            applyTextureCreatorStrokeColor,
+            applyTextureCreatorStrokeWidth,
+            applyTextureCreatorStrokeAlpha,
+            applyTextureCreatorFillTransparentColor,
+            applyTextureCreatorFillTransparentAlpha,
+            applyTextureCreatorCornerRadius,
+            applyTextureCreatorArrowThickness,
+            applyTextureCreatorArrowRoundness,
+            initTextureCreatorUI
+        });
+        window.TextureImageEditorCreateInputs = api;
+        Object.assign(window, api);
+})(window);

@@ -3,6 +3,9 @@
 // 从 texture-solid-shape-factory.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         const TEXTURE_SOLID_SHAPE_MAX_DIMENSION = 50000;
         const TEXTURE_SOLID_SHAPE_MAX_PIXELS = 64 * 1024 * 1024;
         const TEXTURE_SOLID_SHAPE_IDS = Object.freeze([
@@ -573,3 +576,27 @@
             );
             ctx.fill();
         }
+
+        const api = Object.freeze({
+            TEXTURE_SOLID_SHAPE_MAX_DIMENSION,
+            TEXTURE_SOLID_SHAPE_MAX_PIXELS,
+            TEXTURE_SOLID_SHAPE_IDS,
+            normalizeTextureShape,
+            normalizeTextureHexColor,
+            normalizeTextureSolidAlpha,
+            normalizeTextureSolidRatio,
+            normalizeTextureSolidPercent,
+            normalizeTextureSolidStrokeWidth,
+            textureHexToRgba,
+            appendTextureRoundedRectPath,
+            appendTextureRoundedPolygonPath,
+            appendTextureRoundedSegmentPath,
+            getTextureArrowHeadMetrics,
+            appendTextureArrowHeadPath,
+            drawTextureArrow,
+            appendTextureSolidShapePath,
+            drawTextureSolidShape
+        });
+        window.TextureSolidShapeGeometry = api;
+        Object.assign(window, api);
+})(window);

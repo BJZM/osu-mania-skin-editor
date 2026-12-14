@@ -3,6 +3,9 @@
 // 依赖：ui/texture-solid-shape-geometry.js
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function createTexturePixelBoundaryStrokeCanvas(fillCanvas, options = {}) {
             const width = Number(fillCanvas && fillCanvas.width);
             const height = Number(fillCanvas && fillCanvas.height);
@@ -300,3 +303,11 @@
 
             return canvas;
         }
+
+        const api = Object.freeze({
+            createTexturePixelBoundaryStrokeCanvas,
+            createSolidShapeTexture
+        });
+        window.TextureSolidShapeFactory = api;
+        Object.assign(window, api);
+})(window);

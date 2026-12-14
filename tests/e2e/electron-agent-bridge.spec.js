@@ -6,22 +6,18 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '../..');
 const MINIMAL_BEATMAP = path.join(ROOT, 'samples', 'beatmaps', 'minimal-4k.osu');
-const DISCOVERY_PATH = path.join(
-  os.tmpdir(),
-  'osu-mania-skin-editor-agent-bridge.json'
-);
 
-async function waitForDiscovery(timeoutMs = 15000) {
+async function waitForDiscovery(discoveryPath, timeoutMs = 15000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     try {
-      const text = await fs.readFile(DISCOVERY_PATH, 'utf8');
+      const text = await fs.readFile(discoveryPath, 'utf8');
       return JSON.parse(text);
     } catch {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
   }
-  throw new Error(`Timed out waiting for ${DISCOVERY_PATH}`);
+  throw new Error(`Timed out waiting for ${discoveryPath}`);
 }
 
 async function invokeBridge(discovery, method, params = {}) {
@@ -40,11 +36,15 @@ async function invokeBridge(discovery, method, params = {}) {
 }
 
 test('Electron Agent Bridge exposes the live renderer session over loopback', async () => {
-  await fs.rm(DISCOVERY_PATH, { force: true });
   const userDataDir = await fs.mkdtemp(
     path.join(os.tmpdir(), 'osu-mania-skin-editor-electron-')
   );
-  const env = { ...process.env };
+  const discoveryPath = path.join(userDataDir, 'temp-agent-bridge.json');
+  await fs.rm(discoveryPath, { force: true });
+  const env = {
+    ...process.env,
+    OSU_SKIN_EDITOR_BRIDGE_DISCOVERY_PATH: discoveryPath
+  };
   delete env.ELECTRON_RUN_AS_NODE;
 
   let app = null;
@@ -70,7 +70,7 @@ test('Electron Agent Bridge exposes the live renderer session over loopback', as
       });
     });
 
-    const discovery = await waitForDiscovery();
+    const discovery = await waitForDiscovery(discoveryPath);
     expect(discovery.protocolVersion).toBe(1);
     expect(discovery.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
     expect(discovery.token.length).toBeGreaterThan(20);
@@ -129,7 +129,7 @@ test('Electron Agent Bridge exposes the live renderer session over loopback', as
       }).catch(() => {});
       await app.close().catch(() => {});
     }
-    await fs.rm(DISCOVERY_PATH, { force: true });
+    await fs.rm(discoveryPath, { force: true });
     await fs.rm(userDataDir, {
       recursive: true,
       force: true,

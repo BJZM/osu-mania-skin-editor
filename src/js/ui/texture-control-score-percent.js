@@ -3,6 +3,9 @@
 // 从 texture-controls.js 按职责拆分。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function clampScorePercentPaddingWidth(value) {
             const num = Math.round(Number(value));
             if (!Number.isFinite(num)) return 1;
@@ -112,6 +115,14 @@
             writeScorePercentTexture(canvas, textureName, canvas._is2x);
         }
 
-        // 8.5 构建「贴图参数」控件 (缩略图 + 路径输入 + 上传下拉)
-        // 普通卡片与「逐轨道分组框」内的每一行共用此实现，保证两者功能与样式完全一致。
-        // hoverHost: 上传菜单展开时需要提升 z-index 的容器 (普通卡片传卡片本身，逐轨行传所属分组框)
+        const api = Object.freeze({
+            clampScorePercentPaddingWidth,
+            dataUrlToArrayBuffer,
+            getScorePercentVisibleGlyphSource,
+            writeScorePercentTexture,
+            setScorePercentPaddingWidth,
+            restoreOriginalScorePercentTexture
+        });
+        window.TextureControlScorePercent = api;
+        Object.assign(window, api);
+})(window);

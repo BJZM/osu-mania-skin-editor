@@ -3,6 +3,9 @@
 // 从 texture-controls.js 按职责拆分。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         let activeTextureEditModeDropdown = null;
 
         function appendPageTextureStatusBadges(container, p, resolved = null, keys = 4) {
@@ -578,6 +581,23 @@
             return combo;
         }
 
-        // 8.6 构建「逐轨道贴图分组框」
-        // 同一贴图类型 (单键音符 / 长条头 / 长条身 / 长条尾 / 按键 / 按键按下) 的所有轨道
-        // 统一收纳进同一个带边框的框内，每轨一行，功能与普通贴图卡片完全一致。
+        const api = {
+            appendPageTextureStatusBadges,
+            closeActiveTextureEditModeMenu,
+            buildTextureUploadDropdown,
+            buildTextureParamControl
+        };
+        const proxyDesc = {
+            get: () => activeTextureEditModeDropdown,
+            set: (v) => { activeTextureEditModeDropdown = v; },
+            configurable: true,
+            enumerable: true
+        };
+        Object.defineProperty(api, 'activeTextureEditModeDropdown', proxyDesc);
+        Object.defineProperty(window, 'activeTextureEditModeDropdown', proxyDesc);
+        window.TextureControlParam = Object.freeze(api);
+        window.appendPageTextureStatusBadges = appendPageTextureStatusBadges;
+        window.closeActiveTextureEditModeMenu = closeActiveTextureEditModeMenu;
+        window.buildTextureUploadDropdown = buildTextureUploadDropdown;
+        window.buildTextureParamControl = buildTextureParamControl;
+})(window);

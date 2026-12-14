@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function getCurrentEditParams() {
             const baseFrame = state.workingFrames[0];
             const hasNewCropInputs = !!(byId('textureImageCropLeft') ||
@@ -274,3 +277,15 @@
                 showToast('拉伸修复失败', err.message || '无法处理当前贴图');
             }
         }
+
+        const api = Object.freeze({
+            getCurrentEditParams,
+            buildEditedFrames,
+            buildPreviewFrames,
+            updateStretchFixUI,
+            resizeFramesUniform,
+            applyStretchFix
+        });
+        window.TextureImageEditorFrameEdit = api;
+        Object.assign(window, api);
+})(window);

@@ -262,25 +262,18 @@
         const sh = Shared();
         const keyCount = getCurrentKeyCount();
         const lookup = (typeof LML !== 'undefined' && LML[lookupName]) ? LML[lookupName] : lookupName;
-        if (typeof resolveManiaImageLookupSpec === 'function' &&
-            typeof imageLookupToIniPrefixSuffix === 'function' &&
+        if (typeof imageLookupToIniPrefixSuffix === 'function' &&
             imageLookupToIniPrefixSuffix(lookup) &&
-            !resolveManiaImageLookupSpec(keyCount, lookup)) {
-            return typeof getTransparent1x1Image === 'function'
-                ? getTransparent1x1Image()
-                : { _isBlankPlaceholder: true, width: 1, height: 1 };
+            !window.RenderTextures.resolveManiaImageLookupSpec(keyCount, lookup)) {
+            return window.RenderTextures.getTransparent1x1Image();
         }
-        if (typeof getManiaSkinAnimationFrames === 'function') {
-            const frames = getManiaSkinAnimationFrames(keyCount, lookup);
-            if (frames && frames.length > 0) {
-                const picked = sh.pickAnimFrame(frames, timeMs);
-                if (sh.isImageReady(picked)) return picked;
-            }
+        const frames = window.RenderTextures.getManiaSkinAnimationFrames(keyCount, lookup);
+        if (frames && frames.length > 0) {
+            const picked = sh.pickAnimFrame(frames, timeMs);
+            if (sh.isImageReady(picked)) return picked;
         }
-        if (typeof getManiaSkinImage === 'function') {
-            const img = getManiaSkinImage(keyCount, lookup);
-            if (sh.isImageReady(img)) return img;
-        }
+        const img = window.RenderTextures.getManiaSkinImage(keyCount, lookup);
+        if (sh.isImageReady(img)) return img;
         return null;
     }
 
@@ -392,8 +385,8 @@
             getDefaultTexture: function (name, timeMs) { return sh.getDefaultTexture(name, timeMs !== undefined ? timeMs : ts, fallbackImages); },
             getJudgementTexture: function (lookup) { return resolveJudgementTexture(lookup, ts); },
             hasUserTexture: sh.hasUserTextureEntry,
-            drawSkinNumber: typeof drawSkinNumber === 'function' ? drawSkinNumber : null,
-            drawSkinSpriteText: typeof drawSkinSpriteText === 'function' ? drawSkinSpriteText : null,
+            drawSkinNumber: window.RenderFonts.drawSkinNumber,
+            drawSkinSpriteText: window.RenderFonts.drawSkinSpriteText,
             hoverId: hoverId,
             hoverScales: hoverScales
         });

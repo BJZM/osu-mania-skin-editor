@@ -2,6 +2,9 @@
 // parameter-schema-general.js - 基础信息参数元数据
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         const SKIN_INI_PARAM_SCHEMA_GENERAL = [
             {
                 key: 'Name',
@@ -102,3 +105,7 @@
                 default: false
             }
         ];
+
+        window.ParameterSchemaGeneral = Object.freeze({ SKIN_INI_PARAM_SCHEMA_GENERAL });
+        window.SKIN_INI_PARAM_SCHEMA_GENERAL = SKIN_INI_PARAM_SCHEMA_GENERAL;
+})(window);

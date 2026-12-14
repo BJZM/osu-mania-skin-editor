@@ -6,6 +6,7 @@
 
 | ID | 职责 | 状态 | 依赖 |
 |---|---|---|---|
+| global-skin-state | 盘点并界定全仓 169 个真实顶层可变 `let` 全局状态的所有权、生命周期分类（皮肤工作区/播放与视图/可丢弃缓存）与写入方清单 | implemented | core/constants, core/stage-layout |
 | texture-rgb-adjustment | 对单张 canvas 按 RGB 通道增益调整颜色，保留透明度 | implemented | 无 |
 | texture-solid-shape-factory | 按尺寸、填充 RGBA、可选像素边界描边与形状蒙版生成 canvas | implemented | 无 |
 | texture-image-editor | 组合多草稿纯色形状创建、像素边界描边、通用编辑参数、单图覆盖保存、共享引用同步/独立副本决策、KeyImage 分状态参数同步、历史记录与贴图保存流程 | implemented | texture-solid-shape-factory, texture-rgb-adjustment |
@@ -70,10 +71,14 @@ graph TD
   replacement --> paramLookup
   replacement --> libraryOps
   existingSources --> skinAssets[skin-assets]
+  existingSources --> skinState[global-skin-state]
   paramLookup --> textureResolve[texture-resolve]
+  paramLookup --> skinState
   fontGlyphs[font-glyph-textures] --> textureResolve
   fontGlyphs --> paramLookup
-  fontGlyphs --> skinState[global-skin-state]
+  fontGlyphs --> skinState
+  skinState --> coreConstants[core/constants]
+  skinState --> stageLayout[core/stage-layout]
   defaultWorkspace[default-skin-workspace] --> maniaConfig[mania-config]
   defaultWorkspace --> skinState[global-skin-state]
   startup[startup-actions] --> beatmapImport[beatmap-import]

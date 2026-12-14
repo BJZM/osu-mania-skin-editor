@@ -1,5 +1,7 @@
 # 贴图编辑页面滑动卡顿优化方案
 
+> 状态：部分完成（已落地阶段 1 与 3.2；阶段 2 默认折叠/筛选/搜索防抖、3.1 缩略图懒绘制、3.3 离屏缓存与视口外动画暂停待评估，见 D4）
+
 新增 [parameter-schema-page-textures.js](file:///c:/Users/BJZM/Desktop/新建文件夹%20(2)/src/js/skin/parameter-schema-page-textures.js) 中的其他界面固定贴图（选歌页面含 26 个 Mod 图标、暂停页面、失败页面、结算页面共 80+ 项，且 `_sharedCategories` 会在多个分类下重复展开）后，贴图编辑页面（`#textureImagePickerView`）在打开和滚动时需同时承载上百张参数卡片、数千个隐藏下拉菜单 DOM 节点与大量高清贴图缩略图 `<canvas>`。
 
 本文档基于当前源码走查整理，给出按**“收益 / 风险比”**排序的分阶段优化方案，明确标注需修改的文件与具体函数 / 选择器。

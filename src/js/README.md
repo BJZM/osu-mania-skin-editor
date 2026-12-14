@@ -8,13 +8,15 @@ ordered according to the groups below.
 
 - `core/i18n-dictionary.js`: Chinese UI source phrases, English terminology and dynamic-message patterns.
 - `core/i18n.js`: language preference, DOM translation, language selector and missing-translation reporting.
+- `core/constants.js`: DOM-free shared constants and enums (`LML`, `NOTE_BODY_STYLE`, layout defaults, judgement sequence and timing constants).
 - `core/stage-layout.js`: 480p stage width, track limits and clamping.
-- `core/state.js`: canvas references, mutable runtime state and constants.
+- `core/state.js`: canvas references, mutable runtime state and audio/image holders.
 - `core/bootstrap.js`: exposes `window.APP_INFO` and loads core default skin assets before UI scripts finish.
 
 ## Skin
 
-- `skin/skin-ini.js`: `skin.ini` parser and font-prefix rules.
+- `skin/skin-ini-keys.js`: official wiki `skin.ini` section/key whitelist and unified `parseManiaImageKeySlot` parser (`window.SkinIniKeys`).
+- `skin/skin-ini.js`: `skin.ini` parser and font-prefix rules (`window.SkinIni`).
 - `skin/mania-config.js`: Mania config defaults, reads and per-column lookups.
 - `skin/parameter-schema-*.js`: parameter metadata grouped by editor tab.
 - `skin/parameter-schema.js`: combined parameter schema and texture-name helper.
@@ -68,6 +70,9 @@ ordered according to the groups below.
 - `render/song-select-preview.js`: song-select lazy default UI textures, debounced difficulty loading and animation loop.
 - `render/pause-paint.js`: pause/fail overlay and button Canvas drawing.
 - `render/pause-preview.js`: on-demand pause/fail hover animation loop and gameplay snapshot synchronization.
+
+- `render/ranking-paint.js`: two-page ranking screen Canvas drawing (`window.RankingPaint`).
+- `render/ranking-preview.js`: ranking screen pagination, hover animation and snapshot sync (`window.RankingPreview`).
 
 ## UI
 

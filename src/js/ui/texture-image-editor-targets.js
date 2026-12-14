@@ -3,6 +3,9 @@
 // 由 texture-image-editor.js 按职责拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+(function (window) {
+        'use strict';
+
         function cloneFrame(source) {
             const width = source.naturalWidth || source.videoWidth || source.width || 0;
             const height = source.naturalHeight || source.videoHeight || source.height || 0;
@@ -333,7 +336,8 @@
                 };
             }
 
-            if (/^(noteimage|holdnoteheadimage|holdnotetailimage)/i.test(rawKey)) {
+            const slot = window.SkinIniKeys.parseManiaImageKeySlot(rawKey);
+            if (slot && (slot.kind === 'note' || slot.kind === 'head' || slot.kind === 'tail' || /^noteimage/i.test(rawKey))) {
                 return {
                     axis: null,
                     size: 0,
@@ -341,7 +345,7 @@
                 };
             }
 
-            if (/^holdnotebodyimage/i.test(rawKey) || /^noteimage\d*l$/i.test(rawKey)) {
+            if (slot && slot.kind === 'body') {
                 return {
                     axis: null,
                     size: 0,
@@ -356,5 +360,22 @@
             };
         }
 
-        window.openTextureLibraryGeneralEditor = openTextureLibraryGeneralEditor;
-        window.getEffectiveParamForTarget = getEffectiveParamForTarget;
+        const api = Object.freeze({
+            cloneFrame,
+            stripTextureName,
+            getTargetBaseName,
+            getTextureTabParamsForKeys,
+            getTextureTabParams,
+            getTextureLibraryTargetKey,
+            buildTextureLibraryEditorTarget,
+            openTextureLibraryGeneralEditor,
+            buildEditorTarget,
+            getParamTrackIndex,
+            getConfiguredColumnWidth,
+            getUniformResizeResult,
+            getEffectiveParamForTarget,
+            getStretchFixTarget
+        });
+        window.TextureImageEditorTargets = api;
+        Object.assign(window, api);
+})(window);
