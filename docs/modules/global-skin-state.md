@@ -17,7 +17,7 @@
   - **撤回/重置边界**：表 1 中标为 `undo + reset` 的 11 个 `let`（外加附表 2 个 `const` Map：`textureEditRecipes`、`longBodyComposerSessions`）组成可撤回皮肤状态核心；表 2 与表 3 状态不得污染撤回栈。
   - **全局测试兼容面**：e2e 直接访问 `currentSkinZip`、`defaultSkinImageStore`、`activeEditorKeyCount`（经 `getActiveKeyCount`）、`canvasEditMode`、`continuousActionActive`、`undoStack` 等全局名；P3-T2 迁入命名空间后必须通过 `Object.defineProperty(window, name, { get, set, configurable: true })` 就地代理。
   - **已知缺口（输入 P4；P3-T2 已落地项标注）**：
-    - `globalSkinVersion`（`core/state.js`）在 `startFromDefaultSkin` 中未显式重置为 `2.7` 且未进入 undo 快照；P4 接入切片注册表时需在 `reset()` 补齐或直接由 `currentSkinMetadata.general.Version` 派生。
+    - ~~`globalSkinVersion`（`core/state.js`）在 `startFromDefaultSkin` 中未显式重置为 `2.7` 且未进入 undo 快照~~：已于 P4 接入 `ui/history-slices.js` 切片注册表（支持 `capture`/`restore`/`reset` 重置为 `2.7`）。
     - ~~`lastAnimFrameTime`、`canvasBgAlpha`、`canvasBgTargetAlpha`~~：已于 P3-T2 从 `core/state.js` 清理。
     - `ui/texture-image-editor-state.js` 的 `state`、`tabs` 等短名已于 P3-T2 收口到 `window.TextureImageEditorState` 命名空间并通过 `Object.defineProperty` 就地代理 `window` 兼容面。
 
@@ -55,7 +55,7 @@
 
 ## 复用状态
 
-- implemented（盘点基线完成，P3-T2 已消费并缩减至 42 个顶层 `let`，供 P4 继续消费）
+- implemented（盘点基线完成，P3-T2 已消费并缩减至 42 个顶层 `let`，P4 已将全部可撤回工作区状态收口到 `ui/history-slices.js` 切片注册表）
 
 ---
 
@@ -70,7 +70,7 @@
 | `skinHitsoundReplacements` | `core/state.js:L18` | undo + reset | `parser/skin-import.js`、`ui/agent-session-config-hitsounds.js`、`ui/history.js`、`ui/hitsound-editor.js` | 打击音效虚拟替换覆盖层 Map；`preserveNonTextureSettings` 模式下跳过还原，`afterRestore` 触发目录与音频重建 |
 | `maniaSkinConfigurations` | `core/state.js:L22` | undo + reset | `parser/skin-import.js`、`skin/mania-config.js`、`skin/skin-ini.js`、`ui/history.js`、`ui/missing-key-config.js` | 各键数 `[Mania]` 配置 Map；`preserveNonTextureSettings` 仅合并贴图字段；大量 UI 通过 `getManiaSkinConfig()` 就地改配置对象属性 |
 | `globalSkinImageLookups` | `core/state.js:L23` | undo + reset | `parser/skin-import.js`、`skin/skin-ini.js`、`ui/animation-editor.js`、`ui/history.js`、`ui/texture-image-editor-store-serialize.js`、`ui/texture-library-operations.js`、`ui/texture-param-lookup.js`、`ui/texture-upload.js` | 非 Mania 全局贴图查找表 Map（如界面/光标/分数贴图槽位别名） |
-| `globalSkinVersion` | `core/state.js:L28` | 导入写入（⚠ P4 补 reset） | `skin/skin-ini.js` | `skin.ini [General] Version` 数值快照（默认 `2.7`）；`startFromDefaultSkin` 当前未显式重置为 `2.7` 且未入 undo，P4 需在 `reset()` 补齐或由 `currentSkinMetadata` 派生 |
+| `globalSkinVersion` | `core/state.js:L28` | undo + reset（P4 已补齐） | `skin/skin-ini.js`、`ui/history-slices.js` | `skin.ini [General] Version` 数值快照（默认 `2.7`）；P4 已注册为历史切片，支持撤回/重做与默认皮肤切换时重置为 `2.7` |
 | `activeSkinBlobUrls` | `core/state.js:L29` | reset（释放并清空） | `parser/skin-import.js`、`ui/history.js` | 已解码皮肤贴图的 `blob:` URL 列表，切换皮肤时统一 `URL.revokeObjectURL` 防内存泄漏 |
 | `currentSkinZip` | `core/state.js:L32` | reset（导入/默认切换） | `parser/skin-import.js`、`ui/history.js` | 当前导入皮肤的 `JSZip` 句柄（默认工作区为 `null`）；e2e 直接访问全局名 |
 | `currentSkinFileName` | `core/state.js:L33` | reset（导入/默认切换） | `parser/skin-import.js`、`skin/mania-config.js`、`ui/history.js` | 当前皮肤包文件名（导出默认文件名基线） |

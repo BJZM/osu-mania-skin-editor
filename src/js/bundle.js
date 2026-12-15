@@ -36169,14 +36169,64 @@ void primeDefaultSkin();
         }
 // --- END ui/export.js ---
 
-// --- BEGIN ui/history.js ---
+// --- BEGIN ui/history-slices.js ---
 // ============================================================================
-// history.js - 皮肤快照、撤销、重做与初始状态复原
-// 依赖：parser/skin-assets.js、ui/param-core.js
+// history-slices.js - 皮肤快照克隆工具与撤回历史切片注册表
+// 依赖：parser/skin-assets.js、skin/parameter-schema-mania.js
 // ============================================================================
 (function (window) {
         'use strict';
-        // ===== 皮肤快照与复原系统 (Skin Snapshot & Restore System) =====
+
+        function normalizeStoreKey(key) {
+            return typeof normalizeSkinAssetStoreKey === 'function'
+                ? normalizeSkinAssetStoreKey(key)
+                : String(key || '').toLowerCase();
+        }
+
+        function replaceMapEntries(target, source, mapValue = null, mapKey = null) {
+            if (!(target instanceof Map)) return;
+            target.clear();
+            if (!(source instanceof Map)) return;
+            for (const [k, v] of source.entries()) {
+                const nextKey = mapKey ? mapKey(k) : k;
+                const nextVal = mapValue ? mapValue(v) : v;
+                target.set(nextKey, nextVal);
+            }
+        }
+
+        function createDefaultSkinFontsConfig() {
+            return {
+                scorePrefix: 'score',
+                scoreOverlap: 0,
+                comboPrefix: 'combo',
+                comboOverlap: 0,
+                hitCirclePrefix: 'default',
+                hitCircleOverlap: -2,
+                hasExplicitScoreOverlap: false,
+                hasExplicitComboOverlap: false,
+                hasExplicitComboPrefix: false
+            };
+        }
+
+        function createFallbackDefaultSkinMetadata() {
+            return {
+                general: {
+                    Name: '默认皮肤',
+                    Author: 'osu! / ppy',
+                    Version: 'latest',
+                    AnimationFramerate: -1,
+                    CursorRotate: 0,
+                    CursorExpand: 1,
+                    CursorCentre: 1,
+                    ComboBurstRandom: 0
+                },
+                colours: {},
+                fonts: {},
+                rawSections: {},
+                rawIniText: ''
+            };
+        }
+
         function cloneSkinAssetEntry(entry) {
             if (!entry) return null;
             const cloned = {
@@ -36203,12 +36253,8 @@ void primeDefaultSkin();
         function cloneManiaSkinConfig(cfg) {
             if (!cfg) return null;
             const cloned = { ...cfg };
-            if (cfg.ImageLookups instanceof Map) {
-                cloned.ImageLookups = new Map(cfg.ImageLookups);
-            }
-            if (cfg.FlipSettings instanceof Map) {
-                cloned.FlipSettings = new Map(cfg.FlipSettings);
-            }
+            if (cfg.ImageLookups instanceof Map) cloned.ImageLookups = new Map(cfg.ImageLookups);
+            if (cfg.FlipSettings instanceof Map) cloned.FlipSettings = new Map(cfg.FlipSettings);
             if (Array.isArray(cfg.ColumnLineWidth)) cloned.ColumnLineWidth = [...cfg.ColumnLineWidth];
             if (Array.isArray(cfg.ColumnSpacing)) cloned.ColumnSpacing = [...cfg.ColumnSpacing];
             if (Array.isArray(cfg.ColumnWidth)) cloned.ColumnWidth = [...cfg.ColumnWidth];
@@ -36249,25 +36295,28 @@ void primeDefaultSkin();
                 '_isDefaultFallback',
                 '_useDefaultSkinForUnsetManiaTextures'
             ];
-            for (const p of window.ParameterSchemaMania.SKIN_INI_PARAM_SCHEMA_MANIA) {
+            const maniaSchema = window.ParameterSchemaMania &&
+                Array.isArray(window.ParameterSchemaMania.SKIN_INI_PARAM_SCHEMA_MANIA)
+                ? window.ParameterSchemaMania.SKIN_INI_PARAM_SCHEMA_MANIA
+                : [];
+            for (const p of maniaSchema) {
                 if (p && p.key && !nonTextureKeys.includes(p.key)) nonTextureKeys.push(p.key);
             }
             for (const key of nonTextureKeys) {
-                if (key in sourceCfg) {
-                    const val = sourceCfg[key];
-                    if (Array.isArray(val)) {
-                        targetCfg[key] = val.map(item => (item && typeof item === 'object') ? { ...item } : item);
-                    } else if (val instanceof Map) {
-                        targetCfg[key] = new Map(val);
-                    } else if (val && typeof val === 'object') {
-                        try {
-                            targetCfg[key] = JSON.parse(JSON.stringify(val));
-                        } catch (_) {
-                            targetCfg[key] = { ...val };
-                        }
-                    } else {
-                        targetCfg[key] = val;
+                if (!(key in sourceCfg)) continue;
+                const val = sourceCfg[key];
+                if (Array.isArray(val)) {
+                    targetCfg[key] = val.map(item => (item && typeof item === 'object') ? { ...item } : item);
+                } else if (val instanceof Map) {
+                    targetCfg[key] = new Map(val);
+                } else if (val && typeof val === 'object') {
+                    try {
+                        targetCfg[key] = JSON.parse(JSON.stringify(val));
+                    } catch (_) {
+                        targetCfg[key] = { ...val };
                     }
+                } else {
+                    targetCfg[key] = val;
                 }
             }
         }
@@ -36281,65 +36330,53 @@ void primeDefaultSkin();
             return newMap;
         }
 
-        const undoStack = [];
-        const redoStack = [];
-        const MAX_UNDO_STACK = 40;
-        let isPerformingUndoRedo = false;
-        let continuousActionActive = false;
-        let continuousActionTimer = null;
-        let activeHistoryTransaction = null;
-
-        function clearContinuousActionState() {
-            if (continuousActionTimer) {
-                clearTimeout(continuousActionTimer);
-                continuousActionTimer = null;
+        function cloneHitsoundReplacementsFallback(source) {
+            const cloned = new Map();
+            if (!(source instanceof Map)) return cloned;
+            for (const [key, record] of source.entries()) {
+                if (!record || !record.path || !record.bytes) continue;
+                cloned.set(key, {
+                    ...record,
+                    originalPaths: Array.isArray(record.originalPaths) ? [...record.originalPaths] : []
+                });
             }
-            continuousActionActive = false;
+            return cloned;
         }
 
-        function isHistoryTransactionActive() {
-            return activeHistoryTransaction !== null;
+        function areHitsoundReplacementsEqualFallback(left, right) {
+            const leftMap = left instanceof Map ? left : new Map();
+            const rightMap = right instanceof Map ? right : new Map();
+            if (leftMap.size !== rightMap.size) return false;
+            for (const [key, leftRecord] of leftMap.entries()) {
+                const rightRecord = rightMap.get(key);
+                if (!rightRecord) return false;
+                if (String(leftRecord?.path || '').toLowerCase() !== String(rightRecord?.path || '').toLowerCase()) {
+                    return false;
+                }
+                if (leftRecord?.bytes !== rightRecord?.bytes) return false;
+            }
+            return true;
         }
 
-        function updateUndoButtonState() {
-            const redoBtn = document.getElementById('canvasRedoBtn');
-            const undoBtn = document.getElementById('canvasUndoBtn');
-            const count = undoStack.length;
-            const redoCount = redoStack.length;
-            const redoDesc = window.I18n.t(redoStack[redoStack.length - 1]?.desc || '已撤回的操作');
-            const undoDesc = window.I18n.t(undoStack[undoStack.length - 1]?.desc || '上一步操作');
-            const redoTitle = redoCount > 0
-                ? window.I18n.t('重做: {desc} (Ctrl+Y / Ctrl+Shift+Z)', { desc: redoDesc })
-                : '暂无可重做的操作 (Ctrl+Y / Ctrl+Shift+Z)';
-            const title = count > 0
-                ? window.I18n.t('撤回: {desc} (Ctrl+Z)', { desc: undoDesc })
-                : '暂无可撤回操作 (Ctrl+Z)';
+        function cloneFrameSafe(frame) {
+            if (!frame) return null;
+            return typeof cloneFrame === 'function' ? cloneFrame(frame) : { ...frame };
+        }
 
-            if (redoBtn) {
-                redoBtn.disabled = (redoCount === 0);
-                redoBtn.style.opacity = (redoCount === 0) ? '0.45' : '1';
-                redoBtn.style.cursor = (redoCount === 0) ? 'not-allowed' : 'pointer';
-                redoBtn.title = redoTitle;
+        function cloneLongBodyPreComposerStateSafe(value) {
+            if (typeof cloneLongBodyPreComposerState === 'function') {
+                return cloneLongBodyPreComposerState(value);
             }
-            if (undoBtn) {
-                undoBtn.disabled = (count === 0);
-                undoBtn.style.opacity = (count === 0) ? '0.45' : '1';
-                undoBtn.style.cursor = (count === 0) ? 'not-allowed' : 'pointer';
-                undoBtn.title = title;
-            }
-            const textureEditorModal = document.getElementById('textureImageEditorModal');
-            if (textureEditorModal && textureEditorModal.classList.contains('active') &&
-                typeof updateEditorHistoryButtons === 'function') {
-                updateEditorHistoryButtons();
-            }
+            if (!value || typeof value !== 'object') return value ?? null;
+            try { return JSON.parse(JSON.stringify(value)); } catch (_) { return { ...value }; }
         }
 
         function cloneLongBodyComposerSessionForHistory(session) {
             if (!session) return null;
             return {
-                baseFrames: (session.baseFrames || []).map((frame) => cloneFrame(frame)),
-                preComposerState: cloneLongBodyPreComposerState(session.preComposerState),
-                tailFrame: session.tailFrame ? cloneFrame(session.tailFrame) : null,
+                baseFrames: (session.baseFrames || []).map((frame) => cloneFrameSafe(frame)),
+                preComposerState: cloneLongBodyPreComposerStateSafe(session.preComposerState),
+                tailFrame: session.tailFrame ? cloneFrameSafe(session.tailFrame) : null,
                 bodySourceName: session.bodySourceName || '',
                 tailSourceName: session.tailSourceName || '',
                 tailRestoreSourceName: session.tailRestoreSourceName || '',
@@ -36371,7 +36408,15 @@ void primeDefaultSkin();
 
         function cloneCreatedTextureParamsEntryForHistory(entry) {
             if (!entry || typeof entry !== 'object') return entry;
-            return window.TextureLibraryOperations.cloneTextureEditParams(entry);
+            if (window.TextureLibraryOperations &&
+                typeof window.TextureLibraryOperations.cloneTextureEditParams === 'function') {
+                return window.TextureLibraryOperations.cloneTextureEditParams(entry);
+            }
+            try {
+                return JSON.parse(JSON.stringify(entry));
+            } catch (_) {
+                return { ...entry };
+            }
         }
 
         function cloneTextureEditRecipeParams(params, rgbOverride = undefined) {
@@ -36391,13 +36436,13 @@ void primeDefaultSkin();
         function cloneTextureEditRecipeEntry(recipe) {
             if (!recipe || typeof recipe !== 'object') return null;
             return {
-                sourceFrames: (recipe.sourceFrames || []).map((f) => cloneFrame(f)),
+                sourceFrames: (recipe.sourceFrames || []).map((f) => cloneFrameSafe(f)),
                 originalReference: recipe.originalReference,
                 keyImageOriginalSources: typeof cloneKeyImageEditSources === 'function'
                     ? cloneKeyImageEditSources(recipe.keyImageOriginalSources)
-                    : {},
+                    : { ...(recipe.keyImageOriginalSources || {}) },
                 params: cloneTextureEditRecipeParams(recipe.params),
-                outputFrames: (recipe.outputFrames || []).map((f) => cloneFrame(f))
+                outputFrames: (recipe.outputFrames || []).map((f) => cloneFrameSafe(f))
             };
         }
 
@@ -36406,46 +36451,398 @@ void primeDefaultSkin();
             return new Map(Array.from(recipesMap.entries(), ([k, v]) => [k, cloneTextureEditRecipeEntry(v)]));
         }
 
-        function createSkinSnapshot(desc = '操作') {
-            return {
-                desc,
-                timestamp: Date.now(),
-                maniaSkinConfigurations: cloneManiaSkinConfigs(maniaSkinConfigurations),
-                currentSkinMetadata: JSON.parse(JSON.stringify(currentSkinMetadata)),
-                skinFontsConfig: { ...skinFontsConfig },
-                globalSkinImageLookups: new Map(globalSkinImageLookups),
-                skinImageStore: cloneSkinImageStore(skinImageStore),
-                skinFallbackImageStore: cloneSkinImageStore(skinFallbackImageStore),
-                skinHitsoundReplacements: typeof cloneSkinHitsoundReplacements === 'function'
-                    ? cloneSkinHitsoundReplacements()
-                    : new Map(),
-                userReplacedTextures: new Map(userReplacedTextures),
-                deletedSkinTexturePaths: new Set(deletedSkinTexturePaths),
-                createdSkinTextureParams: new Map(Array.from(
-                    createdSkinTextureParams.entries(),
-                    ([k, v]) => [k, cloneCreatedTextureParamsEntryForHistory(v)]
-                )),
-                textureEditRecipes: (typeof textureEditRecipes !== 'undefined' && textureEditRecipes instanceof Map)
-                    ? cloneTextureEditRecipesForHistory(textureEditRecipes)
-                    : null,
-                longBodyComposerSessions: cloneLongBodyComposerSessionsForHistory(),
-                activeEditorKeyCount: activeEditorKeyCount,
-                revisionId: window.skinWorkspaceRevision
-                    ? window.skinWorkspaceRevision.currentId()
-                    : 0
+        // ===== 撤回历史切片注册表 (History Slice Registry) =====
+        const historySlices = new Map();
+
+        function registerHistorySlice(slice) {
+            if (!slice || typeof slice.key !== 'string' || !slice.key.trim()) {
+                throw new Error('History slice must provide a non-empty string key');
+            }
+            if (typeof slice.capture !== 'function' || typeof slice.restore !== 'function') {
+                throw new Error(`History slice "${slice.key}" must provide capture() and restore()`);
+            }
+            const normalized = {
+                key: slice.key.trim(),
+                order: Number.isFinite(Number(slice.order)) ? Number(slice.order) : 50,
+                capture: slice.capture,
+                restore: slice.restore,
+                reset: typeof slice.reset === 'function' ? slice.reset : null,
+                afterRestore: typeof slice.afterRestore === 'function' ? slice.afterRestore : null
             };
+            historySlices.set(normalized.key, normalized);
+            return () => {
+                if (historySlices.get(normalized.key) === normalized) {
+                    historySlices.delete(normalized.key);
+                }
+            };
+        }
+
+        function getOrderedHistorySlices() {
+            return Array.from(historySlices.values()).sort((a, b) => a.order - b.order);
+        }
+
+        function resetHistorySlices(ctx = {}) {
+            for (const slice of getOrderedHistorySlices()) {
+                if (slice.reset) slice.reset(ctx);
+            }
+        }
+
+        // ===== 内置历史切片（按 order 严格有序） =====
+        registerHistorySlice({
+            key: 'skinHitsoundReplacements',
+            order: 10,
+            capture: () => (typeof cloneSkinHitsoundReplacements === 'function'
+                ? cloneSkinHitsoundReplacements()
+                : cloneHitsoundReplacementsFallback(
+                    typeof skinHitsoundReplacements !== 'undefined' ? skinHitsoundReplacements : null
+                )),
+            restore: (value, ctx) => {
+                if (ctx.preserveNonTexture) return;
+                const current = typeof skinHitsoundReplacements !== 'undefined' ? skinHitsoundReplacements : null;
+                const equal = typeof areSkinHitsoundReplacementsEqual === 'function'
+                    ? areSkinHitsoundReplacementsEqual(current, value)
+                    : areHitsoundReplacementsEqualFallback(current, value);
+                if (equal) return;
+                ctx.dirtyFlags.hitsoundReplacementsChanged = true;
+                if (typeof restoreSkinHitsoundReplacements === 'function') {
+                    restoreSkinHitsoundReplacements(value);
+                } else if (current instanceof Map) {
+                    replaceMapEntries(current, cloneHitsoundReplacementsFallback(value));
+                }
+                if (typeof refreshSkinHitsoundCatalogWithReplacements === 'function') {
+                    refreshSkinHitsoundCatalogWithReplacements();
+                }
+            },
+            afterRestore: (ctx) => {
+                if (ctx.dirtyFlags.hitsoundReplacementsChanged &&
+                    typeof refreshManiaHitsoundPlaybackAfterEdit === 'function') {
+                    void refreshManiaHitsoundPlaybackAfterEdit();
+                }
+            },
+            reset: () => {
+                if (typeof clearSkinHitsoundReplacements === 'function') {
+                    clearSkinHitsoundReplacements();
+                } else if (typeof skinHitsoundReplacements !== 'undefined' && skinHitsoundReplacements instanceof Map) {
+                    skinHitsoundReplacements.clear();
+                }
+            }
+        });
+
+        registerHistorySlice({
+            key: 'userReplacedTextures',
+            order: 20,
+            capture: () => new Map(userReplacedTextures),
+            restore: (value) => { replaceMapEntries(userReplacedTextures, value); },
+            reset: () => { userReplacedTextures.clear(); }
+        });
+
+        registerHistorySlice({
+            key: 'deletedSkinTexturePaths',
+            order: 21,
+            capture: () => new Set(deletedSkinTexturePaths),
+            restore: (value) => {
+                deletedSkinTexturePaths.clear();
+                if (value) {
+                    for (const name of value) deletedSkinTexturePaths.add(name);
+                }
+            },
+            reset: () => { deletedSkinTexturePaths.clear(); }
+        });
+
+        registerHistorySlice({
+            key: 'createdSkinTextureParams',
+            order: 22,
+            capture: () => new Map(Array.from(
+                createdSkinTextureParams.entries(),
+                ([k, v]) => [k, cloneCreatedTextureParamsEntryForHistory(v)]
+            )),
+            restore: (value) => {
+                replaceMapEntries(createdSkinTextureParams, value, cloneCreatedTextureParamsEntryForHistory);
+            },
+            reset: () => { createdSkinTextureParams.clear(); }
+        });
+
+        registerHistorySlice({
+            key: 'textureEditRecipes',
+            order: 23,
+            capture: () => ((typeof textureEditRecipes !== 'undefined' && textureEditRecipes instanceof Map)
+                ? cloneTextureEditRecipesForHistory(textureEditRecipes)
+                : null),
+            restore: (value) => {
+                if (typeof textureEditRecipes === 'undefined' || !(textureEditRecipes instanceof Map)) return;
+                replaceMapEntries(textureEditRecipes, cloneTextureEditRecipesForHistory(value));
+            },
+            reset: () => {
+                if (typeof textureEditRecipes !== 'undefined' && textureEditRecipes instanceof Map) {
+                    textureEditRecipes.clear();
+                }
+            }
+        });
+
+        registerHistorySlice({
+            key: 'longBodyComposerSessions',
+            order: 24,
+            capture: () => cloneLongBodyComposerSessionsForHistory(),
+            restore: (value) => {
+                if (typeof longBodyComposerSessions === 'undefined' || !(longBodyComposerSessions instanceof Map)) {
+                    return;
+                }
+                longBodyComposerSessions.clear();
+                if (!value) return;
+                for (const [key, session] of value.entries()) {
+                    const cloned = cloneLongBodyComposerSessionForHistory(session);
+                    if (cloned) longBodyComposerSessions.set(key, cloned);
+                }
+            },
+            reset: () => {
+                if (typeof longBodyComposerSessions !== 'undefined' && longBodyComposerSessions instanceof Map) {
+                    longBodyComposerSessions.clear();
+                }
+            }
+        });
+
+        registerHistorySlice({
+            key: 'maniaSkinConfigurations',
+            order: 30,
+            capture: () => cloneManiaSkinConfigs(maniaSkinConfigurations),
+            restore: (value, ctx) => {
+                const currentNonTextureConfigs = ctx.preserveNonTexture
+                    ? cloneManiaSkinConfigs(maniaSkinConfigurations)
+                    : null;
+                maniaSkinConfigurations.clear();
+                if (value) {
+                    for (const [k, v] of value.entries()) {
+                        const cloned = cloneManiaSkinConfig(v);
+                        if (ctx.preserveNonTexture && currentNonTextureConfigs && currentNonTextureConfigs.has(k)) {
+                            copyNonTextureManiaProperties(currentNonTextureConfigs.get(k), cloned);
+                        }
+                        maniaSkinConfigurations.set(k, cloned);
+                    }
+                }
+                if (ctx.preserveNonTexture && currentNonTextureConfigs) {
+                    for (const [k, v] of currentNonTextureConfigs.entries()) {
+                        if (!maniaSkinConfigurations.has(k)) {
+                            maniaSkinConfigurations.set(k, cloneManiaSkinConfig(v));
+                        }
+                    }
+                }
+            },
+            reset: () => { maniaSkinConfigurations.clear(); }
+        });
+
+        registerHistorySlice({
+            key: 'currentSkinMetadata',
+            order: 40,
+            capture: () => JSON.parse(JSON.stringify(currentSkinMetadata)),
+            restore: (value, ctx) => {
+                if (!ctx.preserveNonTexture && value) {
+                    currentSkinMetadata = JSON.parse(JSON.stringify(value));
+                }
+            },
+            reset: () => {
+                currentSkinMetadata = typeof createEditableDefaultSkinMetadata === 'function'
+                    ? createEditableDefaultSkinMetadata()
+                    : createFallbackDefaultSkinMetadata();
+            }
+        });
+
+        registerHistorySlice({
+            key: 'skinFontsConfig',
+            order: 41,
+            capture: () => ({ ...skinFontsConfig }),
+            restore: (value, ctx) => {
+                if (!ctx.preserveNonTexture && value) {
+                    skinFontsConfig = { ...value };
+                }
+            },
+            reset: () => { skinFontsConfig = createDefaultSkinFontsConfig(); }
+        });
+
+        registerHistorySlice({
+            key: 'globalSkinVersion',
+            order: 42,
+            capture: () => ((typeof globalSkinVersion === 'number' && Number.isFinite(globalSkinVersion))
+                ? globalSkinVersion
+                : 2.7),
+            restore: (value, ctx) => {
+                if (!ctx.preserveNonTexture && typeof value === 'number' && Number.isFinite(value)) {
+                    globalSkinVersion = value;
+                }
+            },
+            reset: () => { globalSkinVersion = 2.7; }
+        });
+
+        registerHistorySlice({
+            key: 'globalSkinImageLookups',
+            order: 43,
+            capture: () => new Map(globalSkinImageLookups),
+            restore: (value) => { replaceMapEntries(globalSkinImageLookups, value); },
+            reset: () => { globalSkinImageLookups.clear(); }
+        });
+
+        registerHistorySlice({
+            key: 'skinImageStore',
+            order: 44,
+            capture: () => cloneSkinImageStore(skinImageStore),
+            restore: (value) => {
+                replaceMapEntries(skinImageStore, value, cloneSkinAssetEntry, normalizeStoreKey);
+            },
+            reset: () => { skinImageStore.clear(); }
+        });
+
+        registerHistorySlice({
+            key: 'skinFallbackImageStore',
+            order: 45,
+            capture: () => cloneSkinImageStore(skinFallbackImageStore),
+            restore: (value) => {
+                replaceMapEntries(skinFallbackImageStore, value, cloneSkinAssetEntry, normalizeStoreKey);
+            },
+            reset: () => { skinFallbackImageStore.clear(); }
+        });
+
+        registerHistorySlice({
+            key: 'activeEditorKeyCount',
+            order: 50,
+            capture: () => activeEditorKeyCount,
+            restore: (value, ctx) => {
+                if (!ctx.preserveNonTexture && value) {
+                    activeEditorKeyCount = value;
+                }
+            },
+            reset: (ctx) => {
+                activeEditorKeyCount = (ctx && Number.isFinite(ctx.keyCount)) ? ctx.keyCount : 4;
+            }
+        });
+
+        registerHistorySlice({
+            key: 'revisionId',
+            order: 100,
+            capture: () => (window.skinWorkspaceRevision ? window.skinWorkspaceRevision.currentId() : 0),
+            restore: () => {},
+            afterRestore: (ctx) => {
+                if (window.skinWorkspaceRevision) window.skinWorkspaceRevision.adopt(ctx.snap);
+            },
+            reset: () => {
+                if (window.skinWorkspaceRevision) window.skinWorkspaceRevision.reset();
+            }
+        });
+
+        const api = {
+            cloneSkinAssetEntry,
+            cloneSkinImageStore,
+            cloneManiaSkinConfig,
+            copyNonTextureManiaProperties,
+            cloneManiaSkinConfigs,
+            cloneLongBodyComposerSessionForHistory,
+            cloneLongBodyComposerSessionsForHistory,
+            cloneCreatedTextureParamsEntryForHistory,
+            cloneTextureEditRecipeParams,
+            cloneTextureEditRecipeEntry,
+            cloneTextureEditRecipesForHistory,
+            registerHistorySlice,
+            getOrderedHistorySlices,
+            resetHistorySlices
+        };
+        Object.assign(window, api);
+        window.SkinHistorySlices = Object.freeze(api);
+})(window);
+// --- END ui/history-slices.js ---
+
+// --- BEGIN ui/history.js ---
+// ============================================================================
+// history.js - 皮肤快照调度、撤销、重做、历史事务与初始状态复原
+// 依赖：ui/history-slices.js、parser/skin-assets.js、ui/param-core.js
+// ============================================================================
+(function (window) {
+        'use strict';
+
+        const undoStack = [];
+        const redoStack = [];
+        const MAX_UNDO_STACK = 40;
+        let isPerformingUndoRedo = false;
+        let continuousActionActive = false;
+        let continuousActionTimer = null;
+        let activeHistoryTransaction = null;
+
+        const historyMutationListeners = new Set();
+
+        function onSkinHistoryMutation(listener) {
+            if (typeof listener !== 'function') return () => {};
+            historyMutationListeners.add(listener);
+            return () => { historyMutationListeners.delete(listener); };
+        }
+
+        function emitSkinHistoryMutation(reason, desc) {
+            const payload = { reason, desc };
+            for (const listener of Array.from(historyMutationListeners)) {
+                try {
+                    listener(payload);
+                } catch (err) {
+                    console.error('[History] 历史变更订阅回调执行失败:', err);
+                }
+            }
+        }
+
+        function clearContinuousActionState() {
+            if (continuousActionTimer) {
+                clearTimeout(continuousActionTimer);
+                continuousActionTimer = null;
+            }
+            continuousActionActive = false;
+        }
+
+        function isHistoryTransactionActive() {
+            return activeHistoryTransaction !== null;
+        }
+
+        function updateUndoButtonState() {
+            if (typeof document === 'undefined') return;
+            const redoBtn = document.getElementById('canvasRedoBtn');
+            const undoBtn = document.getElementById('canvasUndoBtn');
+            const count = undoStack.length;
+            const redoCount = redoStack.length;
+            const t = (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t : (s) => s;
+            const redoDesc = t(redoStack[redoStack.length - 1]?.desc || '已撤回的操作');
+            const undoDesc = t(undoStack[undoStack.length - 1]?.desc || '上一步操作');
+            const redoTitle = redoCount > 0
+                ? t('重做: {desc} (Ctrl+Y / Ctrl+Shift+Z)', { desc: redoDesc })
+                : '暂无可重做的操作 (Ctrl+Y / Ctrl+Shift+Z)';
+            const title = count > 0
+                ? t('撤回: {desc} (Ctrl+Z)', { desc: undoDesc })
+                : '暂无可撤回操作 (Ctrl+Z)';
+
+            if (redoBtn) {
+                redoBtn.disabled = (redoCount === 0);
+                redoBtn.style.opacity = (redoCount === 0) ? '0.45' : '1';
+                redoBtn.style.cursor = (redoCount === 0) ? 'not-allowed' : 'pointer';
+                redoBtn.title = redoTitle;
+            }
+            if (undoBtn) {
+                undoBtn.disabled = (count === 0);
+                undoBtn.style.opacity = (count === 0) ? '0.45' : '1';
+                undoBtn.style.cursor = (count === 0) ? 'not-allowed' : 'pointer';
+                undoBtn.title = title;
+            }
+            const textureEditorModal = document.getElementById('textureImageEditorModal');
+            if (textureEditorModal && textureEditorModal.classList.contains('active') &&
+                typeof updateEditorHistoryButtons === 'function') {
+                updateEditorHistoryButtons();
+            }
+        }
+
+        function createSkinSnapshot(desc = '操作') {
+            const snap = { desc, timestamp: Date.now() };
+            for (const slice of window.SkinHistorySlices.getOrderedHistorySlices()) {
+                snap[slice.key] = slice.capture();
+            }
+            return snap;
         }
 
         function recordSkinUndoBeforeChange(desc = '修改参数', options = {}) {
             if (isPerformingUndoRedo) return;
-            // 历史事务或 Agent 批次在开始前已经记录过一次完整快照。批次内部的贴图、
-            // 参数和联动修改继续走原有写入路径，但不再拆成多条撤回记录。
-            if (activeHistoryTransaction ||
-                (window.skinAgentSession &&
-                 typeof window.skinAgentSession.isApplying === 'function' &&
-                 window.skinAgentSession.isApplying())) {
-                return;
-            }
+            // 历史事务在开始前已经记录过一次完整快照。事务内部的贴图、参数和联动修改
+            // 继续走原有写入路径，但不再拆成多条撤回记录。
+            if (activeHistoryTransaction) return;
             if (typeof invalidateKeyImageHeightPersistence === 'function') {
                 invalidateKeyImageHeightPersistence();
             }
@@ -36457,10 +36854,7 @@ void primeDefaultSkin();
                 if (window.skinWorkspaceRevision) window.skinWorkspaceRevision.advance();
                 continuousActionActive = true;
                 updateUndoButtonState();
-                if (window.skinAgentSession &&
-                    typeof window.skinAgentSession.notifyExternalMutation === 'function') {
-                    window.skinAgentSession.notifyExternalMutation(desc);
-                }
+                emitSkinHistoryMutation('record', desc);
             }
             syncTextureEditorNonTextureSettings();
             if (continuousActionTimer) clearTimeout(continuousActionTimer);
@@ -36487,11 +36881,7 @@ void primeDefaultSkin();
             if (window.skinWorkspaceRevision) {
                 window.skinWorkspaceRevision.advance();
             }
-            activeHistoryTransaction = {
-                desc,
-                snapshot,
-                redoBefore
-            };
+            activeHistoryTransaction = { desc, snapshot, redoBefore };
             return activeHistoryTransaction;
         }
 
@@ -36508,10 +36898,8 @@ void primeDefaultSkin();
             redoStack.length = 0;
             syncTextureEditorNonTextureSettings();
             updateUndoButtonState();
-            if (options.notifyExternal !== false &&
-                window.skinAgentSession &&
-                typeof window.skinAgentSession.notifyExternalMutation === 'function') {
-                window.skinAgentSession.notifyExternalMutation(tx.desc);
+            if (options.notifyExternal !== false) {
+                emitSkinHistoryMutation('commit', tx.desc);
             }
             return tx;
         }
@@ -36553,6 +36941,7 @@ void primeDefaultSkin();
         }
 
         function syncTextureEditorNonTextureSettings() {
+            if (typeof document === 'undefined') return;
             const modal = document.getElementById('textureImageEditorModal');
             if (!modal || (!modal.classList.contains('active') && modal.style.display === 'none')) {
                 return;
@@ -36567,176 +36956,67 @@ void primeDefaultSkin();
             if (typeof invalidateKeyImageHeightPersistence === 'function') {
                 invalidateKeyImageHeightPersistence();
             }
-            const preserveNonTexture = !!options.preserveNonTextureSettings;
-            const currentNonTextureConfigs = preserveNonTexture
-                ? cloneManiaSkinConfigs(maniaSkinConfigurations)
-                : null;
-            const hitsoundReplacementsChanged = !preserveNonTexture &&
-                typeof areSkinHitsoundReplacementsEqual === 'function' &&
-                !areSkinHitsoundReplacementsEqual(
-                    skinHitsoundReplacements,
-                    snap.skinHitsoundReplacements
-                );
+            const ctx = {
+                options,
+                preserveNonTexture: !!options.preserveNonTextureSettings,
+                snap,
+                dirtyFlags: {}
+            };
+            const orderedSlices = window.SkinHistorySlices.getOrderedHistorySlices();
             isPerformingUndoRedo = true;
             try {
-                // 0. 还原皮肤音效覆盖层，再重建当前生效的音效目录
-                if (hitsoundReplacementsChanged) {
-                    if (typeof restoreSkinHitsoundReplacements === 'function') {
-                        restoreSkinHitsoundReplacements(snap.skinHitsoundReplacements);
-                    }
-                    if (typeof refreshSkinHitsoundCatalogWithReplacements === 'function') {
-                        refreshSkinHitsoundCatalogWithReplacements();
-                    }
-                }
-
-                // 1. 还原 userReplacedTextures
-                userReplacedTextures.clear();
-                if (snap.userReplacedTextures) {
-                    for (const [k, v] of snap.userReplacedTextures.entries()) {
-                        userReplacedTextures.set(k, v);
-                    }
-                }
-                deletedSkinTexturePaths.clear();
-                if (snap.deletedSkinTexturePaths) {
-                    for (const name of snap.deletedSkinTexturePaths) {
-                        deletedSkinTexturePaths.add(name);
-                    }
-                }
-                createdSkinTextureParams.clear();
-                if (snap.createdSkinTextureParams) {
-                    for (const [k, v] of snap.createdSkinTextureParams.entries()) {
-                        createdSkinTextureParams.set(k, cloneCreatedTextureParamsEntryForHistory(v));
-                    }
-                }
-                if (typeof textureEditRecipes !== 'undefined' && textureEditRecipes instanceof Map) {
-                    textureEditRecipes.clear();
-                    const clonedRecipes = cloneTextureEditRecipesForHistory(snap.textureEditRecipes);
-                    if (clonedRecipes) {
-                        for (const [k, v] of clonedRecipes.entries()) {
-                            textureEditRecipes.set(k, v);
-                        }
-                    }
-                }
-                if (typeof longBodyComposerSessions !== 'undefined' &&
-                    longBodyComposerSessions instanceof Map) {
-                    longBodyComposerSessions.clear();
-                    if (snap.longBodyComposerSessions) {
-                        for (const [key, session] of snap.longBodyComposerSessions.entries()) {
-                            const cloned = cloneLongBodyComposerSessionForHistory(session);
-                            if (cloned) longBodyComposerSessions.set(key, cloned);
-                        }
-                    }
-                }
-
-                // 2. 还原 maniaSkinConfigurations
-                maniaSkinConfigurations.clear();
-                if (snap.maniaSkinConfigurations) {
-                    for (const [k, v] of snap.maniaSkinConfigurations.entries()) {
-                        const cloned = cloneManiaSkinConfig(v);
-                        if (preserveNonTexture && currentNonTextureConfigs && currentNonTextureConfigs.has(k)) {
-                            copyNonTextureManiaProperties(currentNonTextureConfigs.get(k), cloned);
-                        }
-                        maniaSkinConfigurations.set(k, cloned);
-                    }
-                }
-                if (preserveNonTexture && currentNonTextureConfigs) {
-                    for (const [k, v] of currentNonTextureConfigs.entries()) {
-                        if (!maniaSkinConfigurations.has(k)) {
-                            maniaSkinConfigurations.set(k, cloneManiaSkinConfig(v));
-                        }
-                    }
-                }
-
-                // 3. 还原 currentSkinMetadata & skinFontsConfig & globalSkinImageLookups
-                if (!preserveNonTexture) {
-                    if (snap.currentSkinMetadata) {
-                        currentSkinMetadata = JSON.parse(JSON.stringify(snap.currentSkinMetadata));
-                    }
-                    if (snap.skinFontsConfig) {
-                        skinFontsConfig = { ...snap.skinFontsConfig };
-                    }
-                }
-                globalSkinImageLookups.clear();
-                if (snap.globalSkinImageLookups) {
-                    for (const [k, v] of snap.globalSkinImageLookups.entries()) {
-                        globalSkinImageLookups.set(k, v);
-                    }
-                }
-
-                // 4. 还原 skinImageStore 与 skinFallbackImageStore
-                skinImageStore.clear();
-                if (snap.skinImageStore) {
-                    for (const [k, v] of snap.skinImageStore.entries()) {
-                        skinImageStore.set(
-                            normalizeSkinAssetStoreKey(k),
-                            cloneSkinAssetEntry(v)
-                        );
-                    }
-                }
-                skinFallbackImageStore.clear();
-                if (snap.skinFallbackImageStore) {
-                    for (const [k, v] of snap.skinFallbackImageStore.entries()) {
-                        skinFallbackImageStore.set(
-                            normalizeSkinAssetStoreKey(k),
-                            cloneSkinAssetEntry(v)
-                        );
-                    }
+                for (const slice of orderedSlices) {
+                    slice.restore(snap[slice.key], ctx);
                 }
                 if (typeof clearComboburstRuntimeEffects === 'function') {
                     clearComboburstRuntimeEffects();
                 }
                 if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
 
-                // 5. 还原活动键位
-                if (!preserveNonTexture && snap.activeEditorKeyCount) {
-                    activeEditorKeyCount = snap.activeEditorKeyCount;
-                }
-
-                // 6. 重新渲染参数编辑器界面与 ini 预览
-                updateSkinEditorKeyPills();
-                renderSkinEditorParams();
-                if (typeof syncMissingManiaKeyBanner === 'function') {
-                    syncMissingManiaKeyBanner();
-                }
-            if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
-                typeof textureImageEditorUi.refreshPicker === 'function') {
-                textureImageEditorUi.refreshPicker();
-            }
-                const rawTextarea = document.getElementById('rawIniTextarea');
-                if (rawTextarea) {
+                if (typeof updateSkinEditorKeyPills === 'function') updateSkinEditorKeyPills();
+                if (typeof renderSkinEditorParams === 'function') renderSkinEditorParams();
+                if (typeof syncMissingManiaKeyBanner === 'function') syncMissingManiaKeyBanner();
+                const rawTextarea = typeof document !== 'undefined'
+                    ? document.getElementById('rawIniTextarea')
+                    : null;
+                if (rawTextarea && typeof generateSkinIniText === 'function') {
                     rawTextarea.value = generateSkinIniText();
                 }
 
-                // 7. 重新同步音符状态与重绘游戏画面
-                if (currentBeatmap) {
+                if (typeof currentBeatmap !== 'undefined' && currentBeatmap &&
+                    typeof syncNotesStateWithTime === 'function') {
                     const currentTimeMs = (typeof getPlaybackTimeSeconds === 'function')
                         ? getPlaybackTimeSeconds() * 1000
-                        : ((audio && !isNaN(audio.currentTime)) ? audio.currentTime * 1000 : 0);
+                        : ((typeof audio !== 'undefined' && audio && !isNaN(audio.currentTime))
+                            ? audio.currentTime * 1000
+                            : 0);
                     syncNotesStateWithTime(currentTimeMs);
                 }
-                drawFrame();
-                if (typeof textureLibraryUi !== 'undefined' && textureLibraryUi) {
+                if (typeof drawFrame === 'function') drawFrame();
+                if (typeof textureLibraryUi !== 'undefined' && textureLibraryUi &&
+                    typeof textureLibraryUi.refresh === 'function') {
                     textureLibraryUi.refresh();
                 }
                 if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
                     typeof textureImageEditorUi.refreshPicker === 'function') {
                     textureImageEditorUi.refreshPicker();
                 }
-                updateSkinInfoDisplay();
-                if (hitsoundReplacementsChanged &&
-                    typeof refreshManiaHitsoundPlaybackAfterEdit === 'function') {
-                    void refreshManiaHitsoundPlaybackAfterEdit();
-                }
-                if (selectedCanvasElement) {
-                    const liveElem = canvasInteractiveElements.find(e => {
-                        if (selectedCanvasElement.noteInstanceKey && e.noteInstanceKey) {
-                            return e.noteInstanceKey === selectedCanvasElement.noteInstanceKey;
-                        }
-                        return e.id === selectedCanvasElement.id;
-                    }) || selectedCanvasElement;
+                if (typeof updateSkinInfoDisplay === 'function') updateSkinInfoDisplay();
+                if (typeof selectedCanvasElement !== 'undefined' && selectedCanvasElement &&
+                    typeof syncCanvasSelectedCard === 'function') {
+                    const liveElem = (typeof canvasInteractiveElements !== 'undefined' &&
+                        Array.isArray(canvasInteractiveElements)
+                        ? canvasInteractiveElements.find(e => (
+                            selectedCanvasElement.noteInstanceKey && e.noteInstanceKey
+                                ? e.noteInstanceKey === selectedCanvasElement.noteInstanceKey
+                                : e.id === selectedCanvasElement.id
+                        ))
+                        : null) || selectedCanvasElement;
                     syncCanvasSelectedCard(liveElem);
                 }
-                if (window.skinWorkspaceRevision) window.skinWorkspaceRevision.adopt(snap);
+                for (const slice of orderedSlices) {
+                    if (slice.afterRestore) slice.afterRestore(ctx);
+                }
             } catch (err) {
                 console.error('[Undo/Redo] 还原皮肤快照失败:', err);
             } finally {
@@ -36746,6 +37026,7 @@ void primeDefaultSkin();
         }
 
         function syncTextureEditorBaseAfterSkinHistory() {
+            if (typeof document === 'undefined') return;
             const modal = document.getElementById('textureImageEditorModal');
             if (!modal || (!modal.classList.contains('active') && modal.style.display === 'none')) {
                 return;
@@ -36761,7 +37042,7 @@ void primeDefaultSkin();
         function performSkinUndo() {
             clearContinuousActionState();
             if (undoStack.length === 0) {
-                showToast('提示', '没有可撤回的操作');
+                if (typeof showToast === 'function') showToast('提示', '没有可撤回的操作');
                 return;
             }
             const currentState = createSkinSnapshot('当前状态');
@@ -36771,22 +37052,22 @@ void primeDefaultSkin();
             const previousState = undoStack.pop();
             applySkinSnapshot(previousState);
             syncTextureEditorBaseAfterSkinHistory();
-            if (window.skinAgentSession &&
-                typeof window.skinAgentSession.notifyExternalMutation === 'function') {
-                window.skinAgentSession.notifyExternalMutation('undo');
+            emitSkinHistoryMutation('undo', 'undo');
+            if (typeof showToast === 'function') {
+                const t = (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t : (s) => s;
+                showToast(
+                    '已撤回 (Ctrl+Z)',
+                    previousState.desc
+                        ? t('已撤回: {desc}', { desc: t(previousState.desc) })
+                        : '已恢复上一状态'
+                );
             }
-            showToast(
-                '已撤回 (Ctrl+Z)',
-                previousState.desc
-                    ? window.I18n.t('已撤回: {desc}', { desc: window.I18n.t(previousState.desc) })
-                    : '已恢复上一状态'
-            );
         }
 
         function performSkinRedo() {
             clearContinuousActionState();
             if (redoStack.length === 0) {
-                showToast('提示', '没有可重做的操作');
+                if (typeof showToast === 'function') showToast('提示', '没有可重做的操作');
                 return;
             }
             const currentState = createSkinSnapshot('当前状态');
@@ -36796,16 +37077,16 @@ void primeDefaultSkin();
             const nextState = redoStack.pop();
             applySkinSnapshot(nextState);
             syncTextureEditorBaseAfterSkinHistory();
-            if (window.skinAgentSession &&
-                typeof window.skinAgentSession.notifyExternalMutation === 'function') {
-                window.skinAgentSession.notifyExternalMutation('redo');
+            emitSkinHistoryMutation('redo', 'redo');
+            if (typeof showToast === 'function') {
+                const t = (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t : (s) => s;
+                showToast(
+                    '已重做 (Ctrl+Y)',
+                    nextState.desc
+                        ? t('已重做: {desc}', { desc: t(nextState.desc) })
+                        : '已恢复操作'
+                );
             }
-            showToast(
-                '已重做 (Ctrl+Y)',
-                nextState.desc
-                    ? window.I18n.t('已重做: {desc}', { desc: window.I18n.t(nextState.desc) })
-                    : '已恢复操作'
-            );
         }
 
         function saveInitialSkinSnapshot() {
@@ -36820,10 +37101,7 @@ void primeDefaultSkin();
                 activeHistoryTransaction = null;
                 clearContinuousActionState();
                 updateUndoButtonState();
-                if (window.skinAgentSession &&
-                    typeof window.skinAgentSession.notifyExternalMutation === 'function') {
-                    window.skinAgentSession.notifyExternalMutation('initial-snapshot');
-                }
+                emitSkinHistoryMutation('initial-snapshot', 'initial-snapshot');
             } catch (err) {
                 console.error('[Snapshot] 保存皮肤初始快照失败:', err);
             }
@@ -36831,36 +37109,36 @@ void primeDefaultSkin();
 
         function revertSkinToInitial() {
             if (!initialSkinSnapshot) {
-                showToast('提示', '暂无已保存的初始皮肤快照');
+                if (typeof showToast === 'function') showToast('提示', '暂无已保存的初始皮肤快照');
                 return;
             }
-
-            if (!confirm(window.I18n.t('确定要将所有参数和贴图复原为皮肤导入时的初始状态吗？未导出的修改将被丢弃。'))) {
+            const t = (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t : (s) => s;
+            if (!confirm(t('确定要将所有参数和贴图复原为皮肤导入时的初始状态吗？未导出的修改将被丢弃。'))) {
                 return;
             }
 
             recordSkinUndoBeforeChange('复原初始皮肤');
             clearContinuousActionState();
 
-            // 清理画布选中与交互状态
             selectedCanvasElement = null;
-            const card = document.getElementById('canvasSelectedCard');
+            const card = typeof document !== 'undefined' ? document.getElementById('canvasSelectedCard') : null;
             if (card) card.style.display = 'none';
 
             applySkinSnapshot(initialSkinSnapshot);
             syncTextureEditorBaseAfterSkinHistory();
-            showToast('已复原', '所有参数与贴图已恢复为导入时的初始状态 (可按 Ctrl+Z 撤回)');
+            if (typeof showToast === 'function') {
+                showToast('已复原', '所有参数与贴图已恢复为导入时的初始状态 (可按 Ctrl+Z 撤回)');
+            }
         }
 
         async function startFromDefaultSkin(options = {}) {
             const skipConfirm = options && options.skipConfirm === true;
-            if (!skipConfirm && !confirm(window.I18n.t('确定要清空当前皮肤，并从 osu!stable 默认皮肤重新开始吗？未导出的修改将被丢弃。'))) {
+            const t = (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t : (s) => s;
+            if (!skipConfirm && !confirm(t('确定要清空当前皮肤，并从 osu!stable 默认皮肤重新开始吗？未导出的修改将被丢弃。'))) {
                 return false;
             }
 
-            if (isPlaying) {
-                pauseAudioAndBeatmap();
-            }
+            if (isPlaying) pauseAudioAndBeatmap();
             if (typeof closeMissingManiaKeyConfigPrompt === 'function') {
                 closeMissingManiaKeyConfigPrompt();
             }
@@ -36869,54 +37147,20 @@ void primeDefaultSkin();
             clearTextureProjectImportState();
             currentSkinZip = null;
             currentSkinFileName = '默认皮肤';
-            if (typeof clearSkinHitsoundReplacements === 'function') {
-                clearSkinHitsoundReplacements();
-            } else {
-                skinHitsoundReplacements.clear();
-            }
             skinHitsoundCatalog.clear();
-            skinHitsoundSummary = {
-                groupCount: 0,
-                fileCount: 0,
-                selectedFileCount: 0
-            };
+            skinHitsoundSummary = { groupCount: 0, fileCount: 0, selectedFileCount: 0 };
             deactivateEditableDefaultSkinWorkspace();
 
-            userReplacedTextures.clear();
-            deletedSkinTexturePaths.clear();
-            createdSkinTextureParams.clear();
-            if (typeof textureEditRecipes !== 'undefined' && textureEditRecipes instanceof Map) {
-                textureEditRecipes.clear();
-            }
-            if (typeof longBodyComposerSessions !== 'undefined' && longBodyComposerSessions instanceof Map) {
-                longBodyComposerSessions.clear();
-            }
+            window.SkinHistorySlices.resetHistorySlices({ keyCount });
+
             scorePercentSourceImages.clear();
             for (const url of activeSkinBlobUrls) {
                 try { URL.revokeObjectURL(url); } catch (_) {}
             }
             activeSkinBlobUrls = [];
-
-            skinImageStore.clear();
-            skinFallbackImageStore.clear();
-            maniaSkinConfigurations.clear();
-            globalSkinImageLookups.clear();
             if (typeof keyImageHeightBaselineState !== 'undefined') {
                 keyImageHeightBaselineState.clear();
             }
-
-            skinFontsConfig = {
-                scorePrefix: 'score',
-                scoreOverlap: 0,
-                comboPrefix: 'combo',
-                comboOverlap: 0,
-                hitCirclePrefix: 'default',
-                hitCircleOverlap: -2,
-                hasExplicitScoreOverlap: false,
-                hasExplicitComboOverlap: false,
-                hasExplicitComboPrefix: false
-            };
-            currentSkinMetadata = createEditableDefaultSkinMetadata();
 
             if (ui.osk) ui.osk.value = '';
             await loadDefaultSkin();
@@ -36941,7 +37185,7 @@ void primeDefaultSkin();
             }
 
             selectedCanvasElement = null;
-            const card = document.getElementById('canvasSelectedCard');
+            const card = typeof document !== 'undefined' ? document.getElementById('canvasSelectedCard') : null;
             if (card) card.style.display = 'none';
 
             updateSkinInfoDisplay();
@@ -36964,10 +37208,35 @@ void primeDefaultSkin();
             if (typeof markStartupSkinReady === 'function') {
                 markStartupSkinReady('默认皮肤');
             }
-            showToast('已切换到默认皮肤', '当前工作区已重置为 osu!stable 默认皮肤');
+            if (typeof showToast === 'function') {
+                showToast('已切换到默认皮肤', '当前工作区已重置为 osu!stable 默认皮肤');
+            }
             return true;
         }
-        const api = { cloneSkinAssetEntry, cloneSkinImageStore, cloneManiaSkinConfig, copyNonTextureManiaProperties, cloneManiaSkinConfigs, undoStack, redoStack, MAX_UNDO_STACK, clearContinuousActionState, isHistoryTransactionActive, updateUndoButtonState, cloneLongBodyComposerSessionForHistory, cloneLongBodyComposerSessionsForHistory, cloneCreatedTextureParamsEntryForHistory, cloneTextureEditRecipeParams, cloneTextureEditRecipeEntry, cloneTextureEditRecipesForHistory, createSkinSnapshot, recordSkinUndoBeforeChange, beginHistoryTransaction, commitHistoryTransaction, rollbackHistoryTransaction, rollbackLastRecordedSkinUndo, syncTextureEditorNonTextureSettings, applySkinSnapshot, syncTextureEditorBaseAfterSkinHistory, performSkinUndo, performSkinRedo, saveInitialSkinSnapshot, revertSkinToInitial, startFromDefaultSkin };
+
+        const api = {
+            undoStack,
+            redoStack,
+            MAX_UNDO_STACK,
+            onSkinHistoryMutation,
+            clearContinuousActionState,
+            isHistoryTransactionActive,
+            updateUndoButtonState,
+            createSkinSnapshot,
+            recordSkinUndoBeforeChange,
+            beginHistoryTransaction,
+            commitHistoryTransaction,
+            rollbackHistoryTransaction,
+            rollbackLastRecordedSkinUndo,
+            syncTextureEditorNonTextureSettings,
+            applySkinSnapshot,
+            syncTextureEditorBaseAfterSkinHistory,
+            performSkinUndo,
+            performSkinRedo,
+            saveInitialSkinSnapshot,
+            revertSkinToInitial,
+            startFromDefaultSkin
+        };
         Object.assign(window, api);
         const mutableDescriptors = {
             isPerformingUndoRedo: { get: () => isPerformingUndoRedo, set: (v) => { isPerformingUndoRedo = v; }, configurable: true, enumerable: true },
@@ -36975,8 +37244,10 @@ void primeDefaultSkin();
             continuousActionTimer: { get: () => continuousActionTimer, set: (v) => { continuousActionTimer = v; }, configurable: true, enumerable: true },
             activeHistoryTransaction: { get: () => activeHistoryTransaction, set: (v) => { activeHistoryTransaction = v; }, configurable: true, enumerable: true }
         };
-        Object.defineProperties(api, mutableDescriptors); Object.defineProperties(window, mutableDescriptors);
-        window.SkinHistory = Object.freeze(api);
+        const namespaceApi = { ...(window.SkinHistorySlices || {}), ...api };
+        Object.defineProperties(namespaceApi, mutableDescriptors);
+        Object.defineProperties(window, mutableDescriptors);
+        window.SkinHistory = Object.freeze(namespaceApi);
 })(window);
 // --- END ui/history.js ---
 
@@ -54014,6 +54285,12 @@ void primeDefaultSkin();
                 if (transactionActive) return;
                 revision += 1;
                 lastMutation = description || 'external';
+            }
+
+            if (typeof onSkinHistoryMutation === 'function') {
+                onSkinHistoryMutation((event) => {
+                    notifyExternalMutation(event && (event.desc || event.reason));
+                });
             }
 
             const sharedContext = {

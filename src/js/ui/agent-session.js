@@ -224,6 +224,12 @@
                 lastMutation = description || 'external';
             }
 
+            if (typeof onSkinHistoryMutation === 'function') {
+                onSkinHistoryMutation((event) => {
+                    notifyExternalMutation(event && (event.desc || event.reason));
+                });
+            }
+
             const sharedContext = {
                 getRevision: () => revision,
                 maxImageBase64Length: MAX_IMAGE_BASE64_LENGTH,

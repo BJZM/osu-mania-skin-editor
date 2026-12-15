@@ -1,24 +1,24 @@
 # 项目结构优化规划（Agent 版）
 
-> 状态：进行中（当前有效主计划；P0、P1、P2 已完成，下一阶段为 P3）
-> 基线：commit `7e78ab3`（Release v0.5.3-lite），2026-12-13 源码实测与静态分析。
+> 状态：精简收尾中（P0、P1、P2、P3-T1、P3-T2、回归修复 `e0dadb7` 及 **P4** 均已完成；剩余仅 **P5-T1** 与 **P7** 轻量决策，P3-T3 / P5-T2~T3 / P6 转为暂缓/按需重构）
+> 基线：初始基线 commit `7e78ab3`（Release v0.5.3-lite），当前已落地 commit `a41b6c0` + `e0dadb7`。
 > 读者：执行重构的 Agent。所有数字均为统一口径的可复现统计（复现方法见 §8）。
 > 取代关系：本文件是**当前有效**的结构优化主计划；历史方案文档的核验状态与归档策略见 §6。
 
 ---
 
-## 0. TL;DR（按执行顺序）
+## 0. TL;DR（按执行顺序与精简后状态）
 
-| ID | 主题 | 运行时风险 | 收益 | 依赖 |
+| ID | 主题 | 运行时风险 | 收益 | 状态 / 依赖 |
 |---|---|---|---|---|
-| P0 | Agent 可读性与仓库卫生（`AGENTS.md` 索引、全量历史方案归档与状态校准、`.ignore` 搜索排除、空目录/重复参考文件、`build` 脚本去重） | 无 | 高（降低 Agent 误读/误改） | —（**已完成**） |
-| P1 | 静态护栏（修复 `pointTextureEditParamToPath` 静默覆盖且不引入反向依赖、基于 AST 的重复顶层声明检测与体积预算） | 低 | 高 | P0（**已完成**） |
-| P2 | 无 DOM 底座前置解耦 + 测试分层（拆 `core/constants.js` 与 `beatmap-format.js` DOM 监听 → `node:test` 单元层 → e2e helper 与 7 个巨型 spec 拆分 → 隔离 Electron/perf 后的安全并行化） | 低（P2-T0）；其余仅测试 | 高 | P1（**已完成**） |
-| P3 | 显式模块边界（先建 `global-skin-state.md` [P3-T1 已完成] → 渐进迁命名空间 IIFE、就地兼容桥 + 随迁清理冗余 `typeof` [P3-T2 已完成] → 拆巨型闭包与超预算文件 [P3-T3]） | 中 | 高 | P1、P2 |
-| P4 | 撤回历史切片注册表（支持 `preserveNonTextureSettings` / 顺序 / 后置钩子 / `reset()`，`onHistoryMutation` 彻底解除 `history → agent-session` 反向依赖） | 中 | 高（直接服务 `AGENTS.md` 撤回规则） | P2、P3-T1 |
-| P5 | i18n 审计与维护性（优先基于 `window.I18n.getMissing()` + e2e 做运行时缺译审计；词典拆分降为可选低优） | 低 | 中 | P1 |
-| P6 | CSS / DOM 样式收口（拆 `shell-overlays.css` 与 `shell.css`，明确豁免 `AGENTS.md` 按钮基线 `!important`，渐进消减模块级 `!important` 与内联样式） | 中～高 | 中 | P0 |
-| P7 | 构建与发布（围绕 D2 决定生成物是否入库；明确部署期与本地缓存分工，不污染根目录 `index.html`） | 低 | 中 | **需用户决策 D2** |
+| P0 | Agent 可读性与仓库卫生（`AGENTS.md` 索引、全量历史方案归档与状态校准、`.ignore` 搜索排除、空目录/重复参考文件、`build` 脚本去重） | 无 | 高 | **已完成**（`a41b6c0`） |
+| P1 | 静态护栏（修复 `pointTextureEditParamToPath` 静默覆盖、AST 重复顶层声明与跨文件 `window` 导出检测、体积预算） | 低 | 高 | **已完成**（`a41b6c0` + `e0dadb7`） |
+| P2 | 无 DOM 底座前置解耦 + 测试分层（`core/constants.js`、`node:test` 单元层、e2e helper 与 7 个巨型 spec 拆分、3 project 安全并行化、CI） | 低 | 高 | **已完成**（`a41b6c0` + `e0dadb7`） |
+| P3 | 显式模块边界（`global-skin-state.md` [P3-T1] + 74 模块渐进迁 IIFE/兼容桥/正则统一 [P3-T2]；**P3-T3 拆巨型闭包与超预算文件已暂缓，改为按需顺手重构**） | 中 | 高（T1/T2） | **T1/T2 已完成；T3 暂缓** |
+| **P4** | **撤回历史切片注册表**（唯一剩余核心重构：支持 `preserveNonTextureSettings` / 顺序 / 后置钩子 / `reset()`，`onSkinHistoryMutation` 解除 `history → agent-session` 反向依赖） | 中 | **高**（直接服务 `AGENTS.md` 撤回规则） | **已完成** |
+| **P5-T1** | **i18n 运行时缺译审计**（扩充 `localization.spec.js` 断言 `window.I18n.getMissing()` 为空；P5-T2/T3 取消） | 无（仅测试） | **中高** | **待执行（独立新对话）** |
+| P6 | CSS / DOM 样式收口（拆超预算 CSS、消减 `!important` 与内联样式） | 中～高 | 低 | **暂缓（按需顺手重构）** |
+| P7 | 构建与发布（围绕 D2 决定三生成物是否取消入库；默认保持 D2=A 则零改动） | 低 | 中 | **可选轻量决策（需确认 D2）** |
 
 ---
 
@@ -107,7 +107,10 @@
 
 ## 4. 执行计划
 
-每个任务格式：**目标 / 文件 / 步骤 / 验收**。一个任务一个提交，结构搬移提交不夹带行为变更。
+每个任务格式：**目标 / 文件 / 步骤 / 验收**。
+**执行纪律（防上下文爆满与验证幻觉）：**
+- **一任务一新对话、一小步一提交**：P4 与 P5-T1 分别在独立新对话执行，单次提交只覆盖当前任务，结构搬移不夹带无关行为变更。
+- **验收以当轮实测输出为准**：禁止凭前文记忆宣称“测试全通过”，必须贴合当轮命令实际退出码与通过用例数。
 
 ### P0 Agent 可读性与仓库卫生（零运行时风险，已完成）
 
@@ -258,86 +261,71 @@
   - 11 处 `NoteImage(\d+)` / `KeyImage(\d+)` 正则解析统一收口至 `window.SkinIniKeys.parseManiaImageKeySlot`（`skin/mania-config.js` 行数由 `852` 降至 `821`，已收紧 `tools/size-budget-baseline.json`）；同层/下层冗余 `typeof` 守卫随迁清理，跨层/向上调用（如 `mania-config.js` → `ui/`、`history.js` → 后加载模块）保留安全守卫。
   - 同步更新 `src/js/README.md` 与 `docs/modules/global-skin-state.md`，升级 `tools/check-js.mjs` 同时检测跨文件 `window` 重复导出，并在 `tests/unit/skin-ini.test.cjs` 补充 `parseManiaImageKeySlot`、`parseManiaTextureParamKey` / `canonicalizeTrackTextureParamKey` 与命名空间代理测试。
 
-**P3-T3 拆分巨型闭包（§1.5）与超预算 JS 文件（§1.4）**
-- 原则：`init*UI` 闭包按“DOM 绑定 / 状态 / 渲染 / 保存”拆为同文件或新文件内的具名函数，闭包内共享状态收拢为显式 `ctx` 对象传递。
-- 优先级：`initAnimationTextureEditorUI` → `initTextureUploadUI` → `initSkinEditorCardControlsUI` → `createAgentSessionTextureOps` → `initTextureImageEditorUI`。`drawFrame` 为热路径，单独提交，拆分前后以 `tests/e2e/phase3-perf-regression.spec.js` 对比验证。
-- §1.4 超预算 JS 文件同期按工作流边界拆分，`skin/mania-config.js` 最后处理。
-- 验收：P1-T3 体积预算白名单对应条目行数下降并同步收紧基线。
+**P3-T3 拆分巨型闭包（§1.5）与超预算 JS 文件（§1.4）——已暂缓（改为按需顺手重构）**
+- 暂缓原因：`tools/audit-size.mjs` 与 `tools/size-budget-baseline.json` 已锁定防增长上限；无功能需求驱动下批量拆 10 个 400～750 行闭包（含 `drawFrame` 热路径）改动面大、回归风险高、用户侧收益低。
+- 后续原则（Boy Scout Rule）：仅在未来功能需求需要大改某超预算文件/巨型闭包时，再按“DOM 绑定 / 状态 / 渲染 / 保存”+ 显式 `ctx` 顺手拆分并同步收紧 `size-budget-baseline.json`。
 
 ---
 
-### P4 撤回历史切片注册表（History Slice Registry）
+### P4 撤回历史切片注册表（History Slice Registry，已完成）
 
 - **核验后的现状**：
-  1. 状态清单目前手工分散在三处：`createSkinSnapshot`（`ui/history.js:263`）、`applySkinSnapshot`（L419）与 `startFromDefaultSkin` 的状态清空（L709–L750）；`saveInitialSkinSnapshot`（L665）已直接复用 `createSkinSnapshot('初始皮肤')`。
-  2. `applySkinSnapshot(snap, options)` 并非简单逐字段覆写，存在三项关键语义：①`options.preserveNonTextureSettings`（L424–L547）对 `maniaSkinConfigurations` 执行 `copyNonTextureManiaProperties` 局部合并并保留新增键位，且跳过非贴图切片；②`skinHitsoundReplacements` 需在恢复前对比差异（`hitsoundReplacementsChanged`），并在 `drawFrame()` 之后异步调用 `refreshManiaHitsoundPlaybackAfterEdit()`；③`revisionId` 必须在全部状态恢复完成后的 L593 才执行 `window.skinWorkspaceRevision.adopt(snap)`。
-  3. 附带缺陷：`applySkinSnapshot` 在 L555–L558 与 L575–L578 **重复调用了两次** `textureImageEditorUi.refreshPicker()`。
-  4. 反向依赖：`ui/agent-session.js:179` **已使用** `beginHistoryTransaction`，`history.js:299` 的 `window.skinAgentSession.isApplying()` 是历史兜底残留；但 `history.js` 另有 **5 处**直接调用 `window.skinAgentSession.notifyExternalMutation(...)`（L315、L367、L629、L654、L678），仅删 `isApplying()` 并不能解除 `history → agent-session` 反向依赖。
+  1. 状态清单目前手工分散在三处：`createSkinSnapshot`（`ui/history.js`）、`applySkinSnapshot` 与 `startFromDefaultSkin` 的状态清空；`saveInitialSkinSnapshot` 已直接复用 `createSkinSnapshot('初始皮肤')`。
+  2. `applySkinSnapshot(snap, options)` 并非简单逐字段覆写，存在三项关键语义：①`options.preserveNonTextureSettings` 对 `maniaSkinConfigurations` 执行 `copyNonTextureManiaProperties` 局部合并并保留新增键位，且跳过非贴图切片；②`skinHitsoundReplacements` 需在恢复前对比差异（`hitsoundReplacementsChanged`），并在 `drawFrame()` 之后异步调用 `refreshManiaHitsoundPlaybackAfterEdit()`；③`revisionId` 必须在全部状态恢复完成后才执行 `window.skinWorkspaceRevision.adopt(snap)`。
+  3. 附带缺陷：①`applySkinSnapshot` 重复调用了两次 `textureImageEditorUi.refreshPicker()`；②`globalSkinVersion` 在 `startFromDefaultSkin` 中未重置为 `2.7` 且未进入 undo 快照；③`cloneCreatedTextureParamsEntryForHistory` 在 P3-T2 后直接调用 `window.TextureLibraryOperations.cloneTextureEditParams`，单测加载 `ui/history.js` 时需注意 stub 或做安全回退。
+  4. 反向依赖：`ui/agent-session.js:179` **已使用** `beginHistoryTransaction`，`history.js` 中的 `window.skinAgentSession.isApplying()` 是历史兜底残留；另有 **5 处**直接调用 `window.skinAgentSession.notifyExternalMutation(...)`，需通过订阅接口彻底解除 `history → agent-session` 反向依赖。
 - **步骤**：
   1. 在 `ui/history.js` 实现切片注册表与变更事件订阅：
-     - `registerHistorySlice({ key, order, capture(), restore(value, ctx), reset?(), afterRestore?(ctx) })`（`ctx` 包含 `{ options, preserveNonTexture, snap, dirtyFlags }`，按 `order` 排序执行，保证 `hitsoundReplacements` → 贴图/配方 → `maniaSkinConfigurations`（含 `preserveNonTexture` 合并）→ 元数据/字体/图片库 → `activeEditorKeyCount` → 末尾 `revisionId` 的精确顺序）；
+     - `registerHistorySlice({ key, order, capture(), restore(value, ctx), reset?(), afterRestore?(ctx) })`（`ctx` 包含 `{ options, preserveNonTexture, snap, dirtyFlags }`，按 `order` 排序执行，保证 `hitsoundReplacements` → 贴图/配方 → `maniaSkinConfigurations`（含 `preserveNonTexture` 合并）→ 元数据/字体/图片库/`globalSkinVersion` → `activeEditorKeyCount` → 末尾 `revisionId` 的精确顺序）；
      - `onSkinHistoryMutation(listener)`：供外部订阅历史变更（参数 `{ reason, desc }`）。
-  2. 将现有 14 个快照字段逐一迁移为注册切片，并让 `createSkinSnapshot`、`applySkinSnapshot` 与 `startFromDefaultSkin` 分别遍历 `capture` / `restore`+`afterRestore` / `reset`；顺手删除 L555–L558 重复的 `refreshPicker()` 调用。
+  2. 将现有快照字段逐一迁移为注册切片，并让 `createSkinSnapshot`、`applySkinSnapshot` 与 `startFromDefaultSkin` 分别遍历 `capture` / `restore`+`afterRestore` / `reset`；顺手删除重复的 `refreshPicker()` 调用，并在 `reset()` 补齐 `globalSkinVersion = 2.7`。
   3. 在 `ui/agent-session.js` 初始化时调用 `onSkinHistoryMutation(({ desc }) => notifyExternalMutation(desc))`；删除 `ui/history.js` 内全部 6 处对 `window.skinAgentSession` 的直接引用（1 处 `isApplying()` + 5 处 `notifyExternalMutation()`）。
   4. 补充单元测试（P2-T1 harness）：覆盖每个切片的 `capture → mutate → restore` 往返、`preserveNonTextureSettings: true` 局部合并、以及 `reset()` 清空；运行 e2e 回归。
 - 规则更新：在 `AGENTS.md` 撤回规则下补一句“新增可编辑状态须通过 `registerHistorySlice` 注册切片（含 `capture`/`restore`/`reset`）”。
-- 验收：`npm.cmd run test:unit` + `npx playwright test tests/e2e/phase1-undo-sync.spec.js tests/e2e/edit-history-menu.spec.js tests/e2e/agent-session.spec.js tests/e2e/electron-agent-bridge.spec.js`。
+- 验收：`npm.cmd run build` + `npm.cmd run check` + `npm.cmd run test:unit` + `npx playwright test tests/e2e/phase1-undo-sync.spec.js tests/e2e/edit-history-menu.spec.js tests/e2e/agent-session.spec.js tests/e2e/electron-agent-bridge.spec.js`。
+- 实测结果（2026-12-15）：
+  - 新增 `src/js/ui/history-slices.js`（577 行，注册于 `tools/build-js.mjs` 中 `ui/history.js` 之前），实现有序切片注册表（`registerHistorySlice` / `getOrderedHistorySlices` / `resetHistorySlices`）及全部 15 个内置切片（含补齐 `globalSkinVersion` 的 `capture`/`restore`/`reset` 重置为 `2.7`，以及 `skinHitsoundReplacements` 与末尾 `revisionId` 的 `afterRestore` 钩子）；`src/js/ui/history.js`（501 行，已移出 `tools/size-budget-baseline.json` 超预算白名单，全仓超预算文件由 9 个降至 8 个）收口快照调度、撤回事务与 `onSkinHistoryMutation` 变更订阅，删除重复 `refreshPicker()` 及全部 6 处 `window.skinAgentSession` 直接引用。
+  - `src/js/ui/agent-session.js` 初始化时订阅 `onSkinHistoryMutation` 驱动 `notifyExternalMutation`，彻底解除 `history → agent-session` 反向依赖；同步更新 `AGENTS.md`、`src/js/README.md`、`docs/modules/global-skin-state.md` 与 `docs/modules/skin-agent-session.md`。
+  - 新增 `tests/unit/history-slices.test.cjs`（5 项单测覆盖 15 切片顺序与自定义注册、全量往返与 `afterRestore` 时机、`preserveNonTextureSettings: true` 局部合并与新增键位保留、`resetHistorySlices()` 清空及 `globalSkinVersion = 2.7`、`onSkinHistoryMutation` 5 类事件与零反向依赖守护）；`npm.cmd run build`、`npm.cmd run check`、`npm.cmd run test:unit`（16/16）及 P4 E2E 回归（`phase1-undo-sync`、`edit-history-menu`、`agent-session`、`hitsound-editor` 16/16 + `electron-agent-bridge`、`unsaved-exit-desktop` 4/4）全部通过。
 
 ---
 
-### P5 i18n（中低优先级）
+### P5 i18n 运行时缺译审计（精简：仅保留 P5-T1）
 
-- 现状：`core/i18n-dictionary.js`（1659 行 / 181 KB）以中文界面原文为键（`window.OSU_I18N_EN.exact` / `html` / `patterns` / `fragments`）；`core/i18n.js` 已内置运行时缺译采集 `window.I18n.getMissing()`（L334）。
-- **P5-T1 运行时缺译审计（优先，高信噪比）**：扩展 `tests/e2e/localization.spec.js`，在英文模式下依次打开主界面、参数面板各标签、贴图编辑器/创建器、音效编辑、动画编辑、导出与缺失键位弹窗，断言 `window.I18n.getMissing()` 为空（避免用正则静态扫 JS 中文字符串被注释、日志、动态拼接与 `patterns`/`fragments` 淹没导致高误报）。
-- **P5-T2 辅助死词条排查（可选）**：如确需清理死词条，基于 P1 引入的 AST 提取字符串字面量 + HTML 文本节点，并排除动态模板与 `patterns`/`fragments` 后仅输出人工复核清单，不作为阻断门禁。
-- **P5-T3 词典按域拆分（可选低优）**：将 `core/i18n-dictionary.js` 拆分为 `core/i18n/dict-*.js` 末尾合并（纯编辑定位便利，对运行时与产物体积无变化）。
-- 长期（不在本轮）：改为 `data-i18n="key"` 稳定键。
+- 现状：`core/i18n-dictionary.js`（1660 行 / 181 KB）以中文界面原文为键；`core/i18n.js` 已内置运行时缺译采集 `window.I18n.getMissing()`（L334）。
+- **P5-T1 运行时缺译审计（保留）**：扩展 `tests/e2e/localization.spec.js`，在英文模式下依次打开主界面、参数面板各标签、贴图编辑器/创建器、音效编辑、动画编辑、导出与缺失键位弹窗，断言 `window.I18n.getMissing()` 为空（避免正则静态扫源码高误报）。
+- **已取消**：原 P5-T2（死词条静态排查）与 P5-T3（词典按域拆分）收益极低，不再纳入本计划。
 - 验收：`npx playwright test tests/e2e/localization.spec.js`。
 
 ---
 
-### P6 CSS / DOM 样式收口
+### P6 CSS / DOM 样式收口——已暂缓（改为按需顺手重构）
 
-- **核验后的现状**：
-  - 超 800 行预算的 CSS 有 **2 个**：`src/css/shell-overlays.css`（1019 行）与 `src/css/shell.css`（834 行）。
-  - `!important` 共 **216** 处，其中 `components.css` 69 处按区块分解为：**统一按钮扁平规范 15 处（受 `AGENTS.md` 硬性约束，不得删除）**、统一滑块样式 44 处、统一下拉菜单 10 处；其余高发模块为 `texture-upload.css`（33 处）、`shell.css`（24 处）、`player.css`（14 处）、`skin-editor-params.css`（12 处）。
-  - partials 内联 `style=` 76 处；JS 中 `.style.xxx =` 赋值 275 处。
-  - 1px 白色系边线仅剩 5 处，均为内部分隔线：`shell.css:442/536/570`、`skin-editor-params.css:769`、`texture-image-picker.css:148`（`AGENTS.md` 仅禁框与按钮描边，分隔线需截图确认后再决定，勿批量删除）。
-- **步骤**：
-  1. 按功能区拆分 `shell-overlays.css` 与 `shell.css` 至 ≤800 行，同步 `tools/build-css.mjs` 与 `src/css/README.md`；
-  2. partials 中静态 inline `style=` 迁移到语义类；
-  3. JS 中仅表达显隐/状态切换的 `.style.xxx =` 改为 `classList`（动态几何坐标如 `left`/`top`/`width`/`--slider-pct` 保留）；
-  4. **在豁免 `components.css` 按钮基线 `!important`（§2.3）的前提下**，优先清理 `texture-upload.css`、`shell.css`、`player.css` 等模块内因选择器权重不足引入的 `!important`，每批截图对照。
-- 验收：`npm.cmd run check`（含 `audit:css` 与 P1-T3 体积预算）+ 全量 e2e + 主要弹窗截图对比。
+- 暂缓原因：涉及 216 处 `!important`（含 `AGENTS.md` 硬性按钮基线 15 处豁免）、275 处 JS `.style.` 与 76 处 inline style，改动面广且需大量人工视觉回归对比，ROI 偏低。
+- 后续原则：`tools/audit-size.mjs` 已锁住 `shell-overlays.css`（1019 行）与 `shell.css`（834 行）不再增长；仅在未来修改对应界面/弹窗时顺手拆样式与清理 `!important`。
 
 ---
 
-### P7 构建与发布
+### P7 构建与发布（可选轻量决策）
 
 - **缓存版本号分工（不改 `build-html.mjs`）**：
   - 生产静态站（Cloudflare Pages）由 `tools/build-site.mjs`（L99–L109）在生成 `site/index.html` 时注入 `style.css` 与 `bundle.js` 的 10 位 SHA-256 `?v=` 哈希；
   - 本地 `serve` 与 Electron 由 `electron/static-server.cjs`（L174）返回 `Cache-Control: no-cache`；
-  - **不要**在 `tools/build-html.mjs` 往根目录 `index.html` 写入内容哈希，以免让 `build:html` 隐式强依赖 `build:css`/`build:js` 且在 D2=A 下每次改 JS/CSS 都弄脏根目录 `index.html`。
+  - **不要**在 `tools/build-html.mjs` 往根目录 `index.html` 写入内容哈希。
 - **按 D2 决策执行**：
-  - D2=A：维持三生成物入库，依靠 P0-T4 的 `.ignore` 降低搜索噪音。
-  - D2=B：`.gitignore` 加入 `src/js/bundle.js`、`src/css/style.css`、`index.html` 并 `git rm --cached`；核实全部入口均先构建（P0-T5 后 `serve`/`desktop`/`test:e2e`/`build:site`/`deploy:pages` 已调用 `npm run build`，`tools/build-exe.mjs` L185–L187 亦内置三连构建）；同步更新 `README.md` / `README.en.md` 中“直接打开 `index.html`”相关说明（若有）。
+  - D2=A（默认，零改动）：维持三生成物入库，依靠 `.ignore` 降低搜索噪音。
+  - D2=B（可选，5 分钟）：`.gitignore` 加入 `src/js/bundle.js`、`src/css/style.css`、`index.html` 并 `git rm --cached`（全部入口已内置 `npm run build`），消除日常提交中的生成物 diff 噪音。
 
 ---
 
-## 5. 依赖关系
+## 5. 依赖关系（精简后）
 
 ```mermaid
 flowchart LR
-  P0["P0 卫生/归档/索引"] --> P1["P1 AST静态护栏 & 去重"]
-  P1 --> P2T0["P2-T0 去DOM耦合"]
-  P2T0 --> P2["P2 单测/E2E拆分与并行"]
-  P1 --> P5["P5 i18n运行时审计"]
-  P2 --> P3T1["P3-T1 状态所有权表"]
-  P3T1 --> P3["P3 命名空间 & 拆闭包"]
-  P3T1 --> P4["P4 History Slice & 事件解耦"]
-  P2 --> P4
-  P0 --> P6["P6 CSS/DOM收口"]
-  P0 --> P7["P7 构建发布 (D2)"]
+  Done["P0~P3-T2 已完成\n(卫生/AST护栏/单测/并行E2E/状态表/IIFE)"] --> P4["P4 History Slice & 事件解耦\n(下一阶段)"]
+  Done --> P5["P5-T1 i18n运行时缺译审计\n(轻量收尾)"]
+  Done -. 可选决策 .-> P7["P7 构建产物是否入库 (D2)"]
+  Done -. 已暂缓/按需 .-> Deferred["P3-T3 拆巨型闭包 / P6 CSS收口"]
 ```
 
 ---

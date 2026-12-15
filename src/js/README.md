@@ -100,7 +100,8 @@ ordered according to the groups below.
 - `ui/param-render.js`: parameter panel renderer, font glyph blocks and category sections.
 - `ui/texture-project-archive.js`: editable texture project manifest, hidden source snapshots and archive restore.
 - `ui/export.js`: texture upload entry and editable/release skin export modes.
-- `ui/history.js`: snapshots, undo and redo.
+- `ui/history-slices.js`: snapshot cloning helpers and ordered undo/reset history slice registry (`registerHistorySlice` / `resetHistorySlices`).
+- `ui/history.js`: snapshot orchestration, undo/redo, history transactions, mutation event subscription (`onSkinHistoryMutation`) and default skin reset.
 - `ui/editor-card-controls.js`: selected-card controls and quick actions.
 - `ui/editor-dialog.js`: editor shell and initialization coordinator.
 - `ui/animation-editor.js`: multi-frame texture editor.

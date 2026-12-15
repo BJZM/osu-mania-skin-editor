@@ -109,6 +109,7 @@ export const modules = [
   'ui/texture-project-archive.js',
   'ui/skin-workspace-revision.js',
   'ui/export.js',
+  'ui/history-slices.js',
   'ui/history.js',
   'ui/editor-card-controls.js',
   'ui/editor-dialog.js',
