@@ -237,6 +237,9 @@
         if (prevEntry && typeof prevEntry.stop === 'function') {
             prevEntry.stop();
         }
+        if (typeof stopAllSceneAudio === 'function') {
+            stopAllSceneAudio({ fadeOutMs: 120 });
+        }
 
         applyViewUI(viewKey);
 

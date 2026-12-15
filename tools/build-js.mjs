@@ -79,6 +79,7 @@ export const modules = [
   'ui/layout.js',
   'ui/transport.js',
   'ui/hitsound-playback.js',
+  'ui/ui-sound-playback.js',
   'ui/canvas-element-index.js',
   'ui/canvas-editor.js',
   'ui/ini-export.js',

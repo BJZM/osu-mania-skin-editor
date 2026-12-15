@@ -80,6 +80,7 @@ ordered according to the groups below.
 - `ui/layout.js`: sidebar and beatmap statistics layout.
 - `ui/transport.js`: playback, seeking, volume and speed.
 - `ui/hitsound-playback.js`: beatmap/skin/default hitsound resolution, Web Audio preload and synchronized mixing.
+- `ui/ui-sound-playback.js`: unified UI SFX fallback/debounce player, scene looping BGM fade-in/fade-out and window focus fade.
 - `ui/hitsound-editor.js`: detailed-settings hitsound window, default fallback display, replacement overlay and undo-aware export.
 - `ui/comboburst-editor.js`: texture-mapping combo burst item, multi-image import menu, numbered image maintenance, undo-aware writes and left/right loop preview.
 - `ui/canvas-element-index.js`: selectable canvas element bounds index.

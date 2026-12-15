@@ -45,6 +45,8 @@ test.beforeAll(async () => {
   ].join('\r\n'));
   skinZip.file('normal-hitnormal.ogg', Buffer.from(ORIGINAL_OGG, 'utf8'));
   skinZip.file('normal-hitclap.wav', createSilentWav());
+  skinZip.file('combobreak.wav', createSilentWav());
+  skinZip.file('pause-continue-hover.wav', createSilentWav());
   fs.writeFileSync(skinPath, await skinZip.generateAsync({ type: 'nodebuffer' }));
 
   const beatmapZip = new JSZip();
@@ -129,7 +131,7 @@ async function importDefaultWorkspace(page) {
   await page.waitForFunction(
     () => isStartupWorkspaceReady() &&
       isEditableDefaultSkinWorkspaceActive() &&
-      skinHitsoundCatalog.size === 12,
+      skinHitsoundCatalog.size === 28,
     null,
     { timeout: 60000 }
   );
@@ -153,11 +155,17 @@ async function replaceNormalHitsound(page) {
   );
 }
 
-test('音效窗口分成可编辑皮肤音效与只读谱面音效', async ({ page }) => {
+test('音效窗口按场景分组展示可编辑皮肤音效与只读谱面音效', async ({ page }) => {
   const errors = await importWorkspace(page);
 
-  await expect(page.locator('.hitsound-category-block')).toHaveCount(2);
-  await expect(page.locator('.hitsound-category-title')).toContainText(['皮肤音效', '谱面音效']);
+  await expect(page.locator('.hitsound-category-block')).toHaveCount(5);
+  await expect(page.locator('.hitsound-category-title')).toContainText([
+    '打击音效',
+    '游戏内事件',
+    '场景 BGM 与状态',
+    '界面与按钮',
+    '谱面音效'
+  ]);
   await expect(page.locator('.hitsound-category-description')).toHaveCount(0);
   await expect(page.locator('.hitsound-category-title .hitsound-badge')).toHaveCount(0);
 
@@ -165,6 +173,8 @@ test('音效窗口分成可编辑皮肤音效与只读谱面音效', async ({ pa
   await expect(skinCard).toHaveCount(1);
   await expect(skinCard.locator('.hitsound-card-header .hitsound-badge')).toHaveCount(0);
   await expect(skinCard.locator('[data-hitsound-action="replace"]')).toHaveCount(1);
+  await expect(skinCard.locator('[data-hitsound-action="mute"]')).toHaveCount(1);
+  await expect(skinCard.locator('[data-hitsound-action="delete"]')).toHaveCount(1);
 
   const beatmapCard = page.locator('[data-hitsound-category="beatmap"]').filter({ hasText: 'map-hit.wav' });
   await expect(beatmapCard).toHaveCount(1);
@@ -177,7 +187,7 @@ test('音效窗口分成可编辑皮肤音效与只读谱面音效', async ({ pa
     groups: getSkinHitsoundSummary().groupCount,
     beatmapEntries: collectBeatmapHitsoundEntries().size
   }));
-  expect(summary).toEqual({ groups: 2, beatmapEntries: 1 });
+  expect(summary).toEqual({ groups: 4, beatmapEntries: 1 });
   expect(errors).toEqual([]);
 });
 
@@ -278,7 +288,7 @@ test('恢复原音效同样进入撤回历史', async ({ page }) => {
 test('默认皮肤音效可编辑、撤回并作为增量导出', async ({ page }) => {
   const errors = await importDefaultWorkspace(page);
 
-  await expect(page.locator('[data-hitsound-category="skin"]')).toHaveCount(12);
+  await expect(page.locator('[data-hitsound-category="skin"]')).toHaveCount(28);
   const normalCard = page.locator(
     '[data-hitsound-category="skin"][data-hitsound-key="normal-hitnormal"]'
   );
@@ -351,5 +361,116 @@ test('停止试听或自然播完不会误报解码失败', async ({ page }) => 
   await page.evaluate(() => stopHitsoundPreview());
   await page.waitForTimeout(300);
   await expect(page.locator('#toastContainer .toast').filter({ hasText: '试听失败' })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('阶段 2：设为静音 (44B) -> 移除皮肤原音效 -> 撤回重做 -> 导出一致且搜索生效', async ({ page }) => {
+  const errors = await importWorkspace(page);
+
+  // 搜索按中文名/场景名过滤
+  await page.click('#skinEditorSearchToggleBtn');
+  await page.fill('#paramSearchInput', '断连');
+  await expect(page.locator('[data-hitsound-category="skin"]')).toHaveCount(1);
+  await expect(page.locator('[data-hitsound-category="skin"][data-hitsound-key="combobreak"]')).toHaveCount(1);
+  await page.fill('#paramSearchInput', '结算');
+  await expect(page.locator('[data-hitsound-category="skin"][data-hitsound-key="applause"]')).toHaveCount(1);
+  await page.fill('#paramSearchInput', '');
+  await page.click('#skinEditorSearchToggleBtn');
+
+  // 1. 设为静音（44B 空 WAV）
+  const comboBreakCard = page.locator('[data-hitsound-category="skin"][data-hitsound-key="combobreak"]');
+  await comboBreakCard.locator('[data-hitsound-action="mute"]').click();
+  await page.waitForFunction(() =>
+    skinHitsoundReplacements.get('combobreak')?.isSilentPlaceholder === true
+  );
+  await expect(comboBreakCard).toContainText('静音占位');
+
+  // 试听 44B 静音占位不应报解码失败，而应提示静音占位
+  await page.evaluate(() => document.getElementById('toastContainer').replaceChildren());
+  await comboBreakCard.locator('[data-hitsound-action="preview"]').click();
+  await page.waitForTimeout(200);
+  await expect(page.locator('#toastContainer .toast').filter({ hasText: '试听失败' })).toHaveCount(0);
+  await expect(page.locator('#toastContainer .toast').filter({ hasText: '静音占位' })).toHaveCount(1);
+
+  // 2. 移除皮肤原音效（combobreak 有默认回退 -> 回退 default；pause-continue-hover 无默认回退 -> 未设置 deleted）
+  await comboBreakCard.locator('[data-hitsound-action="delete"]').click();
+  await page.waitForFunction(() =>
+    skinHitsoundReplacements.get('combobreak')?.action === 'delete'
+  );
+  expect(await page.evaluate(() => ({
+    effectiveSource: getEffectiveSkinHitsoundCatalog().get('combobreak')?.source,
+    effectivePath: getEffectiveSkinHitsoundCatalog().get('combobreak')?.selectedPath
+  }))).toEqual({
+    effectiveSource: 'default',
+    effectivePath: 'combobreak.mp3'
+  });
+
+  const pauseHoverCard = page.locator('[data-hitsound-category="skin"][data-hitsound-key="pause-continue-hover"]');
+  await pauseHoverCard.locator('[data-hitsound-action="delete"]').click();
+  await page.waitForFunction(() =>
+    skinHitsoundReplacements.get('pause-continue-hover')?.action === 'delete'
+  );
+  await expect(pauseHoverCard).toContainText('未设置');
+
+  // 同时对 pause-loop 设为静音占位，验证导出 ZIP 内容
+  const pauseLoopCard = page.locator('[data-hitsound-category="skin"][data-hitsound-key="pause-loop"]');
+  await pauseLoopCard.locator('[data-hitsound-action="mute"]').click();
+  await page.waitForFunction(() =>
+    skinHitsoundReplacements.get('pause-loop')?.isSilentPlaceholder === true
+  );
+
+  // 验证导出 .osk：已移除的 combobreak.wav / pause-continue-hover.wav 不存在；pause-loop.wav 为 44 字节合法空 WAV
+  const exported = await page.evaluate(async () => {
+    const { blob } = await buildSkinArchiveBlob('osk', { mode: 'release' });
+    const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+    const pauseLoopFile = zip.file('pause-loop.wav');
+    const pauseLoopBytes = pauseLoopFile ? await pauseLoopFile.async('uint8array') : null;
+    return {
+      hasCombobreak: !!zip.file('combobreak.wav'),
+      hasPauseHover: !!zip.file('pause-continue-hover.wav'),
+      pauseLoopLen: pauseLoopBytes ? pauseLoopBytes.byteLength : 0,
+      pauseLoopIsSilent: pauseLoopBytes ? isSilentEmptyWavBytes(pauseLoopBytes) : false,
+      originalStillInMemory: !!currentSkinZip.file('combobreak.wav')
+    };
+  });
+  expect(exported).toEqual({
+    hasCombobreak: false,
+    hasPauseHover: false,
+    pauseLoopLen: 44,
+    pauseLoopIsSilent: true,
+    originalStillInMemory: true
+  });
+
+  // 3. 连续撤回 4 次：pause-loop 静音 -> pause-continue-hover 移除 -> combobreak 移除 -> combobreak 静音
+  await page.evaluate(() => performSkinUndo());
+  expect(await page.evaluate(() => skinHitsoundReplacements.has('pause-loop'))).toBe(false);
+
+  await page.evaluate(() => performSkinUndo());
+  expect(await page.evaluate(() => ({
+    has: skinHitsoundReplacements.has('pause-continue-hover'),
+    source: getEffectiveSkinHitsoundCatalog().get('pause-continue-hover')?.source
+  }))).toEqual({ has: false, source: 'skin' });
+
+  await page.evaluate(() => performSkinUndo());
+  expect(await page.evaluate(() => ({
+    action: skinHitsoundReplacements.get('combobreak')?.action,
+    silent: skinHitsoundReplacements.get('combobreak')?.isSilentPlaceholder
+  }))).toEqual({ action: 'replace', silent: true });
+
+  await page.evaluate(() => performSkinUndo());
+  expect(await page.evaluate(() => ({
+    has: skinHitsoundReplacements.has('combobreak'),
+    source: getEffectiveSkinHitsoundCatalog().get('combobreak')?.source,
+    path: getEffectiveSkinHitsoundCatalog().get('combobreak')?.selectedPath
+  }))).toEqual({ has: false, source: 'skin', path: 'combobreak.wav' });
+
+  // 4. 重做 2 次回到 combobreak 移除状态
+  await page.evaluate(() => performSkinRedo());
+  await page.evaluate(() => performSkinRedo());
+  expect(await page.evaluate(() => ({
+    action: skinHitsoundReplacements.get('combobreak')?.action,
+    effectiveSource: getEffectiveSkinHitsoundCatalog().get('combobreak')?.source
+  }))).toEqual({ action: 'delete', effectiveSource: 'default' });
+
   expect(errors).toEqual([]);
 });

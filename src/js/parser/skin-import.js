@@ -5,6 +5,18 @@
 
         // ===== osu! 官方 Wiki 规范：字体与数字贴图读取辅助体系 =====
         // 根据 osu! wiki: 若前缀末尾不是 '-' 且不是 '/'，则游戏会自动追加 '-'
+        async function refreshAudioAfterSkinImport() {
+            if (typeof disposeManiaHitsoundPlayback === 'function') {
+                disposeManiaHitsoundPlayback();
+            }
+            if (typeof invalidateUiSoundCache === 'function') {
+                invalidateUiSoundCache();
+            }
+            if (typeof prepareManiaHitsoundPlayback === 'function' && currentBeatmap && activeNotes.length > 0) {
+                await prepareManiaHitsoundPlayback();
+            }
+        }
+
         // 文件选择与 Agent 桥接共用同一皮肤导入入口
         async function importSkinFile(file) {
             if (!file) return false;
@@ -357,9 +369,7 @@
                     );
                 }
 
-                if (typeof prepareManiaHitsoundPlayback === 'function' && currentBeatmap && activeNotes.length > 0) {
-                    await prepareManiaHitsoundPlayback();
-                }
+                await refreshAudioAfterSkinImport();
 
                 // 4. 提示皮肤配置解析结果
                 if (iniText) {

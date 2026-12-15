@@ -453,4 +453,20 @@
                 const observer = new ResizeObserver(() => syncPlaybackMoreWidth());
                 observer.observe(inner);
             }
+
+            const ignoreBeatmapHitsoundsToggle = document.getElementById('ignoreBeatmapHitsoundsToggle');
+            if (ignoreBeatmapHitsoundsToggle) {
+                ignoreBeatmapHitsoundsToggle.checked = Boolean(ignoreBeatmapHitsounds);
+                ignoreBeatmapHitsoundsToggle.addEventListener('change', () => {
+                    ignoreBeatmapHitsounds = Boolean(ignoreBeatmapHitsoundsToggle.checked);
+                    if (typeof refreshManiaHitsoundPlaybackAfterEdit === 'function') {
+                        void refreshManiaHitsoundPlaybackAfterEdit();
+                    } else if (typeof disposeManiaHitsoundPlayback === 'function' && typeof prepareManiaHitsoundPlayback === 'function') {
+                        disposeManiaHitsoundPlayback();
+                        if (currentBeatmap && activeNotes.length > 0) {
+                            void prepareManiaHitsoundPlayback();
+                        }
+                    }
+                });
+            }
         })();

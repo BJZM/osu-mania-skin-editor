@@ -429,6 +429,12 @@
                     };
             }
             activateEditableDefaultSkinWorkspace(keyCount);
+            if (typeof disposeManiaHitsoundPlayback === 'function') {
+                disposeManiaHitsoundPlayback();
+            }
+            if (typeof invalidateUiSoundCache === 'function') {
+                invalidateUiSoundCache();
+            }
             if (typeof prepareManiaHitsoundPlayback === 'function' && currentBeatmap && activeNotes.length > 0) {
                 await prepareManiaHitsoundPlayback();
             }

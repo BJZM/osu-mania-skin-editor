@@ -40,13 +40,16 @@
                         ? skinFontsConfig.hitCircleOverlap
                         : -2;
                 }
+            } else if (p.iniSection === 'Colours' || p.tab === 'colours') {
+                const colours = currentSkinMetadata.colours;
+                if (colours && colours[p.key] !== undefined) {
+                    val = colours[p.key];
+                } else if (colours && colours[p.key.toLowerCase()] !== undefined) {
+                    val = colours[p.key.toLowerCase()];
+                }
             } else if (p.tab === 'general') {
                 if (currentSkinMetadata.general && currentSkinMetadata.general[p.key] !== undefined) {
                     val = currentSkinMetadata.general[p.key];
-                }
-            } else if (p.tab === 'colours') {
-                if (currentSkinMetadata.colours && currentSkinMetadata.colours[p.key] !== undefined) {
-                    val = currentSkinMetadata.colours[p.key];
                 }
             }
             return val;
@@ -158,9 +161,108 @@
             return select;
         }
 
+        function parseRgbColorTriplet(raw) {
+            if (raw === null || raw === undefined) return null;
+            let r;
+            let g;
+            let b;
+            if (typeof raw === 'object') {
+                r = parseInt(raw.r, 10);
+                g = parseInt(raw.g, 10);
+                b = parseInt(raw.b, 10);
+            } else {
+                const str = String(raw).trim();
+                if (!str) return null;
+                const parts = str.split(',');
+                if (parts.length < 3) return null;
+                r = parseInt(parts[0].trim(), 10);
+                g = parseInt(parts[1].trim(), 10);
+                b = parseInt(parts[2].trim(), 10);
+            }
+            if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) return null;
+            r = Math.max(0, Math.min(255, r));
+            g = Math.max(0, Math.min(255, g));
+            b = Math.max(0, Math.min(255, b));
+            return {
+                r,
+                g,
+                b,
+                str: `${r},${g},${b}`,
+                hex: `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`
+            };
+        }
+
         function buildSkinParamColorControl(p, val) {
             const combo = document.createElement('div');
             combo.className = 'color-picker-combo';
+
+            if (p.optional) {
+                const parsed = parseRgbColorTriplet(val);
+                const fallbackParsed = parseRgbColorTriplet(p.fallbackColor || '0,0,0') || {
+                    r: 0, g: 0, b: 0, str: '0,0,0', hex: '#000000'
+                };
+
+                const picker = document.createElement('input');
+                picker.type = 'color';
+                picker.value = parsed ? parsed.hex : fallbackParsed.hex;
+
+                const text = document.createElement('input');
+                text.type = 'text';
+                text.className = 'color-text';
+                text.value = parsed ? parsed.str : '';
+                text.placeholder = `默认 (${fallbackParsed.str})`;
+
+                const resetBtn = document.createElement('button');
+                resetBtn.type = 'button';
+                resetBtn.className = 'btn btn-secondary param-color-reset-btn';
+                resetBtn.textContent = '恢复默认';
+                resetBtn.title = '清除自定义颜色并恢复 osu!stable 默认值';
+                resetBtn.disabled = !parsed;
+
+                const applyOptionalUi = (nextParsed) => {
+                    picker.value = nextParsed ? nextParsed.hex : fallbackParsed.hex;
+                    text.value = nextParsed ? nextParsed.str : '';
+                    resetBtn.disabled = !nextParsed;
+                };
+
+                picker.oninput = (e) => {
+                    const h = e.target.value;
+                    const r = parseInt(h.slice(1, 3), 16);
+                    const g = parseInt(h.slice(3, 5), 16);
+                    const b = parseInt(h.slice(5, 7), 16);
+                    const rgb = `${r},${g},${b}`;
+                    text.value = rgb;
+                    resetBtn.disabled = false;
+                    onParamChange(p.key, rgb);
+                };
+
+                text.onchange = (e) => {
+                    const trimmed = String(e.target.value || '').trim();
+                    if (!trimmed) {
+                        onParamChange(p.key, '', null, { force: true });
+                        applyOptionalUi(null);
+                        return;
+                    }
+                    const nextParsed = parseRgbColorTriplet(trimmed);
+                    if (!nextParsed) {
+                        const cur = parseRgbColorTriplet(getSkinParamDisplayValue(p, {}, activeEditorKeyCount));
+                        applyOptionalUi(cur);
+                        return;
+                    }
+                    onParamChange(p.key, nextParsed.str, null, { force: true });
+                    applyOptionalUi(nextParsed);
+                };
+
+                resetBtn.onclick = () => {
+                    onParamChange(p.key, '', null, { force: true });
+                    applyOptionalUi(null);
+                };
+
+                combo.appendChild(picker);
+                combo.appendChild(text);
+                combo.appendChild(resetBtn);
+                return combo;
+            }
 
             const rgbStr = (typeof val === 'object' && val) ? `${val.r || 255},${val.g || 0},${val.b || 0}` : String(val);
             const parts = rgbStr.split(',').map(s => parseInt(s.trim(), 10) || 0);

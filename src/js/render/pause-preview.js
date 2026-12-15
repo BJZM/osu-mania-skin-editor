@@ -202,7 +202,25 @@
             if (nextHover !== hoverId) {
                 hoverId = nextHover;
                 canvas.style.cursor = hoverId ? 'pointer' : 'default';
+                if (hoverId && typeof playUiSound === 'function') {
+                    void playUiSound(['pause-' + hoverId + '-hover', 'pause-hover', 'menuclick'], {
+                        debounceMs: 30,
+                        tag: mode + '-hover'
+                    });
+                }
                 scheduleDraw();
+            }
+        }
+
+        function onClick(event) {
+            if (!running || !canvas) return;
+            const point = Shared().localPoint(canvas, event);
+            const btnId = findHitAt(point);
+            if (!btnId || typeof playUiSound !== 'function') return;
+            if (btnId === 'back') {
+                void playUiSound(['pause-back-click', 'menuback']);
+            } else {
+                void playUiSound(['pause-' + btnId + '-click', 'menuhit']);
             }
         }
 
@@ -223,6 +241,7 @@
             ctx = canvas.getContext('2d');
             canvas.addEventListener('mousemove', onMouseMove);
             canvas.addEventListener('mouseleave', onMouseLeave);
+            canvas.addEventListener('click', onClick);
         }
 
         function start() {
@@ -243,6 +262,16 @@
 
             syncCanvasDimensions();
             running = true;
+            if (mode === 'fail') {
+                if (typeof playSceneOneShot === 'function') {
+                    void playSceneOneShot('failsound', { allowBeatmap: true, replaceTag: 'fail-bgm' });
+                }
+                if (typeof startSceneLoop === 'function') {
+                    startSceneLoop('pause-loop', { fadeInMs: 300, delayMs: 1500 });
+                }
+            } else if (typeof startSceneLoop === 'function') {
+                startSceneLoop('pause-loop', { fadeInMs: 250 });
+            }
             const needsMore = draw(performance.now());
             if (needsMore && running && !frame) {
                 frame = requestAnimationFrame(tick);
@@ -251,6 +280,12 @@
 
         function stop() {
             running = false;
+            if (mode === 'fail' && typeof stopSceneOneShot === 'function') {
+                stopSceneOneShot('fail-bgm');
+            }
+            if (typeof stopSceneLoop === 'function') {
+                stopSceneLoop({ fadeOutMs: 150 });
+            }
             if (frame) {
                 cancelAnimationFrame(frame);
                 frame = 0;

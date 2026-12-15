@@ -3,6 +3,77 @@
 // 从 ui/agent-session.js 按业务域拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+        function buildAgentHitsoundListItem(key, group, replacement) {
+            const isDeleted = Boolean(replacement && replacement.action === 'delete');
+            const isSilentPlaceholder = Boolean(replacement && replacement.isSilentPlaceholder);
+            const effectiveSource = isSilentPlaceholder
+                ? 'muted'
+                : (isDeleted
+                    ? (group.source || 'deleted')
+                    : (replacement ? 'replacement' : (group.source || 'default')));
+            return {
+                key,
+                category: group.category || 'hitsound',
+                label: group.label || group.sound || key,
+                sampleSet: group.sampleSet,
+                sound: group.sound,
+                customIndex: group.customIndex || 0,
+                isReplaced: Boolean(replacement),
+                isSilentPlaceholder,
+                isDeleted,
+                effectivePath: (!isDeleted && replacement)
+                    ? replacement.path
+                    : (group.selectedPath || (group.variants && group.variants[0] ? group.variants[0].path : '')),
+                extension: (!isDeleted && replacement)
+                    ? replacement.extension
+                    : (group.selectedExtension || (group.variants && group.variants[0] ? group.variants[0].extension : '')),
+                source: effectiveSource
+            };
+        }
+
+        function resolveAgentHitsoundGroup(catalog, groupKey) {
+            if (catalog.has(groupKey)) return catalog.get(groupKey);
+            const meta = typeof getSkinSoundSlotMeta === 'function' ? getSkinSoundSlotMeta(groupKey) : null;
+            if (!meta) return null;
+            return {
+                key: meta.key,
+                category: meta.category,
+                label: meta.label,
+                sceneLabel: meta.sceneLabel,
+                order: meta.order,
+                sampleSet: meta.sampleSet,
+                sound: meta.sound,
+                customIndex: meta.customIndex,
+                variants: []
+            };
+        }
+
+        function createAgentHitsoundReplacementRecord(group, groupKey, previous, extension, fileName, bytes) {
+            const replacementPath = `${group.key}.${extension}`;
+            const mimeType = extension === 'wav' ? 'audio/wav' : (extension === 'mp3' ? 'audio/mpeg' : 'audio/ogg');
+            const isSilent = typeof isSilentEmptyWavBytes === 'function' && isSilentEmptyWavBytes(bytes);
+            return {
+                action: 'replace',
+                key: groupKey,
+                category: group.category || 'hitsound',
+                label: group.label || group.sound || groupKey,
+                sceneLabel: group.sceneLabel || '',
+                order: Number(group.order) || 0,
+                sampleSet: group.sampleSet,
+                sound: group.sound,
+                customIndex: Number(group.customIndex) || 0,
+                originalPaths: previous?.originalPaths?.length
+                    ? [...previous.originalPaths]
+                    : (group.variants || []).map((v) => v.path),
+                path: replacementPath,
+                extension,
+                mimeType,
+                sourceFileName: fileName,
+                isSilentPlaceholder: isSilent,
+                bytes
+            };
+        }
+
         function createAgentSessionConfigHitsoundsOps(ctx) {
             const {
                 getRevision,
@@ -32,13 +103,12 @@
                     };
                     return cloneSerializable(map[schemaItem.key]);
                 }
-                if (schemaItem.tab === 'general') {
-                    return cloneSerializable(currentSkinMetadata.general &&
-                        currentSkinMetadata.general[schemaItem.key]);
+                if (schemaItem.iniSection === 'Colours' || schemaItem.tab === 'colours') {
+                    const c = currentSkinMetadata.colours;
+                    return cloneSerializable(c && (c[schemaItem.key] ?? c[schemaItem.key.toLowerCase()]));
                 }
-                if (schemaItem.tab === 'colours') {
-                    return cloneSerializable(currentSkinMetadata.colours &&
-                        currentSkinMetadata.colours[schemaItem.key]);
+                if (schemaItem.tab === 'general') {
+                    return cloneSerializable(currentSkinMetadata.general && currentSkinMetadata.general[schemaItem.key]);
                 }
                 return undefined;
             }
@@ -130,7 +200,7 @@
                     };
                 }
                 if (p.type === 'color' || p.type === 'colour_hold' || p.type === 'colour_barline') {
-                    return parseSchemaDefaultColor(p.default, { r: 255, g: 255, b: 255, a: 255 });
+                    return p.optional ? '' : parseSchemaDefaultColor(p.default, { r: 255, g: 255, b: 255, a: 255 });
                 }
                 return cloneSerializable(p.default);
             }
@@ -194,16 +264,7 @@
                     const replacement = typeof skinHitsoundReplacements !== 'undefined'
                         ? skinHitsoundReplacements.get(key)
                         : null;
-                    items.push({
-                        key,
-                        sampleSet: group.sampleSet,
-                        sound: group.sound,
-                        customIndex: group.customIndex || 0,
-                        isReplaced: Boolean(replacement),
-                        effectivePath: replacement ? replacement.path : (group.variants && group.variants[0] ? group.variants[0].path : `${key}.wav`),
-                        extension: replacement ? replacement.extension : (group.variants && group.variants[0] ? group.variants[0].extension : 'wav'),
-                        source: replacement ? 'replacement' : (group.source || 'default')
-                    });
+                    items.push(buildAgentHitsoundListItem(key, group, replacement));
                 }
                 return {
                     ok: true,
@@ -252,31 +313,17 @@
                 const catalog = typeof getEffectiveSkinHitsoundCatalog === 'function'
                     ? getEffectiveSkinHitsoundCatalog()
                     : (typeof skinHitsoundCatalog !== 'undefined' ? skinHitsoundCatalog : new Map());
-                const group = catalog.get(groupKey);
+                const group = resolveAgentHitsoundGroup(catalog, groupKey);
                 if (!group) {
                     throw createSessionError('HITSOUND_NOT_FOUND', `未找到音效组：${groupKey}`, { groupKey });
                 }
 
                 return runInHistoryTransaction(`Agent 替换音效: ${groupKey}`, async () => {
                     const previous = typeof skinHitsoundReplacements !== 'undefined' ? skinHitsoundReplacements.get(groupKey) : null;
-                    const replacementPath = `${group.key}.${extension}`;
-                    const mimeType = extension === 'wav' ? 'audio/wav' : (extension === 'mp3' ? 'audio/mpeg' : 'audio/ogg');
-
+                    const record = createAgentHitsoundReplacementRecord(group, groupKey, previous, extension, fileName, bytes);
+                    const replacementPath = record.path;
                     if (typeof skinHitsoundReplacements !== 'undefined') {
-                        skinHitsoundReplacements.set(groupKey, {
-                            key: groupKey,
-                            sampleSet: group.sampleSet,
-                            sound: group.sound,
-                            customIndex: Number(group.customIndex) || 0,
-                            originalPaths: previous?.originalPaths?.length
-                                ? [...previous.originalPaths]
-                                : (group.variants || []).map((v) => v.path),
-                            path: replacementPath,
-                            extension,
-                            mimeType,
-                            sourceFileName: fileName,
-                            bytes
-                        });
+                        skinHitsoundReplacements.set(groupKey, record);
                     }
 
                     if (typeof refreshSkinHitsoundCatalogWithReplacements === 'function') {

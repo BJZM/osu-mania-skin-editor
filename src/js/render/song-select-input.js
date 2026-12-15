@@ -54,6 +54,54 @@
         return false;
     }
 
+    function triggerSongSelectSound(keys, options) {
+        if (typeof playUiSound === 'function') {
+            void playUiSound(keys, options);
+        }
+    }
+
+    function handleSongSelectModsClick(host, point) {
+        const modHits = host.getModHits();
+        const sh = Shared();
+        if (!modHits || !Mods()) return;
+        if (sh.hitContains(modHits.resetBtn, point)) {
+            Mods().reset(host.ensureModState());
+            triggerSongSelectSound('check-off');
+            return;
+        }
+        if (sh.hitContains(modHits.closeBtn, point)) {
+            triggerSongSelectSound(['click-short-confirm', 'menuback']);
+            host.closeMods();
+            return;
+        }
+        for (let i = 0; i < modHits.slots.length; i++) {
+            const slotRect = modHits.slots[i];
+            if (sh.hitContains(slotRect, point)) {
+                const nextMod = Mods().toggleSlot(host.ensureModState(), slotRect.slotId);
+                triggerSongSelectSound(nextMod ? 'check-on' : 'check-off');
+                return;
+            }
+        }
+    }
+
+    function handleSongSelectModeClick(host, point) {
+        const modeHits = host.getModeHits();
+        const sh = Shared();
+        if (modeHits && Array.isArray(modeHits.items)) {
+            for (let i = 0; i < modeHits.items.length; i++) {
+                const item = modeHits.items[i];
+                if (!sh.hitContains(item, point)) continue;
+                if (item.selectable) {
+                    triggerSongSelectSound(['click-short-confirm', 'menuhit']);
+                    host.closeModeMenu();
+                }
+                return;
+            }
+        }
+        triggerSongSelectSound(['click-short-confirm', 'menuback']);
+        host.closeModeMenu();
+    }
+
     function createController(host) {
         let boundCanvas = null;
         let dragging = false;
@@ -103,50 +151,15 @@
             dragging = false;
         }
 
-        function handleModsClick(point) {
-            const modHits = host.getModHits();
-            const sh = Shared();
-            if (!modHits || !Mods()) return;
-            if (sh.hitContains(modHits.resetBtn, point)) {
-                Mods().reset(host.ensureModState());
-                return;
-            }
-            if (sh.hitContains(modHits.closeBtn, point)) {
-                host.closeMods();
-                return;
-            }
-            for (let i = 0; i < modHits.slots.length; i++) {
-                const slotRect = modHits.slots[i];
-                if (sh.hitContains(slotRect, point)) {
-                    Mods().toggleSlot(host.ensureModState(), slotRect.slotId);
-                    return;
-                }
-            }
-        }
-
-        function handleModeClick(point) {
-            const modeHits = host.getModeHits();
-            const sh = Shared();
-            if (modeHits && Array.isArray(modeHits.items)) {
-                for (let i = 0; i < modeHits.items.length; i++) {
-                    const item = modeHits.items[i];
-                    if (!sh.hitContains(item, point)) continue;
-                    if (item.selectable) host.closeModeMenu();
-                    return;
-                }
-            }
-            host.closeModeMenu();
-        }
-
         function onClick() {
             if (!host.isRunning() || dragMoved) return;
             const point = host.getMouse();
             if (host.isModsOpen()) {
-                handleModsClick(point);
+                handleSongSelectModsClick(host, point);
                 return;
             }
             if (host.isModeMenuOpen()) {
-                handleModeClick(point);
+                handleSongSelectModeClick(host, point);
                 return;
             }
             const hits = host.getHits();
@@ -154,19 +167,27 @@
             const sh = Shared();
             const current = host.ensureSession();
             if (sh.hitContains(hits.footer.back, point)) {
+                triggerSongSelectSound(['back-button-click', 'menuback']);
                 if (typeof window.setStageView === 'function') window.setStageView('gameplay');
                 return;
             }
             if (sh.hitContains(hits.footer.mode, point)) {
+                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 host.openModeMenu();
                 return;
             }
             if (sh.hitContains(hits.footer.mods, point)) {
+                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 host.openMods();
                 return;
             }
             if (sh.hitContains(hits.footer.random, point)) {
+                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 host.pickRandom(false);
+                return;
+            }
+            if (sh.hitContains(hits.footer.options, point)) {
+                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 return;
             }
             if (sh.hitContains(hits.footer.cookie, point)) {
@@ -175,6 +196,7 @@
             }
             if (sh.hitContains(hits.wedge, point)) return;
             if (sh.hitContains(hits.groupBox, point)) {
+                triggerSongSelectSound(['select-expand', 'click-short-confirm']);
                 current.group = Catalog().cycle(Catalog().GROUPS, current.group, 1);
                 current.collapsed = {};
                 current.expandedGroupKey = null;
@@ -183,6 +205,7 @@
                 return;
             }
             if (sh.hitContains(hits.sortBox, point)) {
+                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 current.sort = Catalog().cycle(Catalog().SORTS, current.sort, 1);
                 Catalog().project(current);
                 host.setTarget(Catalog().selectedRowIndex(current));
@@ -190,6 +213,7 @@
             }
             for (let i = 0; i < hits.tabs.length; i++) {
                 if (sh.hitContains(hits.tabs[i], point)) {
+                    triggerSongSelectSound(['select-expand', 'click-short-confirm']);
                     current.group = hits.tabs[i].id;
                     current.collapsed = {};
                     current.expandedGroupKey = null;
@@ -204,6 +228,7 @@
                 const row = current.rows[rect.index];
                 if (!row) return;
                 if (row.kind === 'group') {
+                    triggerSongSelectSound(['select-expand', 'click-short-confirm']);
                     const name = row.title;
                     current.collapsed[name] = !current.collapsed[name];
                     Catalog().project(current);
@@ -211,6 +236,7 @@
                     return;
                 }
                 if (row.kind === 'set') {
+                    triggerSongSelectSound(['select-expand', 'click-short-confirm']);
                     const targetSetId = row.setId || row.key;
                     const sameExpanded = current.expandedSetId === targetSetId && (!row.groupKey || current.expandedGroupKey === row.groupKey);
                     current.expandedSetId = sameExpanded ? null : targetSetId;
@@ -218,7 +244,7 @@
                     if (current.expandedSetId) {
                         const found = current.sets.filter(function (set) { return set.id === targetSetId; })[0];
                         if (found && found.diffs[0]) {
-                            host.applySelection({ key: row.firstDiffKey || Catalog().diffKey(found, 0), groupKey: row.groupKey || null });
+                            host.applySelection({ key: row.firstDiffKey || Catalog().diffKey(found, 0), groupKey: row.groupKey || null }, { silent: true });
                             return;
                         }
                     }
@@ -271,17 +297,24 @@
             if (event.key === 'F1') {
                 event.preventDefault();
                 event.stopPropagation();
-                if (host.isModsOpen()) host.closeMods();
-                else host.openMods();
+                if (host.isModsOpen()) {
+                    triggerSongSelectSound(['click-short-confirm', 'menuback']);
+                    host.closeMods();
+                } else {
+                    triggerSongSelectSound(['click-short-confirm', 'menuhit']);
+                    host.openMods();
+                }
                 return;
             }
             if (host.isModsOpen()) {
                 event.preventDefault();
                 event.stopPropagation();
                 if (event.key === 'Escape' || event.key === 'Enter' || event.key === '2') {
+                    triggerSongSelectSound(['click-short-confirm', 'menuback']);
                     host.closeMods();
                 } else if (event.key === '1' && Mods()) {
                     Mods().reset(host.ensureModState());
+                    triggerSongSelectSound('check-off');
                 }
                 return;
             }
@@ -289,6 +322,7 @@
                 event.preventDefault();
                 event.stopPropagation();
                 if (event.key === 'Escape') {
+                    triggerSongSelectSound(['click-short-confirm', 'menuback']);
                     host.closeModeMenu();
                 }
                 return;
@@ -301,8 +335,9 @@
                     current.query = '';
                     Catalog().project(current);
                     host.setTarget(Catalog().selectedRowIndex(current));
-                } else if (typeof window.setStageView === 'function') {
-                    window.setStageView('gameplay');
+                } else {
+                    triggerSongSelectSound(['back-button-click', 'menuback']);
+                    if (typeof window.setStageView === 'function') window.setStageView('gameplay');
                 }
                 return;
             }

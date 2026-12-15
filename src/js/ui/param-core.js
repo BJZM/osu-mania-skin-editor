@@ -38,6 +38,65 @@
             return newRight;
         }
 
+        function parseRgbTripletValue(raw) {
+            if (raw === null || raw === undefined) return null;
+            let r; let g; let b;
+            if (typeof raw === 'object') {
+                r = parseInt(raw.r, 10);
+                g = parseInt(raw.g, 10);
+                b = parseInt(raw.b, 10);
+            } else {
+                const s = String(raw).trim();
+                if (!s) return null;
+                const parts = s.split(',');
+                if (parts.length < 3) return null;
+                r = parseInt(parts[0].trim(), 10);
+                g = parseInt(parts[1].trim(), 10);
+                b = parseInt(parts[2].trim(), 10);
+            }
+            if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) return null;
+            r = Math.max(0, Math.min(255, r));
+            g = Math.max(0, Math.min(255, g));
+            b = Math.max(0, Math.min(255, b));
+            return {
+                str: `${r},${g},${b}`,
+                hex: `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`
+            };
+        }
+
+        function applyColoursParamChange(schema, key, value, undoDesc, undoOpts) {
+            const isEmptyVal = value === null || value === undefined ||
+                (typeof value === 'string' && value.trim() === '');
+            const lowerKey = key.toLowerCase();
+            if (schema.optional && isEmptyVal) {
+                const colours = currentSkinMetadata.colours;
+                const hasExisting = !!(colours && (colours[key] !== undefined || colours[lowerKey] !== undefined));
+                if (!hasExisting) return { handled: true, value: '' };
+                recordSkinUndoBeforeChange(undoDesc, undoOpts);
+                delete colours[key];
+                delete colours[lowerKey];
+                syncParamInputValue(key, '');
+                return { handled: true, value: '' };
+            }
+            if (schema.type === 'color') {
+                const parsed = parseRgbTripletValue(value);
+                if (!parsed) return { handled: false, value: undefined };
+                if (!currentSkinMetadata.colours || currentSkinMetadata.colours[key] !== parsed.str) {
+                    recordSkinUndoBeforeChange(undoDesc, undoOpts);
+                    if (!currentSkinMetadata.colours) currentSkinMetadata.colours = {};
+                    if (lowerKey !== key) delete currentSkinMetadata.colours[lowerKey];
+                    currentSkinMetadata.colours[key] = parsed.str;
+                }
+                syncParamInputValue(key, parsed.str);
+                return { handled: true, value: parsed.str };
+            }
+            recordSkinUndoBeforeChange(undoDesc, undoOpts);
+            if (!currentSkinMetadata.colours) currentSkinMetadata.colours = {};
+            currentSkinMetadata.colours[key] = value;
+            syncParamInputValue(key, value);
+            return { handled: true, value };
+        }
+
         // 5. 参数修改响应回调
         function onParamChange(key, value, changedIndex = null, options = {}) {
             const schema = SKIN_INI_PARAM_SCHEMA.find(p => p.key === key);
@@ -262,6 +321,10 @@
                     appliedValue = Number.isNaN(parsed) ? 0 : parsed;
                     skinFontsConfig.hitCircleOverlap = appliedValue;
                 }
+            } else if (schema.iniSection === 'Colours' || schema.tab === 'colours') {
+                const res = applyColoursParamChange(schema, key, value, undoDesc, undoOpts);
+                if (!res.handled) return undefined;
+                appliedValue = res.value;
             } else if (schema.tab === 'general') {
                 recordSkinUndoBeforeChange(undoDesc, undoOpts);
                 if (!currentSkinMetadata.general) currentSkinMetadata.general = {};
@@ -273,10 +336,6 @@
                     currentSkinMetadata.general[key] = value;
                 }
                 if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
-            } else if (schema.tab === 'colours') {
-                recordSkinUndoBeforeChange(undoDesc, undoOpts);
-                if (!currentSkinMetadata.colours) currentSkinMetadata.colours = {};
-                currentSkinMetadata.colours[key] = value;
             }
 
             // 触发画布重新渲染与卡片数值刷新
@@ -342,6 +401,27 @@
                 chipInputs.forEach((ci, idx) => {
                     if (value[idx] !== undefined) ci.value = Math.round(value[idx]);
                 });
+            }
+
+            // 同步通用颜色组合控件 (如 [Colours] 可选颜色)
+            const colorCombo = card.querySelector('.color-picker-combo');
+            if (colorCombo) {
+                const schemaItem = (typeof SKIN_INI_PARAM_SCHEMA !== 'undefined')
+                    ? SKIN_INI_PARAM_SCHEMA.find(it => it.key === paramKey)
+                    : null;
+                const picker = colorCombo.querySelector('input[type="color"]');
+                const colTextInput = colorCombo.querySelector('.color-text');
+                const resetBtn = colorCombo.querySelector('.param-color-reset-btn');
+                const parsed = parseRgbTripletValue(value);
+                if (schemaItem && schemaItem.optional) {
+                    const fallback = parseRgbTripletValue(schemaItem.fallbackColor || '0,0,0') || { str: '0,0,0', hex: '#000000' };
+                    if (picker) picker.value = parsed ? parsed.hex : fallback.hex;
+                    if (colTextInput) colTextInput.value = parsed ? parsed.str : '';
+                    if (resetBtn) resetBtn.disabled = !parsed;
+                } else if (parsed) {
+                    if (picker) picker.value = parsed.hex;
+                    if (colTextInput) colTextInput.value = parsed.str;
+                }
             }
 
             // 同步小节线颜色控件 (ColourBarline)

@@ -93,6 +93,34 @@
                 default: true
             },
             {
+                key: 'SongSelectActiveText',
+                zhName: '选中卡片文字与星星颜色',
+                enName: 'SongSelectActiveText',
+                comment: 'R,G,B (默认 0,0,0)',
+                desc: '选歌界面右侧轮盘中，当前选中谱面卡片的标题、副标题、难度名与难度星星 (star) 共用的乘色值。留空时不写入 skin.ini，按 osu!stable 默认纯黑 (0,0,0) 显示。',
+                category: '选歌界面颜色',
+                tab: 'general',
+                iniSection: 'Colours',
+                type: 'color',
+                optional: true,
+                default: '',
+                fallbackColor: '0,0,0'
+            },
+            {
+                key: 'SongSelectInactiveText',
+                zhName: '未选中卡片文字与星星颜色',
+                enName: 'SongSelectInactiveText',
+                comment: 'R,G,B (默认 255,255,255)',
+                desc: '选歌界面右侧轮盘中，未选中谱面卡片的标题、副标题、难度名与难度星星 (star) 共用的乘色值。留空时不写入 skin.ini，按 osu!stable 默认纯白 (255,255,255) 显示。',
+                category: '选歌界面颜色',
+                tab: 'general',
+                iniSection: 'Colours',
+                type: 'color',
+                optional: true,
+                default: '',
+                fallbackColor: '255,255,255'
+            },
+            {
                 key: 'ComboBurstRandom',
                 zhName: '连击提示图随机选择',
                 enName: 'ComboBurstRandom',

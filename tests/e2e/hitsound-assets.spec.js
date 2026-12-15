@@ -73,6 +73,7 @@ test('读取 stable 打击音效并按扩展名选择当前文件', async ({ pag
     summary: getSkinHitsoundSummary(),
     groups: Array.from(skinHitsoundCatalog.values()).map((group) => ({
       key: group.key,
+      category: group.category,
       sampleSet: group.sampleSet,
       sound: group.sound,
       customIndex: group.customIndex,
@@ -86,17 +87,22 @@ test('读取 stable 打击音效并按扩展名选择当前文件', async ({ pag
   }));
 
   expect(state.summary).toEqual({
-    groupCount: 5,
-    fileCount: 6,
-    selectedFileCount: 5
+    groupCount: 6,
+    fileCount: 7,
+    selectedFileCount: 6
   });
   expect(state.groups.map((group) => group.key).sort()).toEqual([
+    'applause',
     'drum-hitwhistle',
     'hitnormal',
     'normal-hitclap2',
     'normal-hitnormal',
     'soft-hitfinish'
   ]);
+
+  const applause = state.groups.find((group) => group.key === 'applause');
+  expect(applause.category).toBe('scene');
+  expect(applause.selectedPath).toBe('applause.wav');
 
   const normal = state.groups.find((group) => group.key === 'normal-hitnormal');
   expect(normal.selectedPath).toBe('normal-hitnormal.wav');
@@ -110,7 +116,7 @@ test('读取 stable 打击音效并按扩展名选择当前文件', async ({ pag
   expect(state.normal.selectedPath).toBe('normal-hitnormal.wav');
   expect(state.genericFallback.selectedPath).toBe('hitnormal.wav');
   expect(state.infoVisible).toBe(true);
-  expect(state.infoText).toBe('打击音效: 5 组 / 6 个文件');
+  expect(state.infoText).toBe('打击音效: 6 组 / 7 个文件');
   expect(errors).toEqual([]);
 });
 

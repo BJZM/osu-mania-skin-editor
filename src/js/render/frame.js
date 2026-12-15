@@ -354,7 +354,6 @@
                         activeExplosions.push({ column: randCol, hitTime: effectAnimClockMs, duration: 200 });
 
                         if (nextLookup === LML.Hit0) {
-                            // Miss 判定：触发断连并播放断连动画
                             triggerJudgement(now, LML.Hit0);
                             previewSavedCombo = previewSimCombo;
                             comboAnimState.breakStartTime = now;
@@ -363,6 +362,7 @@
                             previewBreakResumeTime = now + 380;
                             previewSimCombo = 0;
                             currentCombo = 0;
+                            if (typeof playGameplayComboBreakSound === 'function') playGameplayComboBreakSound(previewSavedCombo);
                         } else {
                             if (previewBreakResumeTime === 0) {
                                 previewSimCombo++;
@@ -380,14 +380,14 @@
                         judgementPreviewIndex++;
                         triggerJudgement(now, nextLookup);
                         if (nextLookup === LML.Hit0) {
-                            if (currentCombo > 0) {
-                                playbackSavedCombo = currentCombo;
-                            }
+                            const brokenCombo = currentCombo;
+                            if (brokenCombo > 0) playbackSavedCombo = brokenCombo;
                             comboAnimState.breakStartTime = now;
-                            comboAnimState.breakCount = (currentCombo > 0) ? currentCombo : ((playbackSavedCombo > 0) ? playbackSavedCombo : 100);
+                            comboAnimState.breakCount = (brokenCombo > 0) ? brokenCombo : ((playbackSavedCombo > 0) ? playbackSavedCombo : 100);
                             comboAnimState.lastCombo = 0;
                             playbackBreakResumeTime = now + 380;
                             currentCombo = 0;
+                            if (typeof playGameplayComboBreakSound === 'function') playGameplayComboBreakSound(brokenCombo);
                         }
                     } else {
                         triggerJudgement(now, LML.Hit300g);
@@ -550,12 +550,12 @@
                     ctx, canvas, stageSegments, scale768
                 });
 
-                // 连击数状态更新与动画触发（对齐 osu!lazer: 增长纵向拉伸弹跳 + 断连红色爆破扩散）
                 if (currentCombo > comboAnimState.lastCombo) {
                     comboAnimState.incStartTime = performance.now();
                 } else if (currentCombo < comboAnimState.lastCombo && comboAnimState.lastCombo > 0) {
                     comboAnimState.breakStartTime = performance.now();
                     comboAnimState.breakCount = comboAnimState.lastCombo;
+                    if (isPlaying && !isSeeking && currentCombo === 0 && typeof playGameplayComboBreakSound === 'function') playGameplayComboBreakSound(comboAnimState.lastCombo);
                 }
                 comboAnimState.lastCombo = currentCombo;
 

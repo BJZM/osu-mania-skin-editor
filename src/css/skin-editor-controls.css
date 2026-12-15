@@ -116,6 +116,14 @@
             box-shadow: 0 0 0 1px var(--primary);
         }
 
+        .color-picker-combo .param-color-reset-btn {
+            height: 26px;
+            padding: 0 9px;
+            font-size: 0.74rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
         /* 贴图参数预览与上传按钮 */
         .texture-param-combo {
             flex: 1;

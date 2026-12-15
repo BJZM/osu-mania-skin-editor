@@ -307,19 +307,16 @@
             }
             hits.push({ kind: 'row', index: place.index, x: x, y: place.y, w: m.panelW, h: place.h });
 
-            const suppressedCard = sh.isSuppressedBlank(button);
-            const darkCard = !suppressedCard && sh.usable(button) && sh.isDarkTexture(button);
-            const explicitColor = selected ? view.activeText : view.inactiveText;
-            const titleColor = explicitColor || ((darkCard || suppressedCard) ? '#ffffff' : (selected ? '#10283c' : '#ffffff'));
-            const lightInk = darkCard || suppressedCard || sh.isLightColor(titleColor);
-            const subColor = explicitColor
-                ? titleColor
-                : (lightInk ? 'rgba(255, 255, 255, 0.9)' : 'rgba(16, 40, 60, 0.82)');
-            const starColor = explicitColor ? titleColor : (lightInk ? '#ffffff' : 'rgb(255, 150, 250)');
-            const emptyStarColor = (!explicitColor && !lightInk) ? '#ffffff' : null;
-            const versionColor = explicitColor
-                ? titleColor
-                : (selected ? (lightInk ? titleColor : '#eb4999') : titleColor);
+            // 对齐 osu!stable 规则：选中卡片默认纯黑 (0,0,0)、未选中默认纯白 (255,255,255)，
+            // 曲名、副标题、难度名与难度星星 (star) 统一由 SongSelectActiveText / SongSelectInactiveText 控制。
+            const textColor = selected
+                ? (view.activeText || 'rgb(0, 0, 0)')
+                : (view.inactiveText || 'rgb(255, 255, 255)');
+            const titleColor = textColor;
+            const subColor = textColor;
+            const starColor = textColor;
+            const emptyStarColor = null;
+            const versionColor = textColor;
             const thumbH = Math.min(m.thumbH, place.h - 2 * m.s);
             const thumbW = Math.min(m.thumbW, thumbH * (115 / 85));
             const textX = x + m.thumbInset + (row.kind === 'group' ? 8 * m.s : thumbW + 10 * m.s);

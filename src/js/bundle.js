@@ -358,7 +358,7 @@ window.DEFAULT_SKIN_ASSETS = [
   "user-border@2x.png"
 ];
 
-// osu!stable Legacy 默认皮肤的打击音效回退资源。
+// osu!stable Legacy 默认皮肤的打击音效与场景/界面回退音频资源。
 window.DEFAULT_SKIN_HITSOUND_ASSETS = [
   "normal-hitnormal.wav",
   "normal-hitwhistle.wav",
@@ -371,8 +371,25 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
   "drum-hitnormal.wav",
   "drum-hitwhistle.wav",
   "drum-hitfinish.wav",
-  "drum-hitclap.wav"
+  "drum-hitclap.wav",
+  "applause.mp3",
+  "failsound.mp3",
+  "combobreak.mp3",
+  "pause-loop.mp3",
+  "sectionpass.mp3",
+  "sectionfail.mp3",
+  "count.wav",
+  "menuhit.mp3",
+  "menuclick.mp3",
+  "menuback.mp3",
+  "click-short.mp3",
+  "click-short-confirm.mp3",
+  "check-on.wav",
+  "check-off.wav",
+  "select-expand.wav",
+  "select-difficulty.wav"
 ];
+window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
 // --- END default_skin.js ---
 
 // --- BEGIN core/i18n-dictionary.js ---
@@ -492,6 +509,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '判定演示': 'Judgement demo',
                 '故事板': 'Storyboard',
                 '视频': 'Video',
+                '忽略谱面音效': 'Ignore beatmap hitsounds',
                 '更多播放设置': 'More playback settings',
                 '展开更多播放设置': 'Expand more playback settings',
                 '收起更多播放设置': 'Collapse more playback settings',
@@ -568,6 +586,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '开启/关闭判定提示动态演示 (包含各等级判定与Miss断连恢复)': 'Toggle the judgement preview (all grades and Miss combo break)',
                 '开启 / 关闭故事板渲染 (对齐 osu!stable 故事板开关)': 'Toggle storyboard rendering (matches osu!stable)',
                 '开启 / 关闭视频背景播放 (对齐 osu!stable 视频背景开关)': 'Toggle video background playback (matches osu!stable)',
+                '忽略谱面自带的标准打击音效，始终优先使用当前皮肤或默认皮肤音效 (对齐 osu!stable 忽略谱面打击音效开关)': 'Ignore bundled standard beatmap hitsounds and always use skin or default hitsounds (matches osu!stable)',
 
                 'Mania 模式 (': 'Mania mode (',
                 '字体与数字': 'Fonts and numbers',
@@ -665,6 +684,64 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '当前工作区不会再显示连击提示图。': 'Combo burst will no longer be displayed in this workspace.',
                 '皮肤音效': 'Skin hitsounds',
                 '谱面音效': 'Beatmap hitsounds',
+                '打击音效': 'Hitsounds',
+                '游戏内事件': 'Gameplay events',
+                '场景 BGM 与状态': 'Scene BGM & status',
+                '界面与按钮': 'Interface & buttons',
+                '当前分类暂无音效。': 'No sound effects in this category.',
+                '设为静音': 'Mute (44B WAV)',
+                '移除原音效': 'Remove skin sound',
+                '静音占位': 'Silent placeholder',
+                '未设置': 'Unset',
+                '已移除原音效': 'Skin sound removed',
+                '已替换': 'Replaced',
+                '未设置（导出时移除）': 'Unset (removed on export)',
+                '空文件': 'Empty file',
+                '当前音频文件为 0 字节，游玩时会自动跳过并回退。': 'This audio file is 0 bytes and will be skipped with fallback during playback.',
+                '当前为静音占位': 'Silent placeholder',
+                '当前音频为 44B 空 WAV 静音占位，播放时静默且不会回退默认音效。': 'This audio is a 44-byte empty WAV silent placeholder; it plays silently without falling back to default audio.',
+                '已设为静音占位': 'Muted with 44B WAV',
+                '已移除皮肤原音效': 'Skin audio removed',
+                '断连音效': 'Combo break',
+                '连击触发音': 'Combo burst',
+                '阶段通过': 'Section pass',
+                '阶段失败': 'Section fail',
+                '准备提示音': 'Ready',
+                '倒计时 3': 'Countdown 3',
+                '倒计时 2': 'Countdown 2',
+                '倒计时 1': 'Countdown 1',
+                '开始提示音': 'Go',
+                '通用倒计时音': 'Generic countdown',
+                '暂停循环 BGM': 'Pause loop BGM',
+                '失败音效': 'Fail sound',
+                '结算掌声 / BGM': 'Applause / Ranking BGM',
+                '暂停按钮通用悬浮': 'Pause hover (generic)',
+                '继续按钮悬浮': 'Pause continue hover',
+                '重试按钮悬浮': 'Pause retry hover',
+                '返回按钮悬浮 (暂停)': 'Pause back hover',
+                '继续按钮点击': 'Pause continue click',
+                '重试按钮点击': 'Pause retry click',
+                '返回按钮点击 (暂停)': 'Pause back click',
+                '通用悬浮音': 'Menu hover (generic)',
+                '通用确认音': 'Menu confirm (generic)',
+                '通用返回音': 'Menu back (generic)',
+                '按钮悬浮音 (短)': 'Short click hover',
+                '按钮确认音 (短)': 'Short click confirm',
+                '返回按钮悬浮': 'Back button hover',
+                '返回按钮点击': 'Back button click',
+                '展开曲目组': 'Select expand',
+                '切换难度': 'Select difficulty',
+                '开启选项 / Mod': 'Check on / Enable mod',
+                '关闭选项 / Mod': 'Check off / Disable mod',
+                '启动欢迎音': 'Welcome',
+                '退出告别音': 'See ya',
+                '主菜单心跳音': 'Heartbeat',
+                '暂停 / 失败': 'Pause / Fail',
+                '通用界面': 'UI',
+                '选歌 / 结算': 'Song select / Ranking',
+                '选歌 / 弹窗': 'Song select / Dialog',
+                '选歌 Mod': 'Song select mods',
+                '主菜单': 'Main menu',
                 '当前皮肤没有可编辑的打击音效。': 'The current skin has no editable hitsounds.',
                 '当前谱面没有自带且被音符引用的打击音效。': 'The current beatmap has no bundled hitsounds referenced by notes.',
                 '未找到匹配的音效。': 'No matching sounds were found.',
@@ -1126,6 +1203,11 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '2.7 (现代特性)': '2.7 (modern features)',
                 'latest (推荐: 最新高清特性)': 'latest (recommended: modern HD features)',
                 '基础信息': 'General',
+                '选歌界面颜色': 'Song select colours',
+                '恢复默认': 'Reset',
+                '清除自定义颜色并恢复 osu!stable 默认值': 'Clear custom color and restore osu!stable default',
+                '默认 (0,0,0)': 'Default (0,0,0)',
+                '默认 (255,255,255)': 'Default (255,255,255)',
                 '贴图映射': 'Texture mapping',
                 '动态': 'Animated',
                 '左边界': 'Left edge',
@@ -1279,6 +1361,12 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 '光标热点位于贴图中心': 'Cursor hotspot at texture center',
                 '0: 左上角, 1: 中心': '0: top-left, 1: center',
                 '决定皮肤光标贴图的哪个位置与真实鼠标坐标对齐。': 'Choose which point of the cursor texture aligns with the pointer.',
+                '选中卡片文字与星星颜色': 'Active beatmap card text & star color',
+                'R,G,B (默认 0,0,0)': 'R,G,B (default 0,0,0)',
+                '选歌界面右侧轮盘中，当前选中谱面卡片的标题、副标题、难度名与难度星星 (star) 共用的乘色值。留空时不写入 skin.ini，按 osu!stable 默认纯黑 (0,0,0) 显示。': 'Shared RGB tint for the title, subtitle, difficulty name, and difficulty stars (star) on the selected song-select carousel card. Leave blank to omit from skin.ini and use the osu!stable default pure black (0,0,0).',
+                '未选中卡片文字与星星颜色': 'Inactive beatmap card text & star color',
+                'R,G,B (默认 255,255,255)': 'R,G,B (default 255,255,255)',
+                '选歌界面右侧轮盘中，未选中谱面卡片的标题、副标题、难度名与难度星星 (star) 共用的乘色值。留空时不写入 skin.ini，按 osu!stable 默认纯白 (255,255,255) 显示。': 'Shared RGB tint for the title, subtitle, difficulty name, and difficulty stars (star) on unselected song-select carousel cards. Leave blank to omit from skin.ini and use the osu!stable default pure white (255,255,255).',
 
                 '数字贴图前缀': 'Number texture prefix',
                 '贴图名前缀 (默认 score)': 'Texture name prefix (default score)',
@@ -2862,6 +2950,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
         let currentManiaScrollState = null;
         let enableStoryboard = true;
         let enableVideo = true;
+        let ignoreBeatmapHitsounds = false;
         let activeNotes = [];
         let isPreviewMode = false;
         let musicVolume = 0.8;
@@ -3052,6 +3141,7 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
             currentManiaScrollState: [() => currentManiaScrollState, (v) => { currentManiaScrollState = v; }],
             enableStoryboard: [() => enableStoryboard, (v) => { enableStoryboard = v; }],
             enableVideo: [() => enableVideo, (v) => { enableVideo = v; }],
+            ignoreBeatmapHitsounds: [() => ignoreBeatmapHitsounds, (v) => { ignoreBeatmapHitsounds = Boolean(v); }],
             activeNotes: [() => activeNotes, (v) => { activeNotes = v; }],
             isPreviewMode: [() => isPreviewMode, (v) => { isPreviewMode = v; }],
             musicVolume: [() => musicVolume, (v) => { musicVolume = v; }],
@@ -5753,6 +5843,34 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
                 default: true
             },
             {
+                key: 'SongSelectActiveText',
+                zhName: '选中卡片文字与星星颜色',
+                enName: 'SongSelectActiveText',
+                comment: 'R,G,B (默认 0,0,0)',
+                desc: '选歌界面右侧轮盘中，当前选中谱面卡片的标题、副标题、难度名与难度星星 (star) 共用的乘色值。留空时不写入 skin.ini，按 osu!stable 默认纯黑 (0,0,0) 显示。',
+                category: '选歌界面颜色',
+                tab: 'general',
+                iniSection: 'Colours',
+                type: 'color',
+                optional: true,
+                default: '',
+                fallbackColor: '0,0,0'
+            },
+            {
+                key: 'SongSelectInactiveText',
+                zhName: '未选中卡片文字与星星颜色',
+                enName: 'SongSelectInactiveText',
+                comment: 'R,G,B (默认 255,255,255)',
+                desc: '选歌界面右侧轮盘中，未选中谱面卡片的标题、副标题、难度名与难度星星 (star) 共用的乘色值。留空时不写入 skin.ini，按 osu!stable 默认纯白 (255,255,255) 显示。',
+                category: '选歌界面颜色',
+                tab: 'general',
+                iniSection: 'Colours',
+                type: 'color',
+                optional: true,
+                default: '',
+                fallbackColor: '255,255,255'
+            },
+            {
                 key: 'ComboBurstRandom',
                 zhName: '连击提示图随机选择',
                 enName: 'ComboBurstRandom',
@@ -6502,8 +6620,10 @@ async function getBeatmapDecoder() {
                         const beatLength = parseFloat(parts[1]);
                         const meter = (parts.length >= 3 && parseInt(parts[2], 10) > 0) ? parseInt(parts[2], 10) : 4;
                         const sampleSet = (parts.length >= 4) ? (parseInt(parts[3], 10) || 0) : 0;
-                        const sampleIndex = (parts.length >= 5) ? (parseInt(parts[4], 10) || 0) : 0;
-                        const volume = (parts.length >= 6) ? (Math.max(0, Math.min(100, parseInt(parts[5], 10) || 0))) : 100;
+                        const parsedSampleIndex = (parts.length >= 5) ? parseInt(parts[4], 10) : 0;
+                        const sampleIndex = Number.isFinite(parsedSampleIndex) && parsedSampleIndex >= 0 ? parsedSampleIndex : 0;
+                        const parsedVolume = (parts.length >= 6) ? parseInt(parts[5], 10) : NaN;
+                        const volume = Number.isFinite(parsedVolume) ? Math.max(0, Math.min(100, parsedVolume)) : 100;
                         const uninherited = (parts.length >= 7) ? parseInt(parts[6], 10) === 1 : (beatLength > 0);
                         if (!isNaN(time) && isFinite(beatLength) && beatLength !== 0) {
                             if (uninherited && beatLength > 0) {
@@ -8168,6 +8288,249 @@ async function getBeatmapDecoder() {
         });
         const HITSOUND_ASSET_NAME_RE =
             /^(?:(normal|soft|drum)-)?(hitnormal|hitwhistle|hitfinish|hitclap)(\d*)$/i;
+        const COMBOBURST_SOUND_NAME_RE = /^comboburst-(\d+)$/i;
+        const MENU_BUTTON_SOUND_NAME_RE =
+            /^menu-(play|edit|options|freeplay|multiplayer|direct|exit|back)-(hover|click)$/i;
+
+        const SKIN_SOUND_CATEGORIES = Object.freeze([
+            { id: 'hitsound', title: '打击音效' },
+            { id: 'gameplay', title: '游戏内事件' },
+            { id: 'scene', title: '场景 BGM 与状态' },
+            { id: 'interface', title: '界面与按钮' }
+        ]);
+
+        const SKIN_SOUND_CATEGORY_ORDER = Object.freeze({
+            hitsound: 0,
+            gameplay: 1,
+            scene: 2,
+            interface: 3
+        });
+
+        const SKIN_HITSOUND_LABELS = Object.freeze({
+            hitnormal: '击打',
+            hitwhistle: '哨音',
+            hitfinish: '结束音',
+            hitclap: '拍手'
+        });
+
+        const SKIN_MENU_BUTTON_LABELS = Object.freeze({
+            play: '游玩',
+            edit: '编辑',
+            options: '选项',
+            freeplay: '单人游戏',
+            multiplayer: '多人游戏',
+            direct: 'osu!direct',
+            exit: '退出',
+            back: '返回'
+        });
+
+        const SKIN_SOUND_SLOT_DEFINITIONS = Object.freeze({
+            // 游戏内事件 (gameplay)
+            combobreak: { category: 'gameplay', label: '断连音效', sceneLabel: '游玩', order: 10 },
+            comboburst: { category: 'gameplay', label: '连击触发音', sceneLabel: '游玩', order: 11 },
+            sectionpass: { category: 'gameplay', label: '阶段通过', sceneLabel: '游玩', order: 12 },
+            sectionfail: { category: 'gameplay', label: '阶段失败', sceneLabel: '游玩', order: 13 },
+            readys: { category: 'gameplay', label: '准备提示音', sceneLabel: '游玩', order: 14 },
+            count3s: { category: 'gameplay', label: '倒计时 3', sceneLabel: '游玩', order: 15 },
+            count2s: { category: 'gameplay', label: '倒计时 2', sceneLabel: '游玩', order: 16 },
+            count1s: { category: 'gameplay', label: '倒计时 1', sceneLabel: '游玩', order: 17 },
+            gos: { category: 'gameplay', label: '开始提示音', sceneLabel: '游玩', order: 18 },
+            count: { category: 'gameplay', label: '通用倒计时音', sceneLabel: '游玩', order: 19 },
+            // 场景 BGM 与状态 (scene)
+            'pause-loop': { category: 'scene', label: '暂停循环 BGM', sceneLabel: '暂停 / 失败', order: 20 },
+            failsound: { category: 'scene', label: '失败音效', sceneLabel: '失败', order: 21 },
+            applause: { category: 'scene', label: '结算掌声 / BGM', sceneLabel: '结算', order: 22 },
+            // 界面与按钮 (interface)
+            'pause-hover': { category: 'interface', label: '暂停按钮通用悬浮', sceneLabel: '暂停 / 失败', order: 30 },
+            'pause-continue-hover': { category: 'interface', label: '继续按钮悬浮', sceneLabel: '暂停', order: 31 },
+            'pause-retry-hover': { category: 'interface', label: '重试按钮悬浮', sceneLabel: '暂停 / 失败', order: 32 },
+            'pause-back-hover': { category: 'interface', label: '返回按钮悬浮 (暂停)', sceneLabel: '暂停 / 失败', order: 33 },
+            'pause-continue-click': { category: 'interface', label: '继续按钮点击', sceneLabel: '暂停', order: 34 },
+            'pause-retry-click': { category: 'interface', label: '重试按钮点击', sceneLabel: '暂停 / 失败', order: 35 },
+            'pause-back-click': { category: 'interface', label: '返回按钮点击 (暂停)', sceneLabel: '暂停 / 失败', order: 36 },
+            menuclick: { category: 'interface', label: '通用悬浮音', sceneLabel: '通用界面', order: 40 },
+            menuhit: { category: 'interface', label: '通用确认音', sceneLabel: '通用界面', order: 41 },
+            menuback: { category: 'interface', label: '通用返回音', sceneLabel: '通用界面', order: 42 },
+            'click-short': { category: 'interface', label: '按钮悬浮音 (短)', sceneLabel: '选歌 / 结算', order: 43 },
+            'click-short-confirm': { category: 'interface', label: '按钮确认音 (短)', sceneLabel: '选歌 / 弹窗', order: 44 },
+            'back-button-hover': { category: 'interface', label: '返回按钮悬浮', sceneLabel: '选歌 / 结算', order: 45 },
+            'back-button-click': { category: 'interface', label: '返回按钮点击', sceneLabel: '选歌 / 结算', order: 46 },
+            'select-expand': { category: 'interface', label: '展开曲目组', sceneLabel: '选歌', order: 47 },
+            'select-difficulty': { category: 'interface', label: '切换难度', sceneLabel: '选歌', order: 48 },
+            'check-on': { category: 'interface', label: '开启选项 / Mod', sceneLabel: '选歌 Mod', order: 49 },
+            'check-off': { category: 'interface', label: '关闭选项 / Mod', sceneLabel: '选歌 Mod', order: 50 },
+            welcome: { category: 'interface', label: '启动欢迎音', sceneLabel: '主菜单', order: 60 },
+            seeya: { category: 'interface', label: '退出告别音', sceneLabel: '主菜单', order: 61 },
+            heartbeat: { category: 'interface', label: '主菜单心跳音', sceneLabel: '主菜单', order: 62 }
+        });
+
+        function getSkinSoundSlotMeta(stem) {
+            const normalizedStem = String(stem || '').trim().toLowerCase();
+            if (!normalizedStem) return null;
+
+            const hitMatch = normalizedStem.match(HITSOUND_ASSET_NAME_RE);
+            if (hitMatch) {
+                const sampleSet = (hitMatch[1] || 'any').toLowerCase();
+                const sound = hitMatch[2].toLowerCase();
+                const indexText = hitMatch[3] || '';
+                const customIndex = indexText ? Number(indexText) : 0;
+                // stable 的 C1 音效不带数字后缀；数字 1 不会成为独立音效槽位。
+                if (!Number.isSafeInteger(customIndex) || (indexText && customIndex < 2)) return null;
+                return {
+                    key: `${sampleSet === 'any' ? '' : `${sampleSet}-`}${sound}${customIndex || ''}`,
+                    category: 'hitsound',
+                    label: SKIN_HITSOUND_LABELS[sound] || sound,
+                    sceneLabel: '游玩',
+                    sampleSet,
+                    sound,
+                    customIndex,
+                    isBeatmapOnlyIndex: customIndex >= 2,
+                    order: 0
+                };
+            }
+
+            const defined = SKIN_SOUND_SLOT_DEFINITIONS[normalizedStem];
+            if (defined) {
+                return {
+                    key: normalizedStem,
+                    category: defined.category,
+                    label: defined.label,
+                    sceneLabel: defined.sceneLabel,
+                    sampleSet: 'none',
+                    sound: normalizedStem,
+                    customIndex: 0,
+                    isBeatmapOnlyIndex: false,
+                    order: defined.order
+                };
+            }
+
+            const burstMatch = normalizedStem.match(COMBOBURST_SOUND_NAME_RE);
+            if (burstMatch) {
+                const burstIndex = Number(burstMatch[1]);
+                if (!Number.isSafeInteger(burstIndex) || burstIndex < 0) return null;
+                return {
+                    key: normalizedStem,
+                    category: 'gameplay',
+                    label: `连击触发音 ${burstIndex}`,
+                    sceneLabel: '游玩',
+                    sampleSet: 'none',
+                    sound: 'comboburst',
+                    customIndex: burstIndex,
+                    isBeatmapOnlyIndex: false,
+                    order: 11.5
+                };
+            }
+
+            const menuMatch = normalizedStem.match(MENU_BUTTON_SOUND_NAME_RE);
+            if (menuMatch) {
+                const btnKey = menuMatch[1].toLowerCase();
+                const actionKey = menuMatch[2].toLowerCase();
+                const btnLabel = SKIN_MENU_BUTTON_LABELS[btnKey] || btnKey;
+                const actionLabel = actionKey === 'hover' ? '悬浮' : '点击';
+                return {
+                    key: normalizedStem,
+                    category: 'interface',
+                    label: `主菜单${btnLabel}${actionLabel}`,
+                    sceneLabel: '主菜单',
+                    sampleSet: 'none',
+                    sound: normalizedStem,
+                    customIndex: 0,
+                    isBeatmapOnlyIndex: false,
+                    order: 65
+                };
+            }
+
+            return null;
+        }
+
+        function toAudioUint8Array(input) {
+            if (!input) return null;
+            if (input instanceof Uint8Array) return input;
+            if (input instanceof ArrayBuffer) return new Uint8Array(input);
+            if (ArrayBuffer.isView(input)) {
+                return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+            }
+            return null;
+        }
+
+        function isZeroByteAudio(bytes) {
+            const view = toAudioUint8Array(bytes);
+            return !view || view.byteLength === 0;
+        }
+
+        function isSilentEmptyWavBytes(bytes) {
+            const view = toAudioUint8Array(bytes);
+            if (!view || view.byteLength < 12) return false;
+            // 检查 RIFF / WAVE 文件头
+            if (
+                view[0] !== 0x52 || view[1] !== 0x49 || view[2] !== 0x46 || view[3] !== 0x46 ||
+                view[8] !== 0x57 || view[9] !== 0x41 || view[10] !== 0x56 || view[11] !== 0x45
+            ) {
+                return false;
+            }
+
+            const dataView = new DataView(view.buffer, view.byteOffset, view.byteLength);
+            let offset = 12;
+            let hasFmt = false;
+            let hasData = false;
+            let blockAlign = 0;
+            let dataPayloadBytes = 0;
+
+            while (offset + 8 <= view.byteLength) {
+                const chunkId = String.fromCharCode(
+                    view[offset],
+                    view[offset + 1],
+                    view[offset + 2],
+                    view[offset + 3]
+                );
+                const chunkSize = dataView.getUint32(offset + 4, true);
+                const dataStart = offset + 8;
+                const available = Math.max(0, view.byteLength - dataStart);
+
+                if (chunkId === 'fmt ') {
+                    if (chunkSize < 16 || available < 16) return false;
+                    hasFmt = true;
+                    blockAlign = dataView.getUint16(dataStart + 12, true);
+                } else if (chunkId === 'data') {
+                    hasData = true;
+                    dataPayloadBytes = Math.min(chunkSize, available);
+                    break;
+                }
+
+                const step = 8 + chunkSize + (chunkSize & 1);
+                if (step <= 8 || offset + step > view.byteLength) break;
+                offset += step;
+            }
+
+            if (!hasFmt || !hasData) return false;
+            if (dataPayloadBytes === 0) return true;
+            if (blockAlign > 0 && dataPayloadBytes < blockAlign) return true;
+            return false;
+        }
+
+        function createSilentEmptyWavBytes() {
+            const buffer = new ArrayBuffer(44);
+            const view = new DataView(buffer);
+            const writeAscii = (offset, text) => {
+                for (let i = 0; i < text.length; i++) {
+                    view.setUint8(offset + i, text.charCodeAt(i));
+                }
+            };
+            writeAscii(0, 'RIFF');
+            view.setUint32(4, 36, true);       // 文件总长 - 8
+            writeAscii(8, 'WAVE');
+            writeAscii(12, 'fmt ');
+            view.setUint32(16, 16, true);      // PCM fmt chunk 大小
+            view.setUint16(20, 1, true);       // PCM 格式
+            view.setUint16(22, 1, true);       // 单声道
+            view.setUint32(24, 44100, true);   // 44.1kHz
+            view.setUint32(28, 88200, true);   // ByteRate = 44100 * 1 * 2
+            view.setUint16(32, 2, true);       // BlockAlign = 1 * 2
+            view.setUint16(34, 16, true);      // 16-bit
+            writeAscii(36, 'data');
+            view.setUint32(40, 0, true);       // 0 帧静音数据
+            return new Uint8Array(buffer);
+        }
 
         function parseSkinHitsoundAssetPath(path) {
             const normalizedPath = String(path || '')
@@ -8185,24 +8548,21 @@ async function getBeatmapDecoder() {
             if (!extensionPriority) return null;
 
             const stem = filename.slice(0, -extensionMatch[0].length);
-            const nameMatch = stem.match(HITSOUND_ASSET_NAME_RE);
-            if (!nameMatch) return null;
-
-            const sampleSet = (nameMatch[1] || 'any').toLowerCase();
-            const sound = nameMatch[2].toLowerCase();
-            const indexText = nameMatch[3] || '';
-            const customIndex = indexText ? Number(indexText) : 0;
-
-            // stable 的 C1 音效不带数字后缀；数字 1 不会成为独立音效槽位。
-            if (!Number.isSafeInteger(customIndex) || (indexText && customIndex < 2)) return null;
+            const meta = getSkinSoundSlotMeta(stem);
+            if (!meta) return null;
 
             return {
                 path: normalizedPath,
                 filename,
-                normalizedKey: `${sampleSet === 'any' ? '' : `${sampleSet}-`}${sound}${customIndex || ''}`,
-                sampleSet,
-                sound,
-                customIndex,
+                normalizedKey: meta.key,
+                category: meta.category,
+                label: meta.label,
+                sceneLabel: meta.sceneLabel,
+                order: meta.order,
+                sampleSet: meta.sampleSet,
+                sound: meta.sound,
+                customIndex: meta.customIndex,
+                isBeatmapOnlyIndex: Boolean(meta.isBeatmapOnlyIndex),
                 extension,
                 extensionPriority,
                 isRootLevel: segments.length === 0
@@ -8242,9 +8602,14 @@ async function getBeatmapDecoder() {
                 if (!group) {
                     group = {
                         key: groupKey,
+                        category: asset.category || 'hitsound',
+                        label: asset.label || asset.sound,
+                        sceneLabel: asset.sceneLabel || '',
+                        order: Number(asset.order) || 0,
                         sampleSet: asset.sampleSet,
                         sound: asset.sound,
                         customIndex: asset.customIndex,
+                        isBeatmapOnlyIndex: Boolean(asset.isBeatmapOnlyIndex),
                         source,
                         variants: [],
                         selectedPath: '',
@@ -8322,6 +8687,243 @@ async function getBeatmapDecoder() {
                 fileCount: Number(summary.fileCount) || 0,
                 selectedFileCount: Number(summary.selectedFileCount) || 0
             };
+        }
+
+        function normalizeHitsoundEditorPath(path) {
+            return String(path || '').replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
+        }
+
+        function getHitsoundEditorFileExtension(filename) {
+            const match = String(filename || '').match(/\.([^.]+)$/);
+            return match ? match[1].toLowerCase() : '';
+        }
+
+        function cloneSkinHitsoundReplacements(source = skinHitsoundReplacements) {
+            const cloned = new Map();
+            if (!(source instanceof Map)) return cloned;
+            for (const [key, record] of source.entries()) {
+                if (!record) continue;
+                const isDelete = record.action === 'delete';
+                if (!isDelete && (!record.path || !record.bytes)) continue;
+                cloned.set(key, {
+                    ...record,
+                    action: isDelete ? 'delete' : (record.action || 'replace'),
+                    bytes: isDelete ? null : record.bytes,
+                    originalPaths: Array.isArray(record.originalPaths)
+                        ? [...record.originalPaths]
+                        : []
+                });
+            }
+            return cloned;
+        }
+
+        function restoreSkinHitsoundReplacements(replacements) {
+            skinHitsoundReplacements.clear();
+            const cloned = cloneSkinHitsoundReplacements(replacements);
+            for (const [key, record] of cloned.entries()) {
+                skinHitsoundReplacements.set(key, record);
+            }
+        }
+
+        function areSkinHitsoundReplacementsEqual(left, right) {
+            const leftMap = left instanceof Map ? left : new Map();
+            const rightMap = right instanceof Map ? right : new Map();
+            if (leftMap.size !== rightMap.size) return false;
+            for (const [key, leftRecord] of leftMap.entries()) {
+                const rightRecord = rightMap.get(key);
+                if (!rightRecord) return false;
+                if ((leftRecord?.action || 'replace') !== (rightRecord?.action || 'replace')) {
+                    return false;
+                }
+                if (Boolean(leftRecord?.isSilentPlaceholder) !== Boolean(rightRecord?.isSilentPlaceholder)) {
+                    return false;
+                }
+                if (normalizeHitsoundEditorPath(leftRecord?.path) !==
+                    normalizeHitsoundEditorPath(rightRecord?.path)) {
+                    return false;
+                }
+                if (leftRecord?.bytes !== rightRecord?.bytes) return false;
+            }
+            return true;
+        }
+
+        function getSkinHitsoundReplacementByPath(path) {
+            const normalizedPath = normalizeHitsoundEditorPath(path);
+            if (!normalizedPath || !(skinHitsoundReplacements instanceof Map)) return null;
+            for (const record of skinHitsoundReplacements.values()) {
+                if (record.action === 'delete') continue;
+                if (normalizeHitsoundEditorPath(record.path) === normalizedPath) return record;
+            }
+            return null;
+        }
+
+        function getSkinHitsoundReplacementBytes(path) {
+            const record = getSkinHitsoundReplacementByPath(path);
+            return record && record.bytes ? record.bytes : null;
+        }
+
+        function getOriginalSkinHitsoundGroup(groupKey) {
+            if (!currentSkinZip) return null;
+            const base = readSkinHitsoundAssets(currentSkinZip);
+            return base && base.groups instanceof Map ? (base.groups.get(groupKey) || null) : null;
+        }
+
+        function updateSkinHitsoundSummaryFromCatalog() {
+            let fileCount = 0;
+            let activeGroupCount = 0;
+            for (const group of skinHitsoundCatalog.values()) {
+                if (group && group.source === 'deleted') continue;
+                activeGroupCount++;
+                fileCount += Array.isArray(group.variants) ? group.variants.length : 0;
+            }
+            skinHitsoundSummary = {
+                groupCount: activeGroupCount,
+                fileCount,
+                selectedFileCount: activeGroupCount
+            };
+            return getSkinHitsoundSummary();
+        }
+
+        function getEffectiveSkinHitsoundCatalog() {
+            const defaultCatalog = typeof getDefaultSkinHitsoundCatalog === 'function'
+                ? getDefaultSkinHitsoundCatalog()
+                : new Map();
+            return mergeSkinHitsoundCatalogs(defaultCatalog, skinHitsoundCatalog);
+        }
+
+        function buildSkinHitsoundReplacementVariant(record) {
+            const extension = getHitsoundEditorFileExtension(record.path);
+            const parsed = parseSkinHitsoundAssetPath(record.path);
+            if (parsed) return parsed;
+            const meta = getSkinSoundSlotMeta(record.key);
+            return {
+                path: record.path,
+                filename: String(record.path).split('/').pop() || record.path,
+                normalizedKey: record.key,
+                category: record.category || meta?.category || 'hitsound',
+                label: record.label || meta?.label || record.key,
+                sceneLabel: record.sceneLabel || meta?.sceneLabel || '',
+                order: Number(record.order ?? meta?.order) || 0,
+                sampleSet: record.sampleSet || meta?.sampleSet || 'any',
+                sound: record.sound || meta?.sound || record.key,
+                customIndex: Number(record.customIndex ?? meta?.customIndex) || 0,
+                extension,
+                extensionPriority: HITSOUND_AUDIO_EXTENSION_PRIORITY[extension] || 0,
+                isRootLevel: true
+            };
+        }
+
+        function refreshSkinHitsoundCatalogWithReplacements() {
+            const fallbackCatalog = typeof getDefaultSkinHitsoundCatalog === 'function'
+                ? getDefaultSkinHitsoundCatalog()
+                : new Map();
+            const base = currentSkinZip
+                ? readSkinHitsoundAssets(currentSkinZip)
+                : { groups: new Map(fallbackCatalog) };
+            const groups = base.groups instanceof Map ? base.groups : new Map();
+
+            for (const [key, record] of skinHitsoundReplacements.entries()) {
+                if (!record) continue;
+                const existing = groups.get(key);
+                const meta = getSkinSoundSlotMeta(key);
+                if (record.action === 'delete') {
+                    if (fallbackCatalog.has(key)) {
+                        groups.delete(key);
+                    } else {
+                        groups.set(key, {
+                            key,
+                            category: record.category || existing?.category || meta?.category || 'hitsound',
+                            label: record.label || existing?.label || meta?.label || key,
+                            sceneLabel: record.sceneLabel || existing?.sceneLabel || meta?.sceneLabel || '',
+                            order: Number(record.order ?? existing?.order ?? meta?.order) || 0,
+                            sampleSet: record.sampleSet || existing?.sampleSet || meta?.sampleSet || 'none',
+                            sound: record.sound || existing?.sound || meta?.sound || key,
+                            customIndex: Number(record.customIndex ?? existing?.customIndex ?? meta?.customIndex) || 0,
+                            source: 'deleted',
+                            variants: [],
+                            selectedPath: '',
+                            selectedExtension: ''
+                        });
+                    }
+                    continue;
+                }
+                if (!record.path) continue;
+                const variant = buildSkinHitsoundReplacementVariant(record);
+                groups.set(key, {
+                    key,
+                    category: record.category || existing?.category || variant.category || 'hitsound',
+                    label: record.label || existing?.label || variant.label || key,
+                    sceneLabel: record.sceneLabel || existing?.sceneLabel || variant.sceneLabel || '',
+                    order: Number(record.order ?? existing?.order ?? variant.order) || 0,
+                    sampleSet: record.sampleSet || existing?.sampleSet || variant.sampleSet || 'any',
+                    sound: record.sound || existing?.sound || variant.sound || key,
+                    customIndex: Number(record.customIndex ?? existing?.customIndex ?? variant.customIndex) || 0,
+                    source: record.isSilentPlaceholder ? 'muted' : 'replacement',
+                    isSilentPlaceholder: Boolean(record.isSilentPlaceholder),
+                    variants: [variant],
+                    selectedPath: record.path,
+                    selectedExtension: variant.extension
+                });
+            }
+
+            skinHitsoundCatalog = groups;
+            return updateSkinHitsoundSummaryFromCatalog();
+        }
+
+        function clearSkinHitsoundReplacements() {
+            if (skinHitsoundReplacements instanceof Map) skinHitsoundReplacements.clear();
+        }
+
+        function sortSkinHitsoundGroups(groups) {
+            return Array.from(groups || []).sort((left, right) => {
+                const leftCat = SKIN_SOUND_CATEGORY_ORDER[left.category] ?? 9;
+                const rightCat = SKIN_SOUND_CATEGORY_ORDER[right.category] ?? 9;
+                if (leftCat !== rightCat) return leftCat - rightCat;
+                if ((left.category || 'hitsound') === 'hitsound') {
+                    const setOrder = { any: 0, normal: 1, soft: 2, drum: 3 };
+                    const leftSet = setOrder[left.sampleSet] ?? 9;
+                    const rightSet = setOrder[right.sampleSet] ?? 9;
+                    return leftSet - rightSet ||
+                        String(left.sound).localeCompare(String(right.sound)) ||
+                        (Number(left.customIndex) || 0) - (Number(right.customIndex) || 0);
+                }
+                return (Number(left.order) || 0) - (Number(right.order) || 0) ||
+                    (Number(left.customIndex) || 0) - (Number(right.customIndex) || 0) ||
+                    String(left.key).localeCompare(String(right.key));
+            });
+        }
+
+        async function createSkinHitsoundExportArchive(sourceZip) {
+            if (skinHitsoundReplacements.size === 0) return sourceZip;
+
+            const cloned = new JSZip();
+            if (sourceZip) {
+                for (const path of Object.keys(sourceZip.files)) {
+                    const entry = sourceZip.files[path];
+                    if (!entry) continue;
+                    if (entry.dir) {
+                        cloned.folder(path.replace(/\/+$/, ''));
+                    } else {
+                        cloned.file(path, await entry.async('uint8array'));
+                    }
+                }
+            }
+
+            for (const record of skinHitsoundReplacements.values()) {
+                const removePaths = new Set([
+                    ...(record.originalPaths || []),
+                    record.path
+                ].filter(Boolean).map(normalizeHitsoundEditorPath));
+                for (const path of Object.keys(cloned.files)) {
+                    if (removePaths.has(normalizeHitsoundEditorPath(path))) {
+                        cloned.remove(path);
+                    }
+                }
+                if (record.action !== 'delete' && record.path && record.bytes) {
+                    cloned.file(record.path, record.bytes);
+                }
+            }
+            return cloned;
         }
 // --- END parser/skin-hitsound-assets.js ---
 
@@ -8502,6 +9104,18 @@ async function getBeatmapDecoder() {
 
         // ===== osu! 官方 Wiki 规范：字体与数字贴图读取辅助体系 =====
         // 根据 osu! wiki: 若前缀末尾不是 '-' 且不是 '/'，则游戏会自动追加 '-'
+        async function refreshAudioAfterSkinImport() {
+            if (typeof disposeManiaHitsoundPlayback === 'function') {
+                disposeManiaHitsoundPlayback();
+            }
+            if (typeof invalidateUiSoundCache === 'function') {
+                invalidateUiSoundCache();
+            }
+            if (typeof prepareManiaHitsoundPlayback === 'function' && currentBeatmap && activeNotes.length > 0) {
+                await prepareManiaHitsoundPlayback();
+            }
+        }
+
         // 文件选择与 Agent 桥接共用同一皮肤导入入口
         async function importSkinFile(file) {
             if (!file) return false;
@@ -8854,9 +9468,7 @@ async function getBeatmapDecoder() {
                     );
                 }
 
-                if (typeof prepareManiaHitsoundPlayback === 'function' && currentBeatmap && activeNotes.length > 0) {
-                    await prepareManiaHitsoundPlayback();
-                }
+                await refreshAudioAfterSkinImport();
 
                 // 4. 提示皮肤配置解析结果
                 if (iniText) {
@@ -8934,13 +9546,28 @@ async function getBeatmapDecoder() {
 // ============================================================================
 
         const COMBO_BREAK_PREVIEW_DURATION_MS = 2500;
+        const GAMEPLAY_COMBO_BREAK_SOUND_MIN_COMBO = 20;
+
+        function playGameplayComboBreakSound(prevCombo, options = {}) {
+            const comboCount = Number(prevCombo) || 0;
+            if (!options.force && comboCount < GAMEPLAY_COMBO_BREAK_SOUND_MIN_COMBO) return;
+            if (typeof playUiSound === 'function') {
+                void playUiSound('combobreak', {
+                    allowBeatmap: true,
+                    debounceMs: 120,
+                    tag: 'gameplay-combobreak'
+                });
+            }
+        }
 
         function triggerComboBreakPreview() {
             const now = performance.now();
+            const prevCombo = (comboAnimState.lastCombo > 0) ? comboAnimState.lastCombo : 100;
             comboAnimState.breakStartTime = now;
-            comboAnimState.breakCount = (comboAnimState.lastCombo > 0) ? comboAnimState.lastCombo : 100;
+            comboAnimState.breakCount = prevCombo;
             comboAnimState.lastCombo = 0;
             testComboBreakUntil = now + COMBO_BREAK_PREVIEW_DURATION_MS;
+            playGameplayComboBreakSound(prevCombo, { force: true });
             drawFrame();
         }
 // --- END render/effects.js ---
@@ -10238,11 +10865,40 @@ async function getBeatmapDecoder() {
                 : { now: performance.now(), mode: 'real' };
         }
 
+        function getCustomComboBurstSoundThresholds() {
+            const raw = currentSkinMetadata &&
+                currentSkinMetadata.general &&
+                currentSkinMetadata.general.CustomComboBurstSounds;
+            if (!raw) return [];
+            return String(raw)
+                .split(',')
+                .map((part) => parseInt(part.trim(), 10))
+                .filter((num) => Number.isFinite(num) && num > 0);
+        }
+
+        function playComboburstSoundForMilestone(milestone, burstSeqIndex) {
+            if (typeof playUiSound !== 'function') return;
+            const thresholds = getCustomComboBurstSoundThresholds();
+            const keys = [];
+            if (thresholds.length > 0) {
+                const matchedIdx = thresholds.indexOf(Number(milestone));
+                const soundIdx = matchedIdx >= 0 ? matchedIdx : (burstSeqIndex % thresholds.length);
+                keys.push(`comboburst-${soundIdx}`);
+            }
+            keys.push('comboburst');
+            void playUiSound(keys, {
+                allowBeatmap: true,
+                debounceMs: 80,
+                tag: 'gameplay-comboburst'
+            });
+        }
+
         function triggerComboburst(milestone, options = {}) {
             if (!isComboburstPreviewEnabled) return false;
             const state = getComboburstAssetState();
             if (state.mode === 'none') return false;
 
+            const soundSeqIndex = comboburstRuntimeState.sequentialIndex;
             const image = selectComboburstImage(state.images);
             if (!image || !image.image) return false;
 
@@ -10256,6 +10912,7 @@ async function getBeatmapDecoder() {
                 image: image.image,
                 milestone: Number(milestone) || 100
             });
+            playComboburstSoundForMilestone(Number(milestone) || 100, soundSeqIndex);
             return true;
         }
 
@@ -13804,7 +14461,6 @@ async function getBeatmapDecoder() {
                         activeExplosions.push({ column: randCol, hitTime: effectAnimClockMs, duration: 200 });
 
                         if (nextLookup === LML.Hit0) {
-                            // Miss 判定：触发断连并播放断连动画
                             triggerJudgement(now, LML.Hit0);
                             previewSavedCombo = previewSimCombo;
                             comboAnimState.breakStartTime = now;
@@ -13813,6 +14469,7 @@ async function getBeatmapDecoder() {
                             previewBreakResumeTime = now + 380;
                             previewSimCombo = 0;
                             currentCombo = 0;
+                            if (typeof playGameplayComboBreakSound === 'function') playGameplayComboBreakSound(previewSavedCombo);
                         } else {
                             if (previewBreakResumeTime === 0) {
                                 previewSimCombo++;
@@ -13830,14 +14487,14 @@ async function getBeatmapDecoder() {
                         judgementPreviewIndex++;
                         triggerJudgement(now, nextLookup);
                         if (nextLookup === LML.Hit0) {
-                            if (currentCombo > 0) {
-                                playbackSavedCombo = currentCombo;
-                            }
+                            const brokenCombo = currentCombo;
+                            if (brokenCombo > 0) playbackSavedCombo = brokenCombo;
                             comboAnimState.breakStartTime = now;
-                            comboAnimState.breakCount = (currentCombo > 0) ? currentCombo : ((playbackSavedCombo > 0) ? playbackSavedCombo : 100);
+                            comboAnimState.breakCount = (brokenCombo > 0) ? brokenCombo : ((playbackSavedCombo > 0) ? playbackSavedCombo : 100);
                             comboAnimState.lastCombo = 0;
                             playbackBreakResumeTime = now + 380;
                             currentCombo = 0;
+                            if (typeof playGameplayComboBreakSound === 'function') playGameplayComboBreakSound(brokenCombo);
                         }
                     } else {
                         triggerJudgement(now, LML.Hit300g);
@@ -14000,12 +14657,12 @@ async function getBeatmapDecoder() {
                     ctx, canvas, stageSegments, scale768
                 });
 
-                // 连击数状态更新与动画触发（对齐 osu!lazer: 增长纵向拉伸弹跳 + 断连红色爆破扩散）
                 if (currentCombo > comboAnimState.lastCombo) {
                     comboAnimState.incStartTime = performance.now();
                 } else if (currentCombo < comboAnimState.lastCombo && comboAnimState.lastCombo > 0) {
                     comboAnimState.breakStartTime = performance.now();
                     comboAnimState.breakCount = comboAnimState.lastCombo;
+                    if (isPlaying && !isSeeking && currentCombo === 0 && typeof playGameplayComboBreakSound === 'function') playGameplayComboBreakSound(comboAnimState.lastCombo);
                 }
                 comboAnimState.lastCombo = currentCombo;
 
@@ -16577,19 +17234,16 @@ async function getBeatmapDecoder() {
             }
             hits.push({ kind: 'row', index: place.index, x: x, y: place.y, w: m.panelW, h: place.h });
 
-            const suppressedCard = sh.isSuppressedBlank(button);
-            const darkCard = !suppressedCard && sh.usable(button) && sh.isDarkTexture(button);
-            const explicitColor = selected ? view.activeText : view.inactiveText;
-            const titleColor = explicitColor || ((darkCard || suppressedCard) ? '#ffffff' : (selected ? '#10283c' : '#ffffff'));
-            const lightInk = darkCard || suppressedCard || sh.isLightColor(titleColor);
-            const subColor = explicitColor
-                ? titleColor
-                : (lightInk ? 'rgba(255, 255, 255, 0.9)' : 'rgba(16, 40, 60, 0.82)');
-            const starColor = explicitColor ? titleColor : (lightInk ? '#ffffff' : 'rgb(255, 150, 250)');
-            const emptyStarColor = (!explicitColor && !lightInk) ? '#ffffff' : null;
-            const versionColor = explicitColor
-                ? titleColor
-                : (selected ? (lightInk ? titleColor : '#eb4999') : titleColor);
+            // 对齐 osu!stable 规则：选中卡片默认纯黑 (0,0,0)、未选中默认纯白 (255,255,255)，
+            // 曲名、副标题、难度名与难度星星 (star) 统一由 SongSelectActiveText / SongSelectInactiveText 控制。
+            const textColor = selected
+                ? (view.activeText || 'rgb(0, 0, 0)')
+                : (view.inactiveText || 'rgb(255, 255, 255)');
+            const titleColor = textColor;
+            const subColor = textColor;
+            const starColor = textColor;
+            const emptyStarColor = null;
+            const versionColor = textColor;
             const thumbH = Math.min(m.thumbH, place.h - 2 * m.s);
             const thumbW = Math.min(m.thumbW, thumbH * (115 / 85));
             const textX = x + m.thumbInset + (row.kind === 'group' ? 8 * m.s : thumbW + 10 * m.s);
@@ -18644,6 +19298,54 @@ async function getBeatmapDecoder() {
         return false;
     }
 
+    function triggerSongSelectSound(keys, options) {
+        if (typeof playUiSound === 'function') {
+            void playUiSound(keys, options);
+        }
+    }
+
+    function handleSongSelectModsClick(host, point) {
+        const modHits = host.getModHits();
+        const sh = Shared();
+        if (!modHits || !Mods()) return;
+        if (sh.hitContains(modHits.resetBtn, point)) {
+            Mods().reset(host.ensureModState());
+            triggerSongSelectSound('check-off');
+            return;
+        }
+        if (sh.hitContains(modHits.closeBtn, point)) {
+            triggerSongSelectSound(['click-short-confirm', 'menuback']);
+            host.closeMods();
+            return;
+        }
+        for (let i = 0; i < modHits.slots.length; i++) {
+            const slotRect = modHits.slots[i];
+            if (sh.hitContains(slotRect, point)) {
+                const nextMod = Mods().toggleSlot(host.ensureModState(), slotRect.slotId);
+                triggerSongSelectSound(nextMod ? 'check-on' : 'check-off');
+                return;
+            }
+        }
+    }
+
+    function handleSongSelectModeClick(host, point) {
+        const modeHits = host.getModeHits();
+        const sh = Shared();
+        if (modeHits && Array.isArray(modeHits.items)) {
+            for (let i = 0; i < modeHits.items.length; i++) {
+                const item = modeHits.items[i];
+                if (!sh.hitContains(item, point)) continue;
+                if (item.selectable) {
+                    triggerSongSelectSound(['click-short-confirm', 'menuhit']);
+                    host.closeModeMenu();
+                }
+                return;
+            }
+        }
+        triggerSongSelectSound(['click-short-confirm', 'menuback']);
+        host.closeModeMenu();
+    }
+
     function createController(host) {
         let boundCanvas = null;
         let dragging = false;
@@ -18693,50 +19395,15 @@ async function getBeatmapDecoder() {
             dragging = false;
         }
 
-        function handleModsClick(point) {
-            const modHits = host.getModHits();
-            const sh = Shared();
-            if (!modHits || !Mods()) return;
-            if (sh.hitContains(modHits.resetBtn, point)) {
-                Mods().reset(host.ensureModState());
-                return;
-            }
-            if (sh.hitContains(modHits.closeBtn, point)) {
-                host.closeMods();
-                return;
-            }
-            for (let i = 0; i < modHits.slots.length; i++) {
-                const slotRect = modHits.slots[i];
-                if (sh.hitContains(slotRect, point)) {
-                    Mods().toggleSlot(host.ensureModState(), slotRect.slotId);
-                    return;
-                }
-            }
-        }
-
-        function handleModeClick(point) {
-            const modeHits = host.getModeHits();
-            const sh = Shared();
-            if (modeHits && Array.isArray(modeHits.items)) {
-                for (let i = 0; i < modeHits.items.length; i++) {
-                    const item = modeHits.items[i];
-                    if (!sh.hitContains(item, point)) continue;
-                    if (item.selectable) host.closeModeMenu();
-                    return;
-                }
-            }
-            host.closeModeMenu();
-        }
-
         function onClick() {
             if (!host.isRunning() || dragMoved) return;
             const point = host.getMouse();
             if (host.isModsOpen()) {
-                handleModsClick(point);
+                handleSongSelectModsClick(host, point);
                 return;
             }
             if (host.isModeMenuOpen()) {
-                handleModeClick(point);
+                handleSongSelectModeClick(host, point);
                 return;
             }
             const hits = host.getHits();
@@ -18744,19 +19411,27 @@ async function getBeatmapDecoder() {
             const sh = Shared();
             const current = host.ensureSession();
             if (sh.hitContains(hits.footer.back, point)) {
+                triggerSongSelectSound(['back-button-click', 'menuback']);
                 if (typeof window.setStageView === 'function') window.setStageView('gameplay');
                 return;
             }
             if (sh.hitContains(hits.footer.mode, point)) {
+                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 host.openModeMenu();
                 return;
             }
             if (sh.hitContains(hits.footer.mods, point)) {
+                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 host.openMods();
                 return;
             }
             if (sh.hitContains(hits.footer.random, point)) {
+                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 host.pickRandom(false);
+                return;
+            }
+            if (sh.hitContains(hits.footer.options, point)) {
+                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 return;
             }
             if (sh.hitContains(hits.footer.cookie, point)) {
@@ -18765,6 +19440,7 @@ async function getBeatmapDecoder() {
             }
             if (sh.hitContains(hits.wedge, point)) return;
             if (sh.hitContains(hits.groupBox, point)) {
+                triggerSongSelectSound(['select-expand', 'click-short-confirm']);
                 current.group = Catalog().cycle(Catalog().GROUPS, current.group, 1);
                 current.collapsed = {};
                 current.expandedGroupKey = null;
@@ -18773,6 +19449,7 @@ async function getBeatmapDecoder() {
                 return;
             }
             if (sh.hitContains(hits.sortBox, point)) {
+                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 current.sort = Catalog().cycle(Catalog().SORTS, current.sort, 1);
                 Catalog().project(current);
                 host.setTarget(Catalog().selectedRowIndex(current));
@@ -18780,6 +19457,7 @@ async function getBeatmapDecoder() {
             }
             for (let i = 0; i < hits.tabs.length; i++) {
                 if (sh.hitContains(hits.tabs[i], point)) {
+                    triggerSongSelectSound(['select-expand', 'click-short-confirm']);
                     current.group = hits.tabs[i].id;
                     current.collapsed = {};
                     current.expandedGroupKey = null;
@@ -18794,6 +19472,7 @@ async function getBeatmapDecoder() {
                 const row = current.rows[rect.index];
                 if (!row) return;
                 if (row.kind === 'group') {
+                    triggerSongSelectSound(['select-expand', 'click-short-confirm']);
                     const name = row.title;
                     current.collapsed[name] = !current.collapsed[name];
                     Catalog().project(current);
@@ -18801,6 +19480,7 @@ async function getBeatmapDecoder() {
                     return;
                 }
                 if (row.kind === 'set') {
+                    triggerSongSelectSound(['select-expand', 'click-short-confirm']);
                     const targetSetId = row.setId || row.key;
                     const sameExpanded = current.expandedSetId === targetSetId && (!row.groupKey || current.expandedGroupKey === row.groupKey);
                     current.expandedSetId = sameExpanded ? null : targetSetId;
@@ -18808,7 +19488,7 @@ async function getBeatmapDecoder() {
                     if (current.expandedSetId) {
                         const found = current.sets.filter(function (set) { return set.id === targetSetId; })[0];
                         if (found && found.diffs[0]) {
-                            host.applySelection({ key: row.firstDiffKey || Catalog().diffKey(found, 0), groupKey: row.groupKey || null });
+                            host.applySelection({ key: row.firstDiffKey || Catalog().diffKey(found, 0), groupKey: row.groupKey || null }, { silent: true });
                             return;
                         }
                     }
@@ -18861,17 +19541,24 @@ async function getBeatmapDecoder() {
             if (event.key === 'F1') {
                 event.preventDefault();
                 event.stopPropagation();
-                if (host.isModsOpen()) host.closeMods();
-                else host.openMods();
+                if (host.isModsOpen()) {
+                    triggerSongSelectSound(['click-short-confirm', 'menuback']);
+                    host.closeMods();
+                } else {
+                    triggerSongSelectSound(['click-short-confirm', 'menuhit']);
+                    host.openMods();
+                }
                 return;
             }
             if (host.isModsOpen()) {
                 event.preventDefault();
                 event.stopPropagation();
                 if (event.key === 'Escape' || event.key === 'Enter' || event.key === '2') {
+                    triggerSongSelectSound(['click-short-confirm', 'menuback']);
                     host.closeMods();
                 } else if (event.key === '1' && Mods()) {
                     Mods().reset(host.ensureModState());
+                    triggerSongSelectSound('check-off');
                 }
                 return;
             }
@@ -18879,6 +19566,7 @@ async function getBeatmapDecoder() {
                 event.preventDefault();
                 event.stopPropagation();
                 if (event.key === 'Escape') {
+                    triggerSongSelectSound(['click-short-confirm', 'menuback']);
                     host.closeModeMenu();
                 }
                 return;
@@ -18891,8 +19579,9 @@ async function getBeatmapDecoder() {
                     current.query = '';
                     Catalog().project(current);
                     host.setTarget(Catalog().selectedRowIndex(current));
-                } else if (typeof window.setStageView === 'function') {
-                    window.setStageView('gameplay');
+                } else {
+                    triggerSongSelectSound(['back-button-click', 'menuback']);
+                    if (typeof window.setStageView === 'function') window.setStageView('gameplay');
                 }
                 return;
             }
@@ -19165,11 +19854,15 @@ async function getBeatmapDecoder() {
         return Math.max(0, Math.min(rows.length - 1, value));
     }
 
-    function applySelection(row) {
+    function applySelection(row, options) {
         if (!row) return;
         const current = ensureSession();
+        const prevSelectedKey = current.selectedKey;
         Catalog().selectKey(current, row.key, row.groupKey || null);
         target = Catalog().selectedRowIndex(current);
+        if ((!options || !options.silent) && current.selectedKey !== prevSelectedKey && typeof playUiSound === 'function') {
+            void playUiSound(['select-difficulty', 'menuclick'], { debounceMs: 30, tag: 'ss-diff' });
+        }
     }
 
     function pickRandom(restore) {
@@ -19177,6 +19870,9 @@ async function getBeatmapDecoder() {
         if (restore && current.previousKey) {
             Catalog().selectKey(current, current.previousKey);
             target = Catalog().selectedRowIndex(current);
+            if (typeof playUiSound === 'function') {
+                void playUiSound(['select-difficulty', 'menuclick'], { debounceMs: 30, tag: 'ss-diff' });
+            }
             return;
         }
         const diffs = current.rows.filter(function (row) { return row.kind === 'diff'; });
@@ -19186,6 +19882,9 @@ async function getBeatmapDecoder() {
     }
 
     function enterGameplay() {
+        if (typeof playUiSound === 'function') {
+            void playUiSound('menuhit');
+        }
         if (typeof window.setStageView === 'function') window.setStageView('gameplay');
     }
 
@@ -19249,13 +19948,21 @@ async function getBeatmapDecoder() {
         if (!raw) return fallback;
         const parts = String(raw).split(',');
         if (parts.length < 3) return fallback;
-        const nums = parts.slice(0, 3).map(function (part) { return parseInt(part.trim(), 10); });
+        const nums = parts.slice(0, 3).map(function (part) {
+            const n = parseInt(part.trim(), 10);
+            return isFinite(n) ? Math.max(0, Math.min(255, n)) : NaN;
+        });
         if (nums.some(function (n) { return !isFinite(n); })) return fallback;
         return 'rgb(' + nums.join(',') + ')';
     }
 
     function updateHoverAfterDraw(width, height, now) {
         const sh = Shared();
+        const prevHoverIndex = hoverIndex;
+        const prevHoverFooter = hoverFooter;
+        const prevHoverTabId = hoverTabId;
+        const prevModHoverId = modHoverId;
+        const prevModeHoverId = modeHoverId;
         hoverIndex = -1;
         hoverFooter = null;
         hoverTabId = null;
@@ -19283,6 +19990,9 @@ async function getBeatmapDecoder() {
                     }
                 }
             }
+            if (modHoverId && modHoverId !== prevModHoverId && typeof playUiSound === 'function') {
+                void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-mod-hover' });
+            }
             if (canvas) canvas.style.cursor = modHoverId ? 'pointer' : 'default';
             modeHits = null;
             modeHoverId = null;
@@ -19300,6 +20010,9 @@ async function getBeatmapDecoder() {
                         break;
                     }
                 }
+            }
+            if (modeHoverId && modeHoverId !== prevModeHoverId && typeof playUiSound === 'function') {
+                void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-mode-hover' });
             }
             if (canvas) canvas.style.cursor = modeHoverId === 'mania' ? 'pointer' : 'default';
             return;
@@ -19322,6 +20035,18 @@ async function getBeatmapDecoder() {
                         break;
                     }
                 }
+            }
+        }
+        if (typeof playUiSound === 'function') {
+            if (hoverFooter && hoverFooter !== prevHoverFooter) {
+                const footerKeys = hoverFooter === 'back'
+                    ? ['back-button-hover', 'menuclick']
+                    : ['click-short', 'menuclick'];
+                void playUiSound(footerKeys, { debounceMs: 30, tag: 'ss-footer-hover' });
+            } else if (hoverTabId && hoverTabId !== prevHoverTabId) {
+                void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-tab-hover' });
+            } else if (hoverIndex >= 0 && hoverIndex !== prevHoverIndex) {
+                void playUiSound('menuclick', { debounceMs: 30, tag: 'ss-row-hover' });
             }
         }
         if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode' || hoverTabId) ? 'pointer' : 'default';
@@ -20020,7 +20745,25 @@ async function getBeatmapDecoder() {
             if (nextHover !== hoverId) {
                 hoverId = nextHover;
                 canvas.style.cursor = hoverId ? 'pointer' : 'default';
+                if (hoverId && typeof playUiSound === 'function') {
+                    void playUiSound(['pause-' + hoverId + '-hover', 'pause-hover', 'menuclick'], {
+                        debounceMs: 30,
+                        tag: mode + '-hover'
+                    });
+                }
                 scheduleDraw();
+            }
+        }
+
+        function onClick(event) {
+            if (!running || !canvas) return;
+            const point = Shared().localPoint(canvas, event);
+            const btnId = findHitAt(point);
+            if (!btnId || typeof playUiSound !== 'function') return;
+            if (btnId === 'back') {
+                void playUiSound(['pause-back-click', 'menuback']);
+            } else {
+                void playUiSound(['pause-' + btnId + '-click', 'menuhit']);
             }
         }
 
@@ -20041,6 +20784,7 @@ async function getBeatmapDecoder() {
             ctx = canvas.getContext('2d');
             canvas.addEventListener('mousemove', onMouseMove);
             canvas.addEventListener('mouseleave', onMouseLeave);
+            canvas.addEventListener('click', onClick);
         }
 
         function start() {
@@ -20061,6 +20805,16 @@ async function getBeatmapDecoder() {
 
             syncCanvasDimensions();
             running = true;
+            if (mode === 'fail') {
+                if (typeof playSceneOneShot === 'function') {
+                    void playSceneOneShot('failsound', { allowBeatmap: true, replaceTag: 'fail-bgm' });
+                }
+                if (typeof startSceneLoop === 'function') {
+                    startSceneLoop('pause-loop', { fadeInMs: 300, delayMs: 1500 });
+                }
+            } else if (typeof startSceneLoop === 'function') {
+                startSceneLoop('pause-loop', { fadeInMs: 250 });
+            }
             const needsMore = draw(performance.now());
             if (needsMore && running && !frame) {
                 frame = requestAnimationFrame(tick);
@@ -20069,6 +20823,12 @@ async function getBeatmapDecoder() {
 
         function stop() {
             running = false;
+            if (mode === 'fail' && typeof stopSceneOneShot === 'function') {
+                stopSceneOneShot('fail-bgm');
+            }
+            if (typeof stopSceneLoop === 'function') {
+                stopSceneLoop({ fadeOutMs: 150 });
+            }
             if (frame) {
                 cancelAnimationFrame(frame);
                 frame = 0;
@@ -21738,6 +22498,13 @@ async function getBeatmapDecoder() {
         if (nextHover !== hoverId) {
             hoverId = nextHover;
             canvas.style.cursor = hoverId ? 'pointer' : 'default';
+            if (hoverId && typeof playUiSound === 'function') {
+                if (hoverId === 'back') {
+                    void playUiSound(['back-button-hover', 'menuclick'], { debounceMs: 30, tag: 'ranking-hover' });
+                } else if (hoverId === 'retry' || hoverId === 'replay' || hoverId === 'scrollDown') {
+                    void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ranking-hover' });
+                }
+            }
             scheduleDraw();
         }
     }
@@ -21757,12 +22524,26 @@ async function getBeatmapDecoder() {
         const point = Shared().localPoint(canvas, event);
         const sh = Shared();
         if (hits.scrollDownRect && sh.hitContains(hits.scrollDownRect, point)) {
+            if (typeof playUiSound === 'function') void playUiSound(['click-short-confirm', 'menuhit']);
             setPage(1);
             return;
         }
         if (hits.scrollbarTrackRect && sh.hitContains(hits.scrollbarTrackRect, point)) {
             const track = hits.scrollbarTrackRect;
             setPage(point.y >= track.y + track.h * 0.5 ? 1 : 0);
+            return;
+        }
+        if (Array.isArray(hits.buttons) && typeof playUiSound === 'function') {
+            for (let i = 0; i < hits.buttons.length; i++) {
+                if (!sh.hitContains(hits.buttons[i], point)) continue;
+                const btnId = hits.buttons[i].id;
+                if (btnId === 'back') {
+                    void playUiSound(['back-button-click', 'menuback']);
+                } else if (btnId === 'retry' || btnId === 'replay') {
+                    void playUiSound('menuhit');
+                }
+                return;
+            }
         }
     }
 
@@ -21872,6 +22653,9 @@ async function getBeatmapDecoder() {
 
         syncCanvasDimensions();
         running = true;
+        if (typeof playSceneOneShot === 'function') {
+            void playSceneOneShot('applause', { allowBeatmap: true, replaceTag: 'ranking-bgm' });
+        }
         const needsMore = draw(overlayStartTime);
         if (needsMore && running && !frame && !(typeof document !== 'undefined' && document.hidden)) {
             frame = requestAnimationFrame(tick);
@@ -21880,6 +22664,9 @@ async function getBeatmapDecoder() {
 
     function stop() {
         running = false;
+        if (typeof stopSceneOneShot === 'function') {
+            stopSceneOneShot('ranking-bgm');
+        }
         if (frame) {
             cancelAnimationFrame(frame);
             frame = 0;
@@ -24276,6 +25063,22 @@ void primeDefaultSkin();
                 const observer = new ResizeObserver(() => syncPlaybackMoreWidth());
                 observer.observe(inner);
             }
+
+            const ignoreBeatmapHitsoundsToggle = document.getElementById('ignoreBeatmapHitsoundsToggle');
+            if (ignoreBeatmapHitsoundsToggle) {
+                ignoreBeatmapHitsoundsToggle.checked = Boolean(ignoreBeatmapHitsounds);
+                ignoreBeatmapHitsoundsToggle.addEventListener('change', () => {
+                    ignoreBeatmapHitsounds = Boolean(ignoreBeatmapHitsoundsToggle.checked);
+                    if (typeof refreshManiaHitsoundPlaybackAfterEdit === 'function') {
+                        void refreshManiaHitsoundPlaybackAfterEdit();
+                    } else if (typeof disposeManiaHitsoundPlayback === 'function' && typeof prepareManiaHitsoundPlayback === 'function') {
+                        disposeManiaHitsoundPlayback();
+                        if (currentBeatmap && activeNotes.length > 0) {
+                            void prepareManiaHitsoundPlayback();
+                        }
+                    }
+                });
+            }
         })();
 // --- END ui/transport.js ---
 
@@ -24296,6 +25099,8 @@ void primeDefaultSkin();
             { bit: 8, sound: 'hitclap' }
         ]);
         const MANIA_HITSOUND_EXTENSIONS = Object.freeze(['wav', 'mp3', 'ogg']);
+        const HITSOUND_SILENT_SENTINEL = Object.freeze({ isSilent: true });
+        const HITSOUND_FAILED_SENTINEL = Object.freeze({ isFailed: true });
 
         var maniaHitsoundAudioContext = null;
         var maniaHitsoundMasterGain = null;
@@ -24443,120 +25248,239 @@ void primeDefaultSkin();
             }
         }
 
+        function parseBeatmapGeneralSampleSet(value) {
+            const normalized = String(value || '').trim().toLowerCase();
+            if (normalized === 'soft' || normalized === '2') return 2;
+            if (normalized === 'drum' || normalized === '3') return 3;
+            return 1;
+        }
+
         function getActiveManiaTimingSampleSettings(time) {
             const points = (currentTimingPoints || [])
                 .filter((point) => point && isFinite(point.time) && point.time <= time)
                 .sort((left, right) => left.time - right.time);
-            let sampleSet = 1;
+            const defaultSampleSet = parseBeatmapGeneralSampleSet(
+                currentBeatmap && currentBeatmap.general && currentBeatmap.general.sampleSet
+            );
+            let sampleSet = defaultSampleSet;
             let sampleIndex = 0;
             let volume = 100;
             for (const point of points) {
                 if (point.sampleSet > 0) sampleSet = point.sampleSet;
-                if (point.sampleIndex > 0) sampleIndex = point.sampleIndex;
-                if (point.volume > 0) volume = point.volume;
+                else if (point.sampleSet === 0) sampleSet = defaultSampleSet;
+                if (Number.isFinite(point.sampleIndex) && point.sampleIndex >= 0) {
+                    sampleIndex = point.sampleIndex;
+                }
+                if (Number.isFinite(point.volume) && point.volume >= 0) {
+                    volume = point.volume;
+                }
             }
             return { sampleSet, sampleIndex, volume };
         }
 
-        function resolveBeatmapAudioFile(filename) {
-            if (!currentOszZip || !filename) return null;
-            const raw = String(filename).trim().replace(/\\/g, '/');
-            if (!raw) return null;
-            const hasExtension = /\.[^.]+$/.test(raw);
+        function normalizeAudioArchivePath(path) {
+            return String(path || '').trim().replace(/\\/g, '/').replace(/^\/+/, '');
+        }
+
+        function findZipRootEntryExact(zip, candidate) {
+            if (!zip || !zip.files || !candidate) return null;
+            const clean = normalizeAudioArchivePath(candidate).toLowerCase();
+            if (!clean || clean.includes('/')) return null;
+            for (const key of Object.keys(zip.files)) {
+                const entry = zip.files[key];
+                if (!entry || entry.dir) continue;
+                const normalizedKey = normalizeAudioArchivePath(key).toLowerCase();
+                if (normalizedKey === clean) return key;
+            }
+            return null;
+        }
+
+        function findZipRelativeEntry(zip, candidate) {
+            if (!zip || !zip.files || !candidate) return null;
+            const clean = normalizeAudioArchivePath(candidate).toLowerCase();
+            if (!clean) return null;
+            for (const key of Object.keys(zip.files)) {
+                const entry = zip.files[key];
+                if (!entry || entry.dir) continue;
+                if (normalizeAudioArchivePath(key).toLowerCase() === clean) return key;
+            }
+            return typeof findZipEntry === 'function' ? findZipEntry(zip, candidate) : null;
+        }
+
+        function resolveBeatmapAudioCandidates(filename, options = {}) {
+            if (!currentOszZip || !filename) return [];
+            const raw = normalizeAudioArchivePath(filename);
+            if (!raw) return [];
+            const rootOnly = Boolean(options && options.rootOnly);
+            if (rootOnly && raw.includes('/')) return [];
+            const hasExtension = /\.[^./]+$/.test(raw);
             const candidates = hasExtension
                 ? [raw]
                 : MANIA_HITSOUND_EXTENSIONS.map((extension) => `${raw}.${extension}`);
+            const results = [];
+            const seenPaths = new Set();
             for (const candidate of candidates) {
-                const path = findZipEntry(currentOszZip, candidate);
-                if (!path || currentOszZip.files[path].dir) continue;
-                return {
+                const path = rootOnly
+                    ? findZipRootEntryExact(currentOszZip, candidate)
+                    : findZipRelativeEntry(currentOszZip, candidate);
+                if (!path || !currentOszZip.files[path] || currentOszZip.files[path].dir) continue;
+                const normPath = normalizeAudioArchivePath(path).toLowerCase();
+                if (seenPaths.has(normPath)) continue;
+                seenPaths.add(normPath);
+                results.push({
                     source: 'beatmap',
                     path,
-                    key: `beatmap:${path.replace(/\\/g, '/').toLowerCase()}`,
+                    key: `beatmap:${normPath}`,
                     filename: candidate
-                };
+                });
             }
-            return null;
+            return results;
         }
 
-        function resolveSkinAudioFile(filename) {
-            if (!currentSkinZip || !filename) return null;
-            const raw = String(filename).trim().replace(/\\/g, '/');
-            if (!raw) return null;
-            const hasExtension = /\.[^.]+$/.test(raw);
+        function resolveBeatmapAudioFile(filename, options = {}) {
+            const candidates = resolveBeatmapAudioCandidates(filename, options);
+            return candidates.length > 0 ? candidates[0] : null;
+        }
+
+        function resolveSkinAudioCandidates(filename, options = {}) {
+            if (!currentSkinZip || !filename) return [];
+            const raw = normalizeAudioArchivePath(filename);
+            if (!raw) return [];
+            const rootOnly = Boolean(options && options.rootOnly);
+            if (rootOnly && raw.includes('/')) return [];
+            const hasExtension = /\.[^./]+$/.test(raw);
             const candidates = hasExtension
                 ? [raw]
                 : MANIA_HITSOUND_EXTENSIONS.map((extension) => `${raw}.${extension}`);
+            const results = [];
+            const seenPaths = new Set();
             for (const candidate of candidates) {
-                const path = findZipEntry(currentSkinZip, candidate);
-                if (!path || currentSkinZip.files[path].dir) continue;
-                return {
+                const path = rootOnly
+                    ? findZipRootEntryExact(currentSkinZip, candidate)
+                    : findZipRelativeEntry(currentSkinZip, candidate);
+                if (!path || !currentSkinZip.files[path] || currentSkinZip.files[path].dir) continue;
+                const normPath = normalizeAudioArchivePath(path).toLowerCase();
+                if (seenPaths.has(normPath)) continue;
+                seenPaths.add(normPath);
+                results.push({
                     source: 'skin',
                     path,
-                    key: `skin:${path.replace(/\\/g, '/').toLowerCase()}`,
+                    key: `skin:${normPath}`,
                     filename: candidate
-                };
+                });
             }
-            return null;
+            return results;
         }
 
-        function resolveDefaultSkinAudioFile(filename) {
-            if (!filename || typeof getDefaultSkinHitsoundRecord !== 'function') return null;
-            const raw = String(filename).trim().replace(/\\/g, '/');
-            if (!raw) return null;
-            const hasExtension = /\.[^.]+$/.test(raw);
+        function resolveSkinAudioFile(filename, options = {}) {
+            const candidates = resolveSkinAudioCandidates(filename, options);
+            return candidates.length > 0 ? candidates[0] : null;
+        }
+
+        function resolveDefaultSkinAudioCandidates(filename) {
+            if (!filename || typeof getDefaultSkinHitsoundRecord !== 'function') return [];
+            const raw = normalizeAudioArchivePath(filename);
+            if (!raw) return [];
+            const hasExtension = /\.[^./]+$/.test(raw);
             const candidates = hasExtension
                 ? [raw]
                 : MANIA_HITSOUND_EXTENSIONS.map((extension) => `${raw}.${extension}`);
+            const results = [];
+            const seenPaths = new Set();
             for (const candidate of candidates) {
                 const record = getDefaultSkinHitsoundRecord(candidate);
                 if (!record) continue;
-                return {
+                const normPath = normalizeAudioArchivePath(record.path).toLowerCase();
+                if (seenPaths.has(normPath)) continue;
+                seenPaths.add(normPath);
+                results.push({
                     source: 'default',
                     path: record.path,
-                    key: `default:${record.path.replace(/\\/g, '/').toLowerCase()}`,
+                    key: `default:${normPath}`,
                     filename: candidate
-                };
+                });
             }
-            return null;
+            return results;
+        }
+
+        function resolveDefaultSkinAudioFile(filename) {
+            const candidates = resolveDefaultSkinAudioCandidates(filename);
+            return candidates.length > 0 ? candidates[0] : null;
+        }
+
+        function appendUniqueAudioCandidates(target, items, seenKeys) {
+            for (const item of items || []) {
+                if (!item || !item.key || seenKeys.has(item.key)) continue;
+                seenKeys.add(item.key);
+                target.push(item);
+            }
+        }
+
+        function resolveSkinStemAudioCandidates(stem) {
+            const normalizedStem = String(stem || '').trim().toLowerCase();
+            if (!normalizedStem) return [];
+            const replacement = (typeof skinHitsoundReplacements !== 'undefined' &&
+                skinHitsoundReplacements instanceof Map)
+                ? skinHitsoundReplacements.get(normalizedStem)
+                : null;
+            if (replacement) {
+                if (replacement.action === 'delete') {
+                    return [];
+                }
+                if (replacement.path && replacement.bytes) {
+                    const normPath = normalizeAudioArchivePath(replacement.path).toLowerCase();
+                    return [{
+                        source: 'replacement',
+                        path: replacement.path,
+                        key: `replacement:${normPath}`,
+                        filename: replacement.path,
+                        groupKey: normalizedStem
+                    }];
+                }
+            }
+            return resolveSkinAudioCandidates(normalizedStem, { rootOnly: true });
+        }
+
+        function resolveStandardHitsoundCandidates(sampleSetName, sound, sampleIndex) {
+            const candidates = [];
+            const seenKeys = new Set();
+            const ignoreBeatmap = typeof ignoreBeatmapHitsounds !== 'undefined' && Boolean(ignoreBeatmapHitsounds);
+            const numericIndex = Number(sampleIndex) || 0;
+
+            // osu!stable 规则：
+            // - 开启忽略谱面打击音效或 C0 (sampleIndex === 0) 时，跳过谱面标准打击音。
+            // - C1 (sampleIndex === 1) 仅在谱面根目录查无后缀标准音。
+            // - C2+ (sampleIndex >= 2) 仅在谱面根目录查带数字后缀标准音；找不到不抢播谱面 C1，而是回退皮肤无后缀 -> 默认皮肤。
+            if (!ignoreBeatmap && numericIndex >= 1 && currentOszZip) {
+                const indexSuffix = numericIndex >= 2 ? String(numericIndex) : '';
+                const beatmapStem = sampleSetName
+                    ? `${sampleSetName}-${sound}${indexSuffix}`
+                    : `${sound}${indexSuffix}`;
+                appendUniqueAudioCandidates(
+                    candidates,
+                    resolveBeatmapAudioCandidates(beatmapStem, { rootOnly: true }),
+                    seenKeys
+                );
+            }
+
+            // 用户皮肤不参与谱面 C2+ 数字后缀匹配，仅查无后缀标准音与通用回退音。
+            const skinStems = sampleSetName
+                ? Array.from(new Set([`${sampleSetName}-${sound}`, sound]))
+                : [sound];
+            for (const stem of skinStems) {
+                appendUniqueAudioCandidates(candidates, resolveSkinStemAudioCandidates(stem), seenKeys);
+            }
+
+            // 默认皮肤回退（同样按 wav > mp3 > ogg 顺序）。
+            for (const stem of skinStems) {
+                appendUniqueAudioCandidates(candidates, resolveDefaultSkinAudioCandidates(stem), seenKeys);
+            }
+            return candidates;
         }
 
         function resolveStandardHitsound(sampleSetName, sound, sampleIndex) {
-            const indexSuffix = sampleIndex > 1 ? String(sampleIndex) : '';
-            const stemCandidates = [];
-            if (sampleSetName) {
-                stemCandidates.push(`${sampleSetName}-${sound}${indexSuffix}`);
-                if (indexSuffix) stemCandidates.push(`${sampleSetName}-${sound}`);
-            }
-            stemCandidates.push(`${sound}${indexSuffix}`);
-            if (indexSuffix) stemCandidates.push(sound);
-
-            const uniqueStems = Array.from(new Set(stemCandidates));
-            for (const stem of uniqueStems) {
-                const beatmapFile = resolveBeatmapAudioFile(stem);
-                if (beatmapFile) return beatmapFile;
-            }
-
-            const effectiveSkinCatalog = typeof getEffectiveSkinHitsoundCatalog === 'function'
-                ? getEffectiveSkinHitsoundCatalog()
-                : skinHitsoundCatalog;
-            for (const stem of uniqueStems) {
-                const entry = effectiveSkinCatalog instanceof Map
-                    ? effectiveSkinCatalog.get(stem)
-                    : null;
-                if (!entry || !entry.selectedPath) continue;
-                const source = entry.source === 'default'
-                    ? 'default'
-                    : (entry.source === 'replacement' ? 'replacement' : 'skin');
-                if (source === 'skin' && !currentSkinZip) continue;
-                return {
-                    source,
-                    path: entry.selectedPath,
-                    key: `${source}:${entry.selectedPath.replace(/\\/g, '/').toLowerCase()}`,
-                    filename: entry.selectedPath
-                };
-            }
-            return null;
+            const candidates = resolveStandardHitsoundCandidates(sampleSetName, sound, sampleIndex);
+            return candidates.length > 0 ? candidates[0] : null;
         }
 
         function getManiaNoteHitsoundSettings(note) {
@@ -24576,9 +25500,9 @@ void primeDefaultSkin();
             };
         }
 
-        function buildManiaNoteHitsoundRefs(note) {
+        function buildManiaNoteHitsoundSlots(note) {
             const settings = getManiaNoteHitsoundSettings(note);
-            const refs = [];
+            const slots = [];
             const sampleSetName = MANIA_HITSOUND_SAMPLE_SET_NAMES[settings.sampleSet] || 'normal';
             const additionSetName = MANIA_HITSOUND_SAMPLE_SET_NAMES[settings.additionSet] || sampleSetName;
             const additions = MANIA_HITSOUND_ADDITIONS.filter((addition) =>
@@ -24588,83 +25512,166 @@ void primeDefaultSkin();
                 currentSkinMetadata.general &&
                 currentSkinMetadata.general.LayeredHitSounds;
             const layeredHitSounds = !(String(layeredSetting) === '0' || layeredSetting === 0 || layeredSetting === false);
+            const ignoreBeatmap = typeof ignoreBeatmapHitsounds !== 'undefined' && Boolean(ignoreBeatmapHitsounds);
 
-            let normalFile = null;
+            const normalCandidates = [];
+            const seenNormalKeys = new Set();
+            let normalSlotKey = '';
             if (settings.filename) {
-                normalFile = resolveBeatmapAudioFile(settings.filename) ||
-                    resolveSkinAudioFile(settings.filename) ||
-                    resolveDefaultSkinAudioFile(settings.filename);
+                appendUniqueAudioCandidates(
+                    normalCandidates,
+                    resolveBeatmapAudioCandidates(settings.filename, { rootOnly: false }),
+                    seenNormalKeys
+                );
+                appendUniqueAudioCandidates(
+                    normalCandidates,
+                    resolveSkinAudioCandidates(settings.filename, { rootOnly: false }),
+                    seenNormalKeys
+                );
+                appendUniqueAudioCandidates(
+                    normalCandidates,
+                    resolveDefaultSkinAudioCandidates(settings.filename),
+                    seenNormalKeys
+                );
+                normalSlotKey = `custom:${normalizeAudioArchivePath(settings.filename).toLowerCase()}`;
             }
-            if (!normalFile && (layeredHitSounds || additions.length === 0)) {
-                normalFile = resolveStandardHitsound(sampleSetName, 'hitnormal', settings.sampleIndex);
+            if (normalCandidates.length === 0 && (layeredHitSounds || additions.length === 0)) {
+                appendUniqueAudioCandidates(
+                    normalCandidates,
+                    resolveStandardHitsoundCandidates(sampleSetName, 'hitnormal', settings.sampleIndex),
+                    seenNormalKeys
+                );
+                normalSlotKey = `std:${sampleSetName}:hitnormal:${settings.sampleIndex}:${ignoreBeatmap ? 1 : 0}`;
             }
-            if (normalFile) {
-                refs.push({ ...normalFile, sound: 'hitnormal', volume: settings.volume });
+            if (normalCandidates.length > 0) {
+                slots.push({
+                    slotKey: normalSlotKey,
+                    sound: 'hitnormal',
+                    volume: settings.volume,
+                    candidates: normalCandidates
+                });
             }
 
             for (const addition of additions) {
-                const file = resolveStandardHitsound(additionSetName, addition.sound, settings.sampleIndex);
-                if (file) refs.push({ ...file, sound: addition.sound, volume: settings.volume });
+                const candidates = resolveStandardHitsoundCandidates(additionSetName, addition.sound, settings.sampleIndex);
+                if (candidates.length > 0) {
+                    slots.push({
+                        slotKey: `std:${additionSetName}:${addition.sound}:${settings.sampleIndex}:${ignoreBeatmap ? 1 : 0}`,
+                        sound: addition.sound,
+                        volume: settings.volume,
+                        candidates
+                    });
+                }
             }
-            return refs;
+            return slots;
         }
 
-        async function loadManiaHitsoundBuffer(ref, context, token) {
+        function buildManiaNoteHitsoundRefs(note) {
+            return buildManiaNoteHitsoundSlots(note)
+                .filter((slot) => slot.candidates.length > 0)
+                .map((slot) => ({
+                    ...slot.candidates[0],
+                    sound: slot.sound,
+                    volume: slot.volume
+                }));
+        }
+
+        async function readAudioRefUint8Array(ref) {
+            if (!ref || !ref.path) return null;
+            if (ref.source === 'replacement') {
+                if (ref.groupKey &&
+                    typeof skinHitsoundReplacements !== 'undefined' &&
+                    skinHitsoundReplacements instanceof Map) {
+                    const rec = skinHitsoundReplacements.get(ref.groupKey);
+                    if (rec && rec.bytes) return rec.bytes;
+                }
+                return typeof getSkinHitsoundReplacementBytes === 'function'
+                    ? getSkinHitsoundReplacementBytes(ref.path)
+                    : null;
+            }
+            if (ref.source === 'default') {
+                return typeof getDefaultSkinHitsoundBytes === 'function'
+                    ? getDefaultSkinHitsoundBytes(ref.path)
+                    : null;
+            }
+            if (ref.source === 'skin') {
+                const file = currentSkinZip && currentSkinZip.file(ref.path);
+                if (!file) return null;
+                return await file.async('uint8array');
+            }
+            if (ref.source === 'beatmap') {
+                const file = currentOszZip && currentOszZip.file(ref.path);
+                if (!file) return null;
+                return await file.async('uint8array');
+            }
+            return null;
+        }
+
+        async function decodeAudioBytesForContext(bytes, context) {
+            if (typeof isZeroByteAudio === 'function' ? isZeroByteAudio(bytes) : (!bytes || bytes.byteLength === 0)) {
+                return null;
+            }
+            if (typeof isSilentEmptyWavBytes === 'function' && isSilentEmptyWavBytes(bytes)) {
+                return HITSOUND_SILENT_SENTINEL;
+            }
+            const arrayBuffer = bytes.buffer.slice(
+                bytes.byteOffset,
+                bytes.byteOffset + bytes.byteLength
+            );
+            return await context.decodeAudioData(arrayBuffer);
+        }
+
+        async function loadManiaHitsoundBuffer(ref, context, token, options = {}) {
             if (!ref || !ref.key) return null;
             if (maniaHitsoundBufferCache.has(ref.key)) {
                 const cached = maniaHitsoundBufferCache.get(ref.key);
+                if (cached === HITSOUND_FAILED_SENTINEL) return null;
                 if (!cached || typeof cached.then !== 'function') return cached;
-                const buffer = await cached;
-                if (buffer) maniaHitsoundBufferCache.set(ref.key, buffer);
-                return buffer;
-            }
-            let bytesPromise = null;
-            if (typeof getSkinHitsoundReplacementBytes === 'function') {
-                const replacementBytes = getSkinHitsoundReplacementBytes(ref.path);
-                if (replacementBytes) {
-                    bytesPromise = Promise.resolve(
-                        replacementBytes.buffer.slice(
-                            replacementBytes.byteOffset,
-                            replacementBytes.byteOffset + replacementBytes.byteLength
-                        )
-                    );
-                }
-            }
-            if (!bytesPromise) {
-                if (ref.source === 'default') {
-                    const defaultBytes = typeof getDefaultSkinHitsoundBytes === 'function'
-                        ? getDefaultSkinHitsoundBytes(ref.path)
-                        : null;
-                    if (!defaultBytes) return null;
-                    bytesPromise = Promise.resolve(
-                        defaultBytes.buffer.slice(
-                            defaultBytes.byteOffset,
-                            defaultBytes.byteOffset + defaultBytes.byteLength
-                        )
-                    );
-                } else {
-                    const zip = ref.source === 'skin' ? currentSkinZip : currentOszZip;
-                    const file = zip && zip.file(ref.path);
-                    if (!file) return null;
-                    bytesPromise = file.async('arraybuffer');
-                }
+                const resolved = await cached;
+                return resolved === HITSOUND_FAILED_SENTINEL ? null : resolved;
             }
 
-            const promise = bytesPromise.then((arrayBuffer) =>
-                context.decodeAudioData(arrayBuffer.slice(0))
-            );
-            maniaHitsoundBufferCache.set(ref.key, promise);
-            try {
-                const buffer = await promise;
-                maniaHitsoundBufferCache.set(ref.key, buffer);
-                return buffer;
-            } catch (error) {
-                if (token === maniaHitsoundPrepareToken) {
-                    console.warn(`打击音效解码失败: ${ref.path}`, error);
+            const promise = (async () => {
+                const bytes = await readAudioRefUint8Array(ref);
+                if (!bytes) return HITSOUND_FAILED_SENTINEL;
+                if (typeof isZeroByteAudio === 'function' ? isZeroByteAudio(bytes) : bytes.byteLength === 0) {
+                    return HITSOUND_FAILED_SENTINEL;
                 }
-                maniaHitsoundBufferCache.delete(ref.key);
-                return null;
+                if (typeof isSilentEmptyWavBytes === 'function' && isSilentEmptyWavBytes(bytes)) {
+                    return HITSOUND_SILENT_SENTINEL;
+                }
+                try {
+                    const buffer = await decodeAudioBytesForContext(bytes, context);
+                    return buffer || HITSOUND_FAILED_SENTINEL;
+                } catch (error) {
+                    if (!options.suppressWarn && token === maniaHitsoundPrepareToken) {
+                        console.warn(`打击音效解码失败: ${ref.path}`, error);
+                    }
+                    return HITSOUND_FAILED_SENTINEL;
+                }
+            })();
+
+            maniaHitsoundBufferCache.set(ref.key, promise);
+            const result = await promise;
+            if (token === maniaHitsoundPrepareToken || token === undefined) {
+                maniaHitsoundBufferCache.set(ref.key, result);
             }
+            return result === HITSOUND_FAILED_SENTINEL ? null : result;
+        }
+
+        async function resolveAudioCandidatesWithFallback(candidates, context, token) {
+            const list = Array.isArray(candidates) ? candidates : [];
+            for (let i = 0; i < list.length; i++) {
+                const candidate = list[i];
+                const hasMoreFallbacks = i < list.length - 1;
+                const result = await loadManiaHitsoundBuffer(candidate, context, token, {
+                    suppressWarn: hasMoreFallbacks
+                });
+                if (result) {
+                    return { ref: candidate, result };
+                }
+            }
+            return { ref: list[0] || null, result: null };
         }
 
         async function prepareManiaHitsoundPlayback() {
@@ -24686,37 +25693,58 @@ void primeDefaultSkin();
                 return getManiaHitsoundDebugSnapshot();
             }
 
-            const refsByKey = new Map();
-            let resolvedNoteCount = 0;
+            const slotsByKey = new Map();
+            const noteSlotsList = new Array(activeNotes.length);
             maniaHitsoundScheduleIndex = 0;
-            for (const note of activeNotes) {
-                const refs = buildManiaNoteHitsoundRefs(note);
-                note.hitsoundSampleRefs = refs;
+            for (let i = 0; i < activeNotes.length; i++) {
+                const note = activeNotes[i];
+                const slots = buildManiaNoteHitsoundSlots(note);
+                noteSlotsList[i] = slots;
                 note.hitsoundCueHandled = false;
-                if (refs.length > 0) resolvedNoteCount++;
-                for (const ref of refs) {
-                    if (!refsByKey.has(ref.key)) refsByKey.set(ref.key, ref);
-                }
-            }
-
-            const loadedKeys = new Set();
-            const failedKeys = new Set();
-            await Promise.all(Array.from(refsByKey.values(), async (ref) => {
-                const buffer = await loadManiaHitsoundBuffer(ref, context, token);
-                if (buffer) loadedKeys.add(ref.key);
-                else failedKeys.add(ref.key);
-            }));
-            if (token !== maniaHitsoundPrepareToken) return getManiaHitsoundDebugSnapshot();
-
-            let missingBufferCount = 0;
-            for (const note of activeNotes) {
-                for (const ref of note.hitsoundSampleRefs || []) {
-                    const buffer = maniaHitsoundBufferCache.get(ref.key);
-                    if (!buffer || typeof buffer.then === 'function' || !buffer.duration) {
-                        missingBufferCount++;
+                for (const slot of slots) {
+                    if (!slotsByKey.has(slot.slotKey)) {
+                        slotsByKey.set(slot.slotKey, slot.candidates);
                     }
                 }
             }
+
+            const resolvedSlotMap = new Map();
+            const loadedKeys = new Set();
+            const failedKeys = new Set();
+            await Promise.all(Array.from(slotsByKey.entries(), async ([slotKey, candidates]) => {
+                const resolved = await resolveAudioCandidatesWithFallback(candidates, context, token);
+                resolvedSlotMap.set(slotKey, resolved);
+                if (resolved.ref) {
+                    if (resolved.result) loadedKeys.add(resolved.ref.key);
+                    else failedKeys.add(resolved.ref.key);
+                }
+            }));
+            if (token !== maniaHitsoundPrepareToken) return getManiaHitsoundDebugSnapshot();
+
+            let resolvedNoteCount = 0;
+            let missingBufferCount = 0;
+            for (let i = 0; i < activeNotes.length; i++) {
+                const note = activeNotes[i];
+                const slots = noteSlotsList[i] || [];
+                const refs = [];
+                for (const slot of slots) {
+                    const resolved = resolvedSlotMap.get(slot.slotKey);
+                    if (!resolved || !resolved.ref) continue;
+                    const isSilent = Boolean(resolved.result && resolved.result.isSilent);
+                    refs.push({
+                        ...resolved.ref,
+                        sound: slot.sound,
+                        volume: slot.volume,
+                        isSilent
+                    });
+                    if (!resolved.result) {
+                        missingBufferCount++;
+                    }
+                }
+                note.hitsoundSampleRefs = refs;
+                if (refs.length > 0) resolvedNoteCount++;
+            }
+
             maniaHitsoundPlaybackStats = {
                 ready: true,
                 noteCount: activeNotes.length,
@@ -24750,13 +25778,21 @@ void primeDefaultSkin();
                 : contextNow;
             let started = 0;
             for (const ref of refs) {
+                const rawVolume = Number(ref.volume);
+                const clampedVolume = Number.isFinite(rawVolume)
+                    ? Math.max(0, Math.min(100, rawVolume))
+                    : 100;
+                if (clampedVolume <= 0) continue;
+
                 const buffer = maniaHitsoundBufferCache.get(ref.key);
-                if (!buffer || typeof buffer === 'string' || !buffer.duration) continue;
+                if (!buffer || buffer === HITSOUND_FAILED_SENTINEL) continue;
+                if (buffer.isSilent) continue;
+                if (typeof buffer === 'string' || !buffer.duration) continue;
                 try {
                     const source = maniaHitsoundAudioContext.createBufferSource();
                     const sampleGain = maniaHitsoundAudioContext.createGain();
                     source.buffer = buffer;
-                    sampleGain.gain.value = Math.max(0, Math.min(1, (Number(ref.volume) || 100) / 100));
+                    sampleGain.gain.value = clampedVolume / 100;
                     source.connect(sampleGain);
                     sampleGain.connect(maniaHitsoundMasterGain);
                     source.onended = () => maniaHitsoundActiveSources.delete(source);
@@ -24774,7 +25810,7 @@ void primeDefaultSkin();
                         source: ref.source,
                         path: ref.path,
                         sound: ref.sound,
-                        volume: ref.volume
+                        volume: clampedVolume
                     });
                 } catch (error) {
                     console.warn(`播放打击音效失败: ${ref.path}`, error);
@@ -24793,7 +25829,7 @@ void primeDefaultSkin();
             if (isSeeking || !maniaHitsoundPlaybackStats.ready) return;
             const notes = activeNotes;
             const context = maniaHitsoundAudioContext;
-            if (!context || !notes || notes.length === 0) return;
+            if (!context || context.state !== 'running' || !notes || notes.length === 0) return;
 
             const lookahead = maniaHitsoundLookaheadOpen()
                 ? getManiaHitsoundLookaheadMs(context)
@@ -24842,6 +25878,577 @@ void primeDefaultSkin();
             };
         }
 // --- END ui/hitsound-playback.js ---
+
+// --- BEGIN ui/ui-sound-playback.js ---
+// ============================================================================
+// ui-sound-playback.js - 界面交互 SFX 与场景循环 BGM 统一播放引擎
+// 依赖：hitsound-playback.js（共享 AudioContext / Effect 音量 / 候选解析）、skin-hitsound-assets.js
+// ============================================================================
+
+        const UI_SOUND_SILENT_SENTINEL = Object.freeze({ isSilent: true });
+        const UI_SOUND_FAILED_SENTINEL = Object.freeze({ isFailed: true });
+
+        let uiSoundBufferCache = new Map();
+        let uiSoundActiveSfxSources = new Set();
+        let uiSoundDebounceMap = new Map();
+
+        let uiSoundFocusGain = null;
+        let uiSoundFocusListenersBound = false;
+        let uiSoundWindowFocused = true;
+
+        let uiSoundLoopToken = 0;
+        let uiSoundLoopDelayTimer = null;
+        let uiSoundActiveLoop = null; // { key, source, gainNode, startedAt, state }
+
+        let uiSoundOneShotTokens = new Map();
+        let uiSoundActiveOneShots = new Map(); // tag -> { key, source, gainNode, startedAt, state }
+
+        let uiSoundDebugEvents = [];
+
+        function recordUiSoundEvent(entry) {
+            if (uiSoundDebugEvents.length >= 60) {
+                uiSoundDebugEvents.shift();
+            }
+            uiSoundDebugEvents.push(entry);
+            return entry;
+        }
+
+        function ensureUiSoundFocusGain(context) {
+            if (!context || !maniaHitsoundMasterGain) return null;
+            if (!uiSoundFocusGain || uiSoundFocusGain.context !== context) {
+                uiSoundFocusGain = context.createGain();
+                const isHidden = typeof document !== 'undefined' && document.hidden;
+                uiSoundWindowFocused = !isHidden;
+                uiSoundFocusGain.gain.value = uiSoundWindowFocused ? 1 : 0;
+                uiSoundFocusGain.connect(maniaHitsoundMasterGain);
+            }
+            if (!uiSoundFocusListenersBound && typeof window !== 'undefined') {
+                uiSoundFocusListenersBound = true;
+                const applyFocusFade = (focused) => {
+                    uiSoundWindowFocused = focused;
+                    if (!uiSoundFocusGain || !maniaHitsoundAudioContext) return;
+                    const now = maniaHitsoundAudioContext.currentTime;
+                    const target = focused ? 1 : 0;
+                    const duration = focused ? 0.2 : 0.25;
+                    try {
+                        uiSoundFocusGain.gain.cancelScheduledValues(now);
+                        uiSoundFocusGain.gain.setValueAtTime(uiSoundFocusGain.gain.value, now);
+                        uiSoundFocusGain.gain.linearRampToValueAtTime(target, now + duration);
+                    } catch (_) {
+                        uiSoundFocusGain.gain.value = target;
+                    }
+                };
+                if (typeof document !== 'undefined') {
+                    document.addEventListener('visibilitychange', () => {
+                        applyFocusFade(!document.hidden);
+                    });
+                }
+                window.addEventListener('blur', () => applyFocusFade(false));
+                window.addEventListener('focus', () => {
+                    if (typeof document === 'undefined' || !document.hidden) {
+                        applyFocusFade(true);
+                    }
+                });
+            }
+            return uiSoundFocusGain;
+        }
+
+        function normalizeUiSoundKeys(fallbackKeys) {
+            const raw = Array.isArray(fallbackKeys) ? fallbackKeys : [fallbackKeys];
+            const keys = [];
+            for (const item of raw) {
+                const k = String(item || '').trim().toLowerCase();
+                if (k && !keys.includes(k)) keys.push(k);
+            }
+            return keys;
+        }
+
+        function resolveUiSoundCandidates(fallbackKeys, options = {}) {
+            const keys = normalizeUiSoundKeys(fallbackKeys);
+            const allowBeatmap = Boolean(options.allowBeatmap);
+            const ignoreBeatmap = typeof ignoreBeatmapHitsounds !== 'undefined' && Boolean(ignoreBeatmapHitsounds);
+            const candidates = [];
+            const seenKeys = new Set();
+
+            for (const stem of keys) {
+                if (allowBeatmap && !ignoreBeatmap && typeof resolveBeatmapAudioCandidates === 'function') {
+                    appendUniqueAudioCandidates(
+                        candidates,
+                        resolveBeatmapAudioCandidates(stem, { rootOnly: true }),
+                        seenKeys
+                    );
+                }
+                if (typeof resolveSkinStemAudioCandidates === 'function') {
+                    appendUniqueAudioCandidates(
+                        candidates,
+                        resolveSkinStemAudioCandidates(stem),
+                        seenKeys
+                    );
+                }
+                if (typeof resolveDefaultSkinAudioCandidates === 'function') {
+                    appendUniqueAudioCandidates(
+                        candidates,
+                        resolveDefaultSkinAudioCandidates(stem),
+                        seenKeys
+                    );
+                }
+            }
+            return candidates;
+        }
+
+        async function loadUiSoundBuffer(ref, context) {
+            if (!ref || !ref.key || !context) return null;
+            if (uiSoundBufferCache.has(ref.key)) {
+                const cached = uiSoundBufferCache.get(ref.key);
+                if (cached === UI_SOUND_FAILED_SENTINEL) return null;
+                if (!cached || typeof cached.then !== 'function') return cached;
+                const resolved = await cached;
+                return resolved === UI_SOUND_FAILED_SENTINEL ? null : resolved;
+            }
+
+            const promise = (async () => {
+                const bytes = typeof readAudioRefUint8Array === 'function'
+                    ? await readAudioRefUint8Array(ref)
+                    : null;
+                if (!bytes) return UI_SOUND_FAILED_SENTINEL;
+                if (typeof isZeroByteAudio === 'function' ? isZeroByteAudio(bytes) : bytes.byteLength === 0) {
+                    return UI_SOUND_FAILED_SENTINEL;
+                }
+                if (typeof isSilentEmptyWavBytes === 'function' && isSilentEmptyWavBytes(bytes)) {
+                    return UI_SOUND_SILENT_SENTINEL;
+                }
+                try {
+                    const arrayBuffer = bytes.buffer.slice(
+                        bytes.byteOffset,
+                        bytes.byteOffset + bytes.byteLength
+                    );
+                    const buffer = await context.decodeAudioData(arrayBuffer);
+                    return buffer || UI_SOUND_FAILED_SENTINEL;
+                } catch (_) {
+                    return UI_SOUND_FAILED_SENTINEL;
+                }
+            })();
+
+            uiSoundBufferCache.set(ref.key, promise);
+            const result = await promise;
+            if (uiSoundBufferCache.get(ref.key) === promise) {
+                uiSoundBufferCache.set(ref.key, result);
+            }
+            return result === UI_SOUND_FAILED_SENTINEL ? null : result;
+        }
+
+        async function resolveUiSoundWithFallback(fallbackKeys, options = {}) {
+            if (typeof ensureDefaultSkinHitsoundsLoaded === 'function') {
+                await ensureDefaultSkinHitsoundsLoaded();
+            }
+            const context = typeof getManiaHitsoundAudioContext === 'function'
+                ? getManiaHitsoundAudioContext()
+                : null;
+            if (!context) return { context: null, ref: null, result: null };
+
+            const candidates = resolveUiSoundCandidates(fallbackKeys, options);
+            for (const candidate of candidates) {
+                const result = await loadUiSoundBuffer(candidate, context);
+                if (result) {
+                    return { context, ref: candidate, result };
+                }
+            }
+            return { context, ref: candidates[0] || null, result: null };
+        }
+
+        async function playUiSound(fallbackKeys, options = {}) {
+            const keys = normalizeUiSoundKeys(fallbackKeys);
+            if (keys.length === 0) return false;
+
+            const debounceMs = Math.max(0, Number(options.debounceMs) || 0);
+            const debounceTag = String(options.tag || keys.join('>'));
+            const nowMs = performance.now();
+            if (debounceMs > 0) {
+                const lastMs = uiSoundDebounceMap.get(debounceTag) || 0;
+                if (nowMs - lastMs < debounceMs) return false;
+                uiSoundDebounceMap.set(debounceTag, nowMs);
+            }
+
+            const event = recordUiSoundEvent({
+                type: 'sfx',
+                keys,
+                allowBeatmap: Boolean(options.allowBeatmap),
+                resolvedPath: null,
+                source: null,
+                isSilent: false,
+                played: false,
+                timestamp: Date.now()
+            });
+
+            const effectiveVolume = typeof getEffectVolume === 'function' ? getEffectVolume() : 0.8;
+            if (effectiveVolume <= 0) {
+                event.reason = 'muted';
+                return false;
+            }
+
+            const { context, ref, result } = await resolveUiSoundWithFallback(keys, {
+                allowBeatmap: Boolean(options.allowBeatmap)
+            });
+            if (!context || !maniaHitsoundMasterGain || !ref || !result) {
+                event.reason = 'unresolved';
+                return false;
+            }
+            event.resolvedPath = ref.path;
+            event.source = ref.source;
+
+            if (result.isSilent) {
+                event.isSilent = true;
+                event.reason = 'silent-placeholder';
+                return false;
+            }
+
+            if (typeof resumeManiaHitsoundPlayback === 'function') {
+                await resumeManiaHitsoundPlayback();
+            }
+            if (typeof syncManiaHitsoundVolume === 'function') {
+                syncManiaHitsoundVolume();
+            }
+
+            try {
+                const source = context.createBufferSource();
+                const gainNode = context.createGain();
+                const vol = Number.isFinite(Number(options.volume))
+                    ? Math.max(0, Math.min(1, Number(options.volume)))
+                    : 1;
+                source.buffer = result;
+                gainNode.gain.value = vol;
+                source.connect(gainNode);
+                gainNode.connect(maniaHitsoundMasterGain);
+                source.onended = () => {
+                    uiSoundActiveSfxSources.delete(source);
+                    try { source.disconnect(); } catch (_) {}
+                    try { gainNode.disconnect(); } catch (_) {}
+                };
+                uiSoundActiveSfxSources.add(source);
+                source.start(0);
+                event.played = true;
+                return true;
+            } catch (_) {
+                event.reason = 'play-error';
+                return false;
+            }
+        }
+
+        function teardownLoopNode(active, fadeOutMs) {
+            if (!active) return;
+            const { source, gainNode, context } = active;
+            if (!source) return;
+            const fadeSec = Math.max(0, Number(fadeOutMs) || 0) / 1000;
+            if (gainNode && context && fadeSec > 0) {
+                const now = context.currentTime;
+                try {
+                    gainNode.gain.cancelScheduledValues(now);
+                    gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+                    gainNode.gain.linearRampToValueAtTime(0, now + fadeSec);
+                    source.stop(now + fadeSec + 0.02);
+                    return;
+                } catch (_) {}
+            }
+            try { source.stop(); } catch (_) {}
+            try { source.disconnect(); } catch (_) {}
+            if (gainNode) {
+                try { gainNode.disconnect(); } catch (_) {}
+            }
+        }
+
+        function stopSceneLoop(options = {}) {
+            uiSoundLoopToken++;
+            if (uiSoundLoopDelayTimer !== null) {
+                clearTimeout(uiSoundLoopDelayTimer);
+                uiSoundLoopDelayTimer = null;
+            }
+            if (uiSoundActiveLoop) {
+                const prev = uiSoundActiveLoop;
+                uiSoundActiveLoop = null;
+                teardownLoopNode(prev, options.fadeOutMs ?? 150);
+            }
+        }
+
+        function startSceneLoop(key, options = {}) {
+            const keys = normalizeUiSoundKeys(key);
+            if (keys.length === 0) return;
+
+            stopSceneLoop({ fadeOutMs: 60 });
+            const token = ++uiSoundLoopToken;
+            const delayMs = Math.max(0, Number(options.delayMs) || 0);
+            const fadeInMs = Math.max(0, Number(options.fadeInMs ?? 250));
+            const targetVol = Number.isFinite(Number(options.volume))
+                ? Math.max(0, Math.min(1, Number(options.volume)))
+                : 1;
+
+            const loopEntry = {
+                key: keys[0],
+                keys,
+                state: delayMs > 0 ? 'scheduled' : 'loading',
+                resolvedPath: null,
+                sourceName: null,
+                source: null,
+                gainNode: null,
+                context: null,
+                startedAt: Date.now()
+            };
+            uiSoundActiveLoop = loopEntry;
+
+            const event = recordUiSoundEvent({
+                type: 'loop-start',
+                keys,
+                allowBeatmap: Boolean(options.allowBeatmap),
+                delayMs,
+                resolvedPath: null,
+                source: null,
+                isSilent: false,
+                played: false,
+                timestamp: Date.now()
+            });
+
+            const launch = async () => {
+                if (token !== uiSoundLoopToken) return;
+                loopEntry.state = 'loading';
+                const { context, ref, result } = await resolveUiSoundWithFallback(keys, {
+                    allowBeatmap: Boolean(options.allowBeatmap)
+                });
+                if (token !== uiSoundLoopToken) return;
+                if (!context || !maniaHitsoundMasterGain || !ref || !result) {
+                    loopEntry.state = 'unresolved';
+                    event.reason = 'unresolved';
+                    return;
+                }
+                loopEntry.resolvedPath = ref.path;
+                loopEntry.sourceName = ref.source;
+                event.resolvedPath = ref.path;
+                event.source = ref.source;
+
+                if (result.isSilent) {
+                    loopEntry.state = 'silent';
+                    event.isSilent = true;
+                    event.reason = 'silent-placeholder';
+                    return;
+                }
+
+                if (typeof resumeManiaHitsoundPlayback === 'function') {
+                    await resumeManiaHitsoundPlayback();
+                }
+                if (token !== uiSoundLoopToken) return;
+                if (typeof syncManiaHitsoundVolume === 'function') {
+                    syncManiaHitsoundVolume();
+                }
+
+                try {
+                    const focusGain = ensureUiSoundFocusGain(context) || maniaHitsoundMasterGain;
+                    const source = context.createBufferSource();
+                    const gainNode = context.createGain();
+                    source.buffer = result;
+                    source.loop = true;
+                    const now = context.currentTime;
+                    if (fadeInMs > 0) {
+                        gainNode.gain.setValueAtTime(0.0001, now);
+                        gainNode.gain.linearRampToValueAtTime(targetVol, now + fadeInMs / 1000);
+                    } else {
+                        gainNode.gain.setValueAtTime(targetVol, now);
+                    }
+                    source.connect(gainNode);
+                    gainNode.connect(focusGain);
+                    source.start(now);
+
+                    loopEntry.source = source;
+                    loopEntry.gainNode = gainNode;
+                    loopEntry.context = context;
+                    loopEntry.state = 'playing';
+                    event.played = true;
+                } catch (_) {
+                    loopEntry.state = 'error';
+                    event.reason = 'play-error';
+                }
+            };
+
+            if (delayMs > 0) {
+                uiSoundLoopDelayTimer = setTimeout(() => {
+                    uiSoundLoopDelayTimer = null;
+                    void launch();
+                }, delayMs);
+            } else {
+                void launch();
+            }
+        }
+
+        function stopSceneOneShot(replaceTag) {
+            if (!replaceTag) {
+                for (const tag of Array.from(uiSoundOneShotTokens.keys())) {
+                    uiSoundOneShotTokens.set(tag, (uiSoundOneShotTokens.get(tag) || 0) + 1);
+                }
+                for (const active of uiSoundActiveOneShots.values()) {
+                    if (active.source) {
+                        try { active.source.stop(); } catch (_) {}
+                        try { active.source.disconnect(); } catch (_) {}
+                    }
+                    if (active.gainNode) {
+                        try { active.gainNode.disconnect(); } catch (_) {}
+                    }
+                }
+                uiSoundActiveOneShots.clear();
+                return;
+            }
+            const tag = String(replaceTag);
+            uiSoundOneShotTokens.set(tag, (uiSoundOneShotTokens.get(tag) || 0) + 1);
+            const active = uiSoundActiveOneShots.get(tag);
+            if (active) {
+                uiSoundActiveOneShots.delete(tag);
+                if (active.source) {
+                    try { active.source.stop(); } catch (_) {}
+                    try { active.source.disconnect(); } catch (_) {}
+                }
+                if (active.gainNode) {
+                    try { active.gainNode.disconnect(); } catch (_) {}
+                }
+            }
+        }
+
+        async function playSceneOneShot(key, options = {}) {
+            const keys = normalizeUiSoundKeys(key);
+            if (keys.length === 0) return false;
+
+            const tag = String(options.replaceTag || 'scene-oneshot');
+            stopSceneOneShot(tag);
+            const token = (uiSoundOneShotTokens.get(tag) || 0) + 1;
+            uiSoundOneShotTokens.set(tag, token);
+
+            const entry = {
+                key: keys[0],
+                keys,
+                tag,
+                state: 'loading',
+                resolvedPath: null,
+                sourceName: null,
+                source: null,
+                gainNode: null,
+                startedAt: Date.now()
+            };
+            uiSoundActiveOneShots.set(tag, entry);
+
+            const event = recordUiSoundEvent({
+                type: 'scene-oneshot',
+                tag,
+                keys,
+                allowBeatmap: Boolean(options.allowBeatmap),
+                resolvedPath: null,
+                source: null,
+                isSilent: false,
+                played: false,
+                timestamp: Date.now()
+            });
+
+            const effectiveVolume = typeof getEffectVolume === 'function' ? getEffectVolume() : 0.8;
+            if (effectiveVolume <= 0) {
+                entry.state = 'muted';
+                event.reason = 'muted';
+                return false;
+            }
+
+            const { context, ref, result } = await resolveUiSoundWithFallback(keys, {
+                allowBeatmap: Boolean(options.allowBeatmap)
+            });
+            if (uiSoundOneShotTokens.get(tag) !== token) return false;
+            if (!context || !maniaHitsoundMasterGain || !ref || !result) {
+                entry.state = 'unresolved';
+                event.reason = 'unresolved';
+                uiSoundActiveOneShots.delete(tag);
+                return false;
+            }
+            entry.resolvedPath = ref.path;
+            entry.sourceName = ref.source;
+            event.resolvedPath = ref.path;
+            event.source = ref.source;
+
+            if (result.isSilent) {
+                entry.state = 'silent';
+                event.isSilent = true;
+                event.reason = 'silent-placeholder';
+                uiSoundActiveOneShots.delete(tag);
+                return false;
+            }
+
+            if (typeof resumeManiaHitsoundPlayback === 'function') {
+                await resumeManiaHitsoundPlayback();
+            }
+            if (uiSoundOneShotTokens.get(tag) !== token) return false;
+            if (typeof syncManiaHitsoundVolume === 'function') {
+                syncManiaHitsoundVolume();
+            }
+
+            try {
+                const source = context.createBufferSource();
+                const gainNode = context.createGain();
+                const vol = Number.isFinite(Number(options.volume))
+                    ? Math.max(0, Math.min(1, Number(options.volume)))
+                    : 1;
+                source.buffer = result;
+                gainNode.gain.value = vol;
+                source.connect(gainNode);
+                gainNode.connect(maniaHitsoundMasterGain);
+                source.onended = () => {
+                    if (uiSoundActiveOneShots.get(tag) === entry) {
+                        uiSoundActiveOneShots.delete(tag);
+                    }
+                    try { source.disconnect(); } catch (_) {}
+                    try { gainNode.disconnect(); } catch (_) {}
+                };
+                entry.source = source;
+                entry.gainNode = gainNode;
+                entry.state = 'playing';
+                source.start(0);
+                event.played = true;
+                return true;
+            } catch (_) {
+                entry.state = 'error';
+                event.reason = 'play-error';
+                uiSoundActiveOneShots.delete(tag);
+                return false;
+            }
+        }
+
+        function stopAllSceneAudio(options = {}) {
+            stopSceneLoop(options);
+            stopSceneOneShot();
+        }
+
+        function invalidateUiSoundCache() {
+            uiSoundBufferCache.clear();
+        }
+
+        function resetUiSoundDebugEvents() {
+            uiSoundDebugEvents = [];
+        }
+
+        function getUiSoundDebugSnapshot() {
+            const activeOneShots = {};
+            for (const [tag, entry] of uiSoundActiveOneShots.entries()) {
+                activeOneShots[tag] = {
+                    key: entry.key,
+                    state: entry.state,
+                    resolvedPath: entry.resolvedPath,
+                    source: entry.sourceName
+                };
+            }
+            return {
+                activeLoop: uiSoundActiveLoop ? {
+                    key: uiSoundActiveLoop.key,
+                    state: uiSoundActiveLoop.state,
+                    resolvedPath: uiSoundActiveLoop.resolvedPath,
+                    source: uiSoundActiveLoop.sourceName
+                } : null,
+                activeOneShots,
+                cacheSize: uiSoundBufferCache.size,
+                windowFocused: uiSoundWindowFocused,
+                eventCount: uiSoundDebugEvents.length,
+                events: uiSoundDebugEvents.slice()
+            };
+        }
+// --- END ui/ui-sound-playback.js ---
 
 // --- BEGIN ui/canvas-element-index.js ---
 // ============================================================================
@@ -26184,6 +27791,65 @@ void primeDefaultSkin();
             return newRight;
         }
 
+        function parseRgbTripletValue(raw) {
+            if (raw === null || raw === undefined) return null;
+            let r; let g; let b;
+            if (typeof raw === 'object') {
+                r = parseInt(raw.r, 10);
+                g = parseInt(raw.g, 10);
+                b = parseInt(raw.b, 10);
+            } else {
+                const s = String(raw).trim();
+                if (!s) return null;
+                const parts = s.split(',');
+                if (parts.length < 3) return null;
+                r = parseInt(parts[0].trim(), 10);
+                g = parseInt(parts[1].trim(), 10);
+                b = parseInt(parts[2].trim(), 10);
+            }
+            if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) return null;
+            r = Math.max(0, Math.min(255, r));
+            g = Math.max(0, Math.min(255, g));
+            b = Math.max(0, Math.min(255, b));
+            return {
+                str: `${r},${g},${b}`,
+                hex: `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`
+            };
+        }
+
+        function applyColoursParamChange(schema, key, value, undoDesc, undoOpts) {
+            const isEmptyVal = value === null || value === undefined ||
+                (typeof value === 'string' && value.trim() === '');
+            const lowerKey = key.toLowerCase();
+            if (schema.optional && isEmptyVal) {
+                const colours = currentSkinMetadata.colours;
+                const hasExisting = !!(colours && (colours[key] !== undefined || colours[lowerKey] !== undefined));
+                if (!hasExisting) return { handled: true, value: '' };
+                recordSkinUndoBeforeChange(undoDesc, undoOpts);
+                delete colours[key];
+                delete colours[lowerKey];
+                syncParamInputValue(key, '');
+                return { handled: true, value: '' };
+            }
+            if (schema.type === 'color') {
+                const parsed = parseRgbTripletValue(value);
+                if (!parsed) return { handled: false, value: undefined };
+                if (!currentSkinMetadata.colours || currentSkinMetadata.colours[key] !== parsed.str) {
+                    recordSkinUndoBeforeChange(undoDesc, undoOpts);
+                    if (!currentSkinMetadata.colours) currentSkinMetadata.colours = {};
+                    if (lowerKey !== key) delete currentSkinMetadata.colours[lowerKey];
+                    currentSkinMetadata.colours[key] = parsed.str;
+                }
+                syncParamInputValue(key, parsed.str);
+                return { handled: true, value: parsed.str };
+            }
+            recordSkinUndoBeforeChange(undoDesc, undoOpts);
+            if (!currentSkinMetadata.colours) currentSkinMetadata.colours = {};
+            currentSkinMetadata.colours[key] = value;
+            syncParamInputValue(key, value);
+            return { handled: true, value };
+        }
+
         // 5. 参数修改响应回调
         function onParamChange(key, value, changedIndex = null, options = {}) {
             const schema = SKIN_INI_PARAM_SCHEMA.find(p => p.key === key);
@@ -26408,6 +28074,10 @@ void primeDefaultSkin();
                     appliedValue = Number.isNaN(parsed) ? 0 : parsed;
                     skinFontsConfig.hitCircleOverlap = appliedValue;
                 }
+            } else if (schema.iniSection === 'Colours' || schema.tab === 'colours') {
+                const res = applyColoursParamChange(schema, key, value, undoDesc, undoOpts);
+                if (!res.handled) return undefined;
+                appliedValue = res.value;
             } else if (schema.tab === 'general') {
                 recordSkinUndoBeforeChange(undoDesc, undoOpts);
                 if (!currentSkinMetadata.general) currentSkinMetadata.general = {};
@@ -26419,10 +28089,6 @@ void primeDefaultSkin();
                     currentSkinMetadata.general[key] = value;
                 }
                 if (typeof refreshSkinCursor === 'function') refreshSkinCursor();
-            } else if (schema.tab === 'colours') {
-                recordSkinUndoBeforeChange(undoDesc, undoOpts);
-                if (!currentSkinMetadata.colours) currentSkinMetadata.colours = {};
-                currentSkinMetadata.colours[key] = value;
             }
 
             // 触发画布重新渲染与卡片数值刷新
@@ -26488,6 +28154,27 @@ void primeDefaultSkin();
                 chipInputs.forEach((ci, idx) => {
                     if (value[idx] !== undefined) ci.value = Math.round(value[idx]);
                 });
+            }
+
+            // 同步通用颜色组合控件 (如 [Colours] 可选颜色)
+            const colorCombo = card.querySelector('.color-picker-combo');
+            if (colorCombo) {
+                const schemaItem = (typeof SKIN_INI_PARAM_SCHEMA !== 'undefined')
+                    ? SKIN_INI_PARAM_SCHEMA.find(it => it.key === paramKey)
+                    : null;
+                const picker = colorCombo.querySelector('input[type="color"]');
+                const colTextInput = colorCombo.querySelector('.color-text');
+                const resetBtn = colorCombo.querySelector('.param-color-reset-btn');
+                const parsed = parseRgbTripletValue(value);
+                if (schemaItem && schemaItem.optional) {
+                    const fallback = parseRgbTripletValue(schemaItem.fallbackColor || '0,0,0') || { str: '0,0,0', hex: '#000000' };
+                    if (picker) picker.value = parsed ? parsed.hex : fallback.hex;
+                    if (colTextInput) colTextInput.value = parsed ? parsed.str : '';
+                    if (resetBtn) resetBtn.disabled = !parsed;
+                } else if (parsed) {
+                    if (picker) picker.value = parsed.hex;
+                    if (colTextInput) colTextInput.value = parsed.str;
+                }
             }
 
             // 同步小节线颜色控件 (ColourBarline)
@@ -32526,7 +34213,7 @@ void primeDefaultSkin();
 
 // --- BEGIN ui/hitsound-editor.js ---
 // ============================================================================
-// hitsound-editor.js - 详细设置中的皮肤 / 谱面打击音效窗口
+// hitsound-editor.js - 详细设置中的皮肤 / 谱面音效编辑窗口
 // 依赖：skin-hitsound-assets、hitsound-playback、history、skin-import/export
 // ============================================================================
 
@@ -32555,156 +34242,16 @@ void primeDefaultSkin();
         let hitsoundPreviewUrl = null;
         let hitsoundPreviewKey = '';
 
-        function normalizeHitsoundEditorPath(path) {
-            return String(path || '').replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
+        function getHitsoundMimeType(extension) {
+            return HITSOUND_EDITOR_MIME_TYPES[extension] || 'application/octet-stream';
         }
 
-        function getHitsoundEditorFileExtension(filename) {
-            const match = String(filename || '').match(/\.([^.]+)$/);
-            return match ? match[1].toLowerCase() : '';
-        }
-
-        function cloneSkinHitsoundReplacements(source = skinHitsoundReplacements) {
-            const cloned = new Map();
-            if (!(source instanceof Map)) return cloned;
-            for (const [key, record] of source.entries()) {
-                if (!record || !record.path || !record.bytes) continue;
-                cloned.set(key, {
-                    ...record,
-                    originalPaths: Array.isArray(record.originalPaths)
-                        ? [...record.originalPaths]
-                        : []
-                });
+        function getHitsoundDisplayTitle(group) {
+            if (!group) return '';
+            if (group.category && group.category !== 'hitsound' && group.label) {
+                return group.label;
             }
-            return cloned;
-        }
-
-        function restoreSkinHitsoundReplacements(replacements) {
-            skinHitsoundReplacements.clear();
-            const cloned = cloneSkinHitsoundReplacements(replacements);
-            for (const [key, record] of cloned.entries()) {
-                skinHitsoundReplacements.set(key, record);
-            }
-        }
-
-        function areSkinHitsoundReplacementsEqual(left, right) {
-            const leftMap = left instanceof Map ? left : new Map();
-            const rightMap = right instanceof Map ? right : new Map();
-            if (leftMap.size !== rightMap.size) return false;
-            for (const [key, leftRecord] of leftMap.entries()) {
-                const rightRecord = rightMap.get(key);
-                if (!rightRecord) return false;
-                if (normalizeHitsoundEditorPath(leftRecord?.path) !==
-                    normalizeHitsoundEditorPath(rightRecord?.path)) {
-                    return false;
-                }
-                if (leftRecord?.bytes !== rightRecord?.bytes) return false;
-            }
-            return true;
-        }
-
-        function getSkinHitsoundReplacementByPath(path) {
-            const normalizedPath = normalizeHitsoundEditorPath(path);
-            if (!normalizedPath || !(skinHitsoundReplacements instanceof Map)) return null;
-            for (const record of skinHitsoundReplacements.values()) {
-                if (normalizeHitsoundEditorPath(record.path) === normalizedPath) return record;
-            }
-            return null;
-        }
-
-        function getSkinHitsoundReplacementBytes(path) {
-            const record = getSkinHitsoundReplacementByPath(path);
-            return record && record.bytes ? record.bytes : null;
-        }
-
-        function updateSkinHitsoundSummaryFromCatalog() {
-            let fileCount = 0;
-            for (const group of skinHitsoundCatalog.values()) {
-                fileCount += Array.isArray(group.variants) ? group.variants.length : 0;
-            }
-            skinHitsoundSummary = {
-                groupCount: skinHitsoundCatalog.size,
-                fileCount,
-                selectedFileCount: skinHitsoundCatalog.size
-            };
-            return getSkinHitsoundSummary();
-        }
-
-        function getEffectiveSkinHitsoundCatalog() {
-            const defaultCatalog = typeof getDefaultSkinHitsoundCatalog === 'function'
-                ? getDefaultSkinHitsoundCatalog()
-                : new Map();
-            if (typeof mergeSkinHitsoundCatalogs === 'function') {
-                return mergeSkinHitsoundCatalogs(defaultCatalog, skinHitsoundCatalog);
-            }
-            const merged = new Map(defaultCatalog);
-            for (const [key, group] of skinHitsoundCatalog.entries()) {
-                merged.set(key, group);
-            }
-            return merged;
-        }
-
-        function buildSkinHitsoundReplacementVariant(record) {
-            const extension = getHitsoundEditorFileExtension(record.path);
-            const parsed = typeof parseSkinHitsoundAssetPath === 'function'
-                ? parseSkinHitsoundAssetPath(record.path)
-                : null;
-            if (parsed) return parsed;
-            return {
-                path: record.path,
-                filename: String(record.path).split('/').pop() || record.path,
-                normalizedKey: record.key,
-                sampleSet: record.sampleSet || 'any',
-                sound: record.sound || 'hitnormal',
-                customIndex: Number(record.customIndex) || 0,
-                extension,
-                extensionPriority: HITSOUND_AUDIO_EXTENSION_PRIORITY[extension] || 0,
-                isRootLevel: true
-            };
-        }
-
-        function refreshSkinHitsoundCatalogWithReplacements() {
-            const fallbackCatalog = typeof getDefaultSkinHitsoundCatalog === 'function'
-                ? getDefaultSkinHitsoundCatalog()
-                : new Map();
-            const base = currentSkinZip && typeof readSkinHitsoundAssets === 'function'
-                ? readSkinHitsoundAssets(currentSkinZip)
-                : { groups: new Map(fallbackCatalog) };
-            const groups = base.groups instanceof Map ? base.groups : new Map();
-
-            for (const [key, record] of skinHitsoundReplacements.entries()) {
-                if (!record || !record.path) continue;
-                const existing = groups.get(key);
-                const variant = buildSkinHitsoundReplacementVariant(record);
-                groups.set(key, {
-                    key,
-                    sampleSet: record.sampleSet || existing?.sampleSet || 'any',
-                    sound: record.sound || existing?.sound || 'hitnormal',
-                    customIndex: Number(record.customIndex ?? existing?.customIndex) || 0,
-                    source: 'replacement',
-                    variants: [variant],
-                    selectedPath: record.path,
-                    selectedExtension: variant.extension
-                });
-            }
-
-            skinHitsoundCatalog = groups;
-            return updateSkinHitsoundSummaryFromCatalog();
-        }
-
-        function clearSkinHitsoundReplacements() {
-            if (skinHitsoundReplacements instanceof Map) skinHitsoundReplacements.clear();
-        }
-
-        function sortSkinHitsoundGroups(groups) {
-            return Array.from(groups || []).sort((left, right) => {
-                const setOrder = { any: 0, normal: 1, soft: 2, drum: 3 };
-                const leftSet = setOrder[left.sampleSet] ?? 9;
-                const rightSet = setOrder[right.sampleSet] ?? 9;
-                return leftSet - rightSet ||
-                    String(left.sound).localeCompare(String(right.sound)) ||
-                    (Number(left.customIndex) || 0) - (Number(right.customIndex) || 0);
-            });
+            return HITSOUND_EDITOR_SOUND_LABELS[group.sound] || group.label || group.sound || group.key;
         }
 
         function collectBeatmapHitsoundEntries() {
@@ -32780,31 +34327,40 @@ void primeDefaultSkin();
             stopHitsoundPreview();
             if (button) button.disabled = true;
             try {
-                let blob = null;
-                const replacement = source === 'skin'
+                let bytes = null;
+                let mimeType = '';
+                const replacement = source === 'skin' || source === 'muted' || source === 'replacement'
                     ? getSkinHitsoundReplacementByPath(path)
                     : null;
-                if (replacement) {
-                    blob = new Blob([replacement.bytes], {
-                        type: replacement.mimeType || HITSOUND_EDITOR_MIME_TYPES[replacement.extension] || ''
-                    });
+                if (replacement && replacement.bytes) {
+                    bytes = replacement.bytes;
+                    mimeType = replacement.mimeType || getHitsoundMimeType(replacement.extension);
                 } else if (source === 'default') {
-                    const defaultBytes = typeof getDefaultSkinHitsoundBytes === 'function'
+                    bytes = typeof getDefaultSkinHitsoundBytes === 'function'
                         ? getDefaultSkinHitsoundBytes(path)
                         : null;
-                    if (!defaultBytes) throw new Error('找不到默认音效文件');
-                    blob = new Blob([defaultBytes], {
-                        type: getHitsoundMimeType(getHitsoundEditorFileExtension(path))
-                    });
+                    if (!bytes) throw new Error('找不到默认音效文件');
+                    mimeType = getHitsoundMimeType(getHitsoundEditorFileExtension(path));
                 } else {
-                    const zip = source === 'skin' ? currentSkinZip : currentOszZip;
+                    const zip = source === 'beatmap' ? currentOszZip : currentSkinZip;
                     const found = zip && typeof findZipEntry === 'function'
                         ? findZipEntry(zip, path)
                         : null;
                     if (!zip || !found) throw new Error('找不到音效文件');
-                    blob = await zip.file(found).async('blob');
+                    bytes = await zip.file(found).async('uint8array');
+                    mimeType = getHitsoundMimeType(getHitsoundEditorFileExtension(found));
                 }
 
+                if (typeof isZeroByteAudio === 'function' && isZeroByteAudio(bytes)) {
+                    showToast('空文件', '当前音频文件为 0 字节，游玩时会自动跳过并回退。');
+                    return;
+                }
+                if (typeof isSilentEmptyWavBytes === 'function' && isSilentEmptyWavBytes(bytes)) {
+                    showToast('当前为静音占位', '当前音频为 44B 空 WAV 静音占位，播放时静默且不会回退默认音效。');
+                    return;
+                }
+
+                const blob = new Blob([bytes], { type: mimeType });
                 const url = URL.createObjectURL(blob);
                 const preview = new Audio(url);
                 preview.volume = typeof getEffectVolume === 'function'
@@ -32821,8 +34377,6 @@ void primeDefaultSkin();
                     if (hitsoundPreviewAudio === preview) stopHitsoundPreview();
                 };
                 preview.onerror = () => {
-                    // 停止试听会清空 src，Chromium 随后可能派发一次 error。
-                    // 只有当前仍有效的播放实例才应提示解码失败。
                     if (hitsoundPreviewAudio !== preview) return;
                     stopHitsoundPreview();
                     showToast('试听失败', '这个音效文件无法在当前浏览器中解码。');
@@ -32871,6 +34425,7 @@ void primeDefaultSkin();
             const card = document.createElement('div');
             card.className = 'param-card hitsound-card';
             card.dataset.hitsoundCategory = 'skin';
+            card.dataset.soundCategory = group.category || 'hitsound';
             card.dataset.hitsoundKey = group.key;
 
             const header = document.createElement('div');
@@ -32880,32 +34435,58 @@ void primeDefaultSkin();
             titleArea.className = 'hitsound-card-title-area';
             const title = document.createElement('span');
             title.className = 'hitsound-card-title';
-            title.textContent = window.I18n.t(HITSOUND_EDITOR_SOUND_LABELS[group.sound] || group.sound);
-            const key = document.createElement('code');
-            key.className = 'hitsound-key';
-            key.textContent = group.key;
-            titleArea.append(title, key);
+            title.textContent = window.I18n.t(getHitsoundDisplayTitle(group));
+            const keyEl = document.createElement('code');
+            keyEl.className = 'hitsound-key';
+            keyEl.textContent = group.key;
+            titleArea.append(title, keyEl);
 
             const replacement = skinHitsoundReplacements.get(group.key);
+            const originalSkinGroup = getOriginalSkinHitsoundGroup(group.key);
+            const isDeleted = Boolean(replacement && replacement.action === 'delete');
+            const isMuted = Boolean(
+                group.source === 'muted' ||
+                (replacement && replacement.isSilentPlaceholder)
+            );
             header.appendChild(titleArea);
 
             const meta = document.createElement('div');
             meta.className = 'hitsound-meta';
-            meta.append(
-                createHitsoundBadge(HITSOUND_EDITOR_SAMPLE_SET_LABELS[group.sampleSet] || group.sampleSet),
-                createHitsoundBadge(group.customIndex > 0 ? `索引 ${group.customIndex}` : '默认索引'),
-                createHitsoundBadge(String(group.selectedExtension || '').toUpperCase())
-            );
-            if (group.source === 'default') {
+            if ((group.category || 'hitsound') === 'hitsound') {
+                meta.append(
+                    createHitsoundBadge(HITSOUND_EDITOR_SAMPLE_SET_LABELS[group.sampleSet] || group.sampleSet),
+                    createHitsoundBadge(group.customIndex > 0 ? `索引 ${group.customIndex}` : '默认索引')
+                );
+            } else if (group.sceneLabel) {
+                meta.appendChild(createHitsoundBadge(group.sceneLabel));
+            }
+            if (group.selectedExtension) {
+                meta.appendChild(createHitsoundBadge(String(group.selectedExtension).toUpperCase()));
+            }
+            if (isMuted) {
+                meta.appendChild(createHitsoundBadge('静音占位'));
+            } else if (group.source === 'deleted') {
+                meta.appendChild(createHitsoundBadge('未设置'));
+            } else if (group.source === 'default') {
                 meta.appendChild(createHitsoundBadge('默认回退'));
+                if (isDeleted) {
+                    meta.appendChild(createHitsoundBadge('已移除原音效'));
+                }
             } else if (group.source === 'skin') {
                 meta.appendChild(createHitsoundBadge('当前皮肤'));
+            } else if (group.source === 'replacement') {
+                meta.appendChild(createHitsoundBadge('已替换'));
             }
 
-            const path = document.createElement('div');
-            path.className = 'hitsound-path';
-            path.textContent = group.selectedPath;
-            path.title = group.selectedPath;
+            const pathEl = document.createElement('div');
+            pathEl.className = 'hitsound-path';
+            if (group.selectedPath) {
+                pathEl.textContent = group.selectedPath;
+                pathEl.title = group.selectedPath;
+            } else {
+                pathEl.textContent = window.I18n.t('未设置（导出时移除）');
+                pathEl.title = pathEl.textContent;
+            }
 
             const actions = document.createElement('div');
             actions.className = 'hitsound-card-actions';
@@ -32915,12 +34496,17 @@ void primeDefaultSkin();
                 group.key,
                 '<polygon points="5 3 19 12 5 21 5 3"></polygon>'
             );
-            previewBtn.onclick = () => previewHitsound(
-                previewBtn,
-                group.source === 'default' ? 'default' : 'skin',
-                group.selectedPath,
-                `skin:${group.key}`
-            );
+            if (!group.selectedPath) {
+                previewBtn.disabled = true;
+            } else {
+                previewBtn.onclick = () => previewHitsound(
+                    previewBtn,
+                    group.source === 'default' ? 'default' : 'skin',
+                    group.selectedPath,
+                    `skin:${group.key}`
+                );
+            }
+
             const replaceBtn = createHitsoundActionButton(
                 'replace',
                 '替换',
@@ -32929,6 +34515,28 @@ void primeDefaultSkin();
             );
             replaceBtn.onclick = () => requestSkinHitsoundReplacement(group.key);
             actions.append(previewBtn, replaceBtn);
+
+            if (!isMuted) {
+                const muteBtn = createHitsoundActionButton(
+                    'mute',
+                    '设为静音',
+                    group.key,
+                    '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>'
+                );
+                muteBtn.onclick = () => muteSkinHitsound(group.key);
+                actions.appendChild(muteBtn);
+            }
+
+            if (originalSkinGroup && !isDeleted) {
+                const deleteBtn = createHitsoundActionButton(
+                    'delete',
+                    '移除原音效',
+                    group.key,
+                    '<polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path>'
+                );
+                deleteBtn.onclick = () => deleteSkinHitsound(group.key);
+                actions.appendChild(deleteBtn);
+            }
 
             if (replacement) {
                 const resetBtn = createHitsoundActionButton(
@@ -32941,7 +34549,7 @@ void primeDefaultSkin();
                 actions.appendChild(resetBtn);
             }
 
-            card.append(header, meta, path, actions);
+            card.append(header, meta, pathEl, actions);
             return card;
         }
 
@@ -32958,10 +34566,10 @@ void primeDefaultSkin();
             const title = document.createElement('span');
             title.className = 'hitsound-card-title';
             title.textContent = String(entry.path).split('/').pop() || entry.path;
-            const key = document.createElement('code');
-            key.className = 'hitsound-key';
-            key.textContent = 'beatmap';
-            titleArea.append(title, key);
+            const keyEl = document.createElement('code');
+            keyEl.className = 'hitsound-key';
+            keyEl.textContent = 'beatmap';
+            titleArea.append(title, keyEl);
             header.appendChild(titleArea);
 
             const sounds = document.createElement('div');
@@ -32974,10 +34582,10 @@ void primeDefaultSkin();
                 window.I18n.t('被 {count} 个音符使用', { count: entry.usageCount })
             ));
 
-            const path = document.createElement('div');
-            path.className = 'hitsound-path';
-            path.textContent = entry.path;
-            path.title = entry.path;
+            const pathEl = document.createElement('div');
+            pathEl.className = 'hitsound-path';
+            pathEl.textContent = entry.path;
+            pathEl.title = entry.path;
 
             const actions = document.createElement('div');
             actions.className = 'hitsound-card-actions';
@@ -32995,13 +34603,14 @@ void primeDefaultSkin();
             );
             actions.appendChild(previewBtn);
 
-            card.append(header, sounds, path, actions);
+            card.append(header, sounds, pathEl, actions);
             return card;
         }
 
-        function buildHitsoundCategory(title, items, builder, emptyText) {
+        function buildHitsoundCategory(title, items, builder, emptyText, categoryId = '') {
             const block = document.createElement('div');
             block.className = 'param-category-block hitsound-category-block';
+            if (categoryId) block.dataset.soundCategoryBlock = categoryId;
 
             const heading = document.createElement('div');
             heading.className = 'param-category-title hitsound-category-title';
@@ -33034,16 +34643,33 @@ void primeDefaultSkin();
 
             const query = String(paramSearchQuery || '').trim().toLowerCase();
             const effectiveSkinCatalog = getEffectiveSkinHitsoundCatalog();
-            const skinGroups = sortSkinHitsoundGroups(effectiveSkinCatalog.values()).filter((group) =>
-                hitsoundEditorMatchesQuery([
+            const categoryDefs = typeof SKIN_SOUND_CATEGORIES !== 'undefined'
+                ? SKIN_SOUND_CATEGORIES
+                : [{ id: 'hitsound', title: '打击音效' }];
+            const categoryTitleMap = new Map(categoryDefs.map((cat) => [cat.id, cat.title]));
+
+            const skinGroups = sortSkinHitsoundGroups(effectiveSkinCatalog.values()).filter((group) => {
+                const catTitle = categoryTitleMap.get(group.category || 'hitsound') || '';
+                const translatedCat = catTitle && window.I18n ? window.I18n.t(catTitle) : catTitle;
+                const displayTitle = getHitsoundDisplayTitle(group);
+                const translatedTitle = displayTitle && window.I18n ? window.I18n.t(displayTitle) : displayTitle;
+                const sceneTitle = group.sceneLabel && window.I18n ? window.I18n.t(group.sceneLabel) : group.sceneLabel;
+                return hitsoundEditorMatchesQuery([
                     group.key,
                     group.sound,
                     group.sampleSet,
                     group.selectedPath,
+                    group.label,
+                    displayTitle,
+                    translatedTitle,
+                    group.sceneLabel,
+                    sceneTitle,
+                    catTitle,
+                    translatedCat,
                     HITSOUND_EDITOR_SOUND_LABELS[group.sound],
                     HITSOUND_EDITOR_SAMPLE_SET_LABELS[group.sampleSet]
-                ], query)
-            );
+                ], query);
+            });
             const beatmapEntries = Array.from(collectBeatmapHitsoundEntries().values())
                 .sort((left, right) => left.path.localeCompare(right.path))
                 .filter((entry) => hitsoundEditorMatchesQuery([
@@ -33059,25 +34685,60 @@ void primeDefaultSkin();
                 return;
             }
 
-            container.appendChild(buildHitsoundCategory(
-                '皮肤音效',
-                skinGroups,
-                buildSkinHitsoundCard,
-                '当前皮肤没有可编辑的打击音效。'
-            ));
-            container.appendChild(buildHitsoundCategory(
-                '谱面音效',
-                beatmapEntries,
-                buildBeatmapHitsoundCard,
-                currentOszZip
-                    ? '当前谱面没有自带且被音符引用的打击音效。'
-                    : '请先导入谱面。'
-            ));
+            const groupedSkin = new Map(categoryDefs.map((cat) => [cat.id, []]));
+            for (const group of skinGroups) {
+                const catId = groupedSkin.has(group.category) ? group.category : 'hitsound';
+                groupedSkin.get(catId).push(group);
+            }
+
+            for (const cat of categoryDefs) {
+                const items = groupedSkin.get(cat.id) || [];
+                if (query && items.length === 0) continue;
+                container.appendChild(buildHitsoundCategory(
+                    cat.title,
+                    items,
+                    buildSkinHitsoundCard,
+                    '当前分类暂无音效。',
+                    cat.id
+                ));
+            }
+
+            if (!query || beatmapEntries.length > 0) {
+                container.appendChild(buildHitsoundCategory(
+                    '谱面音效',
+                    beatmapEntries,
+                    buildBeatmapHitsoundCard,
+                    currentOszZip
+                        ? '当前谱面没有自带且被音符引用的打击音效。'
+                        : '请先导入谱面。',
+                    'beatmap'
+                ));
+            }
+        }
+
+        function resolveEditableSoundGroup(groupKey) {
+            return skinHitsoundCatalog.get(groupKey) ||
+                getEffectiveSkinHitsoundCatalog().get(groupKey) ||
+                null;
+        }
+
+        function collectOriginalPathsForGroup(groupKey, group) {
+            const previous = skinHitsoundReplacements.get(groupKey);
+            if (previous && Array.isArray(previous.originalPaths) && previous.originalPaths.length > 0) {
+                return [...previous.originalPaths];
+            }
+            const originalSkinGroup = getOriginalSkinHitsoundGroup(groupKey);
+            if (originalSkinGroup && Array.isArray(originalSkinGroup.variants) && originalSkinGroup.variants.length > 0) {
+                return originalSkinGroup.variants.map((variant) => variant.path);
+            }
+            if (group && group.source === 'skin' && Array.isArray(group.variants)) {
+                return group.variants.map((variant) => variant.path);
+            }
+            return [];
         }
 
         function requestSkinHitsoundReplacement(groupKey) {
-            const group = skinHitsoundCatalog.get(groupKey);
-            const effectiveGroup = group || getEffectiveSkinHitsoundCatalog().get(groupKey);
+            const effectiveGroup = resolveEditableSoundGroup(groupKey);
             if (!effectiveGroup) {
                 showToast('无法替换音效', '当前没有可替换的打击音效槽位。');
                 return;
@@ -33089,9 +34750,20 @@ void primeDefaultSkin();
             input.click();
         }
 
+        async function commitSkinHitsoundChange(toastTitle, toastBody) {
+            refreshSkinHitsoundCatalogWithReplacements();
+            if (typeof updateSkinInfoDisplay === 'function') updateSkinInfoDisplay();
+            renderSkinEditorParams();
+            try {
+                await refreshManiaHitsoundPlaybackAfterEdit();
+            } catch (playbackError) {
+                console.warn('音效已更新，但重建播放缓存失败:', playbackError);
+            }
+            if (toastTitle) showToast(toastTitle, toastBody || '');
+        }
+
         async function replaceSkinHitsound(groupKey, file) {
-            const group = skinHitsoundCatalog.get(groupKey) ||
-                getEffectiveSkinHitsoundCatalog().get(groupKey);
+            const group = resolveEditableSoundGroup(groupKey);
             if (!group || !file) return false;
             const extension = getHitsoundEditorFileExtension(file.name);
             if (!HITSOUND_EDITOR_ALLOWED_EXTENSIONS.includes(extension)) {
@@ -33107,37 +34779,36 @@ void primeDefaultSkin();
                 const bytes = new Uint8Array(await file.arrayBuffer());
                 if (bytes.length === 0) throw new Error('音效文件为空');
 
-                const previous = skinHitsoundReplacements.get(groupKey);
                 const replacementPath = `${group.key}.${extension}`;
+                const isSilent = typeof isSilentEmptyWavBytes === 'function' && isSilentEmptyWavBytes(bytes);
                 recordSkinUndoBeforeChange(
-                    `替换皮肤音效: ${HITSOUND_EDITOR_SOUND_LABELS[group.sound] || group.key}`,
+                    `替换皮肤音效: ${getHitsoundDisplayTitle(group)}`,
                     { force: true }
                 );
                 continuousActionActive = false;
                 skinHitsoundReplacements.set(groupKey, {
+                    action: 'replace',
                     key: groupKey,
+                    category: group.category || 'hitsound',
+                    label: group.label || getHitsoundDisplayTitle(group),
+                    sceneLabel: group.sceneLabel || '',
+                    order: Number(group.order) || 0,
                     sampleSet: group.sampleSet,
                     sound: group.sound,
                     customIndex: Number(group.customIndex) || 0,
-                    originalPaths: previous?.originalPaths?.length
-                        ? [...previous.originalPaths]
-                        : group.variants.map((variant) => variant.path),
+                    originalPaths: collectOriginalPathsForGroup(groupKey, group),
                     path: replacementPath,
                     extension,
                     mimeType: getHitsoundMimeType(extension),
                     sourceFileName: file.name,
+                    isSilentPlaceholder: isSilent,
                     bytes
                 });
 
-                refreshSkinHitsoundCatalogWithReplacements();
-                if (typeof updateSkinInfoDisplay === 'function') updateSkinInfoDisplay();
-                renderSkinEditorParams();
-                try {
-                    await refreshManiaHitsoundPlaybackAfterEdit();
-                } catch (playbackError) {
-                    console.warn('音效已替换，但重建播放缓存失败:', playbackError);
-                }
-                showToast('皮肤音效已替换', `${group.key} 将在导出时写入皮肤包 (可按 Ctrl+Z 撤回)`);
+                await commitSkinHitsoundChange(
+                    '皮肤音效已替换',
+                    `${group.key} 将在导出时写入皮肤包 (可按 Ctrl+Z 撤回)`
+                );
                 return true;
             } catch (error) {
                 showToast('替换音效失败', error.message || '无法读取所选音效文件。');
@@ -33145,16 +34816,84 @@ void primeDefaultSkin();
             }
         }
 
-        function getHitsoundMimeType(extension) {
-            return HITSOUND_EDITOR_MIME_TYPES[extension] || 'application/octet-stream';
+        async function muteSkinHitsound(groupKey) {
+            const group = resolveEditableSoundGroup(groupKey);
+            if (!group || typeof createSilentEmptyWavBytes !== 'function') return false;
+
+            const silentBytes = createSilentEmptyWavBytes();
+            const replacementPath = `${group.key}.wav`;
+            recordSkinUndoBeforeChange(
+                `设为静音: ${getHitsoundDisplayTitle(group)}`,
+                { force: true }
+            );
+            continuousActionActive = false;
+            skinHitsoundReplacements.set(groupKey, {
+                action: 'replace',
+                key: groupKey,
+                category: group.category || 'hitsound',
+                label: group.label || getHitsoundDisplayTitle(group),
+                sceneLabel: group.sceneLabel || '',
+                order: Number(group.order) || 0,
+                sampleSet: group.sampleSet,
+                sound: group.sound,
+                customIndex: Number(group.customIndex) || 0,
+                originalPaths: collectOriginalPathsForGroup(groupKey, group),
+                path: replacementPath,
+                extension: 'wav',
+                mimeType: 'audio/wav',
+                sourceFileName: replacementPath,
+                isSilentPlaceholder: true,
+                bytes: silentBytes
+            });
+
+            await commitSkinHitsoundChange(
+                '已设为静音占位',
+                `${group.key} 已写入 44B 空 WAV，游玩时不发声且不回退默认音效 (可按 Ctrl+Z 撤回)`
+            );
+            return true;
+        }
+
+        async function deleteSkinHitsound(groupKey) {
+            const originalSkinGroup = getOriginalSkinHitsoundGroup(groupKey);
+            if (!originalSkinGroup) return false;
+            const group = resolveEditableSoundGroup(groupKey) || originalSkinGroup;
+
+            recordSkinUndoBeforeChange(
+                `移除皮肤原音效: ${getHitsoundDisplayTitle(group)}`,
+                { force: true }
+            );
+            continuousActionActive = false;
+            skinHitsoundReplacements.set(groupKey, {
+                action: 'delete',
+                key: groupKey,
+                category: group.category || 'hitsound',
+                label: group.label || getHitsoundDisplayTitle(group),
+                sceneLabel: group.sceneLabel || '',
+                order: Number(group.order) || 0,
+                sampleSet: group.sampleSet,
+                sound: group.sound,
+                customIndex: Number(group.customIndex) || 0,
+                originalPaths: originalSkinGroup.variants.map((variant) => variant.path),
+                path: '',
+                extension: '',
+                mimeType: '',
+                sourceFileName: '',
+                isSilentPlaceholder: false,
+                bytes: null
+            });
+
+            await commitSkinHitsoundChange(
+                '已移除皮肤原音效',
+                `${groupKey} 将在导出时从皮肤包移除并恢复默认回退 (可按 Ctrl+Z 撤回)`
+            );
+            return true;
         }
 
         function resetSkinHitsoundReplacement(groupKey) {
             if (!skinHitsoundReplacements.has(groupKey)) return false;
-            const group = skinHitsoundCatalog.get(groupKey) ||
-                getEffectiveSkinHitsoundCatalog().get(groupKey);
+            const group = resolveEditableSoundGroup(groupKey);
             recordSkinUndoBeforeChange(
-                `恢复皮肤音效: ${HITSOUND_EDITOR_SOUND_LABELS[group?.sound] || groupKey}`,
+                `恢复皮肤音效: ${getHitsoundDisplayTitle(group) || groupKey}`,
                 { force: true }
             );
             continuousActionActive = false;
@@ -33172,6 +34911,9 @@ void primeDefaultSkin();
                 if (typeof disposeManiaHitsoundPlayback === 'function') {
                     disposeManiaHitsoundPlayback();
                 }
+                if (typeof invalidateUiSoundCache === 'function') {
+                    invalidateUiSoundCache();
+                }
                 if (typeof prepareManiaHitsoundPlayback === 'function' &&
                     currentBeatmap &&
                     Array.isArray(activeNotes) &&
@@ -33181,37 +34923,6 @@ void primeDefaultSkin();
             } catch (error) {
                 console.warn('重建打击音效播放缓存失败:', error);
             }
-        }
-
-        async function createSkinHitsoundExportArchive(sourceZip) {
-            if (skinHitsoundReplacements.size === 0) return sourceZip;
-
-            const cloned = new JSZip();
-            if (sourceZip) {
-                for (const path of Object.keys(sourceZip.files)) {
-                    const entry = sourceZip.files[path];
-                    if (!entry) continue;
-                    if (entry.dir) {
-                        cloned.folder(path.replace(/\/+$/, ''));
-                    } else {
-                        cloned.file(path, await entry.async('uint8array'));
-                    }
-                }
-            }
-
-            for (const record of skinHitsoundReplacements.values()) {
-                const removePaths = new Set([
-                    ...(record.originalPaths || []),
-                    record.path
-                ].map(normalizeHitsoundEditorPath));
-                for (const path of Object.keys(cloned.files)) {
-                    if (removePaths.has(normalizeHitsoundEditorPath(path))) {
-                        cloned.remove(path);
-                    }
-                }
-                cloned.file(record.path, record.bytes);
-            }
-            return cloned;
         }
 
         function initHitsoundEditorUI() {
@@ -34020,13 +35731,16 @@ void primeDefaultSkin();
                         ? skinFontsConfig.hitCircleOverlap
                         : -2;
                 }
+            } else if (p.iniSection === 'Colours' || p.tab === 'colours') {
+                const colours = currentSkinMetadata.colours;
+                if (colours && colours[p.key] !== undefined) {
+                    val = colours[p.key];
+                } else if (colours && colours[p.key.toLowerCase()] !== undefined) {
+                    val = colours[p.key.toLowerCase()];
+                }
             } else if (p.tab === 'general') {
                 if (currentSkinMetadata.general && currentSkinMetadata.general[p.key] !== undefined) {
                     val = currentSkinMetadata.general[p.key];
-                }
-            } else if (p.tab === 'colours') {
-                if (currentSkinMetadata.colours && currentSkinMetadata.colours[p.key] !== undefined) {
-                    val = currentSkinMetadata.colours[p.key];
                 }
             }
             return val;
@@ -34138,9 +35852,108 @@ void primeDefaultSkin();
             return select;
         }
 
+        function parseRgbColorTriplet(raw) {
+            if (raw === null || raw === undefined) return null;
+            let r;
+            let g;
+            let b;
+            if (typeof raw === 'object') {
+                r = parseInt(raw.r, 10);
+                g = parseInt(raw.g, 10);
+                b = parseInt(raw.b, 10);
+            } else {
+                const str = String(raw).trim();
+                if (!str) return null;
+                const parts = str.split(',');
+                if (parts.length < 3) return null;
+                r = parseInt(parts[0].trim(), 10);
+                g = parseInt(parts[1].trim(), 10);
+                b = parseInt(parts[2].trim(), 10);
+            }
+            if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b)) return null;
+            r = Math.max(0, Math.min(255, r));
+            g = Math.max(0, Math.min(255, g));
+            b = Math.max(0, Math.min(255, b));
+            return {
+                r,
+                g,
+                b,
+                str: `${r},${g},${b}`,
+                hex: `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`
+            };
+        }
+
         function buildSkinParamColorControl(p, val) {
             const combo = document.createElement('div');
             combo.className = 'color-picker-combo';
+
+            if (p.optional) {
+                const parsed = parseRgbColorTriplet(val);
+                const fallbackParsed = parseRgbColorTriplet(p.fallbackColor || '0,0,0') || {
+                    r: 0, g: 0, b: 0, str: '0,0,0', hex: '#000000'
+                };
+
+                const picker = document.createElement('input');
+                picker.type = 'color';
+                picker.value = parsed ? parsed.hex : fallbackParsed.hex;
+
+                const text = document.createElement('input');
+                text.type = 'text';
+                text.className = 'color-text';
+                text.value = parsed ? parsed.str : '';
+                text.placeholder = `默认 (${fallbackParsed.str})`;
+
+                const resetBtn = document.createElement('button');
+                resetBtn.type = 'button';
+                resetBtn.className = 'btn btn-secondary param-color-reset-btn';
+                resetBtn.textContent = '恢复默认';
+                resetBtn.title = '清除自定义颜色并恢复 osu!stable 默认值';
+                resetBtn.disabled = !parsed;
+
+                const applyOptionalUi = (nextParsed) => {
+                    picker.value = nextParsed ? nextParsed.hex : fallbackParsed.hex;
+                    text.value = nextParsed ? nextParsed.str : '';
+                    resetBtn.disabled = !nextParsed;
+                };
+
+                picker.oninput = (e) => {
+                    const h = e.target.value;
+                    const r = parseInt(h.slice(1, 3), 16);
+                    const g = parseInt(h.slice(3, 5), 16);
+                    const b = parseInt(h.slice(5, 7), 16);
+                    const rgb = `${r},${g},${b}`;
+                    text.value = rgb;
+                    resetBtn.disabled = false;
+                    onParamChange(p.key, rgb);
+                };
+
+                text.onchange = (e) => {
+                    const trimmed = String(e.target.value || '').trim();
+                    if (!trimmed) {
+                        onParamChange(p.key, '', null, { force: true });
+                        applyOptionalUi(null);
+                        return;
+                    }
+                    const nextParsed = parseRgbColorTriplet(trimmed);
+                    if (!nextParsed) {
+                        const cur = parseRgbColorTriplet(getSkinParamDisplayValue(p, {}, activeEditorKeyCount));
+                        applyOptionalUi(cur);
+                        return;
+                    }
+                    onParamChange(p.key, nextParsed.str, null, { force: true });
+                    applyOptionalUi(nextParsed);
+                };
+
+                resetBtn.onclick = () => {
+                    onParamChange(p.key, '', null, { force: true });
+                    applyOptionalUi(null);
+                };
+
+                combo.appendChild(picker);
+                combo.appendChild(text);
+                combo.appendChild(resetBtn);
+                return combo;
+            }
 
             const rgbStr = (typeof val === 'object' && val) ? `${val.r || 255},${val.g || 0},${val.b || 0}` : String(val);
             const parts = rgbStr.split(',').map(s => parseInt(s.trim(), 10) || 0);
@@ -36336,9 +38149,13 @@ void primeDefaultSkin();
             const cloned = new Map();
             if (!(source instanceof Map)) return cloned;
             for (const [key, record] of source.entries()) {
-                if (!record || !record.path || !record.bytes) continue;
+                if (!record) continue;
+                const isDelete = record.action === 'delete';
+                if (!isDelete && (!record.path || !record.bytes)) continue;
                 cloned.set(key, {
                     ...record,
+                    action: isDelete ? 'delete' : (record.action || 'replace'),
+                    bytes: isDelete ? null : record.bytes,
                     originalPaths: Array.isArray(record.originalPaths) ? [...record.originalPaths] : []
                 });
             }
@@ -36352,6 +38169,12 @@ void primeDefaultSkin();
             for (const [key, leftRecord] of leftMap.entries()) {
                 const rightRecord = rightMap.get(key);
                 if (!rightRecord) return false;
+                if ((leftRecord?.action || 'replace') !== (rightRecord?.action || 'replace')) {
+                    return false;
+                }
+                if (Boolean(leftRecord?.isSilentPlaceholder) !== Boolean(rightRecord?.isSilentPlaceholder)) {
+                    return false;
+                }
                 if (String(leftRecord?.path || '').toLowerCase() !== String(rightRecord?.path || '').toLowerCase()) {
                     return false;
                 }
@@ -37182,6 +39005,12 @@ void primeDefaultSkin();
                     };
             }
             activateEditableDefaultSkinWorkspace(keyCount);
+            if (typeof disposeManiaHitsoundPlayback === 'function') {
+                disposeManiaHitsoundPlayback();
+            }
+            if (typeof invalidateUiSoundCache === 'function') {
+                invalidateUiSoundCache();
+            }
             if (typeof prepareManiaHitsoundPlayback === 'function' && currentBeatmap && activeNotes.length > 0) {
                 await prepareManiaHitsoundPlayback();
             }
@@ -52876,6 +54705,77 @@ void primeDefaultSkin();
 // 从 ui/agent-session.js 按业务域拆分；所有脚本共享既有经典脚本作用域。
 // ============================================================================
 
+        function buildAgentHitsoundListItem(key, group, replacement) {
+            const isDeleted = Boolean(replacement && replacement.action === 'delete');
+            const isSilentPlaceholder = Boolean(replacement && replacement.isSilentPlaceholder);
+            const effectiveSource = isSilentPlaceholder
+                ? 'muted'
+                : (isDeleted
+                    ? (group.source || 'deleted')
+                    : (replacement ? 'replacement' : (group.source || 'default')));
+            return {
+                key,
+                category: group.category || 'hitsound',
+                label: group.label || group.sound || key,
+                sampleSet: group.sampleSet,
+                sound: group.sound,
+                customIndex: group.customIndex || 0,
+                isReplaced: Boolean(replacement),
+                isSilentPlaceholder,
+                isDeleted,
+                effectivePath: (!isDeleted && replacement)
+                    ? replacement.path
+                    : (group.selectedPath || (group.variants && group.variants[0] ? group.variants[0].path : '')),
+                extension: (!isDeleted && replacement)
+                    ? replacement.extension
+                    : (group.selectedExtension || (group.variants && group.variants[0] ? group.variants[0].extension : '')),
+                source: effectiveSource
+            };
+        }
+
+        function resolveAgentHitsoundGroup(catalog, groupKey) {
+            if (catalog.has(groupKey)) return catalog.get(groupKey);
+            const meta = typeof getSkinSoundSlotMeta === 'function' ? getSkinSoundSlotMeta(groupKey) : null;
+            if (!meta) return null;
+            return {
+                key: meta.key,
+                category: meta.category,
+                label: meta.label,
+                sceneLabel: meta.sceneLabel,
+                order: meta.order,
+                sampleSet: meta.sampleSet,
+                sound: meta.sound,
+                customIndex: meta.customIndex,
+                variants: []
+            };
+        }
+
+        function createAgentHitsoundReplacementRecord(group, groupKey, previous, extension, fileName, bytes) {
+            const replacementPath = `${group.key}.${extension}`;
+            const mimeType = extension === 'wav' ? 'audio/wav' : (extension === 'mp3' ? 'audio/mpeg' : 'audio/ogg');
+            const isSilent = typeof isSilentEmptyWavBytes === 'function' && isSilentEmptyWavBytes(bytes);
+            return {
+                action: 'replace',
+                key: groupKey,
+                category: group.category || 'hitsound',
+                label: group.label || group.sound || groupKey,
+                sceneLabel: group.sceneLabel || '',
+                order: Number(group.order) || 0,
+                sampleSet: group.sampleSet,
+                sound: group.sound,
+                customIndex: Number(group.customIndex) || 0,
+                originalPaths: previous?.originalPaths?.length
+                    ? [...previous.originalPaths]
+                    : (group.variants || []).map((v) => v.path),
+                path: replacementPath,
+                extension,
+                mimeType,
+                sourceFileName: fileName,
+                isSilentPlaceholder: isSilent,
+                bytes
+            };
+        }
+
         function createAgentSessionConfigHitsoundsOps(ctx) {
             const {
                 getRevision,
@@ -52905,13 +54805,12 @@ void primeDefaultSkin();
                     };
                     return cloneSerializable(map[schemaItem.key]);
                 }
-                if (schemaItem.tab === 'general') {
-                    return cloneSerializable(currentSkinMetadata.general &&
-                        currentSkinMetadata.general[schemaItem.key]);
+                if (schemaItem.iniSection === 'Colours' || schemaItem.tab === 'colours') {
+                    const c = currentSkinMetadata.colours;
+                    return cloneSerializable(c && (c[schemaItem.key] ?? c[schemaItem.key.toLowerCase()]));
                 }
-                if (schemaItem.tab === 'colours') {
-                    return cloneSerializable(currentSkinMetadata.colours &&
-                        currentSkinMetadata.colours[schemaItem.key]);
+                if (schemaItem.tab === 'general') {
+                    return cloneSerializable(currentSkinMetadata.general && currentSkinMetadata.general[schemaItem.key]);
                 }
                 return undefined;
             }
@@ -53003,7 +54902,7 @@ void primeDefaultSkin();
                     };
                 }
                 if (p.type === 'color' || p.type === 'colour_hold' || p.type === 'colour_barline') {
-                    return parseSchemaDefaultColor(p.default, { r: 255, g: 255, b: 255, a: 255 });
+                    return p.optional ? '' : parseSchemaDefaultColor(p.default, { r: 255, g: 255, b: 255, a: 255 });
                 }
                 return cloneSerializable(p.default);
             }
@@ -53067,16 +54966,7 @@ void primeDefaultSkin();
                     const replacement = typeof skinHitsoundReplacements !== 'undefined'
                         ? skinHitsoundReplacements.get(key)
                         : null;
-                    items.push({
-                        key,
-                        sampleSet: group.sampleSet,
-                        sound: group.sound,
-                        customIndex: group.customIndex || 0,
-                        isReplaced: Boolean(replacement),
-                        effectivePath: replacement ? replacement.path : (group.variants && group.variants[0] ? group.variants[0].path : `${key}.wav`),
-                        extension: replacement ? replacement.extension : (group.variants && group.variants[0] ? group.variants[0].extension : 'wav'),
-                        source: replacement ? 'replacement' : (group.source || 'default')
-                    });
+                    items.push(buildAgentHitsoundListItem(key, group, replacement));
                 }
                 return {
                     ok: true,
@@ -53125,31 +55015,17 @@ void primeDefaultSkin();
                 const catalog = typeof getEffectiveSkinHitsoundCatalog === 'function'
                     ? getEffectiveSkinHitsoundCatalog()
                     : (typeof skinHitsoundCatalog !== 'undefined' ? skinHitsoundCatalog : new Map());
-                const group = catalog.get(groupKey);
+                const group = resolveAgentHitsoundGroup(catalog, groupKey);
                 if (!group) {
                     throw createSessionError('HITSOUND_NOT_FOUND', `未找到音效组：${groupKey}`, { groupKey });
                 }
 
                 return runInHistoryTransaction(`Agent 替换音效: ${groupKey}`, async () => {
                     const previous = typeof skinHitsoundReplacements !== 'undefined' ? skinHitsoundReplacements.get(groupKey) : null;
-                    const replacementPath = `${group.key}.${extension}`;
-                    const mimeType = extension === 'wav' ? 'audio/wav' : (extension === 'mp3' ? 'audio/mpeg' : 'audio/ogg');
-
+                    const record = createAgentHitsoundReplacementRecord(group, groupKey, previous, extension, fileName, bytes);
+                    const replacementPath = record.path;
                     if (typeof skinHitsoundReplacements !== 'undefined') {
-                        skinHitsoundReplacements.set(groupKey, {
-                            key: groupKey,
-                            sampleSet: group.sampleSet,
-                            sound: group.sound,
-                            customIndex: Number(group.customIndex) || 0,
-                            originalPaths: previous?.originalPaths?.length
-                                ? [...previous.originalPaths]
-                                : (group.variants || []).map((v) => v.path),
-                            path: replacementPath,
-                            extension,
-                            mimeType,
-                            sourceFileName: fileName,
-                            bytes
-                        });
+                        skinHitsoundReplacements.set(groupKey, record);
                     }
 
                     if (typeof refreshSkinHitsoundCatalogWithReplacements === 'function') {
@@ -54959,6 +56835,9 @@ void primeDefaultSkin();
 
         if (prevEntry && typeof prevEntry.stop === 'function') {
             prevEntry.stop();
+        }
+        if (typeof stopAllSceneAudio === 'function') {
+            stopAllSceneAudio({ fadeOutMs: 120 });
         }
 
         applyViewUI(viewKey);

@@ -468,6 +468,13 @@
         if (nextHover !== hoverId) {
             hoverId = nextHover;
             canvas.style.cursor = hoverId ? 'pointer' : 'default';
+            if (hoverId && typeof playUiSound === 'function') {
+                if (hoverId === 'back') {
+                    void playUiSound(['back-button-hover', 'menuclick'], { debounceMs: 30, tag: 'ranking-hover' });
+                } else if (hoverId === 'retry' || hoverId === 'replay' || hoverId === 'scrollDown') {
+                    void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ranking-hover' });
+                }
+            }
             scheduleDraw();
         }
     }
@@ -487,12 +494,26 @@
         const point = Shared().localPoint(canvas, event);
         const sh = Shared();
         if (hits.scrollDownRect && sh.hitContains(hits.scrollDownRect, point)) {
+            if (typeof playUiSound === 'function') void playUiSound(['click-short-confirm', 'menuhit']);
             setPage(1);
             return;
         }
         if (hits.scrollbarTrackRect && sh.hitContains(hits.scrollbarTrackRect, point)) {
             const track = hits.scrollbarTrackRect;
             setPage(point.y >= track.y + track.h * 0.5 ? 1 : 0);
+            return;
+        }
+        if (Array.isArray(hits.buttons) && typeof playUiSound === 'function') {
+            for (let i = 0; i < hits.buttons.length; i++) {
+                if (!sh.hitContains(hits.buttons[i], point)) continue;
+                const btnId = hits.buttons[i].id;
+                if (btnId === 'back') {
+                    void playUiSound(['back-button-click', 'menuback']);
+                } else if (btnId === 'retry' || btnId === 'replay') {
+                    void playUiSound('menuhit');
+                }
+                return;
+            }
         }
     }
 
@@ -602,6 +623,9 @@
 
         syncCanvasDimensions();
         running = true;
+        if (typeof playSceneOneShot === 'function') {
+            void playSceneOneShot('applause', { allowBeatmap: true, replaceTag: 'ranking-bgm' });
+        }
         const needsMore = draw(overlayStartTime);
         if (needsMore && running && !frame && !(typeof document !== 'undefined' && document.hidden)) {
             frame = requestAnimationFrame(tick);
@@ -610,6 +634,9 @@
 
     function stop() {
         running = false;
+        if (typeof stopSceneOneShot === 'function') {
+            stopSceneOneShot('ranking-bgm');
+        }
         if (frame) {
             cancelAnimationFrame(frame);
             frame = 0;

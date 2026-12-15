@@ -187,11 +187,15 @@
         return Math.max(0, Math.min(rows.length - 1, value));
     }
 
-    function applySelection(row) {
+    function applySelection(row, options) {
         if (!row) return;
         const current = ensureSession();
+        const prevSelectedKey = current.selectedKey;
         Catalog().selectKey(current, row.key, row.groupKey || null);
         target = Catalog().selectedRowIndex(current);
+        if ((!options || !options.silent) && current.selectedKey !== prevSelectedKey && typeof playUiSound === 'function') {
+            void playUiSound(['select-difficulty', 'menuclick'], { debounceMs: 30, tag: 'ss-diff' });
+        }
     }
 
     function pickRandom(restore) {
@@ -199,6 +203,9 @@
         if (restore && current.previousKey) {
             Catalog().selectKey(current, current.previousKey);
             target = Catalog().selectedRowIndex(current);
+            if (typeof playUiSound === 'function') {
+                void playUiSound(['select-difficulty', 'menuclick'], { debounceMs: 30, tag: 'ss-diff' });
+            }
             return;
         }
         const diffs = current.rows.filter(function (row) { return row.kind === 'diff'; });
@@ -208,6 +215,9 @@
     }
 
     function enterGameplay() {
+        if (typeof playUiSound === 'function') {
+            void playUiSound('menuhit');
+        }
         if (typeof window.setStageView === 'function') window.setStageView('gameplay');
     }
 
@@ -271,13 +281,21 @@
         if (!raw) return fallback;
         const parts = String(raw).split(',');
         if (parts.length < 3) return fallback;
-        const nums = parts.slice(0, 3).map(function (part) { return parseInt(part.trim(), 10); });
+        const nums = parts.slice(0, 3).map(function (part) {
+            const n = parseInt(part.trim(), 10);
+            return isFinite(n) ? Math.max(0, Math.min(255, n)) : NaN;
+        });
         if (nums.some(function (n) { return !isFinite(n); })) return fallback;
         return 'rgb(' + nums.join(',') + ')';
     }
 
     function updateHoverAfterDraw(width, height, now) {
         const sh = Shared();
+        const prevHoverIndex = hoverIndex;
+        const prevHoverFooter = hoverFooter;
+        const prevHoverTabId = hoverTabId;
+        const prevModHoverId = modHoverId;
+        const prevModeHoverId = modeHoverId;
         hoverIndex = -1;
         hoverFooter = null;
         hoverTabId = null;
@@ -305,6 +323,9 @@
                     }
                 }
             }
+            if (modHoverId && modHoverId !== prevModHoverId && typeof playUiSound === 'function') {
+                void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-mod-hover' });
+            }
             if (canvas) canvas.style.cursor = modHoverId ? 'pointer' : 'default';
             modeHits = null;
             modeHoverId = null;
@@ -322,6 +343,9 @@
                         break;
                     }
                 }
+            }
+            if (modeHoverId && modeHoverId !== prevModeHoverId && typeof playUiSound === 'function') {
+                void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-mode-hover' });
             }
             if (canvas) canvas.style.cursor = modeHoverId === 'mania' ? 'pointer' : 'default';
             return;
@@ -344,6 +368,18 @@
                         break;
                     }
                 }
+            }
+        }
+        if (typeof playUiSound === 'function') {
+            if (hoverFooter && hoverFooter !== prevHoverFooter) {
+                const footerKeys = hoverFooter === 'back'
+                    ? ['back-button-hover', 'menuclick']
+                    : ['click-short', 'menuclick'];
+                void playUiSound(footerKeys, { debounceMs: 30, tag: 'ss-footer-hover' });
+            } else if (hoverTabId && hoverTabId !== prevHoverTabId) {
+                void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-tab-hover' });
+            } else if (hoverIndex >= 0 && hoverIndex !== prevHoverIndex) {
+                void playUiSound('menuclick', { debounceMs: 30, tag: 'ss-row-hover' });
             }
         }
         if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode' || hoverTabId) ? 'pointer' : 'default';

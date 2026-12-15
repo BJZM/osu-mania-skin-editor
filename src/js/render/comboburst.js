@@ -67,11 +67,40 @@
                 : { now: performance.now(), mode: 'real' };
         }
 
+        function getCustomComboBurstSoundThresholds() {
+            const raw = currentSkinMetadata &&
+                currentSkinMetadata.general &&
+                currentSkinMetadata.general.CustomComboBurstSounds;
+            if (!raw) return [];
+            return String(raw)
+                .split(',')
+                .map((part) => parseInt(part.trim(), 10))
+                .filter((num) => Number.isFinite(num) && num > 0);
+        }
+
+        function playComboburstSoundForMilestone(milestone, burstSeqIndex) {
+            if (typeof playUiSound !== 'function') return;
+            const thresholds = getCustomComboBurstSoundThresholds();
+            const keys = [];
+            if (thresholds.length > 0) {
+                const matchedIdx = thresholds.indexOf(Number(milestone));
+                const soundIdx = matchedIdx >= 0 ? matchedIdx : (burstSeqIndex % thresholds.length);
+                keys.push(`comboburst-${soundIdx}`);
+            }
+            keys.push('comboburst');
+            void playUiSound(keys, {
+                allowBeatmap: true,
+                debounceMs: 80,
+                tag: 'gameplay-comboburst'
+            });
+        }
+
         function triggerComboburst(milestone, options = {}) {
             if (!isComboburstPreviewEnabled) return false;
             const state = getComboburstAssetState();
             if (state.mode === 'none') return false;
 
+            const soundSeqIndex = comboburstRuntimeState.sequentialIndex;
             const image = selectComboburstImage(state.images);
             if (!image || !image.image) return false;
 
@@ -85,6 +114,7 @@
                 image: image.image,
                 milestone: Number(milestone) || 100
             });
+            playComboburstSoundForMilestone(Number(milestone) || 100, soundSeqIndex);
             return true;
         }
 

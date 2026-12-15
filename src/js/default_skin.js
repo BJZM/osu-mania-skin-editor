@@ -351,7 +351,7 @@ window.DEFAULT_SKIN_ASSETS = [
   "user-border@2x.png"
 ];
 
-// osu!stable Legacy 默认皮肤的打击音效回退资源。
+// osu!stable Legacy 默认皮肤的打击音效与场景/界面回退音频资源。
 window.DEFAULT_SKIN_HITSOUND_ASSETS = [
   "normal-hitnormal.wav",
   "normal-hitwhistle.wav",
@@ -364,5 +364,22 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
   "drum-hitnormal.wav",
   "drum-hitwhistle.wav",
   "drum-hitfinish.wav",
-  "drum-hitclap.wav"
+  "drum-hitclap.wav",
+  "applause.mp3",
+  "failsound.mp3",
+  "combobreak.mp3",
+  "pause-loop.mp3",
+  "sectionpass.mp3",
+  "sectionfail.mp3",
+  "count.wav",
+  "menuhit.mp3",
+  "menuclick.mp3",
+  "menuback.mp3",
+  "click-short.mp3",
+  "click-short-confirm.mp3",
+  "check-on.wav",
+  "check-off.wav",
+  "select-expand.wav",
+  "select-difficulty.wav"
 ];
+window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;

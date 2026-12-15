@@ -144,6 +144,7 @@
         let currentManiaScrollState = null;
         let enableStoryboard = true;
         let enableVideo = true;
+        let ignoreBeatmapHitsounds = false;
         let activeNotes = [];
         let isPreviewMode = false;
         let musicVolume = 0.8;
@@ -334,6 +335,7 @@
             currentManiaScrollState: [() => currentManiaScrollState, (v) => { currentManiaScrollState = v; }],
             enableStoryboard: [() => enableStoryboard, (v) => { enableStoryboard = v; }],
             enableVideo: [() => enableVideo, (v) => { enableVideo = v; }],
+            ignoreBeatmapHitsounds: [() => ignoreBeatmapHitsounds, (v) => { ignoreBeatmapHitsounds = Boolean(v); }],
             activeNotes: [() => activeNotes, (v) => { activeNotes = v; }],
             isPreviewMode: [() => isPreviewMode, (v) => { isPreviewMode = v; }],
             musicVolume: [() => musicVolume, (v) => { musicVolume = v; }],

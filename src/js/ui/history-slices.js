@@ -162,9 +162,13 @@
             const cloned = new Map();
             if (!(source instanceof Map)) return cloned;
             for (const [key, record] of source.entries()) {
-                if (!record || !record.path || !record.bytes) continue;
+                if (!record) continue;
+                const isDelete = record.action === 'delete';
+                if (!isDelete && (!record.path || !record.bytes)) continue;
                 cloned.set(key, {
                     ...record,
+                    action: isDelete ? 'delete' : (record.action || 'replace'),
+                    bytes: isDelete ? null : record.bytes,
                     originalPaths: Array.isArray(record.originalPaths) ? [...record.originalPaths] : []
                 });
             }
@@ -178,6 +182,12 @@
             for (const [key, leftRecord] of leftMap.entries()) {
                 const rightRecord = rightMap.get(key);
                 if (!rightRecord) return false;
+                if ((leftRecord?.action || 'replace') !== (rightRecord?.action || 'replace')) {
+                    return false;
+                }
+                if (Boolean(leftRecord?.isSilentPlaceholder) !== Boolean(rightRecord?.isSilentPlaceholder)) {
+                    return false;
+                }
                 if (String(leftRecord?.path || '').toLowerCase() !== String(rightRecord?.path || '').toLowerCase()) {
                     return false;
                 }
