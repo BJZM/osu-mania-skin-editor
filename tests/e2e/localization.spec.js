@@ -384,4 +384,194 @@ test.describe('Chinese and English interface', () => {
     await page.click('#textureImageBlankBtn');
     expect(await collectVisibleHan(page)).toEqual([]);
   });
+
+  test('full runtime audit reports zero missing English entries across all panels and modals', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('osu-mania-skin-editor.language', 'en');
+    });
+    await page.goto('/index.html');
+    await page.waitForFunction(() => window.I18n && window.I18n.getLanguage() === 'en');
+
+    const seenMissing = new Set();
+    const auditIssues = [];
+
+    async function auditStage(stageName) {
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 40))));
+      const missing = await page.evaluate(() => window.I18n.getMissing(document.documentElement));
+      const newlyMissing = missing.filter((entry) => !seenMissing.has(entry));
+      newlyMissing.forEach((entry) => seenMissing.add(entry));
+      const visibleHan = await collectVisibleHan(page);
+      if (newlyMissing.length > 0 || visibleHan.length > 0) {
+        auditIssues.push({ stage: stageName, newlyMissing, visibleHan });
+      }
+    }
+
+    // 1. Main interface (initial state + topbar dropdowns + help & about modals)
+    for (const menuBtn of ['#fileMenuBtn', '#otherMenuBtn']) {
+      await page.click(menuBtn);
+      await auditStage(`topbar menu ${menuBtn}`);
+      await page.click(menuBtn);
+    }
+
+    await page.click('#otherMenuBtn');
+    await page.click('#topHelpBtn');
+    await expect(page.locator('#helpModal')).toBeVisible();
+    await auditStage('help modal');
+    await page.click('#helpModalCloseBtn');
+    await expect(page.locator('#helpModal')).toBeHidden();
+
+    await page.click('#otherMenuBtn');
+    await page.click('#topAboutBtn');
+    await expect(page.locator('#aboutModal')).toBeVisible();
+    await auditStage('about modal');
+    await page.click('#aboutModalCloseBtn');
+    await expect(page.locator('#aboutModal')).toBeHidden();
+
+    // 2. Import beatmap & skin, inspect post-import dropdowns and all stage preview views
+    await page.setInputFiles('#oszInput', BEATMAP);
+    await page.waitForFunction(() => isStartupBeatmapReady() && beatmaps.length > 0, null, { timeout: 60000 });
+    await page.setInputFiles('#oskInput', SKIN);
+    await page.waitForFunction(() => isStartupWorkspaceReady(), null, { timeout: 60000 });
+    await auditStage('imported workspace gameplay');
+
+    for (const menuBtn of ['#diffSelectBtn', '#exportSkinBtn']) {
+      await page.click(menuBtn);
+      await auditStage(`topbar menu ${menuBtn}`);
+      await page.click(menuBtn);
+    }
+
+    for (const view of ['song-select', 'pause', 'fail', 'ranking', 'gameplay']) {
+      await page.click(`#stageNavRail .stage-nav-tab-btn[data-tab="${view}"]`);
+      await auditStage(`stage view ${view}`);
+    }
+
+    // 3. Skin editor modal: all tabs (mania, fonts, general, hitsounds, raw) + search + add key config
+    await page.click('#openSkinEditorBtn');
+    await page.waitForSelector('#paramListContainer .param-card', { state: 'visible' });
+    await page.click('#skinEditorSearchToggleBtn');
+    await auditStage('skin editor search popover');
+    await page.click('#skinEditorSearchToggleBtn');
+
+    for (const tab of ['mania', 'fonts', 'general', 'hitsounds', 'raw']) {
+      await page.click(`#skinEditorTabs .tab-btn[data-tab="${tab}"]`);
+      if (tab === 'hitsounds') {
+        await page.waitForSelector('#paramListContainer .hitsound-card, #paramListContainer .hitsound-empty-state', { state: 'visible' });
+      } else if (tab === 'raw') {
+        await expect(page.locator('#rawIniContainer')).toBeVisible();
+      } else {
+        await page.waitForSelector('#paramListContainer .param-card', { state: 'visible' });
+      }
+      await auditStage(`skin editor tab ${tab}`);
+    }
+
+    await page.click('#skinEditorTabs .tab-btn[data-tab="mania"]');
+    await page.click('#addManiaKeyConfigBtn');
+    await expect(page.locator('#missingKeyConfigModal')).toBeVisible();
+    await auditStage('add mania key config modal');
+    await page.click('#missingKeyConfigNoBtn');
+    await expect(page.locator('#missingKeyConfigModal')).toBeHidden();
+    await page.click('#closeSkinEditorBtn');
+
+    // 4. Missing key config prompt modal
+    const openedMissingPrompt = await page.evaluate(() => {
+      const targetKeys = [5, 8, 9, 10].find((k) => !maniaSkinConfigurations.has(k)) || 5;
+      return openMissingKeyConfigDialog({ mode: 'prompt', targetKeys });
+    });
+    expect(openedMissingPrompt).toBe(true);
+    await expect(page.locator('#missingKeyConfigModal')).toBeVisible();
+    await auditStage('missing key config prompt modal');
+    await page.click('#missingKeyConfigNoBtn');
+    await expect(page.locator('#missingKeyConfigModal')).toBeHidden();
+
+    // 5. Texture editor, library, Percy-style LN controls, existing picker, and creator
+    await page.click('#openTextureImageEditorBtn');
+    await page.waitForSelector('#textureImagePickerGrid .texture-image-picker-item');
+    await page.click('#textureImageSearchToggleBtn');
+    await auditStage('texture editor picker & search');
+    await page.click('#textureImageSearchToggleBtn');
+
+    await page.click('.texture-image-tab[data-tab-id="texture-library"]');
+    await expect(page.locator('#textureImageLibraryView')).toBeVisible();
+    await auditStage('texture library view');
+
+    await page.click('.texture-image-tab[data-tab-id="menu"]');
+    await page.click('#textureImagePickerGrid [data-param-key="KeyImage0"]');
+    await page.waitForFunction(() => textureImageEditorUi.getState().selectedKey === 'KeyImage0');
+    await page.click('#textureImageApplyMenuBtn');
+    await auditStage('texture editor KeyImage0 & apply menu');
+    await page.click('#textureImageApplyMenuBtn');
+
+    await page.click('.texture-image-tab[data-tab-id="menu"]');
+    await page.click('#textureImagePickerGrid [data-param-key="NoteImage0L"]');
+    await page.waitForFunction(() => textureImageEditorUi.getState().selectedKey === 'NoteImage0L');
+    if (await page.locator('#textureImageLongBodySection').isVisible()) {
+      const lnCheckbox = page.locator('#textureImageLongBodyEnable');
+      if (await lnCheckbox.isEnabled() && !(await lnCheckbox.isChecked())) {
+        await lnCheckbox.check({ force: true });
+      }
+    }
+    await auditStage('texture editor NoteImage0L & Percy LN controls');
+
+    await page.click('#textureImageCreateOpenBtn');
+    await expect(page.locator('#textureImageCreatorView')).toBeVisible();
+    await page.click('#textureImageCreateShapeGrid [data-shape="rounded-rectangle"]');
+    await page.click('#textureImageCreateShapeGrid [data-shape="arrow-up"]');
+    await auditStage('texture creator view');
+
+    await page.click('.texture-image-tab[data-tab-id="menu"]');
+    await page.evaluate(() => {
+      const target = getTextureTabParams().find((item) => item.key === 'NoteImage0');
+      openTextureExistingPicker(target, getActiveKeyCount());
+    });
+    await expect(page.locator('#textureExistingPickerModal')).toBeVisible();
+    await auditStage('texture existing picker modal');
+    await page.click('#textureExistingPickerCancelBtn');
+    await expect(page.locator('#textureExistingPickerModal')).toBeHidden();
+
+    await page.click('#textureImageEditorCloseBtn');
+    if (await page.locator('#textureImageUnsavedModal').isVisible()) {
+      await auditStage('texture editor unsaved prompt');
+      await page.click('#textureImageUnsavedDiscardBtn');
+    }
+    await expect(page.locator('#textureImageEditorModal')).toBeHidden();
+
+    // 6. Animation editor & comboburst group editor
+    await page.evaluate(() => {
+      openAnimTextureEditor('StageLight', 'stagelight', 'mania-stage-light', '1x');
+    });
+    await expect(page.locator('#animTextureModal')).toBeVisible();
+    await auditStage('animation texture editor modal');
+    await page.click('#animCancelBtn');
+    await expect(page.locator('#animTextureModal')).toBeHidden();
+
+    await page.evaluate(() => {
+      openComboburstGroupEditor();
+    });
+    await expect(page.locator('#comboburstGroupModal')).toBeVisible();
+    await auditStage('comboburst group editor modal');
+    await page.click('#comboburstGroupCancelBtn');
+    await expect(page.locator('#comboburstGroupModal')).toBeHidden();
+
+    // 7. Export mode modal
+    await page.click('#exportSkinBtn');
+    await page.click('#exportOskBtn');
+    await expect(page.locator('#textureExportModeModal')).toBeVisible();
+    await auditStage('export mode modal');
+    await page.click('#textureExportModeCancelBtn');
+    await expect(page.locator('#textureExportModeModal')).toBeHidden();
+
+    // 8. Default skin switch & default hitsound fallback rendering
+    await page.click('#fileMenuBtn');
+    await page.click('#useDefaultSkinBtn');
+    await page.waitForFunction(() => isStartupWorkspaceReady(), null, { timeout: 60000 });
+    await auditStage('default skin workspace');
+
+    const allMissing = await page.evaluate(() => window.I18n.getMissing(document.documentElement));
+    if (auditIssues.length > 0 || allMissing.length > 0) {
+      console.log('Full runtime i18n audit issues:', JSON.stringify(auditIssues, null, 2));
+      console.log(`Total missing English entries (${allMissing.length}):\n${allMissing.join('\n')}`);
+    }
+    expect(auditIssues).toEqual([]);
+    expect(allMissing).toEqual([]);
+  });
 });

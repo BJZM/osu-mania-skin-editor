@@ -41,7 +41,7 @@
 - `docs/modules/MODULE-MAP.md` 与 `docs/modules/*.md`：模块能力、依赖图与接口卡（由 `module-contract` 维护）
 - `docs/lazer-reference/`：osu!lazer 参考源码摘录（只读参考，仅用于还原/对照 osu!stable 行为）
 - `docs/plans/`：演进规划与历史方案归档目录
-  - `docs/plans/structure-optimization-plan.md`：当前有效的项目结构优化主计划（状态：进行中）
+  - `docs/plans/structure-optimization-plan.md`：项目结构优化主计划（状态：已完成；P3-T3/P6 转为按需顺手重构）
   - `docs/plans/texture-editor-scroll-optimization.md`：贴图编辑页面滑动卡顿优化方案（状态：部分完成，独立专项待评估）
   - `docs/plans/optimization-roadmap.md`：早期代码优化路线图（状态：基本完成，历史参考）
   - `docs/plans/page-texture-mapping-fix.md`：非游玩界面贴图映射与回退修复方案（状态：已完成，历史归档）

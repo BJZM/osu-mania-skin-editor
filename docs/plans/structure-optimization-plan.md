@@ -1,7 +1,7 @@
 # 项目结构优化规划（Agent 版）
 
-> 状态：精简收尾中（P0、P1、P2、P3-T1、P3-T2、回归修复 `e0dadb7` 及 **P4** 均已完成；剩余仅 **P5-T1** 与 **P7** 轻量决策，P3-T3 / P5-T2~T3 / P6 转为暂缓/按需重构）
-> 基线：初始基线 commit `7e78ab3`（Release v0.5.3-lite），当前已落地 commit `a41b6c0` + `e0dadb7`。
+> 状态：已完成（P0、P1、P2、P3-T1、P3-T2、回归修复 `e0dadb7`、P4、**P5-T1** 及 **P7（用户确认 D2=A）** 均已完成；P3-T3 / P6 转为按需顺手重构，P5-T2~T3 取消）
+> 基线：初始基线 commit `7e78ab3`（Release v0.5.3-lite），当前已落地 commit `a41b6c0` + `e0dadb7` + `55180c7`（P4）。
 > 读者：执行重构的 Agent。所有数字均为统一口径的可复现统计（复现方法见 §8）。
 > 取代关系：本文件是**当前有效**的结构优化主计划；历史方案文档的核验状态与归档策略见 §6。
 
@@ -16,9 +16,9 @@
 | P2 | 无 DOM 底座前置解耦 + 测试分层（`core/constants.js`、`node:test` 单元层、e2e helper 与 7 个巨型 spec 拆分、3 project 安全并行化、CI） | 低 | 高 | **已完成**（`a41b6c0` + `e0dadb7`） |
 | P3 | 显式模块边界（`global-skin-state.md` [P3-T1] + 74 模块渐进迁 IIFE/兼容桥/正则统一 [P3-T2]；**P3-T3 拆巨型闭包与超预算文件已暂缓，改为按需顺手重构**） | 中 | 高（T1/T2） | **T1/T2 已完成；T3 暂缓** |
 | **P4** | **撤回历史切片注册表**（唯一剩余核心重构：支持 `preserveNonTextureSettings` / 顺序 / 后置钩子 / `reset()`，`onSkinHistoryMutation` 解除 `history → agent-session` 反向依赖） | 中 | **高**（直接服务 `AGENTS.md` 撤回规则） | **已完成** |
-| **P5-T1** | **i18n 运行时缺译审计**（扩充 `localization.spec.js` 断言 `window.I18n.getMissing()` 为空；P5-T2/T3 取消） | 无（仅测试） | **中高** | **待执行（独立新对话）** |
+| **P5-T1** | **i18n 运行时缺译审计**（扩充 `localization.spec.js` 断言 `window.I18n.getMissing()` 为空；P5-T2/T3 取消） | 无（仅测试/补译） | **中高** | **已完成** |
 | P6 | CSS / DOM 样式收口（拆超预算 CSS、消减 `!important` 与内联样式） | 中～高 | 低 | **暂缓（按需顺手重构）** |
-| P7 | 构建与发布（围绕 D2 决定三生成物是否取消入库；默认保持 D2=A 则零改动） | 低 | 中 | **可选轻量决策（需确认 D2）** |
+| P7 | 构建与发布（围绕 D2 决定三生成物是否取消入库；默认保持 D2=A 则零改动） | 低 | 中 | **已完成（已确认 D2=A，零改动）** |
 
 ---
 
@@ -99,7 +99,7 @@
 | ID | 问题 | 选项 | 默认 |
 |---|---|---|---|
 | D1 | 长期模块形态 | A. 保持经典脚本，渐进迁移到命名空间 IIFE（无构建链变化）；B. 迁移到 ESM + esbuild 打包（需放弃 `file://` 直开、重写大量 e2e 全局引用） | **A** |
-| D2 | 生成物是否继续入库 | A. 继续跟踪（靠 `.ignore` 降噪）；B. 取消跟踪 `bundle.js`/`style.css`/`index.html`，由各脚本先构建（真实收益是消除 18/57 次提交的生成物 diff 冲突与 Agent 误改；注意 `.git` 121 MB 中 73.4% 来自历史 `vendor/ffmpeg*`，`git rm --cached` 不会回收历史体积） | **A** |
+| D2 | 生成物是否继续入库 | A. 继续跟踪（靠 `.ignore` 降噪）；B. 取消跟踪 `bundle.js`/`style.css`/`index.html`，由各脚本先构建（真实收益是消除 18/57 次提交的生成物 diff 冲突与 Agent 误改；注意 `.git` 121 MB 中 73.4% 来自历史 `vendor/ffmpeg*`，`git rm --cached` 不会回收历史体积） | **A（已确认）** |
 | D3 | 是否引入 CI | A. GitHub Actions 跑 `check` + `test:unit`；B. 不引入 | 视远端托管而定 |
 | D4 | `texture-editor-scroll-optimization.md` 未完成项（阶段 2、3.1、3.3）去向 | A. 归档到 `docs/plans/` 标 `状态：部分完成（独立专项待评估）`，不阻塞本主计划；B. 纳入本计划排期 | **A** |
 
@@ -290,12 +290,16 @@
 
 ---
 
-### P5 i18n 运行时缺译审计（精简：仅保留 P5-T1）
+### P5 i18n 运行时缺译审计（精简：仅保留 P5-T1，已完成）
 
-- 现状：`core/i18n-dictionary.js`（1660 行 / 181 KB）以中文界面原文为键；`core/i18n.js` 已内置运行时缺译采集 `window.I18n.getMissing()`（L334）。
+- 现状：`core/i18n-dictionary.js`（1663 行 / 181 KB）以中文界面原文为键；`core/i18n.js` 已内置运行时缺译采集 `window.I18n.getMissing()`（L334）。
 - **P5-T1 运行时缺译审计（保留）**：扩展 `tests/e2e/localization.spec.js`，在英文模式下依次打开主界面、参数面板各标签、贴图编辑器/创建器、音效编辑、动画编辑、导出与缺失键位弹窗，断言 `window.I18n.getMissing()` 为空（避免正则静态扫源码高误报）。
 - **已取消**：原 P5-T2（死词条静态排查）与 P5-T3（词典按域拆分）收益极低，不再纳入本计划。
 - 验收：`npx playwright test tests/e2e/localization.spec.js`。
+- 实测结果（2026-12-15）：
+  - 扩展 `tests/e2e/localization.spec.js` 新增全链路运行时审计用例，在英文模式下依次遍历主界面顶部菜单、帮助/关于弹窗、导入谱面与皮肤及 5 个场景视图（游玩/选歌/暂停/失败/结算）、详细设置全部 5 个标签（`mania`/`fonts`/`general`/`hitsounds`/`raw`）与搜索栏、添加/缺失键位弹窗、贴图编辑器/贴图库/一键投皮控件/贴图创建器/已有贴图选择器/未保存提示、动画贴图管理器与连击提示图组弹窗、导出方式弹窗及默认皮肤工作区，逐阶段与全局双重断言 `window.I18n.getMissing(document.documentElement)` 与 `collectVisibleHan(page)` 均为空。
+  - 审计实测检出导入解析态缺译 `正在解析...`（`src/js/parser/beatmap-import.js:21`），同时排查补齐同文件 L188 `未找到 Mania 谱面`，均按 `docs/i18n-terminology.md` 规范补入 `src/js/core/i18n-dictionary.js` 并重新生成 `src/js/bundle.js`。
+  - 验收通过：`npm.cmd run build`、`npm.cmd run check`、`npm.cmd run test:unit`（16/16）及 `npx playwright test tests/e2e/localization.spec.js`（9/9 通过，总耗时 `20.9 s`，缺译数为 `0`）。
 
 ---
 
@@ -306,15 +310,14 @@
 
 ---
 
-### P7 构建与发布（可选轻量决策）
+### P7 构建与发布（已完成：确认采用 D2=A）
 
 - **缓存版本号分工（不改 `build-html.mjs`）**：
   - 生产静态站（Cloudflare Pages）由 `tools/build-site.mjs`（L99–L109）在生成 `site/index.html` 时注入 `style.css` 与 `bundle.js` 的 10 位 SHA-256 `?v=` 哈希；
   - 本地 `serve` 与 Electron 由 `electron/static-server.cjs`（L174）返回 `Cache-Control: no-cache`；
   - **不要**在 `tools/build-html.mjs` 往根目录 `index.html` 写入内容哈希。
-- **按 D2 决策执行**：
-  - D2=A（默认，零改动）：维持三生成物入库，依靠 `.ignore` 降低搜索噪音。
-  - D2=B（可选，5 分钟）：`.gitignore` 加入 `src/js/bundle.js`、`src/css/style.css`、`index.html` 并 `git rm --cached`（全部入口已内置 `npm run build`），消除日常提交中的生成物 diff 噪音。
+- **决策结论（2026-12-15）**：
+  - 用户已确认采用 **D2=A**：维持 `src/js/bundle.js`、`src/css/style.css`、`index.html` 三个生成物继续入库，保留 clone 后双击 `index.html` 即开体验，继续依靠 `.ignore` 消除搜索噪音；本阶段零代码改动，规划收尾。
 
 ---
 
@@ -322,9 +325,9 @@
 
 ```mermaid
 flowchart LR
-  Done["P0~P3-T2 已完成\n(卫生/AST护栏/单测/并行E2E/状态表/IIFE)"] --> P4["P4 History Slice & 事件解耦\n(下一阶段)"]
-  Done --> P5["P5-T1 i18n运行时缺译审计\n(轻量收尾)"]
-  Done -. 可选决策 .-> P7["P7 构建产物是否入库 (D2)"]
+  Done["P0~P3-T2 已完成\n(卫生/AST护栏/单测/并行E2E/状态表/IIFE)"] --> P4["P4 History Slice & 事件解耦\n(已完成)"]
+  Done --> P5["P5-T1 i18n运行时缺译审计\n(已完成)"]
+  Done -. 已确认 D2=A .-> P7["P7 构建产物保持入库\n(已完成/零改动)"]
   Done -. 已暂缓/按需 .-> Deferred["P3-T3 拆巨型闭包 / P6 CSS收口"]
 ```
 
