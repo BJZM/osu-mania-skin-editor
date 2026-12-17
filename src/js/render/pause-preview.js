@@ -304,7 +304,15 @@
             stop: stop,
             draw: draw,
             requestRedraw: requestRedraw,
-            onGameplayUpdated: onGameplayUpdated
+            onGameplayUpdated: onGameplayUpdated,
+            getLayoutSnapshot: function () {
+                return {
+                    mode: mode,
+                    width: canvas ? canvas.width : 0,
+                    height: canvas ? canvas.height : 0,
+                    hits: hits
+                };
+            }
         };
     }
 

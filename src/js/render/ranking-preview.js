@@ -470,7 +470,7 @@
             canvas.style.cursor = hoverId ? 'pointer' : 'default';
             if (hoverId && typeof playUiSound === 'function') {
                 if (hoverId === 'back') {
-                    void playUiSound(['back-button-hover', 'menuclick'], { debounceMs: 30, tag: 'ranking-hover' });
+                    void playUiSound(['back-button-hover', 'click-short', 'menuclick'], { debounceMs: 30, tag: 'ranking-hover' });
                 } else if (hoverId === 'retry' || hoverId === 'replay' || hoverId === 'scrollDown') {
                     void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ranking-hover' });
                 }
@@ -719,6 +719,24 @@
         getShowPerfect: function () { return showPerfect; },
         setShowPerfect: setShowPerfect,
         getShowWinner: function () { return showWinner; },
-        setShowWinner: setShowWinner
+        setShowWinner: setShowWinner,
+        setPreviewGrade: setGrade,
+        setPreviewBadges: function (opts) {
+            if (!opts || typeof opts !== 'object') return;
+            if (opts.perfect !== undefined) setShowPerfect(opts.perfect);
+            if (opts.winner !== undefined) setShowWinner(opts.winner);
+        },
+        getLayoutSnapshot: function () {
+            return {
+                width: canvas ? canvas.width : 0,
+                height: canvas ? canvas.height : 0,
+                hits: hits,
+                targetPage: targetPage,
+                scrollProgress: scrollProgress,
+                grade: previewGrade,
+                showPerfect: showPerfect,
+                showWinner: showWinner
+            };
+        }
     };
 })(window);

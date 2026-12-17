@@ -23,8 +23,10 @@
     let hoverIndex = -1;
     let hoverFooter = null;
     let hoverTabId = null;
+    let hoverChromeBox = null;
     let hits = null;
     let mouse = { x: -1000, y: -1000 };
+    let lastSoundMouse = { x: -1000, y: -1000 };
     let modsOpen = false;
     let modState = null;
     let modHoverId = null;
@@ -210,8 +212,16 @@
         }
         const diffs = current.rows.filter(function (row) { return row.kind === 'diff'; });
         if (!diffs.length) return;
-        const row = diffs[Math.floor(Math.random() * diffs.length)];
+        const pool = diffs.length > 1
+            ? diffs.filter(function (row) { return row.key !== current.selectedKey; })
+            : diffs;
+        const candidates = pool.length ? pool : diffs;
+        const row = candidates[Math.floor(Math.random() * candidates.length)];
+        const prevSelectedKey = current.selectedKey;
         applySelection(row);
+        if (current.selectedKey === prevSelectedKey && typeof playUiSound === 'function') {
+            void playUiSound(['select-difficulty', 'menuclick'], { debounceMs: 30, tag: 'ss-diff' });
+        }
     }
 
     function enterGameplay() {
@@ -245,9 +255,11 @@
             setMouse: function (pt) { mouse = pt; },
             resetHover: function () {
                 mouse = { x: -1000, y: -1000 };
+                lastSoundMouse = { x: -1000, y: -1000 };
                 hoverIndex = -1;
                 hoverFooter = null;
                 hoverTabId = null;
+                hoverChromeBox = null;
                 modHoverId = null;
                 modeHoverId = null;
             },
@@ -294,11 +306,17 @@
         const prevHoverIndex = hoverIndex;
         const prevHoverFooter = hoverFooter;
         const prevHoverTabId = hoverTabId;
+        const prevHoverChromeBox = hoverChromeBox;
         const prevModHoverId = modHoverId;
         const prevModeHoverId = modeHoverId;
+        const pointerMoved = mouse.x !== lastSoundMouse.x || mouse.y !== lastSoundMouse.y;
+        const draggingNow = Boolean(inputController && typeof inputController.isDragging === 'function' && inputController.isDragging());
+        const allowHoverSound = pointerMoved && !draggingNow;
+        lastSoundMouse = { x: mouse.x, y: mouse.y };
         hoverIndex = -1;
         hoverFooter = null;
         hoverTabId = null;
+        hoverChromeBox = null;
         if (modsOpen && Mods()) {
             modHits = Mods().draw(ctx, {
                 width: width,
@@ -323,7 +341,7 @@
                     }
                 }
             }
-            if (modHoverId && modHoverId !== prevModHoverId && typeof playUiSound === 'function') {
+            if (allowHoverSound && modHoverId && modHoverId !== prevModHoverId && typeof playUiSound === 'function') {
                 void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-mod-hover' });
             }
             if (canvas) canvas.style.cursor = modHoverId ? 'pointer' : 'default';
@@ -344,7 +362,7 @@
                     }
                 }
             }
-            if (modeHoverId && modeHoverId !== prevModeHoverId && typeof playUiSound === 'function') {
+            if (allowHoverSound && modeHoverId && modeHoverId !== prevModeHoverId && typeof playUiSound === 'function') {
                 void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-mode-hover' });
             }
             if (canvas) canvas.style.cursor = modeHoverId === 'mania' ? 'pointer' : 'default';
@@ -369,20 +387,24 @@
                     }
                 }
             }
+            if (hits.groupBox && sh.hitContains(hits.groupBox, mouse)) hoverChromeBox = 'group';
+            else if (hits.sortBox && sh.hitContains(hits.sortBox, mouse)) hoverChromeBox = 'sort';
         }
-        if (typeof playUiSound === 'function') {
+        if (allowHoverSound && typeof playUiSound === 'function') {
             if (hoverFooter && hoverFooter !== prevHoverFooter) {
                 const footerKeys = hoverFooter === 'back'
-                    ? ['back-button-hover', 'menuclick']
+                    ? ['back-button-hover', 'click-short', 'menuclick']
                     : ['click-short', 'menuclick'];
                 void playUiSound(footerKeys, { debounceMs: 30, tag: 'ss-footer-hover' });
             } else if (hoverTabId && hoverTabId !== prevHoverTabId) {
                 void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-tab-hover' });
+            } else if (hoverChromeBox && hoverChromeBox !== prevHoverChromeBox) {
+                void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-chrome-hover' });
             } else if (hoverIndex >= 0 && hoverIndex !== prevHoverIndex) {
                 void playUiSound('menuclick', { debounceMs: 30, tag: 'ss-row-hover' });
             }
         }
-        if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode' || hoverTabId) ? 'pointer' : 'default';
+        if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode' || hoverTabId || hoverChromeBox) ? 'pointer' : 'default';
     }
 
     function resolveBeatClock(now, fallbackBpm) {
@@ -569,6 +591,17 @@
         getModState: ensureModState,
         openModeMenu: openModeMenu,
         closeModeMenu: closeModeMenu,
-        isModeMenuOpen: function () { return modeMenuOpen; }
+        isModeMenuOpen: function () { return modeMenuOpen; },
+        getLayoutSnapshot: function () {
+            return {
+                width: canvas ? canvas.width : 0,
+                height: canvas ? canvas.height : 0,
+                hits: hits,
+                modsOpen: modsOpen,
+                modeMenuOpen: modeMenuOpen,
+                modHits: modHits,
+                modeHits: modeHits
+            };
+        }
     };
 })(window);

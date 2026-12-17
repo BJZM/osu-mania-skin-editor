@@ -20,6 +20,29 @@
             window.location.reload();
         }
 
+        function handleLayerPanelAndSelectionEscape() {
+            if (typeof isLeftLayerSearchOpen === 'function' && isLeftLayerSearchOpen()) {
+                if (typeof setLeftLayerSearchOpen === 'function') {
+                    setLeftLayerSearchOpen(false, { clear: true });
+                }
+                return true;
+            }
+            if (selectedCanvasElement) {
+                if (typeof clearCanvasElementSelection === 'function') {
+                    clearCanvasElementSelection();
+                } else {
+                    selectedCanvasElement = null;
+                    const card = document.getElementById('canvasSelectedCard');
+                    if (card) card.style.display = 'none';
+                    drawFrame();
+                }
+                return true;
+            }
+            return !!(window.LeftLayerPanel &&
+                typeof window.LeftLayerPanel.clearHighlight === 'function' &&
+                window.LeftLayerPanel.clearHighlight());
+        }
+
         function initSkinEditorShortcutsUI() {
         document.addEventListener('keydown', (e) => {
             const isCtrlOrCmd = e.ctrlKey || e.metaKey;
@@ -230,11 +253,8 @@
                     }
                     return;
                 }
-                if (selectedCanvasElement) {
-                    selectedCanvasElement = null;
-                    const card = document.getElementById('canvasSelectedCard');
-                    if (card) card.style.display = 'none';
-                    drawFrame();
+                if (handleLayerPanelAndSelectionEscape()) {
+                    e.preventDefault();
                     return;
                 }
             }

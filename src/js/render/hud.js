@@ -120,6 +120,9 @@
                     id: `hud_score_digit_${i}`,
                     name: `右上角分数数字 ${ch}`,
                     paramKey: 'ScorePrefix',
+                    textureParamKey: (typeof getFontGlyphTextureKey === 'function')
+                        ? getFontGlyphTextureKey('score', ch)
+                        : `FontGlyphScoreDigit${ch}`,
                     category: 'Fonts',
                     x: Math.min(drawX, slotX),
                     y: scoreTopY,
@@ -210,10 +213,14 @@
                     const elemW = Math.max(glyph.charW, glyph.slotW, 10 * scale768);
                     const elemH = Math.max(glyph.charH, accH, 12 * scale768);
 
+                    const glyphTextureParamKey = (typeof getFontGlyphTextureKey === 'function')
+                        ? getFontGlyphTextureKey('score', glyph.ch)
+                        : (glyph.ch === '.' ? 'FontGlyphScoreDot' : (glyph.ch === '%' ? 'FontGlyphScorePercent' : `FontGlyphScoreDigit${glyph.ch}`));
                     hudInteractiveElements.push({
                         id: `hud_acc_glyph_${i}`,
                         name: `右上角准度${glyphLabel}`,
                         paramKey: 'ScorePrefix',
+                        textureParamKey: glyphTextureParamKey,
                         category: 'Fonts',
                         x: Math.min(drawX, curAccX),
                         y: accTopY,

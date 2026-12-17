@@ -381,7 +381,8 @@ test('G2b 连击选中卡片可直接预览并修改 Hold 变色与断连遮罩'
     syncCanvasSelectedCard(combo);
   });
 
-  await expect(page.locator('#cardLocateComboTextureBtn')).toBeVisible();
+  await expect(page.locator('#cardReplaceTextureBtn')).toBeVisible();
+  await expect(page.locator('#cardReplaceTextureBtn')).toHaveText('定位贴图');
   await expect(page.locator('#cardComboHoldRow')).toBeVisible();
   await expect(page.locator('#cardComboBreakRow')).toBeVisible();
 
@@ -412,16 +413,21 @@ test('G2b 连击选中卡片可直接预览并修改 Hold 变色与断连遮罩'
   expect(result.holdPreviewActive).toBe(true);
   expect(result.breakPreviewActive).toBe(true);
 
-  await page.click('#cardLocateComboTextureBtn');
-  await page.waitForTimeout(450);
+  await page.click('#cardReplaceTextureBtn');
+  await page.waitForTimeout(200);
   const locateState = await page.evaluate(() => ({
-    modalActive: document.getElementById('skinEditorModal').classList.contains('active'),
-    fontsTabActive: document.querySelector('#skinEditorTabs [data-tab="fonts"]').classList.contains('active'),
-    highlighted: !!document.querySelector('.combo-font-glyphs-block .hud-glyph-card.highlight-pulse, #param-card-ComboPrefix.highlight-pulse')
+    textureEditorActive: document.getElementById('textureImageEditorModal').classList.contains('active'),
+    detailedSettingsActive: document.getElementById('skinEditorModal').classList.contains('active'),
+    activeTab: textureImageEditorUi.getState().activeTabId,
+    highlightedIds: Array.from(document.querySelectorAll('#textureImagePickerGrid .highlight-pulse')).map((el) => el.id)
   }));
-  expect(locateState.modalActive).toBe(true);
-  expect(locateState.fontsTabActive).toBe(true);
-  expect(locateState.highlighted).toBe(true);
+  expect(locateState.textureEditorActive).toBe(true);
+  expect(locateState.detailedSettingsActive).toBe(false);
+  expect(locateState.activeTab).toBe('menu');
+  expect(locateState.highlightedIds).toEqual(expect.arrayContaining([
+    'param-card-FontGlyphComboDigit0',
+    'param-card-FontGlyphComboDigit9'
+  ]));
   expect(errors).toEqual([]);
 });
 

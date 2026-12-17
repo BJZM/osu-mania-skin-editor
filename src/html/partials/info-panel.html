@@ -1,7 +1,7 @@
             <!-- 左侧通用侧边栏 (左上角按钮控制整栏 220px ↔ 46px 平滑折叠；栏内以「详情」作为整体可折叠大项) -->
             <aside class="left-info-panel" id="leftInfoPanel" aria-label="左侧边栏">
-                <!-- 左侧栏左上角：侧边栏折叠/展开按钮 (始终可见，无文字标题占位) -->
-                <div class="left-panel-top">
+                <!-- 左侧栏左上角：侧边栏折叠/展开按钮 + 同行可扩展搜索栏 -->
+                <div class="left-panel-top" id="leftPanelTop">
                     <button type="button" class="btn-icon left-panel-toggle-btn is-expanded" id="leftPanelToggleBtn" aria-expanded="true" aria-controls="leftInfoContent" title="收起侧边栏" aria-label="收起侧边栏">
                         <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
                             <path class="sidebar-toggle-pane" d="M 5 3.5 H 8.2 V 16.5 H 5 A 2.5 2.5 0 0 1 2.5 14 V 6 A 2.5 2.5 0 0 1 5 3.5 Z" fill="currentColor"></path>
@@ -9,6 +9,27 @@
                             <line x1="8.2" y1="3.5" x2="8.2" y2="16.5" stroke="currentColor" stroke-width="1.6"></line>
                         </svg>
                     </button>
+                    <div class="left-layer-search-bar" id="leftLayerSearchBar">
+                        <button type="button" class="btn-icon left-layer-search-toggle-btn" id="leftLayerSearchToggleBtn"
+                            aria-expanded="false" aria-controls="leftLayerSearchInput" title="搜索图层" aria-label="搜索图层">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </button>
+                        <input type="search" class="left-layer-search-input" id="leftLayerSearchInput"
+                            placeholder="搜索图层..." autocomplete="off" spellcheck="false"
+                            aria-label="搜索图层" tabindex="-1">
+                        <button type="button" class="btn-icon left-layer-search-close-btn" id="leftLayerSearchCloseBtn"
+                            title="收起搜索" aria-label="收起搜索" tabindex="-1">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- 展开态定宽内容区 (整栏过渡动画期间保持 220px 内部宽度，避免文字挤压重排) -->
@@ -74,6 +95,28 @@
                                                 </div>
                                             </div>
                                         </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 栏内「页面元素」可折叠大项 (按当前舞台场景动态列出页面图层) -->
+                        <section class="left-sidebar-group" id="leftLayersGroup" data-left-group="layers" aria-label="页面元素">
+                            <button type="button" class="left-group-toggle" id="leftLayersToggle" aria-expanded="true"
+                                aria-controls="leftLayersBody" title="收起页面元素" aria-label="收起页面元素">
+                                <span class="left-group-heading">
+                                    <span class="left-group-title">页面元素</span>
+                                    <span class="left-group-dev-badge" id="leftLayersDevBadge" title="页面元素选择功能仍在开发中">开发中</span>
+                                </span>
+                                <svg class="left-group-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="4 2.5 7.5 6 4 9.5"></polyline>
+                                </svg>
+                            </button>
+                            <div class="left-group-body" id="leftLayersBody" aria-hidden="false">
+                                <div class="left-group-body-inner">
+                                    <div class="left-group-body-content left-layers-content" id="leftLayersList" role="tree" aria-label="当前场景页面元素">
+                                        <!-- 由 left-layer-panel.js 动态渲染 -->
                                     </div>
                                 </div>
                             </div>

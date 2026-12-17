@@ -372,14 +372,18 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
   "sectionpass.mp3",
   "sectionfail.mp3",
   "count.wav",
+  "pause-hover.mp3",
+  "pause-continue-click.mp3",
+  "pause-retry-click.mp3",
+  "pause-back-click.mp3",
   "menuhit.mp3",
   "menuclick.mp3",
   "menuback.mp3",
   "click-short.mp3",
   "click-short-confirm.mp3",
-  "check-on.wav",
-  "check-off.wav",
-  "select-expand.wav",
-  "select-difficulty.wav"
+  "check-on.mp3",
+  "check-off.mp3",
+  "select-expand.mp3",
+  "select-difficulty.mp3"
 ];
 window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;

@@ -105,16 +105,16 @@ test('G6 按键发光直接框住贴图本体，但判定提示 / 连击 / HUD /
     const hp = canvasInteractiveElements.find((e) => e.id === 'hitPosition');
     if (!lp || !hp) return { missing: true };
 
-    const countReplace = () => Array.from(document.querySelectorAll('#canvasSelectedCard button'))
-      .filter((b) => b.offsetParent !== null && /替换贴图/.test(b.textContent)).length;
+    const countLocateTexture = () => Array.from(document.querySelectorAll('#canvasSelectedCard button'))
+      .filter((b) => b.offsetParent !== null && b.textContent.trim() === '定位贴图').length;
 
     selectedCanvasElement = lp;
     syncCanvasSelectedCard(lp);
-    const lightReplaceCount = countReplace();
+    const lightLocateCount = countLocateTexture();
 
     selectedCanvasElement = hp;
     syncCanvasSelectedCard(hp);
-    const hitReplaceCount = countReplace();
+    const hitLocateCount = countLocateTexture();
 
     // 找一个同时落在光柱和更高优先级元素（判定提示 / 连击 / 血条 / HUD / note）上的点，
     // 验证这些元素仍会优先于 mania-stage-light。
@@ -145,7 +145,7 @@ test('G6 按键发光直接框住贴图本体，但判定提示 / 连击 / HUD /
       higherPriorityOverlap: clickPoint ? higherPriority.some((n) =>
         clickPoint.x >= n.x && clickPoint.x <= n.x + n.w &&
         clickPoint.y >= n.y && clickPoint.y <= n.y + n.h) : false,
-      lightReplaceCount, hitReplaceCount, clickPoint,
+      lightLocateCount, hitLocateCount, clickPoint,
       scaleX: canvas.width / rect.width, scaleY: canvas.height / rect.height,
       left: rect.left, top: rect.top
     };
@@ -157,9 +157,9 @@ test('G6 按键发光直接框住贴图本体，但判定提示 / 连击 / HUD /
   expect(info.box.y).toBeCloseTo(info.visible.y, 3);
   expect(info.box.h).toBeCloseTo(info.visible.h, 3);
 
-  // 按键发光只提供 1 个「替换贴图」按钮；判定线不提供
-  expect(info.lightReplaceCount).toBe(1);
-  expect(info.hitReplaceCount).toBe(0);
+  // 按键发光只提供 1 个「定位贴图」按钮；判定线不提供
+  expect(info.lightLocateCount).toBe(1);
+  expect(info.hitLocateCount).toBe(0);
 
   // 直接点击贴图本体即可选中按键发光
   expect(info.clickPoint).not.toBeNull();
@@ -355,4 +355,157 @@ test('H2 快捷键：Esc 关闭面板、Ctrl+Z 撤销', async ({ page }) => {
 // --------------------------------------------------------------------------
 // I. 其余顶栏 / 卡片控件
 // --------------------------------------------------------------------------
+
+test('G7 游戏内选中各元素后统一显示「定位贴图」并定位到贴图编辑窗口对应贴图', async ({ page }) => {
+  const errors = await boot(page);
+  await importSkinAndBeatmap(page);
+
+  await page.evaluate(() => {
+    ensureManiaConfigForKeys(getActiveKeyCount());
+    activeExplosions = [{ column: 0, hitTime: effectAnimClockMs, duration: 200 }];
+    testLightUntil = performance.now() + 60000;
+    // 确保画布存在单键、长条头/身/尾与双打击特效供选中测试
+    const keys = getActiveKeyCount();
+    const cfg = getManiaConfigForKeys(keys) || ensureManiaConfigForKeys(keys);
+    maniaSkinConfigurations.set(keys, cfg);
+    drawFrame();
+  });
+
+  const cases = [
+    { id: 'key_0', expectParamBtn: false, expectedHighlightIds: ['param-card-KeyImage0', 'param-card-KeyImage0D'] },
+    { id: 'healthDisplay', expectParamBtn: false, expectedHighlightIds: ['param-card-scorebar-colour', 'param-card-scorebar-bg'] },
+    { id: 'stageLeft', expectParamBtn: false, expectedHighlightIds: ['param-card-StageLeft'] },
+    { id: 'stageRight', expectParamBtn: false, expectedHighlightIds: ['param-card-StageRight'] },
+    { id: 'judgement', expectParamBtn: true, expectedHighlightIds: ['param-card-Hit300g', 'param-card-Hit300', 'param-card-Hit200', 'param-card-Hit100', 'param-card-Hit50', 'param-card-Hit0'] },
+    { id: 'combo', expectParamBtn: true, expectedHighlightIds: Array.from({ length: 10 }, (_, d) => `param-card-FontGlyphComboDigit${d}`) },
+    { id: 'lightPosition', expectParamBtn: true, expectedHighlightIds: ['param-card-StageLight'] },
+    { id: 'lighting_n_col_0', expectParamBtn: true, expectedHighlightIds: ['param-card-LightingN'] },
+    { id: 'hud_score_digit_0', expectParamBtn: true, expectedHighlightIds: ['param-card-FontGlyphScoreDigit0'] },
+    { id: 'hud_acc_glyph_2', expectParamBtn: true, expectedHighlightIds: ['param-card-FontGlyphScoreDot'] },
+  ];
+
+  // 额外检查当前帧实际出现的音符元素（单键 / 长条）
+  const dynamicNoteCases = await page.evaluate(() => {
+    const picked = [];
+    for (const prefix of ['note_', 'hold_head_', 'hold_body_', 'hold_tail_']) {
+      const found = canvasInteractiveElements.find((e) => e.id.startsWith(prefix));
+      if (found) {
+        picked.push({
+          id: found.id,
+          expectParamBtn: false,
+          expectedHighlightIds: [`param-card-${found.paramKey}`]
+        });
+      }
+    }
+    return picked;
+  });
+  cases.push(...dynamicNoteCases);
+
+  for (const testCase of cases) {
+    // 每次测试前先关闭浮窗，避免右侧贴图编辑窗口遮挡画布右侧元素的悬浮卡片按钮
+    await page.evaluate(async () => {
+      if (typeof textureImageEditorUi !== 'undefined' && textureImageEditorUi &&
+          document.getElementById('textureImageEditorModal').classList.contains('active')) {
+        await textureImageEditorUi.close({ unsavedDecision: 'discard' });
+      }
+    });
+
+    const selected = await page.evaluate((id) => {
+      const elem = canvasInteractiveElements.find((e) => e.id === id);
+      if (!elem) return null;
+      selectedCanvasElement = elem;
+      syncCanvasSelectedCard(elem);
+      const paramBtn = document.getElementById('cardLocateParamBtn');
+      const texBtn = document.getElementById('cardReplaceTextureBtn');
+      return {
+        paramVisible: paramBtn && getComputedStyle(paramBtn).display !== 'none',
+        texVisible: texBtn && getComputedStyle(texBtn).display !== 'none',
+        texLabel: texBtn ? texBtn.textContent.trim() : ''
+      };
+    }, testCase.id);
+
+    expect(selected, `element ${testCase.id} should exist`).not.toBeNull();
+    expect(selected.paramVisible, `${testCase.id} param button visibility`).toBe(testCase.expectParamBtn);
+    expect(selected.texVisible, `${testCase.id} locate-texture button visibility`).toBe(true);
+    expect(selected.texLabel, `${testCase.id} locate-texture button label`).toBe('定位贴图');
+
+    await page.click('#cardReplaceTextureBtn');
+    await page.waitForFunction((firstId) => {
+      const grid = document.getElementById('textureImagePickerGrid');
+      const card = document.getElementById(firstId);
+      if (!grid || !card || grid.classList.contains('is-locating')) return false;
+      const gr = grid.getBoundingClientRect();
+      const cr = card.getBoundingClientRect();
+      return cr.height > 0 && cr.top >= gr.top - 5 && cr.bottom <= gr.bottom + 5;
+    }, testCase.expectedHighlightIds[0], { timeout: 5000 });
+
+    const state = await page.evaluate(() => ({
+      textureEditorActive: document.getElementById('textureImageEditorModal').classList.contains('active'),
+      detailedSettingsActive: document.getElementById('skinEditorModal').classList.contains('active'),
+      pickerVisible: getComputedStyle(document.getElementById('textureImagePickerView')).display !== 'none',
+      activeTab: textureImageEditorUi.getState().activeTabId,
+      highlightedIds: Array.from(document.querySelectorAll('#textureImagePickerGrid .highlight-pulse')).map((el) => el.id)
+    }));
+
+    expect(state.textureEditorActive, `${testCase.id} should open texture editor`).toBe(true);
+    expect(state.detailedSettingsActive, `${testCase.id} should not open detailed settings`).toBe(false);
+    expect(state.pickerVisible, `${testCase.id} should show picker view`).toBe(true);
+    expect(state.activeTab, `${testCase.id} should activate menu tab`).toBe('menu');
+    expect(state.highlightedIds, `${testCase.id} highlighted ids`).toEqual(
+      expect.arrayContaining(testCase.expectedHighlightIds)
+    );
+  }
+
+  // 验证更靠下的非游戏内分类（选歌 / 暂停 / 失败 / 结算）以及跨全长回跳顶部均能精准滚入视口
+  for (const key of ['songselect-top', 'pause-overlay', 'fail-background', 'ranking-panel', 'NoteImage0']) {
+    await page.evaluate((k) => focusParameter(k), key);
+    await page.waitForFunction((targetId) => {
+      const grid = document.getElementById('textureImagePickerGrid');
+      const card = document.getElementById(targetId);
+      if (!grid || !card || grid.classList.contains('is-locating')) return false;
+      const gr = grid.getBoundingClientRect();
+      const cr = card.getBoundingClientRect();
+      return cr.height > 0 && cr.top >= gr.top - 5 && cr.bottom <= gr.bottom + 5;
+    }, `param-card-${key}`, { timeout: 5000 });
+  }
+
+  // 贴图编辑窗口处于折叠态时，点击「定位贴图」应自动展开并高亮目标贴图
+  await page.evaluate(() => {
+    const dialog = document.getElementById('textureImageEditorDialog');
+    if (dialog && !dialog.classList.contains('is-collapsed')) {
+      document.getElementById('collapseTextureImageEditorBtn').click();
+    }
+    const elem = canvasInteractiveElements.find((e) => e.id === 'stageLeft');
+    selectedCanvasElement = elem;
+    syncCanvasSelectedCard(elem);
+  });
+  await page.click('#cardReplaceTextureBtn');
+  const uncollapsedState = await page.evaluate(() => ({
+    collapsed: document.getElementById('textureImageEditorDialog').classList.contains('is-collapsed'),
+    highlighted: document.getElementById('param-card-StageLeft').classList.contains('highlight-pulse')
+  }));
+  expect(uncollapsedState.collapsed).toBe(false);
+  expect(uncollapsedState.highlighted).toBe(true);
+
+  // 非贴图元素不显示「定位贴图」，只显示「定位参数」
+  for (const id of ['hitPosition', 'track_col_0', 'hud_progress_pie']) {
+    const state = await page.evaluate((elemId) => {
+      const elem = canvasInteractiveElements.find((e) => e.id === elemId);
+      if (!elem) return null;
+      selectedCanvasElement = elem;
+      syncCanvasSelectedCard(elem);
+      const paramBtn = document.getElementById('cardLocateParamBtn');
+      const texBtn = document.getElementById('cardReplaceTextureBtn');
+      return {
+        paramVisible: paramBtn && getComputedStyle(paramBtn).display !== 'none',
+        texVisible: texBtn && getComputedStyle(texBtn).display !== 'none'
+      };
+    }, id);
+    expect(state, `element ${id} should exist`).not.toBeNull();
+    expect(state.paramVisible, `${id} should show locate-param`).toBe(true);
+    expect(state.texVisible, `${id} should hide locate-texture`).toBe(false);
+  }
+
+  expect(errors).toEqual([]);
+});
 

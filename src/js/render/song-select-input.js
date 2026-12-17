@@ -182,7 +182,6 @@
                 return;
             }
             if (sh.hitContains(hits.footer.random, point)) {
-                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 host.pickRandom(false);
                 return;
             }
@@ -196,7 +195,7 @@
             }
             if (sh.hitContains(hits.wedge, point)) return;
             if (sh.hitContains(hits.groupBox, point)) {
-                triggerSongSelectSound(['select-expand', 'click-short-confirm']);
+                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 current.group = Catalog().cycle(Catalog().GROUPS, current.group, 1);
                 current.collapsed = {};
                 current.expandedGroupKey = null;
@@ -213,7 +212,7 @@
             }
             for (let i = 0; i < hits.tabs.length; i++) {
                 if (sh.hitContains(hits.tabs[i], point)) {
-                    triggerSongSelectSound(['select-expand', 'click-short-confirm']);
+                    triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                     current.group = hits.tabs[i].id;
                     current.collapsed = {};
                     current.expandedGroupKey = null;
@@ -409,7 +408,8 @@
             bindCanvas: bindCanvas,
             attachKeyboard: attachKeyboard,
             detachKeyboard: detachKeyboard,
-            cancelDrag: cancelDrag
+            cancelDrag: cancelDrag,
+            isDragging: function () { return dragging; }
         };
     }
 

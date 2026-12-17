@@ -118,6 +118,9 @@ ordered according to the groups below.
 - `ui/canvas-key-image-height.js`: KeyImage height baselines, magnet and persistence.
 - `ui/canvas-interactions.js`: canvas selection and drag behavior.
 - `ui/shortcuts.js`: keyboard shortcuts.
+- `ui/scene-layer-catalog.js`: declarative 5-scene layer catalog, search filtering, and normalized canvas highlight rect resolution.
+- `ui/left-info-panel.js`: collapsible left sidebar, top-row expandable layer search bar, and details/layers section fold state machine.
+- `ui/left-layer-panel.js`: left sidebar compact layer tree renderer, shared highlight overlay, and bidirectional canvas/editor sync.
 - `ui/app-shell.js`: final startup wiring.
 - `ui/agent-session-config-hitsounds.js`: Agent session config parameter patch/reset and hitsound operations.
 - `ui/agent-session-textures.js`: Agent session texture inspect, upload, edit, stretch-fix, create and long-body automation.

@@ -900,7 +900,7 @@
                 (Array.isArray(paramKeys) ? paramKeys : [paramKeys])
                     .filter((key) => typeof key === 'string' && key)
             ));
-            if (keys.length === 0 || !open()) return false;
+            if (keys.length === 0 || !open({ skipRenderPicker: true })) return false;
 
             activateTab('menu', { force: true });
             const searchInput = byId('textureImagePickerSearch');
@@ -923,7 +923,7 @@
                 }
                 cards.push(card);
             }
-            if (cards.length !== keys.length) return false;
+            if (cards.length === 0) return false;
 
             for (const card of cards) {
                 if (card._textureFocusTimer) clearTimeout(card._textureFocusTimer);
@@ -933,7 +933,7 @@
                     card._textureFocusTimer = null;
                 }, 3500);
             }
-            cards[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            scrollFocusedCardsIntoView(byId('textureImagePickerGrid'), cards);
             return true;
         }
         const api = Object.freeze({ setViews, isKeyImageSaveMenuAvailable, closeTextureImageSaveMenu, toggleTextureImageSaveMenu, updateSelectionSummary, resetTransformInputs, calculatePreviewViewport, drawPreviewTransparencyBackground, fillPreviewOutsideBounds, renderPreview, updateMeta, TEXTURE_PICKER_SUBGROUP_DEFS, TEXTURE_PICKER_SUBGROUP_INDEX, resolveTexturePickerSubgroup, matchesTexturePickerQuery, buildTexturePickerSubgroupCard, appendPickerGroupItem, renderPicker, focusTexturePickerParams });

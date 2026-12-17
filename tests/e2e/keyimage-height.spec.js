@@ -339,7 +339,7 @@ test('选中 KeyImage 后点击更换贴图会定位并高亮同轨 KeyImage 与
   await page.mouse.click(handle.x, handle.y);
   await page.waitForFunction(() => selectedCanvasElement && selectedCanvasElement.id === 'key_0');
   await page.waitForFunction(() =>
-    document.getElementById('cardReplaceTextureBtn').textContent.includes('定位按键贴图')
+    document.getElementById('cardReplaceTextureBtn').textContent.trim() === '定位贴图'
   );
 
   await page.click('#cardReplaceTextureBtn');

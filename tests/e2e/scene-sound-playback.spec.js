@@ -89,9 +89,9 @@ test('阶段 3：5 个场景视图音效与 BGM 联动、回退链、切页停�
   const hoverEvt = pauseEvents.find((e) => e.keys[0] === 'pause-continue-hover');
   const clickEvt = pauseEvents.find((e) => e.keys[0] === 'pause-continue-click');
   expect(hoverEvt.keys).toEqual(['pause-continue-hover', 'pause-hover', 'menuclick']);
-  expect(hoverEvt.resolvedPath).toBe('menuclick.mp3');
+  expect(hoverEvt.resolvedPath).toBe('pause-hover.mp3');
   expect(clickEvt.keys).toEqual(['pause-continue-click', 'menuhit']);
-  expect(clickEvt.resolvedPath).toBe('menuhit.mp3');
+  expect(clickEvt.resolvedPath).toBe('pause-continue-click.mp3');
 
   // 切回游戏内：pause-loop 必须停止
   await page.click('#tabViewGameplay');
@@ -132,21 +132,41 @@ test('阶段 3：5 个场景视图音效与 BGM 联动、回退链、切页停�
   await page.click('#tabViewGameplay');
   expect(await page.evaluate(() => Object.keys(getUiSoundDebugSnapshot().activeOneShots))).toHaveLength(0);
 
-  // 5. 选歌视图：切换难度 / Mod 开关 check-on & check-off / Enter 进入游玩 menuhit
+  // 5. 选歌视图：切换难度 select-difficulty.mp3（光标静止滚动不误触 menuclick）/ Mod check-off.mp3 / Enter 进入游玩 menuhit
   await page.evaluate(() => resetUiSoundDebugEvents());
   await page.click('#tabViewSongSelect');
   await expect(page.locator('#songSelectCanvas')).toBeVisible();
   await page.waitForTimeout(200);
+  const ssBox = await page.locator('#songSelectCanvas').boundingBox();
+  // 先把光标停在选歌卡片区域，验证键盘切难度滚动时不会连带误触发 menuclick
+  await page.mouse.move(ssBox.x + ssBox.width * 0.72, ssBox.y + ssBox.height * 0.5);
+  await page.waitForTimeout(120);
+  const initialSelectedKey = await page.evaluate(() => window.SongSelectPreview.getSelectedKey());
+  await page.evaluate(() => resetUiSoundDebugEvents());
+  await page.keyboard.press('ArrowDown');
+  if ((await page.evaluate(() => window.SongSelectPreview.getSelectedKey())) === initialSelectedKey) {
+    await page.keyboard.press('ArrowUp');
+  }
+  await page.waitForFunction(() =>
+    getUiSoundDebugSnapshot().events.some((e) => e.keys[0] === 'select-difficulty' && e.played)
+  );
+  await page.waitForTimeout(260);
+  const diffSwitchEvents = await page.evaluate(() => getUiSoundDebugSnapshot().events);
+  const diffEvt = diffSwitchEvents.find((e) => e.keys[0] === 'select-difficulty');
+  expect(diffEvt?.played).toBe(true);
+  expect(diffEvt?.resolvedPath).toBe('select-difficulty.mp3');
+  expect(diffSwitchEvents.some((e) => e.keys[0] === 'menuclick')).toBe(false);
+
   await page.keyboard.press('F1'); // 打开 Mod 面板
   await page.waitForFunction(() => window.SongSelectPreview.isModsOpen());
-  await page.keyboard.press('1'); // 重置 Mod -> check-off
+  await page.keyboard.press('1'); // 重置 Mod -> check-off.mp3
   await page.keyboard.press('Escape'); // 关闭 Mod 面板 -> click-short-confirm / menuback
   await page.waitForFunction(() => !window.SongSelectPreview.isModsOpen());
   await page.keyboard.press('Enter'); // 进入游玩 -> menuhit
   await expect(page.locator('#gameCanvas')).toBeVisible();
 
   await page.waitForFunction(() =>
-    getUiSoundDebugSnapshot().events.some((e) => e.keys.includes('check-off') && e.played) &&
+    getUiSoundDebugSnapshot().events.some((e) => e.keys.includes('check-off') && e.resolvedPath === 'check-off.mp3' && e.played) &&
     getUiSoundDebugSnapshot().events.some((e) => e.keys[0] === 'menuhit' && e.played)
   );
 

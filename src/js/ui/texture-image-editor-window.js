@@ -149,7 +149,7 @@
             return true;
         }
 
-        function open() {
+        function open(options = {}) {
             const modal = byId('textureImageEditorModal');
             if (!modal) return false;
             const skinEditingReady = syncSkinEditingAvailabilityUI();
@@ -163,6 +163,15 @@
                 textureEditorCloseTimer = null;
             }
             modal.classList.remove('is-closing');
+            const editorDialog = byId('textureImageEditorDialog');
+            if (editorDialog && editorDialog.classList.contains('is-collapsed')) {
+                editorDialog.classList.remove('is-collapsed');
+                const collapseBtnEl = byId('collapseTextureImageEditorBtn');
+                if (collapseBtnEl) {
+                    collapseBtnEl.textContent = '−';
+                    collapseBtnEl.title = '折叠窗口';
+                }
+            }
             if (modal.classList.contains('active') && !wasClosing) {
                 if (typeof bringFloatingWindowToFront === 'function') {
                     bringFloatingWindowToFront('texture-editor');
@@ -208,9 +217,105 @@
             const librarySearch = byId('textureImageLibrarySearch');
             if (librarySearch) librarySearch.value = '';
             setTextureImageSearchPopoverOpen(false);
-            renderPicker();
+            if (!options.skipRenderPicker) renderPicker();
             setViews(true);
             return true;
+        }
+
+        function scrollFocusedCardsIntoView(container, cards) {
+            const list = (Array.isArray(cards) ? cards : [cards]).filter(Boolean);
+            if (!list.length) return;
+            if (!container) {
+                list[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            if (container._locateScrollCleanup) {
+                container._locateScrollCleanup();
+                container._locateScrollCleanup = null;
+            }
+            container.classList.add('is-locating');
+            void container.offsetHeight;
+
+            // 记录各展开分类区块的真实高度，避免移除 .is-locating 恢复 content-visibility: auto 后发生滚动跳回
+            const blocks = container.querySelectorAll('.param-category-block:not(.collapsed)');
+            for (let i = 0; i < blocks.length; i++) {
+                const h = Math.round(blocks[i].offsetHeight);
+                if (h > 0) blocks[i].style.containIntrinsicSize = `auto ${h}px`;
+            }
+
+            const containerRect = container.getBoundingClientRect();
+            const scaleY = (container.offsetHeight > 0 && containerRect.height > 0)
+                ? (containerRect.height / container.offsetHeight)
+                : 1;
+            const currentScroll = container.scrollTop;
+            let minTop = Infinity;
+            let maxBottom = -Infinity;
+            let firstTop = 0;
+            let firstHeight = 0;
+            for (let i = 0; i < list.length; i++) {
+                const rect = list[i].getBoundingClientRect();
+                const top = currentScroll + (rect.top - containerRect.top) / scaleY;
+                const bottom = currentScroll + (rect.bottom - containerRect.top) / scaleY;
+                if (i === 0) {
+                    firstTop = top;
+                    firstHeight = Math.max(0, bottom - top);
+                }
+                if (top < minTop) minTop = top;
+                if (bottom > maxBottom) maxBottom = bottom;
+            }
+
+            const viewH = container.clientHeight || 0;
+            const spanH = Math.max(0, maxBottom - minTop);
+            let targetTop;
+            if (spanH > 0 && spanH <= viewH - 32) {
+                targetTop = minTop - (viewH - spanH) / 2;
+            } else {
+                targetTop = firstTop - Math.max(24, (viewH - firstHeight) / 2);
+            }
+            const maxScroll = Math.max(0, container.scrollHeight - viewH);
+            const clampedTop = Math.max(0, Math.min(maxScroll, Math.round(targetTop)));
+            const alreadyAtTarget = Math.abs(container.scrollTop - clampedTop) <= 2;
+
+            let finished = false;
+            let fallbackTimer = null;
+            const finishLocateScroll = () => {
+                if (finished) return;
+                finished = true;
+                if (fallbackTimer) {
+                    clearTimeout(fallbackTimer);
+                    fallbackTimer = null;
+                }
+                container.removeEventListener('scrollend', finishLocateScroll);
+                if (container._locateScrollCleanup === cleanupOnly) {
+                    container._locateScrollCleanup = null;
+                }
+                container.classList.remove('is-locating');
+            };
+            const cleanupOnly = () => {
+                if (finished) return;
+                finished = true;
+                if (fallbackTimer) {
+                    clearTimeout(fallbackTimer);
+                    fallbackTimer = null;
+                }
+                container.removeEventListener('scrollend', finishLocateScroll);
+                container._locateScrollCleanup = null;
+            };
+            container._locateScrollCleanup = cleanupOnly;
+
+            if (alreadyAtTarget) {
+                finishLocateScroll();
+                return;
+            }
+
+            container.addEventListener('scrollend', finishLocateScroll, { once: true });
+            container.scrollTo({ top: clampedTop, behavior: 'smooth' });
+            fallbackTimer = setTimeout(() => {
+                if (!finished && Math.abs(container.scrollTop - clampedTop) > 2) {
+                    container.scrollTop = clampedTop;
+                }
+                finishLocateScroll();
+            }, 1400);
         }
 
         function getTextureImageSearchContext() {
@@ -533,6 +638,7 @@
             refreshTextureImageEditorAfterSkinHistory,
             refreshTextureImageEditorAfterSkinImport,
             open,
+            scrollFocusedCardsIntoView,
             getTextureImageSearchContext,
             syncTextureImageSearchPopoverPosition,
             syncTextureImageSearchUI,

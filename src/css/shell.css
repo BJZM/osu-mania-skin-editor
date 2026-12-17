@@ -419,10 +419,10 @@
             min-height: 0;
             overflow-y: auto;
             overflow-x: hidden;
-            padding: 10px 14px 14px 14px;
+            padding: 8px 14px 14px 14px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 8px;
             box-sizing: border-box;
             scrollbar-width: thin;
             scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
@@ -438,7 +438,7 @@
         }
 
         .left-sidebar-group + .left-sidebar-group {
-            padding-top: 10px;
+            padding-top: 8px;
             border-top: 1px solid rgba(255, 255, 255, 0.06);
         }
 
@@ -531,7 +531,7 @@
             flex-direction: column;
             gap: 12px;
             width: 100%;
-            margin-top: 4px;
+            margin-top: 8px;
             padding-top: 10px;
             border-top: 1px solid rgba(255, 255, 255, 0.06);
             box-sizing: border-box;

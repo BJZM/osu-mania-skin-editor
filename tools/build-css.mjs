@@ -9,6 +9,7 @@ const modules = [
   'components.css',
   'player.css',
   'shell.css',
+  'left-layer-panel.css',
   'shell-overlays.css',
   'skin-editor.css',
   'skin-editor-params.css',

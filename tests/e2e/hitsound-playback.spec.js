@@ -199,7 +199,7 @@ test('默认皮肤在没有皮肤 ZIP 时提供 Legacy 打击音效回退', asyn
   expect(resolved.refs).toHaveLength(1);
   expect(resolved.refs[0].source).toBe('default');
   expect(resolved.refs[0].path).toBe('normal-hitnormal.wav');
-  expect(resolved.catalog).toHaveLength(28);
+  expect(resolved.catalog).toHaveLength(32);
   expect(resolved.catalog.every((group) => group.source === 'default')).toBe(true);
   expect(resolved.snapshot.loadedSampleCount).toBeGreaterThan(0);
   expect(resolved.snapshot.failedSampleCount).toBe(0);

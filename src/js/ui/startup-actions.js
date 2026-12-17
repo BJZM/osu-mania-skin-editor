@@ -154,6 +154,11 @@
                         : t('皮肤来源已就绪，请继续导入谱面'))
                     : t('使用 osu!stable 官方默认皮肤作为工作区');
             }
+            if (window.LeftLayerPanel && typeof window.LeftLayerPanel.refresh === 'function') {
+                window.LeftLayerPanel.refresh({ preserveSelection: isStartupWorkspaceReady() });
+            } else if (typeof window.syncLeftLayersAvailability === 'function') {
+                window.syncLeftLayersAvailability();
+            }
         }
 
         function markStartupBeatmapReady(fileName, options = {}) {

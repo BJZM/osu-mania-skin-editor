@@ -24,8 +24,6 @@
             const cardCloseBtn = document.getElementById('cardCloseBtn');
             const cardLocateBtn = document.getElementById('cardLocateParamBtn');
             const cardReplaceBtn = document.getElementById('cardReplaceTextureBtn');
-            const cardReplaceScorebarBgBtn = document.getElementById('cardReplaceScorebarBgBtn');
-            const cardReplaceScorebarColourBtn = document.getElementById('cardReplaceScorebarColourBtn');
             const cardWidthDecBtn = document.getElementById('cardWidthDecBtn');
             const cardWidthIncBtn = document.getElementById('cardWidthIncBtn');
             const cardSpacingDecBtn = document.getElementById('cardSpacingDecBtn');
@@ -36,10 +34,9 @@
 
             if (cardCloseBtn) {
                 cardCloseBtn.onclick = () => {
-                    selectedCanvasElement = null;
-                    const card = document.getElementById('canvasSelectedCard');
-                    if (card) card.style.display = 'none';
-                    drawFrame();
+                    if (typeof clearCanvasElementSelection === 'function') {
+                        clearCanvasElementSelection();
+                    }
                 };
             }
             if (cardLocateBtn) {
@@ -183,12 +180,6 @@
                         renderSkinEditorParams();
                     }
                     showToast('已应用全轨同色', `全部 ${keys} 轨底色已统一为 RGBA(${r}, ${g}, ${b}, ${a})`);
-                };
-            }
-            const cardLocateComboTextureBtn = document.getElementById('cardLocateComboTextureBtn');
-            if (cardLocateComboTextureBtn) {
-                cardLocateComboTextureBtn.onclick = () => {
-                    focusComboTexture();
                 };
             }
 
@@ -496,72 +487,14 @@
             if (cardReplaceBtn) {
                 cardReplaceBtn.onclick = () => {
                     if (!selectedCanvasElement) return;
-                    // 判定提示 (判定结果评价) 由 6 张判定贴图共同决定，不存在「单张对应贴图」：
-                    // 因此点击后不再弹出选取文件的窗口，而是定位到 skin.ini 贴图参数区域，
-                    // 一次性高亮全部判定贴图 (彩300g / 黄300 / 绿200 / 蓝100 / 灰50 / Miss)。
-                    if (selectedCanvasElement.id === 'judgement') {
-                        const located = focusParameter(JUDGEMENT_TEXTURE_PARAM_KEYS);
-                        if (located === false) {
-                            showToast('无法定位判定贴图', '请先确认谱面和皮肤均已载入。');
-                            return;
-                        }
-                        showToast(
-                            '已定位判定贴图',
-                            '参数面板已高亮全部判定贴图：' + JUDGEMENT_TEXTURE_PARAM_KEYS.join(' / ')
-                        );
-                        return;
+                    const textureParamKeys = typeof resolveCanvasElementTextureParamKeys === 'function'
+                        ? resolveCanvasElementTextureParamKeys(selectedCanvasElement)
+                        : [];
+                    if (textureParamKeys.length === 0) return;
+                    const located = focusParameter(textureParamKeys);
+                    if (located === false) {
+                        showToast('无法定位贴图', '请先确认谱面和皮肤均已载入。');
                     }
-                    // 按键贴图的「替换贴图」改为定位到详细设置中的逐轨贴图选项，
-                    // 同时高亮当前轨的 KeyImage 与 KeyImageD，便于连续替换这两种状态。
-                    if (selectedCanvasElement.id.startsWith('key_') && selectedCanvasElement.colIndex != null) {
-                        const col = selectedCanvasElement.colIndex;
-                        const keyImageParam = `KeyImage${col}`;
-                        const keyImageDownParam = `KeyImage${col}D`;
-                        const located = focusParameter([keyImageParam, keyImageDownParam]);
-                        if (located === false) {
-                            showToast('无法定位按键贴图', `未找到 ${keyImageParam} 或 ${keyImageDownParam}。`);
-                            return;
-                        }
-                        showToast(
-                            '已定位按键贴图',
-                            `参数面板已高亮 ${keyImageParam} 与 ${keyImageDownParam}`
-                        );
-                        return;
-                    }
-                    // 打击特效 (LightingN / LightingL) 本质是多帧动态贴图序列：
-                    // 点击「替换贴图」不再弹「单张图片」选择框，而是直接打开动态贴图序列管理器。
-                    if (selectedCanvasElement.openAnimOnReplace && typeof openAnimTextureEditor === 'function') {
-                        openAnimTextureEditor(
-                            selectedCanvasElement.textureName,
-                            selectedCanvasElement.textureKey,
-                            selectedCanvasElement.textureParamKey || selectedCanvasElement.paramKey,
-                            '1x',
-                            getCardKeys()
-                        );
-                        return;
-                    }
-                    // 注意：必须使用 textureParamKey（该元素对应的「贴图参数键」）而不是 paramKey。
-                    // 有些画布元素同时承载「数值参数」与「贴图」（如按键发光 = LightPosition + StageLight、
-                    // 判定线 = HitPosition + StageHint）；若误传 paramKey，会把贴图名写进数值参数，
-                    // 导致 skin.ini 出现 `LightPosition: xxx.png` 这类污染。
-                    triggerTextureUpload(
-                        selectedCanvasElement.textureName,
-                        selectedCanvasElement.textureKey,
-                        selectedCanvasElement.textureParamKey || selectedCanvasElement.paramKey,
-                        selectedCanvasElement.colIndex,
-                        null,
-                        getCardKeys()
-                    );
-                };
-            }
-            if (cardReplaceScorebarBgBtn) {
-                cardReplaceScorebarBgBtn.onclick = () => {
-                    triggerTextureUpload('scorebar-bg', null, 'scorebar-bg', null, null, getCardKeys());
-                };
-            }
-            if (cardReplaceScorebarColourBtn) {
-                cardReplaceScorebarColourBtn.onclick = () => {
-                    triggerTextureUpload('scorebar-colour', null, 'scorebar-colour', null, null, getCardKeys());
                 };
             }
 

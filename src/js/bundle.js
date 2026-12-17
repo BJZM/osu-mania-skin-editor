@@ -379,15 +379,19 @@ window.DEFAULT_SKIN_HITSOUND_ASSETS = [
   "sectionpass.mp3",
   "sectionfail.mp3",
   "count.wav",
+  "pause-hover.mp3",
+  "pause-continue-click.mp3",
+  "pause-retry-click.mp3",
+  "pause-back-click.mp3",
   "menuhit.mp3",
   "menuclick.mp3",
   "menuback.mp3",
   "click-short.mp3",
   "click-short-confirm.mp3",
-  "check-on.wav",
-  "check-off.wav",
-  "select-expand.wav",
-  "select-difficulty.wav"
+  "check-on.mp3",
+  "check-off.mp3",
+  "select-expand.mp3",
+  "select-difficulty.mp3"
 ];
 window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
 // --- END default_skin.js ---
@@ -979,6 +983,7 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '部分文件不能加载可能出现问题': 'Some files could not be loaded',
                 '已应用给所有轨道': 'Applied to all columns',
                 '已应用全轨同色': 'Applied one color to all columns',
+                '无法定位贴图': 'Unable to locate texture',
                 '无法定位判定贴图': 'Unable to locate judgement textures',
                 '已定位判定贴图': 'Judgement textures located',
                 '无法定位按键贴图': 'Unable to locate key textures',
@@ -1047,6 +1052,8 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '菜单': 'Menu',
                 '定位参数': 'Locate parameter',
                 '在详细设置中定位此参数': 'Locate this parameter in detailed settings',
+                '定位贴图': 'Locate texture',
+                '在贴图编辑窗口中定位此贴图': 'Locate this texture in the texture editor',
                 '定位到连击数字使用的贴图': 'Locate the combo number texture',
                 '在画布上预览 Hold 连击数字变色': 'Preview long-note combo tint on the canvas',
                 '在画布上预览当前断连遮罩颜色': 'Preview the current combo-break color on the canvas',
@@ -1786,7 +1793,78 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '输入 score-percent 透明垫片的 1x 逻辑宽度 (1 - 2000，1 = 仅隐藏百分号):': 'Enter the 1x logical width of the transparent score-percent spacer (1–2000; 1 hides only the percent sign):',
                 '输入新的打击特效宽度 (0 - 300，480p 虚拟像素；0 = 跟随列宽):': 'Enter a new hit-lighting width (0–300, 480p virtual pixels; 0 follows column width):',
                 '输入新的数值 (0 - 1000):': 'Enter a new value (0–1000):',
-                'ini 未指定 (实际使用: score 字体贴图)': 'Not set in skin.ini (using: score font textures)'
+                'ini 未指定 (实际使用: score 字体贴图)': 'Not set in skin.ini (using: score font textures)',
+                '页面元素': 'Page elements',
+                '开发中': 'In dev',
+                '页面元素选择功能仍在开发中': 'Page element selection is still under development',
+                '页面元素选择功能仍在开发中，部分功能与交互可能尚未完善。': 'Page element selection is still under development; some features and interactions may be incomplete.',
+                '收起页面元素': 'Collapse page elements',
+                '展开页面元素': 'Expand page elements',
+                '当前场景页面元素': 'Page elements in current scene',
+                '搜索图层': 'Search layers',
+                '搜索图层...': 'Search layers...',
+                '收起搜索': 'Collapse search',
+                '未找到匹配图层': 'No matching layers found',
+                '已自定义贴图': 'Customized texture',
+                '请先在启动面板选择或导入皮肤后再编辑参数。': 'Choose or import a skin on the startup panel before editing parameters.',
+                '音符与特效': 'Notes and effects',
+                'HUD 与判定': 'HUD and judgement',
+                '背景与外框': 'Background and frame',
+                '轮盘与导航': 'Carousel and navigation',
+                '底栏与模式': 'Footer and mode',
+                'Mod 面板与按钮': 'Mods panel and buttons',
+                '背景与顶栏': 'Background and header',
+                '第 1 页成绩与操作': 'Page 1 results and actions',
+                '第 2 页在线排行': 'Page 2 online ranking',
+                '全部评级图标': 'All grade emblems',
+                '叠加层': 'Overlay',
+                '操作按钮': 'Action buttons',
+                '背景': 'Background',
+                '轨道底板': 'Column background',
+                '左侧边框': 'Stage left',
+                '右侧边框': 'Stage right',
+                '舞台底部': 'Stage bottom',
+                '按键底图': 'Key texture',
+                '单键音符': 'Normal note',
+                '长条头部': 'Long-note head',
+                '长条身体': 'Long-note body',
+                '长条尾部': 'Long-note tail',
+                '按键光效': 'Stage light',
+                '判定文字': 'Judgement text',
+                '连击数字': 'Combo numbers',
+                '分数 / 准度': 'Score / Accuracy',
+                '菜单背景': 'Menu background',
+                '选歌顶栏': 'Song select header',
+                '选歌底栏': 'Song select footer',
+                '背景脉冲图标': 'Background pulse icon',
+                '背景飘星': 'Background star particles',
+                '曲目卡片底板': 'Song card background',
+                '分组选项卡': 'Group tabs',
+                '难度星星': 'Difficulty star',
+                '返回按钮': 'Back button',
+                'Mode 按钮': 'Mode button',
+                'Mania 小图标': 'Mania small icon',
+                'Mods 按钮': 'Mods button',
+                'Random 按钮': 'Random button',
+                'Options 按钮': 'Options button',
+                '长条按钮': 'Bar button',
+                '暂停叠加层': 'Pause overlay',
+                '继续按钮': 'Continue button',
+                '重试按钮': 'Retry button',
+                '返回菜单按钮': 'Back to menu button',
+                '失败背景': 'Fail background',
+                '结算面板底板': 'Ranking panel',
+                '结算页标题': 'Ranking title',
+                'Max Combo 标签': 'Max Combo label',
+                'Accuracy 标签': 'Accuracy label',
+                '结算评级': 'Ranking grade',
+                '全连 Perfect': 'Full Combo Perfect',
+                '多人胜利 Winner': 'Multiplayer Winner',
+                '回放按钮': 'Replay button',
+                '在线排行横幅': 'Online ranking banner',
+                '个人资料卡': 'User profile card',
+                '等级进度条': 'Level progress bar',
+                '复选框图标': 'Checkbox icons'
             },
             html: {
                 '无视图片自身宽度，强制拉伸或压缩到该轨的 ColumnWidth。每轨各自拉满，所以同一张贴图在不同列宽下显示宽度也不同。': 'Ignore the texture’s native width and <strong>stretch or compress it to the column’s <code>ColumnWidth</code></strong>. Every column fills its own width, so the same texture appears wider or narrower in different columns.',
@@ -1891,6 +1969,8 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 [/^固定文件名: (.+?) \(当前未配置\)$/, 'Fixed filename: $1 (unset)'],
                 [/^已将 (.+?) 应用到 (.+?)。$/, 'Applied $1 to $2.'],
                 [/^Mod: (\d+K) 模式$/, 'Mod: $1 mode'],
+                [/^评级 ([A-Z]+)$/, 'Grade $1'],
+                [/^小号评级 ([A-Z]+)$/, 'Small grade $1'],
                 [/^选歌 Mod 选择界面中 (\d+K) 键数切换图标贴图。$/, '$1 key-count mod icon in the song select Mods overlay.'],
                 [/^ini 未指定 \(实际使用: (.+)\)$/, 'Not set in skin.ini (using: $1)'],
                 [/^ini 未指定 \((.+?) 不存在\)$/, 'Not set in skin.ini ($1 not found)'],
@@ -14719,8 +14799,8 @@ async function getBeatmapDecoder() {
                         columnStartRaw, columnPressed, colXCache, keysUnderNotes,
                     });
                 }
-
                 gameplayRenderVersion += 1;
+                notifyGameplayLayerPresence({ stageBottomImg, columnPressed, activeNoteElements, activeStageLightBoxes, activeLightingBoxes, currentCombo, comboAnimState, comboburstAnimationActive, hudInteractiveElements });
 
             } catch (err) {
                 console.error("[drawFrame] 渲染异常（已捕获并跳过）：", err);
@@ -14758,6 +14838,12 @@ async function getBeatmapDecoder() {
                 } else if (currentStageView !== 'gameplay' && typeof window.notifyStageViewGameplayUpdated === 'function') {
                     window.notifyStageViewGameplayUpdated();
                 }
+            }
+        }
+
+        function notifyGameplayLayerPresence(frameState) {
+            if (window.LeftLayerPanel && typeof window.LeftLayerPanel.syncGameplayPresence === 'function') {
+                window.LeftLayerPanel.syncGameplayPresence(frameState);
             }
         }
 // --- END render/frame.js ---
@@ -15147,6 +15233,9 @@ async function getBeatmapDecoder() {
                     id: `hud_score_digit_${i}`,
                     name: `右上角分数数字 ${ch}`,
                     paramKey: 'ScorePrefix',
+                    textureParamKey: (typeof getFontGlyphTextureKey === 'function')
+                        ? getFontGlyphTextureKey('score', ch)
+                        : `FontGlyphScoreDigit${ch}`,
                     category: 'Fonts',
                     x: Math.min(drawX, slotX),
                     y: scoreTopY,
@@ -15237,10 +15326,14 @@ async function getBeatmapDecoder() {
                     const elemW = Math.max(glyph.charW, glyph.slotW, 10 * scale768);
                     const elemH = Math.max(glyph.charH, accH, 12 * scale768);
 
+                    const glyphTextureParamKey = (typeof getFontGlyphTextureKey === 'function')
+                        ? getFontGlyphTextureKey('score', glyph.ch)
+                        : (glyph.ch === '.' ? 'FontGlyphScoreDot' : (glyph.ch === '%' ? 'FontGlyphScorePercent' : `FontGlyphScoreDigit${glyph.ch}`));
                     hudInteractiveElements.push({
                         id: `hud_acc_glyph_${i}`,
                         name: `右上角准度${glyphLabel}`,
                         paramKey: 'ScorePrefix',
+                        textureParamKey: glyphTextureParamKey,
                         category: 'Fonts',
                         x: Math.min(drawX, curAccX),
                         y: accTopY,
@@ -19426,7 +19519,6 @@ async function getBeatmapDecoder() {
                 return;
             }
             if (sh.hitContains(hits.footer.random, point)) {
-                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 host.pickRandom(false);
                 return;
             }
@@ -19440,7 +19532,7 @@ async function getBeatmapDecoder() {
             }
             if (sh.hitContains(hits.wedge, point)) return;
             if (sh.hitContains(hits.groupBox, point)) {
-                triggerSongSelectSound(['select-expand', 'click-short-confirm']);
+                triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                 current.group = Catalog().cycle(Catalog().GROUPS, current.group, 1);
                 current.collapsed = {};
                 current.expandedGroupKey = null;
@@ -19457,7 +19549,7 @@ async function getBeatmapDecoder() {
             }
             for (let i = 0; i < hits.tabs.length; i++) {
                 if (sh.hitContains(hits.tabs[i], point)) {
-                    triggerSongSelectSound(['select-expand', 'click-short-confirm']);
+                    triggerSongSelectSound(['click-short-confirm', 'menuhit']);
                     current.group = hits.tabs[i].id;
                     current.collapsed = {};
                     current.expandedGroupKey = null;
@@ -19653,7 +19745,8 @@ async function getBeatmapDecoder() {
             bindCanvas: bindCanvas,
             attachKeyboard: attachKeyboard,
             detachKeyboard: detachKeyboard,
-            cancelDrag: cancelDrag
+            cancelDrag: cancelDrag,
+            isDragging: function () { return dragging; }
         };
     }
 
@@ -19690,8 +19783,10 @@ async function getBeatmapDecoder() {
     let hoverIndex = -1;
     let hoverFooter = null;
     let hoverTabId = null;
+    let hoverChromeBox = null;
     let hits = null;
     let mouse = { x: -1000, y: -1000 };
+    let lastSoundMouse = { x: -1000, y: -1000 };
     let modsOpen = false;
     let modState = null;
     let modHoverId = null;
@@ -19877,8 +19972,16 @@ async function getBeatmapDecoder() {
         }
         const diffs = current.rows.filter(function (row) { return row.kind === 'diff'; });
         if (!diffs.length) return;
-        const row = diffs[Math.floor(Math.random() * diffs.length)];
+        const pool = diffs.length > 1
+            ? diffs.filter(function (row) { return row.key !== current.selectedKey; })
+            : diffs;
+        const candidates = pool.length ? pool : diffs;
+        const row = candidates[Math.floor(Math.random() * candidates.length)];
+        const prevSelectedKey = current.selectedKey;
         applySelection(row);
+        if (current.selectedKey === prevSelectedKey && typeof playUiSound === 'function') {
+            void playUiSound(['select-difficulty', 'menuclick'], { debounceMs: 30, tag: 'ss-diff' });
+        }
     }
 
     function enterGameplay() {
@@ -19912,9 +20015,11 @@ async function getBeatmapDecoder() {
             setMouse: function (pt) { mouse = pt; },
             resetHover: function () {
                 mouse = { x: -1000, y: -1000 };
+                lastSoundMouse = { x: -1000, y: -1000 };
                 hoverIndex = -1;
                 hoverFooter = null;
                 hoverTabId = null;
+                hoverChromeBox = null;
                 modHoverId = null;
                 modeHoverId = null;
             },
@@ -19961,11 +20066,17 @@ async function getBeatmapDecoder() {
         const prevHoverIndex = hoverIndex;
         const prevHoverFooter = hoverFooter;
         const prevHoverTabId = hoverTabId;
+        const prevHoverChromeBox = hoverChromeBox;
         const prevModHoverId = modHoverId;
         const prevModeHoverId = modeHoverId;
+        const pointerMoved = mouse.x !== lastSoundMouse.x || mouse.y !== lastSoundMouse.y;
+        const draggingNow = Boolean(inputController && typeof inputController.isDragging === 'function' && inputController.isDragging());
+        const allowHoverSound = pointerMoved && !draggingNow;
+        lastSoundMouse = { x: mouse.x, y: mouse.y };
         hoverIndex = -1;
         hoverFooter = null;
         hoverTabId = null;
+        hoverChromeBox = null;
         if (modsOpen && Mods()) {
             modHits = Mods().draw(ctx, {
                 width: width,
@@ -19990,7 +20101,7 @@ async function getBeatmapDecoder() {
                     }
                 }
             }
-            if (modHoverId && modHoverId !== prevModHoverId && typeof playUiSound === 'function') {
+            if (allowHoverSound && modHoverId && modHoverId !== prevModHoverId && typeof playUiSound === 'function') {
                 void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-mod-hover' });
             }
             if (canvas) canvas.style.cursor = modHoverId ? 'pointer' : 'default';
@@ -20011,7 +20122,7 @@ async function getBeatmapDecoder() {
                     }
                 }
             }
-            if (modeHoverId && modeHoverId !== prevModeHoverId && typeof playUiSound === 'function') {
+            if (allowHoverSound && modeHoverId && modeHoverId !== prevModeHoverId && typeof playUiSound === 'function') {
                 void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-mode-hover' });
             }
             if (canvas) canvas.style.cursor = modeHoverId === 'mania' ? 'pointer' : 'default';
@@ -20036,20 +20147,24 @@ async function getBeatmapDecoder() {
                     }
                 }
             }
+            if (hits.groupBox && sh.hitContains(hits.groupBox, mouse)) hoverChromeBox = 'group';
+            else if (hits.sortBox && sh.hitContains(hits.sortBox, mouse)) hoverChromeBox = 'sort';
         }
-        if (typeof playUiSound === 'function') {
+        if (allowHoverSound && typeof playUiSound === 'function') {
             if (hoverFooter && hoverFooter !== prevHoverFooter) {
                 const footerKeys = hoverFooter === 'back'
-                    ? ['back-button-hover', 'menuclick']
+                    ? ['back-button-hover', 'click-short', 'menuclick']
                     : ['click-short', 'menuclick'];
                 void playUiSound(footerKeys, { debounceMs: 30, tag: 'ss-footer-hover' });
             } else if (hoverTabId && hoverTabId !== prevHoverTabId) {
                 void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-tab-hover' });
+            } else if (hoverChromeBox && hoverChromeBox !== prevHoverChromeBox) {
+                void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ss-chrome-hover' });
             } else if (hoverIndex >= 0 && hoverIndex !== prevHoverIndex) {
                 void playUiSound('menuclick', { debounceMs: 30, tag: 'ss-row-hover' });
             }
         }
-        if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode' || hoverTabId) ? 'pointer' : 'default';
+        if (canvas) canvas.style.cursor = (hoverFooter === 'mods' || hoverFooter === 'mode' || hoverTabId || hoverChromeBox) ? 'pointer' : 'default';
     }
 
     function resolveBeatClock(now, fallbackBpm) {
@@ -20236,7 +20351,18 @@ async function getBeatmapDecoder() {
         getModState: ensureModState,
         openModeMenu: openModeMenu,
         closeModeMenu: closeModeMenu,
-        isModeMenuOpen: function () { return modeMenuOpen; }
+        isModeMenuOpen: function () { return modeMenuOpen; },
+        getLayoutSnapshot: function () {
+            return {
+                width: canvas ? canvas.width : 0,
+                height: canvas ? canvas.height : 0,
+                hits: hits,
+                modsOpen: modsOpen,
+                modeMenuOpen: modeMenuOpen,
+                modHits: modHits,
+                modeHits: modeHits
+            };
+        }
     };
 })(window);
 // --- END render/song-select-preview.js ---
@@ -20847,7 +20973,15 @@ async function getBeatmapDecoder() {
             stop: stop,
             draw: draw,
             requestRedraw: requestRedraw,
-            onGameplayUpdated: onGameplayUpdated
+            onGameplayUpdated: onGameplayUpdated,
+            getLayoutSnapshot: function () {
+                return {
+                    mode: mode,
+                    width: canvas ? canvas.width : 0,
+                    height: canvas ? canvas.height : 0,
+                    hits: hits
+                };
+            }
         };
     }
 
@@ -22500,7 +22634,7 @@ async function getBeatmapDecoder() {
             canvas.style.cursor = hoverId ? 'pointer' : 'default';
             if (hoverId && typeof playUiSound === 'function') {
                 if (hoverId === 'back') {
-                    void playUiSound(['back-button-hover', 'menuclick'], { debounceMs: 30, tag: 'ranking-hover' });
+                    void playUiSound(['back-button-hover', 'click-short', 'menuclick'], { debounceMs: 30, tag: 'ranking-hover' });
                 } else if (hoverId === 'retry' || hoverId === 'replay' || hoverId === 'scrollDown') {
                     void playUiSound(['click-short', 'menuclick'], { debounceMs: 30, tag: 'ranking-hover' });
                 }
@@ -22749,7 +22883,25 @@ async function getBeatmapDecoder() {
         getShowPerfect: function () { return showPerfect; },
         setShowPerfect: setShowPerfect,
         getShowWinner: function () { return showWinner; },
-        setShowWinner: setShowWinner
+        setShowWinner: setShowWinner,
+        setPreviewGrade: setGrade,
+        setPreviewBadges: function (opts) {
+            if (!opts || typeof opts !== 'object') return;
+            if (opts.perfect !== undefined) setShowPerfect(opts.perfect);
+            if (opts.winner !== undefined) setShowWinner(opts.winner);
+        },
+        getLayoutSnapshot: function () {
+            return {
+                width: canvas ? canvas.width : 0,
+                height: canvas ? canvas.height : 0,
+                hits: hits,
+                targetPage: targetPage,
+                scrollProgress: scrollProgress,
+                grade: previewGrade,
+                showPerfect: showPerfect,
+                showWinner: showWinner
+            };
+        }
     };
 })(window);
 // --- END render/ranking-preview.js ---
@@ -22763,7 +22915,7 @@ async function getBeatmapDecoder() {
 // 应用元信息，供“关于”弹窗与版本展示使用；与 package.json 保持同步。
 window.APP_INFO = Object.freeze({
     name: 'osu!mania 皮肤编辑器',
-    version: '0.5.3',
+    version: '0.5.4',
     author: 'BJZM',
     year: 2026,
     license: 'MIT'
@@ -24005,6 +24157,11 @@ void primeDefaultSkin();
                         ? t('当前已选择皮肤来源')
                         : t('皮肤来源已就绪，请继续导入谱面'))
                     : t('使用 osu!stable 官方默认皮肤作为工作区');
+            }
+            if (window.LeftLayerPanel && typeof window.LeftLayerPanel.refresh === 'function') {
+                window.LeftLayerPanel.refresh({ preserveSelection: isStartupWorkspaceReady() });
+            } else if (typeof window.syncLeftLayersAvailability === 'function') {
+                window.syncLeftLayersAvailability();
             }
         }
 
@@ -26622,7 +26779,7 @@ void primeDefaultSkin();
                 h: 70,
                 isTexture: true,
                 // 判定提示由 6 张贴图共同决定，此处的 textureParamKey 仅作记录；
-                // 「替换贴图」按钮会被特判为定位全部判定贴图，不会走单张上传。
+                // 「定位贴图」按钮会定位到贴图编辑窗口并高亮全部 6 张判定贴图。
                 textureParamKey: 'Hit300g',
                 textureName: 'Hit300g',
                 textureKey: LML.Hit300g,
@@ -26679,15 +26836,11 @@ void primeDefaultSkin();
                 visibleY: hasVisibleStageLight ? lightVisibleTop : null,
                 visibleH: hasVisibleStageLight ? (lightVisibleBottom - lightVisibleTop) : 0,
                 isTexture: true,
-                // 画布上点选「替换贴图」时，要写入的 ini 贴图参数键是 StageLight（而不是数值参数 LightPosition），
-                // 贴图名沿用 osu! 默认文件名 mania-stage-light，保证导出的 skin.ini 干净可读。
+                // 画布上点击「定位贴图」时定位到贴图编辑窗口中的 StageLight，
+                // 贴图名沿用 osu! 默认文件名 mania-stage-light。
                 textureParamKey: 'StageLight',
                 textureName: 'mania-stage-light',
                 textureKey: LML.LightImage,
-                // 按键发光和打击特效一样是「逐帧动画序列」(mania-stage-light-0 / -1 / …，
-                // 帧率由 LightFramePerSecond 决定) → 点「替换贴图」直接打开动态贴图序列管理器，
-                // 与 LightingN / LightingL 行为保持一致（单帧也能导入）。
-                openAnimOnReplace: true,
                 dragAxis: 'y',
                 valFormatter: () => {
                     const cfg = getManiaConfigForKeys(keys);
@@ -26780,8 +26933,6 @@ void primeDefaultSkin();
                         // 位置绑定 HitPosition + 轨道中心 → 不允许拖位置；dragType 走独立的宽度分支
                         dragAxis: 'x',
                         dragType: 'lighting_width',
-                        // 打击特效是动态贴图 → 点「替换贴图」直接打开动态贴图序列管理器
-                        openAnimOnReplace: true,
                         lightWidthValue: curVal,
                         lightWidthExplicit: explicit,
                         pxPerUnit: baseW / 30,
@@ -26971,6 +27122,48 @@ void primeDefaultSkin();
             }
         ];
 
+        // 统一解析游戏内画布元素在「贴图编辑」窗口中对应的贴图参数键列表。
+        function resolveCanvasElementTextureParamKeys(elem) {
+            if (!elem || !elem.id) return [];
+            if (elem.id === 'judgement') {
+                return Array.isArray(JUDGEMENT_TEXTURE_PARAM_KEYS) ? [...JUDGEMENT_TEXTURE_PARAM_KEYS] : [];
+            }
+            if (elem.id === 'combo') {
+                return typeof getFontGlyphTextureKey === 'function'
+                    ? Array.from({ length: 10 }, (_, d) => getFontGlyphTextureKey('combo', String(d)))
+                    : Array.from({ length: 10 }, (_, d) => `FontGlyphComboDigit${d}`);
+            }
+            if (elem.id === 'healthDisplay') {
+                return ['scorebar-colour', 'scorebar-bg'];
+            }
+            if (elem.id.startsWith('key_') && elem.colIndex != null) {
+                return [`KeyImage${elem.colIndex}`, `KeyImage${elem.colIndex}D`];
+            }
+            if (!elem.isTexture) return [];
+            const key = elem.textureParamKey || elem.paramKey;
+            return key ? [key] : [];
+        }
+
+        // 判断画布元素是否关联「详细设置」中的非贴图参数（纯贴图元素只显示「定位贴图」，避免重复按钮）。
+        function hasNonTextureParamForCanvasElement(elem) {
+            if (!elem || !elem.id) return false;
+            if (elem.id.startsWith('track_col_')) return true;
+            const paramKey = elem.paramKey;
+            if (!paramKey) return false;
+            if (typeof SKIN_INI_PARAM_SCHEMA === 'undefined' || !Array.isArray(SKIN_INI_PARAM_SCHEMA)) {
+                return !elem.isTexture;
+            }
+            let schema = SKIN_INI_PARAM_SCHEMA.find(p => p.key === paramKey);
+            if (!schema) {
+                const parsed = typeof parseManiaTextureParamKey === 'function'
+                    ? parseManiaTextureParamKey(paramKey)
+                    : null;
+                const baseKey = parsed ? parsed.baseParamKey : String(paramKey).replace(/\d+[A-Za-z]?$/, '');
+                schema = SKIN_INI_PARAM_SCHEMA.find(p => p.key === baseKey);
+            }
+            return schema ? schema.tab !== 'textures' : !elem.isTexture;
+        }
+
         // 1. 更新当前帧的可交互画布元素外接矩形与选中框渲染
         function syncCanvasSelectedCard(elem) {
             const card = document.getElementById('canvasSelectedCard');
@@ -27013,43 +27206,19 @@ void primeDefaultSkin();
 
             // 更新工具栏文字与显示
             const titleEl = document.getElementById('cardTitle');
+            const locateParamBtn = document.getElementById('cardLocateParamBtn');
             const replaceBtn = document.getElementById('cardReplaceTextureBtn');
-            const replaceScorebarBgBtn = document.getElementById('cardReplaceScorebarBgBtn');
-            const replaceScorebarColourBtn = document.getElementById('cardReplaceScorebarColourBtn');
 
             if (titleEl) {
                 titleEl.textContent = (elem.name || '').replace(/\s*\([^)]*\)/g, '').trim();
             }
 
-            if (elem.id === 'healthDisplay') {
-                if (replaceBtn) replaceBtn.style.display = 'none';
-                if (replaceScorebarBgBtn) replaceScorebarBgBtn.style.display = 'inline-flex';
-                if (replaceScorebarColourBtn) replaceScorebarColourBtn.style.display = 'inline-flex';
-            } else {
-                if (replaceScorebarBgBtn) replaceScorebarBgBtn.style.display = 'none';
-                if (replaceScorebarColourBtn) replaceScorebarColourBtn.style.display = 'none';
-                if (replaceBtn) {
-                    replaceBtn.style.display = (elem.isTexture && elem.id !== 'combo') ? 'inline-flex' : 'none';
-                    // 判定提示没有单张对应贴图：按钮仍显示「替换贴图」，
-                    // 点击后跳转参数面板并高亮全部判定贴图，而不是直接弹选取文件窗口。
-                    const isJudgementElem = (elem.id === 'judgement');
-                    const isKeyImageElem = elem.id.startsWith('key_') && elem.colIndex != null;
-                    if (isJudgementElem) {
-                        replaceBtn.title = '定位到 skin.ini 贴图区域并高亮全部判定贴图 (彩300g / 黄300 / 绿200 / 蓝100 / 灰50 / Miss)';
-                    } else if (isKeyImageElem) {
-                        replaceBtn.title = `定位到详细设置并高亮第 ${elem.colIndex + 1} 轨的 KeyImage 与 KeyImageD`;
-                    } else if (elem.openAnimOnReplace) {
-                        replaceBtn.title = '导入动态贴图序列 (多帧动画)：按键发光 StageLight / 打击特效 LightingN / LightingL 都是逐帧播放的动态贴图';
-                    } else {
-                        replaceBtn.title = '替换本地贴图图片';
-                    }
-                    const replaceBtnSpan = replaceBtn.querySelector('span');
-                    if (replaceBtnSpan) {
-                        replaceBtnSpan.textContent = isJudgementElem
-                            ? '替换贴图'
-                            : (isKeyImageElem ? '定位按键贴图' : '替换贴图');
-                    }
-                }
+            const textureParamKeys = resolveCanvasElementTextureParamKeys(elem);
+            if (locateParamBtn) {
+                locateParamBtn.style.display = hasNonTextureParamForCanvasElement(elem) ? 'inline-flex' : 'none';
+            }
+            if (replaceBtn) {
+                replaceBtn.style.display = textureParamKeys.length > 0 ? 'inline-flex' : 'none';
             }
 
             // 轨道拖拽模式切换与快捷步进调节器展示控制
@@ -27163,12 +27332,8 @@ void primeDefaultSkin();
             }
 
             const applyAllTracksBtn = document.getElementById('cardApplyAllTracksBtn');
-            const locateComboTextureBtn = document.getElementById('cardLocateComboTextureBtn');
             if (applyAllTracksBtn) {
                 applyAllTracksBtn.style.display = elem.id.startsWith('track_col_') ? 'inline-flex' : 'none';
-            }
-            if (locateComboTextureBtn) {
-                locateComboTextureBtn.style.display = (elem.id === 'combo') ? 'inline-flex' : 'none';
             }
             const previewJudgementBtn = document.getElementById('cardPreviewJudgementBtn');
             if (previewJudgementBtn) {
@@ -39109,8 +39274,6 @@ void primeDefaultSkin();
             const cardCloseBtn = document.getElementById('cardCloseBtn');
             const cardLocateBtn = document.getElementById('cardLocateParamBtn');
             const cardReplaceBtn = document.getElementById('cardReplaceTextureBtn');
-            const cardReplaceScorebarBgBtn = document.getElementById('cardReplaceScorebarBgBtn');
-            const cardReplaceScorebarColourBtn = document.getElementById('cardReplaceScorebarColourBtn');
             const cardWidthDecBtn = document.getElementById('cardWidthDecBtn');
             const cardWidthIncBtn = document.getElementById('cardWidthIncBtn');
             const cardSpacingDecBtn = document.getElementById('cardSpacingDecBtn');
@@ -39121,10 +39284,9 @@ void primeDefaultSkin();
 
             if (cardCloseBtn) {
                 cardCloseBtn.onclick = () => {
-                    selectedCanvasElement = null;
-                    const card = document.getElementById('canvasSelectedCard');
-                    if (card) card.style.display = 'none';
-                    drawFrame();
+                    if (typeof clearCanvasElementSelection === 'function') {
+                        clearCanvasElementSelection();
+                    }
                 };
             }
             if (cardLocateBtn) {
@@ -39268,12 +39430,6 @@ void primeDefaultSkin();
                         renderSkinEditorParams();
                     }
                     showToast('已应用全轨同色', `全部 ${keys} 轨底色已统一为 RGBA(${r}, ${g}, ${b}, ${a})`);
-                };
-            }
-            const cardLocateComboTextureBtn = document.getElementById('cardLocateComboTextureBtn');
-            if (cardLocateComboTextureBtn) {
-                cardLocateComboTextureBtn.onclick = () => {
-                    focusComboTexture();
                 };
             }
 
@@ -39581,72 +39737,14 @@ void primeDefaultSkin();
             if (cardReplaceBtn) {
                 cardReplaceBtn.onclick = () => {
                     if (!selectedCanvasElement) return;
-                    // 判定提示 (判定结果评价) 由 6 张判定贴图共同决定，不存在「单张对应贴图」：
-                    // 因此点击后不再弹出选取文件的窗口，而是定位到 skin.ini 贴图参数区域，
-                    // 一次性高亮全部判定贴图 (彩300g / 黄300 / 绿200 / 蓝100 / 灰50 / Miss)。
-                    if (selectedCanvasElement.id === 'judgement') {
-                        const located = focusParameter(JUDGEMENT_TEXTURE_PARAM_KEYS);
-                        if (located === false) {
-                            showToast('无法定位判定贴图', '请先确认谱面和皮肤均已载入。');
-                            return;
-                        }
-                        showToast(
-                            '已定位判定贴图',
-                            '参数面板已高亮全部判定贴图：' + JUDGEMENT_TEXTURE_PARAM_KEYS.join(' / ')
-                        );
-                        return;
+                    const textureParamKeys = typeof resolveCanvasElementTextureParamKeys === 'function'
+                        ? resolveCanvasElementTextureParamKeys(selectedCanvasElement)
+                        : [];
+                    if (textureParamKeys.length === 0) return;
+                    const located = focusParameter(textureParamKeys);
+                    if (located === false) {
+                        showToast('无法定位贴图', '请先确认谱面和皮肤均已载入。');
                     }
-                    // 按键贴图的「替换贴图」改为定位到详细设置中的逐轨贴图选项，
-                    // 同时高亮当前轨的 KeyImage 与 KeyImageD，便于连续替换这两种状态。
-                    if (selectedCanvasElement.id.startsWith('key_') && selectedCanvasElement.colIndex != null) {
-                        const col = selectedCanvasElement.colIndex;
-                        const keyImageParam = `KeyImage${col}`;
-                        const keyImageDownParam = `KeyImage${col}D`;
-                        const located = focusParameter([keyImageParam, keyImageDownParam]);
-                        if (located === false) {
-                            showToast('无法定位按键贴图', `未找到 ${keyImageParam} 或 ${keyImageDownParam}。`);
-                            return;
-                        }
-                        showToast(
-                            '已定位按键贴图',
-                            `参数面板已高亮 ${keyImageParam} 与 ${keyImageDownParam}`
-                        );
-                        return;
-                    }
-                    // 打击特效 (LightingN / LightingL) 本质是多帧动态贴图序列：
-                    // 点击「替换贴图」不再弹「单张图片」选择框，而是直接打开动态贴图序列管理器。
-                    if (selectedCanvasElement.openAnimOnReplace && typeof openAnimTextureEditor === 'function') {
-                        openAnimTextureEditor(
-                            selectedCanvasElement.textureName,
-                            selectedCanvasElement.textureKey,
-                            selectedCanvasElement.textureParamKey || selectedCanvasElement.paramKey,
-                            '1x',
-                            getCardKeys()
-                        );
-                        return;
-                    }
-                    // 注意：必须使用 textureParamKey（该元素对应的「贴图参数键」）而不是 paramKey。
-                    // 有些画布元素同时承载「数值参数」与「贴图」（如按键发光 = LightPosition + StageLight、
-                    // 判定线 = HitPosition + StageHint）；若误传 paramKey，会把贴图名写进数值参数，
-                    // 导致 skin.ini 出现 `LightPosition: xxx.png` 这类污染。
-                    triggerTextureUpload(
-                        selectedCanvasElement.textureName,
-                        selectedCanvasElement.textureKey,
-                        selectedCanvasElement.textureParamKey || selectedCanvasElement.paramKey,
-                        selectedCanvasElement.colIndex,
-                        null,
-                        getCardKeys()
-                    );
-                };
-            }
-            if (cardReplaceScorebarBgBtn) {
-                cardReplaceScorebarBgBtn.onclick = () => {
-                    triggerTextureUpload('scorebar-bg', null, 'scorebar-bg', null, null, getCardKeys());
-                };
-            }
-            if (cardReplaceScorebarColourBtn) {
-                cardReplaceScorebarColourBtn.onclick = () => {
-                    triggerTextureUpload('scorebar-colour', null, 'scorebar-colour', null, null, getCardKeys());
                 };
             }
 
@@ -47605,7 +47703,7 @@ void primeDefaultSkin();
                 (Array.isArray(paramKeys) ? paramKeys : [paramKeys])
                     .filter((key) => typeof key === 'string' && key)
             ));
-            if (keys.length === 0 || !open()) return false;
+            if (keys.length === 0 || !open({ skipRenderPicker: true })) return false;
 
             activateTab('menu', { force: true });
             const searchInput = byId('textureImagePickerSearch');
@@ -47628,7 +47726,7 @@ void primeDefaultSkin();
                 }
                 cards.push(card);
             }
-            if (cards.length !== keys.length) return false;
+            if (cards.length === 0) return false;
 
             for (const card of cards) {
                 if (card._textureFocusTimer) clearTimeout(card._textureFocusTimer);
@@ -47638,7 +47736,7 @@ void primeDefaultSkin();
                     card._textureFocusTimer = null;
                 }, 3500);
             }
-            cards[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            scrollFocusedCardsIntoView(byId('textureImagePickerGrid'), cards);
             return true;
         }
         const api = Object.freeze({ setViews, isKeyImageSaveMenuAvailable, closeTextureImageSaveMenu, toggleTextureImageSaveMenu, updateSelectionSummary, resetTransformInputs, calculatePreviewViewport, drawPreviewTransparencyBackground, fillPreviewOutsideBounds, renderPreview, updateMeta, TEXTURE_PICKER_SUBGROUP_DEFS, TEXTURE_PICKER_SUBGROUP_INDEX, resolveTexturePickerSubgroup, matchesTexturePickerQuery, buildTexturePickerSubgroupCard, appendPickerGroupItem, renderPicker, focusTexturePickerParams });
@@ -50715,7 +50813,7 @@ void primeDefaultSkin();
             return true;
         }
 
-        function open() {
+        function open(options = {}) {
             const modal = byId('textureImageEditorModal');
             if (!modal) return false;
             const skinEditingReady = syncSkinEditingAvailabilityUI();
@@ -50729,6 +50827,15 @@ void primeDefaultSkin();
                 textureEditorCloseTimer = null;
             }
             modal.classList.remove('is-closing');
+            const editorDialog = byId('textureImageEditorDialog');
+            if (editorDialog && editorDialog.classList.contains('is-collapsed')) {
+                editorDialog.classList.remove('is-collapsed');
+                const collapseBtnEl = byId('collapseTextureImageEditorBtn');
+                if (collapseBtnEl) {
+                    collapseBtnEl.textContent = '−';
+                    collapseBtnEl.title = '折叠窗口';
+                }
+            }
             if (modal.classList.contains('active') && !wasClosing) {
                 if (typeof bringFloatingWindowToFront === 'function') {
                     bringFloatingWindowToFront('texture-editor');
@@ -50774,9 +50881,105 @@ void primeDefaultSkin();
             const librarySearch = byId('textureImageLibrarySearch');
             if (librarySearch) librarySearch.value = '';
             setTextureImageSearchPopoverOpen(false);
-            renderPicker();
+            if (!options.skipRenderPicker) renderPicker();
             setViews(true);
             return true;
+        }
+
+        function scrollFocusedCardsIntoView(container, cards) {
+            const list = (Array.isArray(cards) ? cards : [cards]).filter(Boolean);
+            if (!list.length) return;
+            if (!container) {
+                list[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            if (container._locateScrollCleanup) {
+                container._locateScrollCleanup();
+                container._locateScrollCleanup = null;
+            }
+            container.classList.add('is-locating');
+            void container.offsetHeight;
+
+            // 记录各展开分类区块的真实高度，避免移除 .is-locating 恢复 content-visibility: auto 后发生滚动跳回
+            const blocks = container.querySelectorAll('.param-category-block:not(.collapsed)');
+            for (let i = 0; i < blocks.length; i++) {
+                const h = Math.round(blocks[i].offsetHeight);
+                if (h > 0) blocks[i].style.containIntrinsicSize = `auto ${h}px`;
+            }
+
+            const containerRect = container.getBoundingClientRect();
+            const scaleY = (container.offsetHeight > 0 && containerRect.height > 0)
+                ? (containerRect.height / container.offsetHeight)
+                : 1;
+            const currentScroll = container.scrollTop;
+            let minTop = Infinity;
+            let maxBottom = -Infinity;
+            let firstTop = 0;
+            let firstHeight = 0;
+            for (let i = 0; i < list.length; i++) {
+                const rect = list[i].getBoundingClientRect();
+                const top = currentScroll + (rect.top - containerRect.top) / scaleY;
+                const bottom = currentScroll + (rect.bottom - containerRect.top) / scaleY;
+                if (i === 0) {
+                    firstTop = top;
+                    firstHeight = Math.max(0, bottom - top);
+                }
+                if (top < minTop) minTop = top;
+                if (bottom > maxBottom) maxBottom = bottom;
+            }
+
+            const viewH = container.clientHeight || 0;
+            const spanH = Math.max(0, maxBottom - minTop);
+            let targetTop;
+            if (spanH > 0 && spanH <= viewH - 32) {
+                targetTop = minTop - (viewH - spanH) / 2;
+            } else {
+                targetTop = firstTop - Math.max(24, (viewH - firstHeight) / 2);
+            }
+            const maxScroll = Math.max(0, container.scrollHeight - viewH);
+            const clampedTop = Math.max(0, Math.min(maxScroll, Math.round(targetTop)));
+            const alreadyAtTarget = Math.abs(container.scrollTop - clampedTop) <= 2;
+
+            let finished = false;
+            let fallbackTimer = null;
+            const finishLocateScroll = () => {
+                if (finished) return;
+                finished = true;
+                if (fallbackTimer) {
+                    clearTimeout(fallbackTimer);
+                    fallbackTimer = null;
+                }
+                container.removeEventListener('scrollend', finishLocateScroll);
+                if (container._locateScrollCleanup === cleanupOnly) {
+                    container._locateScrollCleanup = null;
+                }
+                container.classList.remove('is-locating');
+            };
+            const cleanupOnly = () => {
+                if (finished) return;
+                finished = true;
+                if (fallbackTimer) {
+                    clearTimeout(fallbackTimer);
+                    fallbackTimer = null;
+                }
+                container.removeEventListener('scrollend', finishLocateScroll);
+                container._locateScrollCleanup = null;
+            };
+            container._locateScrollCleanup = cleanupOnly;
+
+            if (alreadyAtTarget) {
+                finishLocateScroll();
+                return;
+            }
+
+            container.addEventListener('scrollend', finishLocateScroll, { once: true });
+            container.scrollTo({ top: clampedTop, behavior: 'smooth' });
+            fallbackTimer = setTimeout(() => {
+                if (!finished && Math.abs(container.scrollTop - clampedTop) > 2) {
+                    container.scrollTop = clampedTop;
+                }
+                finishLocateScroll();
+            }, 1400);
         }
 
         function getTextureImageSearchContext() {
@@ -51099,6 +51302,7 @@ void primeDefaultSkin();
             refreshTextureImageEditorAfterSkinHistory,
             refreshTextureImageEditorAfterSkinImport,
             open,
+            scrollFocusedCardsIntoView,
             getTextureImageSearchContext,
             syncTextureImageSearchPopoverPosition,
             syncTextureImageSearchUI,
@@ -52681,6 +52885,20 @@ void primeDefaultSkin();
             return { hit, keyImageHeightHandleHit };
         }
 
+        function dispatchCanvasElementSelection(elem) {
+            window.dispatchEvent(new CustomEvent('canvaselementselect', {
+                detail: { element: elem || null }
+            }));
+        }
+
+        function clearCanvasElementSelection(options) {
+            selectedCanvasElement = null;
+            const card = document.getElementById('canvasSelectedCard');
+            if (card) card.style.display = 'none';
+            if (typeof drawFrame === 'function') drawFrame();
+            if (!options || !options.silentLayerSync) dispatchCanvasElementSelection(null);
+        }
+
         function initCanvasEditorUI() {
             // 画布交互点击与拖拽监听
             if (canvas) {
@@ -52707,7 +52925,7 @@ void primeDefaultSkin();
                             selectionAnimStartTime = performance.now();
                         }
                         selectedCanvasElement = hit;
-                        syncCanvasSelectedCard(hit);
+                        syncCanvasSelectedCard(hit); dispatchCanvasElementSelection(hit);
                         if (hit.dragAxis || keyImageHeightHandleHit) {
                             isDraggingCanvasElement = true;
                             const keys = typeof getCanvasKeyCount === 'function' ? getCanvasKeyCount() : getActiveKeyCount();
@@ -52795,10 +53013,7 @@ void primeDefaultSkin();
                         }
                         drawFrame();
                     } else {
-                        selectedCanvasElement = null;
-                        const card = document.getElementById('canvasSelectedCard');
-                        if (card) card.style.display = 'none';
-                        drawFrame();
+                        clearCanvasElementSelection();
                     }
                 });
 
@@ -53098,6 +53313,29 @@ void primeDefaultSkin();
             window.location.reload();
         }
 
+        function handleLayerPanelAndSelectionEscape() {
+            if (typeof isLeftLayerSearchOpen === 'function' && isLeftLayerSearchOpen()) {
+                if (typeof setLeftLayerSearchOpen === 'function') {
+                    setLeftLayerSearchOpen(false, { clear: true });
+                }
+                return true;
+            }
+            if (selectedCanvasElement) {
+                if (typeof clearCanvasElementSelection === 'function') {
+                    clearCanvasElementSelection();
+                } else {
+                    selectedCanvasElement = null;
+                    const card = document.getElementById('canvasSelectedCard');
+                    if (card) card.style.display = 'none';
+                    drawFrame();
+                }
+                return true;
+            }
+            return !!(window.LeftLayerPanel &&
+                typeof window.LeftLayerPanel.clearHighlight === 'function' &&
+                window.LeftLayerPanel.clearHighlight());
+        }
+
         function initSkinEditorShortcutsUI() {
         document.addEventListener('keydown', (e) => {
             const isCtrlOrCmd = e.ctrlKey || e.metaKey;
@@ -53308,11 +53546,8 @@ void primeDefaultSkin();
                     }
                     return;
                 }
-                if (selectedCanvasElement) {
-                    selectedCanvasElement = null;
-                    const card = document.getElementById('canvasSelectedCard');
-                    if (card) card.style.display = 'none';
-                    drawFrame();
+                if (handleLayerPanelAndSelectionEscape()) {
+                    e.preventDefault();
                     return;
                 }
             }
@@ -53386,9 +53621,470 @@ void primeDefaultSkin();
         }
 // --- END ui/shortcuts.js ---
 
+// --- BEGIN ui/scene-layer-catalog.js ---
+// ============================================================================
+// scene-layer-catalog.js - 五大舞台场景图层目录、搜索过滤与画布高亮区域解析
+// 纯逻辑与数据定义模块（零 DOM 依赖）；供 left-layer-panel 与单元测试复用
+// 依赖：skin/parameter-schema-page-textures.js（可选，读取 SONG_SELECT_MOD_TEXTURE_SPECS）
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    const RANKING_GRADES = ['XH', 'X', 'SH', 'S', 'A', 'B', 'C', 'D'];
+    const MOD_KEY_TO_SLOT = {
+        'selection-mod-easy': 'slot:easy', 'selection-mod-nofail': 'slot:nofail',
+        'selection-mod-halftime': 'slot:halftime', 'selection-mod-hardrock': 'slot:hardrock',
+        'selection-mod-suddendeath': 'slot:suddendeath', 'selection-mod-perfect': 'slot:suddendeath',
+        'selection-mod-doubletime': 'slot:doubletime', 'selection-mod-nightcore': 'slot:doubletime',
+        'selection-mod-fadein': 'slot:fadein', 'selection-mod-hidden': 'slot:fadein',
+        'selection-mod-flashlight': 'slot:flashlight', 'selection-mod-keycoop': 'slot:keycoop',
+        'selection-mod-mirror': 'slot:mirror', 'selection-mod-random': 'slot:random',
+        'selection-mod-autoplay': 'slot:autoplay', 'selection-mod-cinema': 'slot:autoplay',
+        'selection-mod-scorev2': 'slot:scorev2'
+    };
+
+    function modSlotIdForKey(key) {
+        return MOD_KEY_TO_SLOT[key] || (/^selection-mod-key[1-9]$/.test(key) ? 'slot:keys' : null);
+    }
+
+    function clampPct(value, min, max) {
+        return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : min;
+    }
+
+    function pctBox(xPct, yPct, wPct, hPct) {
+        const x = clampPct(xPct, 0, 99.2);
+        const y = clampPct(yPct, 0, 99.2);
+        return { xPct: x, yPct: y, wPct: clampPct(wPct, 0.8, Math.max(0.8, 100 - x)), hPct: clampPct(hPct, 0.8, Math.max(0.8, 100 - y)) };
+    }
+
+    function normalizeRectPct(rect, width, height) {
+        if (!rect || !(width > 0) || !(height > 0) || !(rect.w > 0) || !(rect.h > 0)) return null;
+        return pctBox((rect.x / width) * 100, (rect.y / height) * 100, (rect.w / width) * 100, (rect.h / height) * 100);
+    }
+
+    function box768(x768, y768, w768, h768, ctx) {
+        const w = ctx.width || 1280;
+        const h = ctx.height || 720;
+        const s = h / 768;
+        return normalizeRectPct({ x: x768 * s, y: y768 * s, w: w768 * s, h: h768 * s }, w, h);
+    }
+
+    function findHitById(list, id) {
+        if (!Array.isArray(list) || !id) return null;
+        for (let i = 0; i < list.length; i++) {
+            if (list[i] && list[i].id === id) return list[i];
+        }
+        return null;
+    }
+
+    function mergeBounds(rects) {
+        if (!Array.isArray(rects) || !rects.length) return null;
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (let i = 0; i < rects.length; i++) {
+            const r = rects[i];
+            if (!r || !(r.w > 0) || !(r.h > 0)) continue;
+            if (r.x < minX) minX = r.x;
+            if (r.y < minY) minY = r.y;
+            if (r.x + r.w > maxX) maxX = r.x + r.w;
+            if (r.y + r.h > maxY) maxY = r.y + r.h;
+        }
+        return (maxX > minX && maxY > minY) ? { x: minX, y: minY, w: maxX - minX, h: maxY - minY } : null;
+    }
+
+    function gpLayer(id, label, icon, paramKeys, keywords, customCheck, extra) {
+        return Object.assign({
+            id: id,
+            label: label,
+            icon: icon,
+            paramKeys: paramKeys,
+            keywords: keywords,
+            focusMode: 'param',
+            customCheck: customCheck
+        }, extra || {});
+    }
+
+    function fixedLayer(id, label, icon, paramKeys, keywords, extra) {
+        return Object.assign({
+            id: id,
+            label: label,
+            icon: icon,
+            paramKeys: paramKeys,
+            keywords: keywords && keywords.length ? keywords : paramKeys,
+            focusMode: 'param',
+            customCheck: { kind: 'fixed', names: paramKeys }
+        }, extra || {});
+    }
+
+    const GAMEPLAY_GROUPS = [
+        {
+            id: 'gameplay-stage',
+            title: '舞台与轨道',
+            items: [
+                gpLayer('gameplay:track-columns', '轨道底板', 'stage', ['ColumnWidth'], ['ColumnWidth', 'ColumnStart', 'ColumnSpacing', 'Colour1', 'track', 'stage'], { kind: 'mania-param', key: 'ColumnColour' }, { canvasElementId: 'track_col_0', canvasMatchPrefix: 'track_col_', fallbackRect: () => pctBox(36, 0, 28, 100) }),
+                gpLayer('gameplay:stage-left', '左侧边框', 'stage', ['StageLeft'], ['StageLeft', 'mania-stage-left', 'stageLeft'], { kind: 'mania-param', key: 'StageLeft' }, { canvasElementId: 'stageLeft', canvasMatchPrefix: 'stageLeft', fallbackRect: () => pctBox(33.5, 0, 2.5, 100) }),
+                gpLayer('gameplay:stage-right', '右侧边框', 'stage', ['StageRight'], ['StageRight', 'mania-stage-right', 'stageRight'], { kind: 'mania-param', key: 'StageRight' }, { canvasElementId: 'stageRight', canvasMatchPrefix: 'stageRight', fallbackRect: () => pctBox(64, 0, 2.5, 100) }),
+                gpLayer('gameplay:stage-bottom', '舞台底部', 'stage', ['StageBottom'], ['StageBottom', 'mania-stage-bottom'], { kind: 'mania-param', key: 'StageBottom' }, { fallbackRect: () => pctBox(36, 92, 28, 8) }),
+                gpLayer('gameplay:hit-position', '判定线', 'stage', ['HitPosition', 'StageHint'], ['HitPosition', 'StageHint', 'mania-stage-hint', 'judgement line'], { kind: 'mania-param', key: 'StageHint' }, { canvasElementId: 'hitPosition', fallbackRect: () => pctBox(36, 81.5, 28, 4.5) }),
+                gpLayer('gameplay:key-image', '按键底图', 'button', ['KeyImage'], ['KeyImage', 'KeyImage0', 'mania-key1', 'mania-key2', 'mania-keyS'], { kind: 'mania-param', key: 'KeyImage' }, { canvasElementId: 'key_0', canvasMatchPrefix: 'key_', fallbackRect: () => pctBox(36, 84, 28, 16) })
+            ]
+        },
+        {
+            id: 'gameplay-notes-fx',
+            title: '音符与特效',
+            items: [
+                gpLayer('gameplay:note', '单键音符', 'note', ['NoteImage'], ['NoteImage', 'NoteImage0', 'mania-note1', 'mania-note2', 'mania-noteS'], { kind: 'mania-param', key: 'NoteImage' }, { canvasElementId: 'note_0', canvasMatchPrefix: 'note_', fallbackRect: () => pctBox(37, 46, 26, 8) }),
+                gpLayer('gameplay:hold-head', '长条头部', 'note', ['HoldNoteHeadImage'], ['HoldNoteHeadImage', 'LN head', 'mania-note1H'], { kind: 'mania-param', key: 'HoldNoteHeadImage' }, { canvasElementId: 'hold_head_0', canvasMatchPrefix: 'hold_head_', fallbackRect: () => pctBox(37, 42, 26, 8) }),
+                gpLayer('gameplay:hold-body', '长条身体', 'note', ['HoldNoteBodyImage'], ['HoldNoteBodyImage', 'LN body', 'mania-note1L'], { kind: 'mania-param', key: 'HoldNoteBodyImage' }, { canvasElementId: 'hold_body_0', canvasMatchPrefix: 'hold_body_', fallbackRect: () => pctBox(37, 22, 26, 22) }),
+                gpLayer('gameplay:hold-tail', '长条尾部', 'note', ['HoldNoteTailImage'], ['HoldNoteTailImage', 'LN tail', 'mania-note1T'], { kind: 'mania-param', key: 'HoldNoteTailImage' }, { canvasElementId: 'hold_tail_0', canvasMatchPrefix: 'hold_tail_', fallbackRect: () => pctBox(37, 16, 26, 8) }),
+                gpLayer('gameplay:stage-light', '按键光效', 'fx', ['StageLight'], ['StageLight', 'LightPosition', 'mania-stage-light', 'ColourLight'], { kind: 'mania-param', key: 'StageLight' }, { canvasElementId: 'lightPosition', fallbackRect: () => pctBox(36, 62, 28, 22) }),
+                gpLayer('gameplay:lighting-n', '单键打击特效', 'fx', ['LightingN'], ['LightingN', 'lightingN', 'ExplosionWidth', 'LightingNWidth'], { kind: 'mania-param', key: 'LightingN' }, { canvasElementId: 'lighting_n_col_0', canvasMatchPrefix: 'lighting_n_col_', fallbackRect: () => pctBox(36, 75, 28, 16) }),
+                gpLayer('gameplay:lighting-l', '长条打击特效', 'fx', ['LightingL'], ['LightingL', 'lightingL', 'HoldNoteLightWidth', 'LightingLWidth'], { kind: 'mania-param', key: 'LightingL' }, { canvasElementId: 'lighting_l_col_0', canvasMatchPrefix: 'lighting_l_col_', fallbackRect: () => pctBox(36, 75, 28, 16) })
+            ]
+        },
+        {
+            id: 'gameplay-hud',
+            title: 'HUD 与判定',
+            items: [
+                gpLayer('gameplay:judgement', '判定文字', 'text', ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0'], ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0', 'mania-hit300', 'ScorePosition'], { kind: 'mania-param-any', keys: ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0'] }, { canvasElementId: 'judgement', fallbackRect: () => pctBox(42, 56, 16, 12) }),
+                gpLayer('gameplay:combo', '连击数字', 'text', ['ComboPosition', 'ComboPrefix'], ['ComboPosition', 'ComboPrefix', 'combo-0', 'ComboOverlap'], { kind: 'combo-font' }, { focusMode: 'combo-texture', canvasElementId: 'combo', fallbackRect: () => pctBox(44, 20, 12, 11) }),
+                gpLayer('gameplay:comboburst', '连击提示图', 'fx', ['Comboburst'], ['Comboburst', 'comboburst-mania'], { kind: 'comboburst' }, { fallbackRect: () => pctBox(2, 42, 26, 48) }),
+                gpLayer('gameplay:score-hud', '分数 / 准度', 'text', ['ScorePrefix'], ['ScorePrefix', 'score-0', 'score-percent', 'accuracy', 'HUD'], { kind: 'score-font' }, { canvasElementId: 'hud_score_digit_0', canvasMatchPrefix: 'hud_', fallbackRect: () => pctBox(76, 1.5, 22.5, 13) }),
+                gpLayer('gameplay:health-bar', '血条', 'stage', ['scorebar-colour', 'scorebar-bg'], ['scorebar-colour', 'scorebar-bg', 'health'], { kind: 'fixed', names: ['scorebar-colour', 'scorebar-bg'] }, { canvasElementId: 'healthDisplay', fallbackRect: () => pctBox(65, 48, 3.8, 50) })
+            ]
+        }
+    ];
+
+    function buildSongSelectModItems() {
+        const modSpecs = Array.isArray(window.SONG_SELECT_MOD_TEXTURE_SPECS) ? window.SONG_SELECT_MOD_TEXTURE_SPECS : [];
+        const items = [
+            fixedLayer('song-select:mod-bar-buttons', '长条按钮', 'button', ['button-left', 'button-middle', 'button-right'], null, {
+                sceneAction: { openMods: true },
+                resolveRect: (ctx) => {
+                    const mh = ctx.snapshot && ctx.snapshot.modHits;
+                    const merged = mh ? mergeBounds([mh.resetBtn, mh.closeBtn].filter(Boolean)) : null;
+                    return merged ? normalizeRectPct(merged, ctx.width, ctx.height) : pctBox(22, 66, 56, 18);
+                }
+            })
+        ];
+        for (let i = 0; i < modSpecs.length; i++) {
+            const spec = modSpecs[i];
+            if (!Array.isArray(spec) || !spec[0]) continue;
+            const texKey = spec[0];
+            const label = spec[1] || texKey;
+            const slotId = modSlotIdForKey(texKey);
+            items.push(fixedLayer(`song-select:${texKey}`, label, 'mod', [texKey], [texKey, label], {
+                sceneAction: { openMods: true },
+                resolveRect: (ctx) => {
+                    const mh = ctx.snapshot && ctx.snapshot.modHits;
+                    const hit = (mh && Array.isArray(mh.slots) && slotId) ? findHitById(mh.slots, slotId) : null;
+                    return hit ? normalizeRectPct(hit, ctx.width, ctx.height) : pctBox(20, 24, 60, 40);
+                }
+            }));
+        }
+        return items;
+    }
+
+    function buildSongSelectGroups() {
+        const closeAction = { closeOverlays: true };
+        const footerRect = (slotKey, x768, w768) => (ctx) => {
+            const slot = ctx.hits && ctx.hits.footer && ctx.hits.footer[slotKey];
+            return slot ? normalizeRectPct(slot, ctx.width, ctx.height) : box768(x768, 678, w768, 90, ctx);
+        };
+        return [
+            {
+                id: 'song-select-bg',
+                title: '背景与外框',
+                items: [
+                    fixedLayer('song-select:menu-background', '菜单背景', 'bg', ['menu-background'], ['menu-background', 'background'], { sceneAction: closeAction, fallbackRect: () => pctBox(0, 0, 100, 100) }),
+                    fixedLayer('song-select:top', '选歌顶栏', 'stage', ['songselect-top'], ['songselect-top', 'header', 'wedge'], {
+                        sceneAction: closeAction,
+                        resolveRect: (ctx) => (ctx.hits && ctx.hits.wedge) ? normalizeRectPct(ctx.hits.wedge, ctx.width, ctx.height) : pctBox(0, 0, 100, 17)
+                    }),
+                    fixedLayer('song-select:bottom', '选歌底栏', 'stage', ['songselect-bottom'], ['songselect-bottom', 'footer'], {
+                        sceneAction: closeAction,
+                        fallbackRect: (ctx) => box768(0, 678, (ctx.width || 1280) / ((ctx.height || 720) / 768), 90, ctx)
+                    }),
+                    fixedLayer('song-select:mode-mania', '背景脉冲图标', 'fx', ['mode-mania'], ['mode-mania', 'pulse'], { sceneAction: closeAction, fallbackRect: () => pctBox(34, 24, 32, 52) }),
+                    fixedLayer('song-select:star2', '背景飘星', 'fx', ['star2'], ['star2', 'flyer', 'particle'], { sceneAction: closeAction, fallbackRect: () => pctBox(18, 22, 64, 54) })
+                ]
+            },
+            {
+                id: 'song-select-carousel',
+                title: '轮盘与导航',
+                items: [
+                    fixedLayer('song-select:menu-button-background', '曲目卡片底板', 'stage', ['menu-button-background'], ['menu-button-background', 'carousel', 'card'], {
+                        sceneAction: closeAction,
+                        resolveRect: (ctx) => {
+                            const rows = ctx.hits && ctx.hits.rows;
+                            return (Array.isArray(rows) && rows.length) ? normalizeRectPct(rows[Math.floor(rows.length / 2)], ctx.width, ctx.height) : pctBox(54, 36, 46, 14);
+                        }
+                    }),
+                    fixedLayer('song-select:selection-tab', '分组选项卡', 'button', ['selection-tab'], ['selection-tab', 'tabs'], {
+                        sceneAction: closeAction,
+                        resolveRect: (ctx) => {
+                            const merged = mergeBounds(ctx.hits && ctx.hits.tabs);
+                            return merged ? normalizeRectPct(merged, ctx.width, ctx.height) : pctBox(56, 3.5, 44, 5);
+                        }
+                    }),
+                    fixedLayer('song-select:star', '难度星星', 'fx', ['star'], ['star', 'difficulty'], { sceneAction: closeAction, fallbackRect: () => pctBox(62, 43, 18, 6) }),
+                    fixedLayer('song-select:menu-back', '返回按钮', 'button', ['menu-back', 'menu-back-over'], ['menu-back', 'menu-back-over', 'back'], {
+                        sceneAction: closeAction,
+                        resolveRect: (ctx) => (ctx.hits && ctx.hits.footer && ctx.hits.footer.back) ? normalizeRectPct(ctx.hits.footer.back, ctx.width, ctx.height) : pctBox(0, 88, 17, 12)
+                    }),
+                    fixedLayer('song-select:menu-osu', '右下角 osu! 标志', 'fx', ['menu-osu'], ['menu-osu', 'cookie', 'logo'], {
+                        sceneAction: closeAction,
+                        resolveRect: (ctx) => (ctx.hits && ctx.hits.footer && ctx.hits.footer.cookie) ? normalizeRectPct(ctx.hits.footer.cookie, ctx.width, ctx.height) : pctBox(84, 76, 16, 24)
+                    })
+                ]
+            },
+            {
+                id: 'song-select-footer-mode',
+                title: '底栏与模式',
+                items: [
+                    fixedLayer('song-select:selection-mode', 'Mode 按钮', 'button', ['selection-mode', 'selection-mode-over'], ['selection-mode', 'selection-mode-over', 'mode'], { sceneAction: closeAction, resolveRect: footerRect('mode', 224, 92) }),
+                    fixedLayer('song-select:mode-mania-small', 'Mania 小图标', 'fx', ['mode-mania-small'], ['mode-mania-small', 'mode icon'], { sceneAction: closeAction, resolveRect: footerRect('mode', 224, 92) }),
+                    fixedLayer('song-select:selection-mods', 'Mods 按钮', 'button', ['selection-mods', 'selection-mods-over'], ['selection-mods', 'selection-mods-over', 'mods'], { sceneAction: closeAction, resolveRect: footerRect('mods', 316, 77) }),
+                    fixedLayer('song-select:selection-random', 'Random 按钮', 'button', ['selection-random', 'selection-random-over'], ['selection-random', 'selection-random-over', 'random'], { sceneAction: closeAction, resolveRect: footerRect('random', 393, 77) }),
+                    fixedLayer('song-select:selection-options', 'Options 按钮', 'button', ['selection-options', 'selection-options-over'], ['selection-options', 'selection-options-over', 'options'], { sceneAction: closeAction, resolveRect: footerRect('options', 470, 77) }),
+                    ...[['mania', 'mode-mania-med', '模式切换: osu!mania', 228], ['fruits', 'mode-fruits-med', '模式切换: osu!catch', 358], ['taiko', 'mode-taiko-med', '模式切换: osu!taiko', 488], ['osu', 'mode-osu-med', '模式切换: osu!', 618]]
+                        .map(([modeId, texKey, label, cy768]) => fixedLayer(`song-select:${texKey}`, label, 'mod', [texKey], [texKey, modeId, 'mode menu'], {
+                            sceneAction: { openModeMenu: true },
+                            resolveRect: (ctx) => {
+                                const mh = (ctx.snapshot && ctx.snapshot.modeHits) || (ctx.hits && ctx.hits.modeMenu);
+                                const hit = (mh && Array.isArray(mh.items)) ? findHitById(mh.items, modeId) : null;
+                                return hit ? normalizeRectPct(hit, ctx.width, ctx.height) : box768(205, cy768 - 65, 465, 130, ctx);
+                            }
+                        }))
+                ]
+            },
+            { id: 'song-select-mods', title: 'Mod 面板与按钮', defaultCollapsed: true, items: buildSongSelectModItems() }
+        ];
+    }
+
+    function pauseBtnRect(btnId, fallbackPct) {
+        return (ctx) => {
+            const hit = ctx.hits && findHitById(ctx.hits.buttons, btnId);
+            return hit ? normalizeRectPct(hit, ctx.width, ctx.height) : pctBox(fallbackPct[0], fallbackPct[1], fallbackPct[2], fallbackPct[3]);
+        };
+    }
+
+    const PAUSE_GROUPS = [
+        { id: 'pause-overlay', title: '叠加层', items: [fixedLayer('pause:overlay', '暂停叠加层', 'bg', ['pause-overlay'], ['pause-overlay', 'overlay'], { fallbackRect: () => pctBox(12, 8, 76, 84) })] },
+        {
+            id: 'pause-buttons',
+            title: '操作按钮',
+            items: [
+                fixedLayer('pause:continue', '继续按钮', 'button', ['pause-continue', 'pause-continue-hover'], ['pause-continue', 'pause-continue-hover', 'continue'], { resolveRect: pauseBtnRect('continue', [37, 23, 26, 12]) }),
+                fixedLayer('pause:retry', '重试按钮', 'button', ['pause-retry', 'pause-retry-hover'], ['pause-retry', 'pause-retry-hover', 'retry'], { resolveRect: pauseBtnRect('retry', [37, 46, 26, 12]) }),
+                fixedLayer('pause:back', '返回菜单按钮', 'button', ['pause-back', 'pause-back-hover'], ['pause-back', 'pause-back-hover', 'back'], { resolveRect: pauseBtnRect('back', [37, 69, 26, 12]) })
+            ]
+        }
+    ];
+
+    const FAIL_GROUPS = [
+        { id: 'fail-bg', title: '背景', items: [fixedLayer('fail:background', '失败背景', 'bg', ['fail-background'], ['fail-background', 'background'], { fallbackRect: () => pctBox(0, 0, 100, 100) })] },
+        {
+            id: 'fail-buttons',
+            title: '操作按钮',
+            items: [
+                fixedLayer('fail:retry', '重试按钮', 'button', ['pause-retry', 'pause-retry-hover'], ['pause-retry', 'pause-retry-hover', 'retry'], { resolveRect: pauseBtnRect('retry', [37, 46, 26, 12]) }),
+                fixedLayer('fail:back', '返回菜单按钮', 'button', ['pause-back', 'pause-back-hover'], ['pause-back', 'pause-back-hover', 'back'], { resolveRect: pauseBtnRect('back', [37, 69, 26, 12]) })
+            ]
+        }
+    ];
+
+    function rankingScrollPx(ctx) {
+        const h = ctx.height || 720;
+        const p = (ctx.snapshot && Number.isFinite(ctx.snapshot.scrollProgress)) ? ctx.snapshot.scrollProgress : 0;
+        return p * 668 * (h / 768);
+    }
+
+    function rankingGradeRect(ctx) {
+        const w = ctx.width || 1280, h = ctx.height || 720, s = h / 768;
+        return normalizeRectPct({ x: w - 192 * s - 110 * s, y: 320 * s - rankingScrollPx(ctx) - 120 * s, w: 220 * s, h: 240 * s }, w, h);
+    }
+
+    function buildRankingGroups(options) {
+        const rawGrade = options && options.rankingGrade ? String(options.rankingGrade).toUpperCase() : 'S';
+        const activeGrade = RANKING_GRADES.includes(rawGrade) ? rawGrade : 'S';
+        const p1 = { rankingPage: 0 }, p2 = { rankingPage: 1 };
+        const p1Rect = (fn) => (ctx) => fn(ctx, ctx.width || 1280, ctx.height || 720, (ctx.height || 720) / 768, rankingScrollPx(ctx));
+        const p2Rect = (fn) => (ctx) => {
+            const w = ctx.width || 1280, h = ctx.height || 720, s = h / 768;
+            return fn(w, h, s, 768 * s - rankingScrollPx(ctx));
+        };
+        return [
+            {
+                id: 'ranking-header-bg',
+                title: '背景与顶栏',
+                items: [
+                    fixedLayer('ranking:menu-background', '菜单背景', 'bg', ['menu-background'], ['menu-background', 'background'], { fallbackRect: () => pctBox(0, 0, 100, 100) }),
+                    fixedLayer('ranking:panel', '结算面板底板', 'stage', ['ranking-panel'], ['ranking-panel', 'panel'], { sceneAction: p1, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 0, y: 102.4 * s - sp, w: Math.min(w, 640 * s), h: 660 * s }, w, h)) }),
+                    fixedLayer('ranking:title', '结算页标题', 'text', ['ranking-title'], ['ranking-title', 'title'], { resolveRect: p1Rect((_c, w, h, s) => normalizeRectPct({ x: Math.max(0, w - 270 * s), y: 4 * s, w: 246 * s, h: 90 * s }, w, h)) }),
+                    fixedLayer('ranking:menu-back', '返回按钮', 'button', ['menu-back', 'menu-back-over'], ['menu-back', 'menu-back-over', 'back'], { resolveRect: pauseBtnRect('back', [0, 88, 17, 12]) })
+                ]
+            },
+            {
+                id: 'ranking-page1',
+                title: '第 1 页成绩与操作',
+                items: [
+                    fixedLayer('ranking:maxcombo', 'Max Combo 标签', 'text', ['ranking-maxcombo'], ['ranking-maxcombo', 'max combo'], { sceneAction: p1, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 8 * s, y: 480 * s - sp, w: 210 * s, h: 48 * s }, w, h)) }),
+                    fixedLayer('ranking:accuracy', 'Accuracy 标签', 'text', ['ranking-accuracy'], ['ranking-accuracy', 'accuracy'], { sceneAction: p1, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 291.2 * s, y: 480 * s - sp, w: 210 * s, h: 48 * s }, w, h)) }),
+                    fixedLayer('ranking:graph', '表现曲线底图', 'stage', ['ranking-graph'], ['ranking-graph', 'performance graph'], { sceneAction: p1, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 256 * s, y: 608 * s - sp, w: 314 * s, h: 152 * s }, w, h)) }),
+                    fixedLayer('ranking:grade-current', '结算评级', 'fx', [`ranking-${activeGrade}`], ['ranking-S', 'ranking-XH', 'ranking-X', 'ranking-SH', 'ranking-A', 'ranking-B', 'ranking-C', 'ranking-D', 'grade'], { sceneAction: p1, resolveRect: rankingGradeRect }),
+                    fixedLayer('ranking:perfect', '全连 Perfect', 'fx', ['ranking-perfect'], ['ranking-perfect', 'perfect'], { sceneAction: { rankingPage: 0, showPerfect: true }, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 316 * s, y: 652 * s - sp, w: 200 * s, h: 72 * s }, w, h)) }),
+                    fixedLayer('ranking:winner', '多人胜利 Winner', 'fx', ['ranking-winner'], ['ranking-winner', 'winner'], { sceneAction: { rankingPage: 0, showWinner: true }, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: Math.max(660 * s, w - 420 * s) - 105 * s, y: 204 * s - sp, w: 210 * s, h: 72 * s }, w, h)) }),
+                    fixedLayer('ranking:retry', '重试按钮', 'button', ['ranking-retry', 'ranking-retry-over'], ['ranking-retry', 'ranking-retry-over', 'retry'], {
+                        sceneAction: p1,
+                        resolveRect: (ctx) => {
+                            const hit = ctx.hits && findHitById(ctx.hits.buttons, 'retry');
+                            if (hit) return normalizeRectPct(hit, ctx.width, ctx.height);
+                            const w = ctx.width || 1280, h = ctx.height || 720, s = h / 768;
+                            return normalizeRectPct({ x: w - 200 * s, y: 548 * s - rankingScrollPx(ctx), w: 180 * s, h: 56 * s }, w, h);
+                        }
+                    }),
+                    fixedLayer('ranking:replay', '回放按钮', 'button', ['ranking-replay', 'ranking-replay-over'], ['ranking-replay', 'ranking-replay-over', 'replay'], {
+                        sceneAction: p1,
+                        resolveRect: (ctx) => {
+                            const hit = ctx.hits && findHitById(ctx.hits.buttons, 'replay');
+                            if (hit) return normalizeRectPct(hit, ctx.width, ctx.height);
+                            const w = ctx.width || 1280, h = ctx.height || 720, s = h / 768;
+                            return normalizeRectPct({ x: w - 200 * s, y: 644 * s - rankingScrollPx(ctx), w: 180 * s, h: 56 * s }, w, h);
+                        }
+                    })
+                ]
+            },
+            {
+                id: 'ranking-page2',
+                title: '第 2 页在线排行',
+                items: [
+                    fixedLayer('ranking:dialog-banner', '在线排行横幅', 'stage', ['ranking-dialog-left', 'ranking-dialog-middle', 'ranking-dialog-right'], ['ranking-dialog-left', 'ranking-dialog-middle', 'ranking-dialog-right', 'online ranking'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: 0, y: p2Top, w: w, h: 64 * s }, w, h)) }),
+                    fixedLayer('ranking:user-card', '个人资料卡', 'stage', ['user-bg', 'user-border'], ['user-bg', 'user-border', 'profile'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: Math.max(24 * s, w - 816 * s) - 6.4 * s, y: p2Top + 89.6 * s, w: 330 * s, h: 86 * s }, w, h)) }),
+                    fixedLayer('ranking:levelbar', '等级进度条', 'stage', ['levelbar-bg', 'levelbar'], ['levelbar-bg', 'levelbar', 'level bar'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: Math.max(24 * s, w - 816 * s) + 120 * s, y: p2Top + 154 * s, w: 200 * s, h: 22 * s }, w, h)) }),
+                    fixedLayer('ranking:checkbox-icons', '复选框图标', 'button', ['circle-empty', 'circle-full'], ['circle-empty', 'circle-full', 'checkbox'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: w - 270 * s, y: p2Top + 4 * s, w: 250 * s, h: 58 * s }, w, h)) }),
+                    fixedLayer('ranking:star', '难度星星', 'fx', ['star'], ['star', 'difficulty'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: w / 2 - 256 * s, y: p2Top + 584 * s, w: 512 * s, h: 48 * s }, w, h)) })
+                ]
+            },
+            {
+                id: 'ranking-grades-all',
+                title: '全部评级图标',
+                defaultCollapsed: true,
+                items: RANKING_GRADES.map((g) => fixedLayer(`ranking:grade-${g}`, `评级 ${g}`, 'fx', [`ranking-${g}`], [`ranking-${g}`, g], { sceneAction: { rankingPage: 0, previewGrade: g }, resolveRect: rankingGradeRect }))
+            },
+            {
+                id: 'ranking-small-grades',
+                title: '小号评级图标',
+                defaultCollapsed: true,
+                items: RANKING_GRADES.map((g) => fixedLayer(`ranking:grade-small-${g}`, `小号评级 ${g}`, 'fx', [`ranking-${g}-small`], [`ranking-${g}-small`, g, 'small'], { fallbackRect: () => pctBox(78, 13, 18, 10) }))
+            }
+        ];
+    }
+
+    function getSceneLayerGroups(viewId, options) {
+        if (viewId === 'gameplay') return GAMEPLAY_GROUPS;
+        if (viewId === 'song-select') return buildSongSelectGroups();
+        if (viewId === 'pause') return PAUSE_GROUPS;
+        if (viewId === 'fail') return FAIL_GROUPS;
+        if (viewId === 'ranking') return buildRankingGroups(options);
+        return [];
+    }
+
+    function normalizeSearchToken(value) {
+        return String(value || '').toLowerCase().replace(/\s+/g, '');
+    }
+
+    function matchesLayerQuery(item, normalizedQuery, translateFn) {
+        if (!normalizedQuery) return true;
+        const t = typeof translateFn === 'function' ? translateFn : (s) => s;
+        const fields = [item.label, t(item.label), ...(item.keywords || []), ...(item.paramKeys || [])];
+        for (let i = 0; i < fields.length; i++) {
+            if (normalizeSearchToken(fields[i]).includes(normalizedQuery)) return true;
+        }
+        return false;
+    }
+
+    function filterSceneLayerGroups(groups, query, translateFn) {
+        const list = Array.isArray(groups) ? groups : [];
+        const normalizedQuery = normalizeSearchToken(query);
+        if (!normalizedQuery) return list;
+        const filtered = [];
+        for (let i = 0; i < list.length; i++) {
+            const group = list[i];
+            const items = (group.items || []).filter((item) => matchesLayerQuery(item, normalizedQuery, translateFn));
+            if (items.length > 0) {
+                filtered.push({ id: group.id, title: group.title, defaultCollapsed: false, forceExpanded: true, items: items });
+            }
+        }
+        return filtered;
+    }
+
+    function findLayerById(viewId, layerId, options) {
+        if (!layerId) return null;
+        const groups = getSceneLayerGroups(viewId, options);
+        for (let i = 0; i < groups.length; i++) {
+            const items = groups[i].items || [];
+            for (let j = 0; j < items.length; j++) {
+                if (items[j].id === layerId) return items[j];
+            }
+        }
+        return null;
+    }
+
+    function findGameplayLayerForCanvasElement(elem) {
+        const elemId = typeof elem === 'string' ? elem : (elem && typeof elem.id === 'string' ? elem.id : '');
+        if (!elemId) return null;
+        const groups = getSceneLayerGroups('gameplay');
+        for (let i = 0; i < groups.length; i++) {
+            const items = groups[i].items || [];
+            for (let j = 0; j < items.length; j++) {
+                if (items[j].canvasElementId === elemId) return items[j];
+            }
+        }
+        for (let i = 0; i < groups.length; i++) {
+            const items = groups[i].items || [];
+            for (let j = 0; j < items.length; j++) {
+                if (items[j].canvasMatchPrefix && elemId.startsWith(items[j].canvasMatchPrefix)) return items[j];
+            }
+        }
+        return null;
+    }
+
+    function resolveLayerHighlightRect(viewId, layerOrId, snapshot) {
+        const layer = typeof layerOrId === 'string' ? findLayerById(viewId, layerOrId) : layerOrId;
+        if (!layer) return null;
+        const snap = snapshot || {};
+        const width = snap.width > 0 ? snap.width : 1280;
+        const height = snap.height > 0 ? snap.height : 720;
+        if (snap.element && snap.element.w > 0 && snap.element.h > 0) {
+            const direct = normalizeRectPct(snap.element, width, height);
+            if (direct) return direct;
+        }
+        const ctx = { width: width, height: height, hits: snap.hits || null, snapshot: snap };
+        if (typeof layer.resolveRect === 'function') {
+            const resolved = layer.resolveRect(ctx);
+            if (resolved) return resolved;
+        }
+        if (typeof layer.fallbackRect === 'function') {
+            const fb = layer.fallbackRect(ctx);
+            if (fb) return typeof fb.xPct === 'number' ? pctBox(fb.xPct, fb.yPct, fb.wPct, fb.hPct) : normalizeRectPct(fb, width, height);
+        }
+        return null;
+    }
+
+    window.SceneLayerCatalog = Object.freeze({
+        getSceneLayerGroups: getSceneLayerGroups,
+        filterSceneLayerGroups: filterSceneLayerGroups,
+        findLayerById: findLayerById,
+        findGameplayLayerForCanvasElement: findGameplayLayerForCanvasElement,
+        resolveLayerHighlightRect: resolveLayerHighlightRect
+    });
+})(window);
+// --- END ui/scene-layer-catalog.js ---
+
 // --- BEGIN ui/left-info-panel.js ---
 // ============================================================================
-// left-info-panel.js - 左侧边栏左上角整栏折叠与栏内「详情」大项整体折叠状态机
+// left-info-panel.js - 左侧边栏整栏折叠、「详情」与「页面元素」折叠及顶行搜索栏状态机
 // 依赖：可选 seam window.I18n、window.syncActiveStageViewSize / syncCanvasSize
 // ============================================================================
 
@@ -53397,28 +54093,33 @@ void primeDefaultSkin();
 
     const PANEL_STORAGE_KEY = 'osu-mania-skin-editor.left-info-panel-collapsed';
     const DETAILS_STORAGE_KEY = 'osu-mania-skin-editor.left-details-folded';
+    const LAYERS_STORAGE_KEY = 'osu-mania-skin-editor.left-layers-folded';
+
     const TITLE_PANEL_COLLAPSE = '收起侧边栏';
     const TITLE_PANEL_EXPAND = '展开侧边栏';
     const TITLE_DETAILS_FOLD = '收起详情';
     const TITLE_DETAILS_UNFOLD = '展开详情';
+    const TITLE_LAYERS_FOLD = '收起页面元素';
+    const TITLE_LAYERS_UNFOLD = '展开页面元素';
+    const TITLE_SEARCH_OPEN = '搜索图层';
+    const TITLE_SEARCH_PLACEHOLDER = '搜索图层...';
+    const TITLE_SEARCH_CLOSE = '收起搜索';
 
     let panelCollapsed = false;
     let detailsFolded = false;
+    let layersFolded = false;
+    let searchOpen = false;
+    let searchQuery = '';
     let initialized = false;
     let refs = null;
 
     function translateText(text) {
-        if (window.I18n && typeof window.I18n.t === 'function') {
-            return window.I18n.t(text);
-        }
-        return text;
+        return (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(text) : text;
     }
 
     function readStoredFlag(key) {
         try {
-            if (window.localStorage) {
-                return window.localStorage.getItem(key) === '1';
-            }
+            if (window.localStorage) return window.localStorage.getItem(key) === '1';
         } catch (_err) {
             // 隐私模式或受限环境禁用存储时回退为默认展开态
         }
@@ -53427,9 +54128,7 @@ void primeDefaultSkin();
 
     function writeStoredFlag(key, flag) {
         try {
-            if (window.localStorage) {
-                window.localStorage.setItem(key, flag ? '1' : '0');
-            }
+            if (window.localStorage) window.localStorage.setItem(key, flag ? '1' : '0');
         } catch (_err) {
             // 忽略存储写入异常
         }
@@ -53440,12 +54139,20 @@ void primeDefaultSkin();
         if (!panel) return null;
         return {
             panel,
+            panelTop: document.getElementById('leftPanelTop'),
             mainArea: document.getElementById('playerMainArea'),
             content: document.getElementById('leftInfoContent'),
             toggleBtn: document.getElementById('leftPanelToggleBtn'),
             detailsGroup: document.getElementById('leftDetailsGroup'),
             detailsToggle: document.getElementById('leftDetailsToggle'),
-            detailsBody: document.getElementById('leftDetailsBody')
+            detailsBody: document.getElementById('leftDetailsBody'),
+            layersGroup: document.getElementById('leftLayersGroup'),
+            layersToggle: document.getElementById('leftLayersToggle'),
+            layersBody: document.getElementById('leftLayersBody'),
+            searchBar: document.getElementById('leftLayerSearchBar'),
+            searchToggleBtn: document.getElementById('leftLayerSearchToggleBtn'),
+            searchInput: document.getElementById('leftLayerSearchInput'),
+            searchCloseBtn: document.getElementById('leftLayerSearchCloseBtn')
         };
     }
 
@@ -53454,9 +54161,7 @@ void primeDefaultSkin();
             window.syncActiveStageViewSize();
             return;
         }
-        if (typeof syncCanvasSize === 'function') {
-            syncCanvasSize();
-        }
+        if (typeof syncCanvasSize === 'function') syncCanvasSize();
     }
 
     function syncLocalizedAttributes() {
@@ -53471,6 +54176,25 @@ void primeDefaultSkin();
             refs.detailsToggle.title = detailsLabel;
             refs.detailsToggle.setAttribute('aria-label', detailsLabel);
         }
+        if (refs.layersToggle) {
+            const layersLabel = translateText(layersFolded ? TITLE_LAYERS_UNFOLD : TITLE_LAYERS_FOLD);
+            refs.layersToggle.title = layersLabel;
+            refs.layersToggle.setAttribute('aria-label', layersLabel);
+        }
+        if (refs.searchToggleBtn) {
+            const searchLabel = translateText(TITLE_SEARCH_OPEN);
+            refs.searchToggleBtn.title = searchLabel;
+            refs.searchToggleBtn.setAttribute('aria-label', searchLabel);
+        }
+        if (refs.searchInput) {
+            refs.searchInput.placeholder = translateText(TITLE_SEARCH_PLACEHOLDER);
+            refs.searchInput.setAttribute('aria-label', translateText(TITLE_SEARCH_OPEN));
+        }
+        if (refs.searchCloseBtn) {
+            const closeLabel = translateText(TITLE_SEARCH_CLOSE);
+            refs.searchCloseBtn.title = closeLabel;
+            refs.searchCloseBtn.setAttribute('aria-label', closeLabel);
+        }
     }
 
     function applyPanelDomState(nextCollapsed) {
@@ -53480,10 +54204,7 @@ void primeDefaultSkin();
         const focusWasInContent = !!(nextCollapsed && refs.content && activeEl && refs.content.contains(activeEl));
 
         refs.panel.classList.toggle('collapsed', nextCollapsed);
-        if (refs.mainArea) {
-            refs.mainArea.classList.toggle('left-panel-collapsed', nextCollapsed);
-        }
-
+        if (refs.mainArea) refs.mainArea.classList.toggle('left-panel-collapsed', nextCollapsed);
         if (refs.content) {
             refs.content.setAttribute('aria-hidden', nextCollapsed ? 'true' : 'false');
             refs.content.inert = nextCollapsed;
@@ -53492,34 +54213,106 @@ void primeDefaultSkin();
             refs.toggleBtn.classList.toggle('is-expanded', !nextCollapsed);
             refs.toggleBtn.setAttribute('aria-expanded', expandedStr);
         }
-
         syncLocalizedAttributes();
-
-        if (focusWasInContent && refs.toggleBtn) {
-            refs.toggleBtn.focus({ preventScroll: true });
-        }
+        if (focusWasInContent && refs.toggleBtn) refs.toggleBtn.focus({ preventScroll: true });
     }
 
-    function applyDetailsDomState(nextFolded) {
-        if (!refs || !refs.detailsGroup) return;
+    function applyGroupFoldDomState(group, toggle, body, nextFolded) {
+        if (!group) return;
         const expandedStr = nextFolded ? 'false' : 'true';
         const activeEl = document.activeElement;
-        const focusWasInBody = !!(nextFolded && refs.detailsBody && activeEl && refs.detailsBody.contains(activeEl));
+        const focusWasInBody = !!(nextFolded && body && activeEl && body.contains(activeEl));
 
-        refs.detailsGroup.classList.toggle('is-folded', nextFolded);
-        if (refs.detailsToggle) {
-            refs.detailsToggle.setAttribute('aria-expanded', expandedStr);
+        group.classList.toggle('is-folded', nextFolded);
+        if (toggle) toggle.setAttribute('aria-expanded', expandedStr);
+        if (body) {
+            body.setAttribute('aria-hidden', nextFolded ? 'true' : 'false');
+            body.inert = nextFolded;
         }
-        if (refs.detailsBody) {
-            refs.detailsBody.setAttribute('aria-hidden', nextFolded ? 'true' : 'false');
-            refs.detailsBody.inert = nextFolded;
-        }
-
         syncLocalizedAttributes();
+        if (focusWasInBody && toggle) toggle.focus({ preventScroll: true });
+    }
 
-        if (focusWasInBody && refs.detailsToggle) {
-            refs.detailsToggle.focus({ preventScroll: true });
+    function emitSearchChange() {
+        window.dispatchEvent(new CustomEvent('leftlayersearchchange', {
+            detail: { open: searchOpen, query: searchQuery }
+        }));
+    }
+
+    function applySearchDomState(nextOpen) {
+        if (!refs) return;
+        if (refs.panelTop) refs.panelTop.classList.toggle('is-search-open', nextOpen);
+        if (refs.searchToggleBtn) refs.searchToggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        if (refs.searchInput) refs.searchInput.tabIndex = nextOpen ? 0 : -1;
+        if (refs.searchCloseBtn) refs.searchCloseBtn.tabIndex = nextOpen ? 0 : -1;
+        syncLocalizedAttributes();
+    }
+
+    function isLayersWorkspaceReady() {
+        return typeof window.isStartupWorkspaceReady === 'function'
+            ? !!window.isStartupWorkspaceReady()
+            : true;
+    }
+
+    function syncLeftLayersAvailability() {
+        if (!refs) refs = resolveRefs();
+        const ready = isLayersWorkspaceReady();
+        if (refs) {
+            if (refs.layersGroup) refs.layersGroup.hidden = false;
+            if (refs.searchBar) refs.searchBar.hidden = false;
         }
+        return ready;
+    }
+
+    function setLeftLayerSearchOpen(open, options) {
+        const opts = options || {};
+        const target = !!open && !panelCollapsed;
+        if (!refs) refs = resolveRefs();
+        const prevOpen = searchOpen;
+        const prevQuery = searchQuery;
+
+        searchOpen = target;
+        if (!target && opts.clear !== false) {
+            searchQuery = '';
+            if (refs && refs.searchInput) refs.searchInput.value = '';
+        }
+
+        if (refs) {
+            const activeEl = document.activeElement;
+            const focusWasInSearch = !!(refs.searchBar && activeEl && refs.searchBar.contains(activeEl));
+            applySearchDomState(target);
+            if (target && refs.searchInput && opts.focus !== false) {
+                refs.searchInput.focus({ preventScroll: true });
+            } else if (!target && focusWasInSearch) {
+                if (opts.restoreFocus !== false && !panelCollapsed && refs.searchToggleBtn) {
+                    refs.searchToggleBtn.focus({ preventScroll: true });
+                } else if (refs.searchInput) {
+                    refs.searchInput.blur();
+                }
+            }
+        }
+
+        if (prevOpen !== searchOpen || prevQuery !== searchQuery) emitSearchChange();
+        return searchOpen;
+    }
+
+    function clearLeftLayerSearch(options) {
+        const opts = options || {};
+        if (!refs) refs = resolveRefs();
+        const prevQuery = searchQuery;
+        searchQuery = '';
+        if (refs && refs.searchInput) refs.searchInput.value = '';
+        if (opts.close) return setLeftLayerSearchOpen(false, { clear: false, restoreFocus: opts.restoreFocus });
+        if (prevQuery !== searchQuery) emitSearchChange();
+        return searchQuery;
+    }
+
+    function isLeftLayerSearchOpen() {
+        return searchOpen;
+    }
+
+    function getLeftLayerSearchQuery() {
+        return searchQuery;
     }
 
     function setLeftInfoPanelCollapsed(nextCollapsed, options) {
@@ -53532,10 +54325,10 @@ void primeDefaultSkin();
         const prev = panelCollapsed;
         panelCollapsed = target;
 
-        if (shouldPersist) {
-            writeStoredFlag(PANEL_STORAGE_KEY, target);
+        if (shouldPersist) writeStoredFlag(PANEL_STORAGE_KEY, target);
+        if (target && (searchOpen || searchQuery)) {
+            setLeftLayerSearchOpen(false, { clear: true, restoreFocus: false });
         }
-
         if (!refs) return panelCollapsed;
 
         if (!shouldAnimate) {
@@ -53552,11 +54345,8 @@ void primeDefaultSkin();
         }
 
         if (prev !== target) {
-            window.dispatchEvent(new CustomEvent('leftinfopanelchange', {
-                detail: { collapsed: target }
-            }));
+            window.dispatchEvent(new CustomEvent('leftinfopanelchange', { detail: { collapsed: target } }));
         }
-
         return panelCollapsed;
     }
 
@@ -53568,38 +54358,43 @@ void primeDefaultSkin();
         return panelCollapsed;
     }
 
-    function setLeftDetailsFolded(nextFolded, options) {
+    function setGroupFolded(kind, nextFolded, options) {
         const target = !!nextFolded;
         const opts = options || {};
         const shouldPersist = opts.persist !== false;
         const shouldAnimate = opts.animate !== false;
-
         if (!refs) refs = resolveRefs();
-        const prev = detailsFolded;
-        detailsFolded = target;
 
-        if (shouldPersist) {
-            writeStoredFlag(DETAILS_STORAGE_KEY, target);
-        }
+        const isLayers = kind === 'layers';
+        const prev = isLayers ? layersFolded : detailsFolded;
+        if (isLayers) layersFolded = target;
+        else detailsFolded = target;
 
-        if (!refs || !refs.detailsGroup) return detailsFolded;
+        if (shouldPersist) writeStoredFlag(isLayers ? LAYERS_STORAGE_KEY : DETAILS_STORAGE_KEY, target);
+        const group = refs ? (isLayers ? refs.layersGroup : refs.detailsGroup) : null;
+        const toggle = refs ? (isLayers ? refs.layersToggle : refs.detailsToggle) : null;
+        const body = refs ? (isLayers ? refs.layersBody : refs.detailsBody) : null;
+        if (!group) return target;
 
         if (!shouldAnimate) {
-            refs.detailsGroup.classList.add('no-transition');
-            applyDetailsDomState(target);
-            void refs.detailsGroup.offsetHeight;
-            refs.detailsGroup.classList.remove('no-transition');
+            group.classList.add('no-transition');
+            applyGroupFoldDomState(group, toggle, body, target);
+            void group.offsetHeight;
+            group.classList.remove('no-transition');
         } else {
-            applyDetailsDomState(target);
+            applyGroupFoldDomState(group, toggle, body, target);
         }
 
         if (prev !== target) {
-            window.dispatchEvent(new CustomEvent('leftdetailsfoldchange', {
+            window.dispatchEvent(new CustomEvent(isLayers ? 'leftlayersfoldchange' : 'leftdetailsfoldchange', {
                 detail: { folded: target }
             }));
         }
+        return target;
+    }
 
-        return detailsFolded;
+    function setLeftDetailsFolded(nextFolded, options) {
+        return setGroupFolded('details', nextFolded, options);
     }
 
     function toggleLeftDetailsFolded() {
@@ -53610,6 +54405,28 @@ void primeDefaultSkin();
         return detailsFolded;
     }
 
+    function setLeftLayersFolded(nextFolded, options) {
+        return setGroupFolded('layers', nextFolded, options);
+    }
+
+    function toggleLeftLayersFolded() {
+        return setLeftLayersFolded(!layersFolded);
+    }
+
+    function isLeftLayersFolded() {
+        return layersFolded;
+    }
+
+    function handleSearchInput(value) {
+        const nextQuery = String(value || '');
+        if (nextQuery === searchQuery) return;
+        searchQuery = nextQuery;
+        if (searchQuery.trim() && layersFolded) {
+            setLeftLayersFolded(false, { persist: true });
+        }
+        emitSearchChange();
+    }
+
     function initLeftInfoPanel() {
         refs = resolveRefs();
         if (!refs) return false;
@@ -53617,31 +54434,41 @@ void primeDefaultSkin();
         if (!initialized) {
             initialized = true;
 
-            if (refs.toggleBtn) {
-                refs.toggleBtn.addEventListener('click', () => {
-                    toggleLeftInfoPanel();
+            if (refs.toggleBtn) refs.toggleBtn.addEventListener('click', () => toggleLeftInfoPanel());
+            if (refs.detailsToggle) refs.detailsToggle.addEventListener('click', () => toggleLeftDetailsFolded());
+            if (refs.layersToggle) refs.layersToggle.addEventListener('click', () => toggleLeftLayersFolded());
+
+            if (refs.searchToggleBtn) {
+                refs.searchToggleBtn.addEventListener('click', () => {
+                    if (panelCollapsed) setLeftInfoPanelCollapsed(false);
+                    setLeftLayerSearchOpen(true);
                 });
             }
-
-            if (refs.detailsToggle) {
-                refs.detailsToggle.addEventListener('click', () => {
-                    toggleLeftDetailsFolded();
+            if (refs.searchCloseBtn) {
+                refs.searchCloseBtn.addEventListener('click', () => setLeftLayerSearchOpen(false, { clear: true }));
+            }
+            if (refs.searchInput) {
+                refs.searchInput.addEventListener('input', (e) => handleSearchInput(e.target.value));
+                refs.searchInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setLeftLayerSearchOpen(false, { clear: true });
+                    }
                 });
             }
 
             refs.panel.addEventListener('transitionend', (event) => {
-                if (event.target === refs.panel && event.propertyName === 'width') {
-                    syncStageSize();
-                }
+                if (event.target === refs.panel && event.propertyName === 'width') syncStageSize();
             });
-
-            window.addEventListener('app-language-changed', () => {
-                syncLocalizedAttributes();
-            });
+            window.addEventListener('app-language-changed', () => syncLocalizedAttributes());
         }
 
         setLeftInfoPanelCollapsed(readStoredFlag(PANEL_STORAGE_KEY), { persist: false, animate: false });
         setLeftDetailsFolded(readStoredFlag(DETAILS_STORAGE_KEY), { persist: false, animate: false });
+        setLeftLayersFolded(readStoredFlag(LAYERS_STORAGE_KEY), { persist: false, animate: false });
+        syncLeftLayersAvailability();
+        setLeftLayerSearchOpen(false, { clear: true, restoreFocus: false });
         return true;
     }
 
@@ -53652,8 +54479,630 @@ void primeDefaultSkin();
     window.setLeftDetailsFolded = setLeftDetailsFolded;
     window.toggleLeftDetailsFolded = toggleLeftDetailsFolded;
     window.isLeftDetailsFolded = isLeftDetailsFolded;
+    window.setLeftLayersFolded = setLeftLayersFolded;
+    window.toggleLeftLayersFolded = toggleLeftLayersFolded;
+    window.isLeftLayersFolded = isLeftLayersFolded;
+    window.setLeftLayerSearchOpen = setLeftLayerSearchOpen;
+    window.isLeftLayerSearchOpen = isLeftLayerSearchOpen;
+    window.getLeftLayerSearchQuery = getLeftLayerSearchQuery;
+    window.clearLeftLayerSearch = clearLeftLayerSearch;
+    window.syncLeftLayersAvailability = syncLeftLayersAvailability;
 })(window);
 // --- END ui/left-info-panel.js ---
+
+// --- BEGIN ui/left-layer-panel.js ---
+// ============================================================================
+// left-layer-panel.js - 左侧「页面元素」紧凑图层列表、共享高亮覆层与双向联动
+// 依赖：ui/scene-layer-catalog.js、ui/left-info-panel.js、ui/stage-view-tabs.js
+// ============================================================================
+
+(function (window) {
+    'use strict';
+
+    const CHEVRON_SVG = '<svg class="left-layer-subgroup-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+    const LEFT_LAYERS_DEV_NOTICE_KEY = 'osu-mania-skin-editor.left-layers-dev-notice-seen';
+
+    let initialized = false;
+    let activeLayerId = null;
+    let activeOverlayLayerId = null;
+    let trackRafId = 0;
+    let leftLayersDevNoticeSeen = false;
+    const subgroupFoldState = new Map();
+    const gameplayPresence = new Map();
+
+    function hasSeenLeftLayersDevNotice() {
+        if (leftLayersDevNoticeSeen) return true;
+        try {
+            if (window.localStorage && window.localStorage.getItem(LEFT_LAYERS_DEV_NOTICE_KEY) === '1') {
+                leftLayersDevNoticeSeen = true;
+                return true;
+            }
+        } catch (_err) {
+            // 忽略隐私模式或受限环境的存储异常
+        }
+        return false;
+    }
+
+    function markLeftLayersDevNoticeSeen() {
+        leftLayersDevNoticeSeen = true;
+        try {
+            if (window.localStorage) window.localStorage.setItem(LEFT_LAYERS_DEV_NOTICE_KEY, '1');
+        } catch (_err) {
+            // 忽略存储写入异常
+        }
+    }
+
+    function notifyLeftLayersInDevOnce() {
+        if (hasSeenLeftLayersDevNotice()) return;
+        markLeftLayersDevNoticeSeen();
+        if (typeof showToast === 'function') {
+            showToast('提示', '页面元素选择功能仍在开发中，部分功能与交互可能尚未完善。', 5000);
+        }
+    }
+
+    function tr(text) {
+        return (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(text) : text;
+    }
+
+    function currentViewId() {
+        return (typeof window.getStageView === 'function' ? window.getStageView() : 'gameplay') || 'gameplay';
+    }
+
+    function currentKeyCount() {
+        if (typeof getCanvasKeyCount === 'function') return getCanvasKeyCount();
+        if (typeof getActiveKeyCount === 'function') return getActiveKeyCount();
+        return 4;
+    }
+
+    function hasSkinEntry(name) {
+        const sh = window.StageUiShared;
+        if (!name || !sh) return false;
+        return !!(sh.hasUserTextureEntry(name) || sh.hasCustomTexture(name));
+    }
+
+    function isManiaTextureCustomized(paramKey, keys) {
+        if (typeof getTextureParamIniValue === 'function') {
+            const iniVal = getTextureParamIniValue(keys, { key: paramKey, tab: 'textures', type: 'texture' });
+            if (iniVal && iniVal.length > 0) return true;
+        }
+        if (typeof resolveTextureParam === 'function') {
+            const res = resolveTextureParam(keys, { key: paramKey, tab: 'textures', type: 'texture', default: '' });
+            if (res && res.name && hasSkinEntry(res.name)) return true;
+        }
+        if (typeof getTextureParamColumnKeys === 'function') {
+            const colKeys = getTextureParamColumnKeys(paramKey, keys);
+            for (let i = 0; i < colKeys.length; i++) {
+                const ck = colKeys[i];
+                if (typeof getTextureParamIniValue === 'function' && getTextureParamIniValue(keys, { key: ck, tab: 'textures', type: 'texture' })) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    function isLayerCustomized(layer) {
+        if (!layer || !layer.customCheck) return false;
+        if (typeof isStartupSkinReady === 'function' && !isStartupSkinReady()) return false;
+        const check = layer.customCheck;
+        const keys = currentKeyCount();
+
+        if (check.kind === 'fixed') {
+            return Array.isArray(check.names) && check.names.some((name) => hasSkinEntry(name));
+        }
+        if (check.kind === 'mania-param') {
+            if (check.key === 'ColumnColour') {
+                const cfg = typeof getManiaConfigForKeys === 'function' ? getManiaConfigForKeys(keys) : null;
+                return !!(cfg && cfg.CustomColours && Object.keys(cfg.CustomColours).some((k) => /^colour\d+$/i.test(k)));
+            }
+            return isManiaTextureCustomized(check.key, keys);
+        }
+        if (check.kind === 'mania-param-any') {
+            return Array.isArray(check.keys) && check.keys.some((k) => isManiaTextureCustomized(k, keys));
+        }
+        if (check.kind === 'comboburst') {
+            if (typeof getComboburstAssetState !== 'function') return false;
+            const st = getComboburstAssetState();
+            return !!(st && ((st.primary && st.primary.source === 'skin') || (Array.isArray(st.numbered) && st.numbered.some((n) => n.source === 'skin'))));
+        }
+        if (check.kind === 'combo-font') {
+            if (typeof getExplicitComboFontPrefix === 'function' && getExplicitComboFontPrefix(keys)) return true;
+            return hasSkinEntry('combo-0') || hasSkinEntry('combo-1');
+        }
+        if (check.kind === 'score-font') {
+            if (typeof skinFontsConfig !== 'undefined' && skinFontsConfig && skinFontsConfig.scorePrefix && skinFontsConfig.scorePrefix !== 'score') return true;
+            return hasSkinEntry('score-0') || hasSkinEntry('score-1');
+        }
+        return false;
+    }
+
+    function hideOverlay() {
+        if (trackRafId) {
+            cancelAnimationFrame(trackRafId);
+            trackRafId = 0;
+        }
+        activeOverlayLayerId = null;
+        const overlay = document.getElementById('stageElementHighlightOverlay');
+        if (overlay) overlay.style.display = 'none';
+    }
+
+    function getSnapshotForView(viewId) {
+        if (viewId === 'song-select' && window.SongSelectPreview && typeof window.SongSelectPreview.getLayoutSnapshot === 'function') {
+            return window.SongSelectPreview.getLayoutSnapshot();
+        }
+        if (viewId === 'pause' && window.PausePreview && typeof window.PausePreview.getLayoutSnapshot === 'function') {
+            return window.PausePreview.getLayoutSnapshot();
+        }
+        if (viewId === 'fail' && window.FailPreview && typeof window.FailPreview.getLayoutSnapshot === 'function') {
+            return window.FailPreview.getLayoutSnapshot();
+        }
+        if (viewId === 'ranking' && window.RankingPreview && typeof window.RankingPreview.getLayoutSnapshot === 'function') {
+            return window.RankingPreview.getLayoutSnapshot();
+        }
+        const gameCanvas = document.getElementById('gameCanvas');
+        return {
+            width: gameCanvas ? gameCanvas.width : 1280,
+            height: gameCanvas ? gameCanvas.height : 720
+        };
+    }
+
+    function renderOverlayForLayer(viewId, layer) {
+        const overlay = document.getElementById('stageElementHighlightOverlay');
+        const box = document.getElementById('stageElementHighlightBox');
+        const label = document.getElementById('stageElementHighlightLabel');
+        if (!overlay || !box || !label || !window.SceneLayerCatalog) return false;
+
+        const snap = getSnapshotForView(viewId);
+        const rect = window.SceneLayerCatalog.resolveLayerHighlightRect(viewId, layer, snap);
+        if (!rect) {
+            hideOverlay();
+            return false;
+        }
+
+        const wasHidden = overlay.style.display === 'none';
+        overlay.style.display = 'block';
+        box.style.left = rect.xPct.toFixed(3) + '%';
+        box.style.top = rect.yPct.toFixed(3) + '%';
+        box.style.width = rect.wPct.toFixed(3) + '%';
+        box.style.height = rect.hPct.toFixed(3) + '%';
+        box.classList.toggle('is-label-inside', rect.yPct < 6);
+        label.textContent = tr(layer.label);
+
+        if (wasHidden) {
+            box.style.animation = 'none';
+            void box.offsetWidth;
+            box.style.animation = '';
+        }
+        activeOverlayLayerId = layer.id;
+        return true;
+    }
+
+    function syncOverlayHighlight() {
+        if (!activeOverlayLayerId || !window.SceneLayerCatalog) return;
+        const viewId = currentViewId();
+        const rankingGrade = (window.RankingPreview && typeof window.RankingPreview.getGrade === 'function')
+            ? window.RankingPreview.getGrade()
+            : 'S';
+        const layer = window.SceneLayerCatalog.findLayerById(viewId, activeOverlayLayerId, { rankingGrade: rankingGrade });
+        if (!layer) {
+            hideOverlay();
+            return;
+        }
+        renderOverlayForLayer(viewId, layer);
+    }
+
+    function trackOverlayTransition(viewId, layer, durationMs) {
+        if (trackRafId) cancelAnimationFrame(trackRafId);
+        const startTs = performance.now();
+        const step = function (now) {
+            if (activeOverlayLayerId !== layer.id || currentViewId() !== viewId) {
+                trackRafId = 0;
+                return;
+            }
+            renderOverlayForLayer(viewId, layer);
+            if (now - startTs < durationMs) {
+                trackRafId = requestAnimationFrame(step);
+            } else {
+                trackRafId = 0;
+            }
+        };
+        trackRafId = requestAnimationFrame(step);
+    }
+
+    function findLiveGameplayElement(layer) {
+        if (typeof canvasInteractiveElements === 'undefined' || !Array.isArray(canvasInteractiveElements)) return null;
+        if (layer.canvasElementId) {
+            for (let i = 0; i < canvasInteractiveElements.length; i++) {
+                if (canvasInteractiveElements[i] && canvasInteractiveElements[i].id === layer.canvasElementId) {
+                    return canvasInteractiveElements[i];
+                }
+            }
+        }
+        if (layer.canvasMatchPrefix) {
+            for (let i = 0; i < canvasInteractiveElements.length; i++) {
+                const elem = canvasInteractiveElements[i];
+                if (elem && typeof elem.id === 'string' && elem.id.startsWith(layer.canvasMatchPrefix)) {
+                    return elem;
+                }
+            }
+        }
+        return null;
+    }
+
+    function runSceneAction(viewId, action) {
+        if (!action) return false;
+        if (viewId === 'song-select' && window.SongSelectPreview) {
+            if (action.openMods && typeof window.SongSelectPreview.openMods === 'function') {
+                window.SongSelectPreview.openMods();
+                return true;
+            }
+            if (action.openModeMenu && typeof window.SongSelectPreview.openModeMenu === 'function') {
+                window.SongSelectPreview.openModeMenu();
+                return true;
+            }
+            if (action.closeOverlays) {
+                if (window.SongSelectPreview.isModsOpen && window.SongSelectPreview.isModsOpen()) window.SongSelectPreview.closeMods();
+                if (window.SongSelectPreview.isModeMenuOpen && window.SongSelectPreview.isModeMenuOpen()) window.SongSelectPreview.closeModeMenu();
+                return true;
+            }
+        }
+        if (viewId === 'ranking' && window.RankingPreview) {
+            if (action.rankingPage !== undefined && typeof window.RankingPreview.setPage === 'function') {
+                window.RankingPreview.setPage(action.rankingPage);
+            }
+            if (action.previewGrade && typeof window.RankingPreview.setGrade === 'function') {
+                window.RankingPreview.setGrade(action.previewGrade);
+            }
+            if (action.showPerfect !== undefined && typeof window.RankingPreview.setShowPerfect === 'function') {
+                window.RankingPreview.setShowPerfect(action.showPerfect);
+            }
+            if (action.showWinner !== undefined && typeof window.RankingPreview.setShowWinner === 'function') {
+                window.RankingPreview.setShowWinner(action.showWinner);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    function updateActiveRowDom() {
+        const list = document.getElementById('leftLayersList');
+        if (!list) return;
+        const rows = list.querySelectorAll('.left-layer-row[data-layer-id]');
+        rows.forEach((row) => {
+            const isMatch = !!(activeLayerId && row.dataset.layerId === activeLayerId);
+            row.classList.toggle('is-active', isMatch);
+            row.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+    }
+
+    function focusEditorForLayer(layer) {
+        const workspaceReady = typeof isSkinEditingWorkspaceReady === 'function' ? isSkinEditingWorkspaceReady() : true;
+        if (!workspaceReady) {
+            if (typeof showToast === 'function') {
+                showToast('提示', '请先在启动面板选择或导入皮肤后再编辑参数。', 2600);
+            }
+            return false;
+        }
+        if (layer.focusMode === 'combo-texture' && typeof focusComboTexture === 'function') {
+            return focusComboTexture();
+        }
+        if (Array.isArray(layer.paramKeys) && layer.paramKeys.length > 0 && typeof focusParameter === 'function') {
+            return focusParameter(layer.paramKeys);
+        }
+        return false;
+    }
+
+    function isWorkspaceReady() {
+        return typeof window.isStartupWorkspaceReady === 'function'
+            ? !!window.isStartupWorkspaceReady()
+            : true;
+    }
+
+    function isLayerAvailableInView(viewId, layer) {
+        if (!layer || !layer.id) return false;
+        if (viewId !== 'gameplay') return true;
+        if (gameplayPresence.has(layer.id)) return !!gameplayPresence.get(layer.id);
+        return true;
+    }
+
+    function syncGameplayPresence(frameState) {
+        if (!frameState) return;
+        const notes = Array.isArray(frameState.activeNoteElements) ? frameState.activeNoteElements : [];
+        const stageLights = Array.isArray(frameState.activeStageLightBoxes) ? frameState.activeStageLightBoxes : [];
+        const lightings = Array.isArray(frameState.activeLightingBoxes) ? frameState.activeLightingBoxes : [];
+        const hud = Array.isArray(frameState.hudInteractiveElements) ? frameState.hudInteractiveElements : [];
+        const comboAnim = frameState.comboAnimState;
+        const hasComboBreak = !!(comboAnim && comboAnim.breakCount > 0 && (performance.now() - comboAnim.breakStartTime) < 350);
+        const sb = frameState.stageBottomImg;
+
+        const next = {
+            'gameplay:track-columns': true,
+            'gameplay:stage-left': true,
+            'gameplay:stage-right': true,
+            'gameplay:stage-bottom': !!(sb && sb.width > 0 && sb.height > 0),
+            'gameplay:hit-position': true,
+            'gameplay:key-image': true,
+            'gameplay:note': notes.some((e) => e && typeof e.id === 'string' && e.id.startsWith('note_')),
+            'gameplay:hold-head': notes.some((e) => e && typeof e.id === 'string' && e.id.startsWith('hold_head_')),
+            'gameplay:hold-body': notes.some((e) => e && typeof e.id === 'string' && e.id.startsWith('hold_body_')),
+            'gameplay:hold-tail': notes.some((e) => e && typeof e.id === 'string' && e.id.startsWith('hold_tail_')),
+            'gameplay:stage-light': stageLights.length > 0,
+            'gameplay:lighting-n': lightings.some((b) => b && b.kind === 'LightingN'),
+            'gameplay:lighting-l': lightings.some((b) => b && b.kind === 'LightingL'),
+            'gameplay:judgement': true,
+            'gameplay:combo': !!(frameState.currentCombo > 0 || hasComboBreak),
+            'gameplay:comboburst': !!frameState.comboburstAnimationActive,
+            'gameplay:score-hud': hud.length > 0,
+            'gameplay:health-bar': true
+        };
+
+        let activeLost = false;
+        const keys = Object.keys(next);
+        for (let i = 0; i < keys.length; i++) {
+            const id = keys[i];
+            gameplayPresence.set(id, next[id]);
+            if (activeLayerId === id && !next[id]) activeLost = true;
+        }
+        if (activeLost) {
+            activeLayerId = null;
+            hideOverlay();
+        }
+
+        if (currentViewId() !== 'gameplay') return;
+        const list = document.getElementById('leftLayersList');
+        if (!list) return;
+        const rows = list.querySelectorAll('.left-layer-row[data-layer-id]');
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            const id = row.dataset.layerId;
+            if (!id || !gameplayPresence.has(id)) continue;
+            const available = !!gameplayPresence.get(id);
+            if (row.disabled !== !available) {
+                row.disabled = !available;
+                row.setAttribute('aria-disabled', available ? 'false' : 'true');
+            }
+            if (!available && row.classList.contains('is-active')) {
+                row.classList.remove('is-active');
+                row.setAttribute('aria-selected', 'false');
+            }
+        }
+    }
+
+    function selectLayer(layerId, options) {
+        const opts = options || {};
+        if (!isWorkspaceReady() || !window.SceneLayerCatalog) return false;
+        const viewId = currentViewId();
+        const rankingGrade = (window.RankingPreview && typeof window.RankingPreview.getGrade === 'function')
+            ? window.RankingPreview.getGrade()
+            : 'S';
+        const layer = window.SceneLayerCatalog.findLayerById(viewId, layerId, { rankingGrade: rankingGrade });
+        if (!layer || !isLayerAvailableInView(viewId, layer)) return false;
+
+        if (opts.toggle === true && activeLayerId === layer.id) {
+            clearHighlight({ clearCanvas: true });
+            return false;
+        }
+
+        activeLayerId = layer.id;
+        updateActiveRowDom();
+
+        if (viewId === 'gameplay') {
+            const liveElem = findLiveGameplayElement(layer);
+            if (liveElem && typeof canvasEditMode !== 'undefined' && canvasEditMode) {
+                hideOverlay();
+                selectedCanvasElement = liveElem;
+                if (typeof selectionAnimStartTime !== 'undefined') selectionAnimStartTime = performance.now();
+                if (typeof syncCanvasSelectedCard === 'function') syncCanvasSelectedCard(liveElem);
+                if (typeof drawFrame === 'function') drawFrame();
+            } else {
+                if (typeof clearCanvasElementSelection === 'function') {
+                    clearCanvasElementSelection({ silentLayerSync: true });
+                }
+                renderOverlayForLayer(viewId, layer);
+            }
+        } else {
+            if (typeof clearCanvasElementSelection === 'function') {
+                clearCanvasElementSelection({ silentLayerSync: true });
+            }
+            const acted = runSceneAction(viewId, layer.sceneAction);
+            renderOverlayForLayer(viewId, layer);
+            if (acted) {
+                trackOverlayTransition(viewId, layer, viewId === 'ranking' ? 420 : 120);
+            }
+        }
+
+        if (opts.focusEditor === true) {
+            focusEditorForLayer(layer);
+        }
+        return true;
+    }
+
+    function clearHighlight(options) {
+        const opts = options || {};
+        const hadState = !!(activeOverlayLayerId || activeLayerId);
+        hideOverlay();
+        activeLayerId = null;
+        updateActiveRowDom();
+        if (opts.clearCanvas && typeof clearCanvasElementSelection === 'function') {
+            clearCanvasElementSelection({ silentLayerSync: true });
+        }
+        return hadState;
+    }
+
+    function getActiveLayerId() {
+        return activeLayerId;
+    }
+
+    function createLayerRowElement(item) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'left-layer-row';
+        btn.setAttribute('role', 'treeitem');
+        btn.dataset.layerId = item.id;
+        const available = isLayerAvailableInView(currentViewId(), item);
+        btn.disabled = !available;
+        btn.setAttribute('aria-disabled', available ? 'false' : 'true');
+        const isActive = available && activeLayerId === item.id;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        const customized = isLayerCustomized(item);
+        btn.classList.toggle('is-customized', customized);
+
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'left-layer-label';
+        const translated = tr(item.label);
+        labelSpan.textContent = translated;
+        btn.title = translated;
+
+        const dotSpan = document.createElement('span');
+        dotSpan.className = 'left-layer-custom-dot';
+        if (customized) dotSpan.title = tr('已自定义贴图');
+
+        btn.appendChild(labelSpan);
+        btn.appendChild(dotSpan);
+        btn.addEventListener('click', () => {
+            notifyLeftLayersInDevOnce();
+            selectLayer(item.id, { toggle: true });
+        });
+        return btn;
+    }
+
+    function refresh(options) {
+        const opts = options || {};
+        const list = document.getElementById('leftLayersList');
+        const ready = typeof window.syncLeftLayersAvailability === 'function'
+            ? window.syncLeftLayersAvailability()
+            : isWorkspaceReady();
+        if (!ready) {
+            activeLayerId = null;
+            hideOverlay();
+            if (list) list.innerHTML = '';
+            return;
+        }
+        if (!list || !window.SceneLayerCatalog) return;
+
+        if (!opts.preserveSelection) {
+            activeLayerId = null;
+            hideOverlay();
+        }
+
+        const viewId = currentViewId();
+        const query = typeof window.getLeftLayerSearchQuery === 'function' ? window.getLeftLayerSearchQuery() : '';
+        const rankingGrade = (window.RankingPreview && typeof window.RankingPreview.getGrade === 'function')
+            ? window.RankingPreview.getGrade()
+            : 'S';
+        const groups = window.SceneLayerCatalog.getSceneLayerGroups(viewId, { rankingGrade: rankingGrade });
+        const filtered = window.SceneLayerCatalog.filterSceneLayerGroups(groups, query, tr);
+
+        list.innerHTML = '';
+        if (!filtered.length) {
+            const empty = document.createElement('div');
+            empty.className = 'left-layers-empty';
+            empty.textContent = tr('未找到匹配图层');
+            list.appendChild(empty);
+            return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < filtered.length; i++) {
+            const group = filtered[i];
+            if (!subgroupFoldState.has(group.id)) {
+                subgroupFoldState.set(group.id, !!group.defaultCollapsed);
+            }
+            const isFolded = !group.forceExpanded && !!subgroupFoldState.get(group.id);
+
+            const section = document.createElement('div');
+            section.className = 'left-layer-category';
+            section.dataset.subgroupId = group.id;
+            if (isFolded) section.classList.add('is-subgroup-folded');
+
+            const subToggle = document.createElement('button');
+            subToggle.type = 'button';
+            subToggle.className = 'left-layer-subgroup-toggle';
+            subToggle.setAttribute('aria-expanded', isFolded ? 'false' : 'true');
+            subToggle.insertAdjacentHTML('beforeend', CHEVRON_SVG);
+            const titleSpan = document.createElement('span');
+            titleSpan.textContent = tr(group.title);
+            subToggle.appendChild(titleSpan);
+            subToggle.addEventListener('click', () => {
+                const nextFolded = !subgroupFoldState.get(group.id);
+                subgroupFoldState.set(group.id, nextFolded);
+                section.classList.toggle('is-subgroup-folded', nextFolded);
+                subToggle.setAttribute('aria-expanded', nextFolded ? 'false' : 'true');
+            });
+            section.appendChild(subToggle);
+
+            const itemsWrap = document.createElement('div');
+            itemsWrap.className = 'left-layer-items';
+            for (let j = 0; j < group.items.length; j++) {
+                itemsWrap.appendChild(createLayerRowElement(group.items[j]));
+            }
+            section.appendChild(itemsWrap);
+            frag.appendChild(section);
+        }
+        list.appendChild(frag);
+
+        if (activeOverlayLayerId) {
+            syncOverlayHighlight();
+        }
+    }
+
+    function handleCanvasElementSelect(event) {
+        if (!isWorkspaceReady() || currentViewId() !== 'gameplay' || !window.SceneLayerCatalog) return;
+        const elem = event && event.detail ? event.detail.element : null;
+        if (!elem) {
+            if (!activeOverlayLayerId) {
+                activeLayerId = null;
+                updateActiveRowDom();
+            }
+            return;
+        }
+        hideOverlay();
+        const matched = window.SceneLayerCatalog.findGameplayLayerForCanvasElement(elem);
+        activeLayerId = matched ? matched.id : null;
+        updateActiveRowDom();
+        if (matched && !(typeof window.isLeftLayersFolded === 'function' && window.isLeftLayersFolded())) {
+            const row = document.querySelector(`.left-layer-row[data-layer-id="${matched.id}"]`);
+            if (row && typeof row.scrollIntoView === 'function') {
+                row.scrollIntoView({ block: 'nearest' });
+            }
+        }
+    }
+
+    function init() {
+        if (!initialized) {
+            initialized = true;
+            window.addEventListener('stageviewchange', () => refresh({ preserveSelection: false }));
+            window.addEventListener('leftlayersearchchange', () => refresh({ preserveSelection: true }));
+            window.addEventListener('app-language-changed', () => refresh({ preserveSelection: true }));
+            window.addEventListener('rankingpreviewstatechange', () => {
+                if (currentViewId() === 'ranking') refresh({ preserveSelection: true });
+            });
+            window.addEventListener('canvaselementselect', handleCanvasElementSelect);
+            window.addEventListener('resize', () => {
+                if (activeOverlayLayerId) requestAnimationFrame(syncOverlayHighlight);
+            });
+            window.addEventListener('leftinfopanelchange', () => {
+                if (activeOverlayLayerId) {
+                    requestAnimationFrame(syncOverlayHighlight);
+                    setTimeout(syncOverlayHighlight, 340);
+                }
+            });
+        }
+        refresh({ preserveSelection: true });
+        return true;
+    }
+
+    window.LeftLayerPanel = Object.freeze({
+        init: init,
+        refresh: refresh,
+        selectLayer: selectLayer,
+        clearHighlight: clearHighlight,
+        getActiveLayerId: getActiveLayerId,
+        syncGameplayPresence: syncGameplayPresence
+    });
+})(window);
+// --- END ui/left-layer-panel.js ---
 
 // --- BEGIN ui/app-shell.js ---
 // ============================================================================
@@ -53756,6 +55205,9 @@ void primeDefaultSkin();
                     skinHitsoundsEl.textContent = '';
                     skinHitsoundsEl.removeAttribute('title');
                 }
+            }
+            if (window.LeftLayerPanel && typeof window.LeftLayerPanel.refresh === 'function') {
+                window.LeftLayerPanel.refresh({ preserveSelection: true });
             }
         }
 
@@ -53934,7 +55386,8 @@ void primeDefaultSkin();
                 if (schema) targetCardKey = schema.key;
             }
 
-            const targetTab = schema ? schema.tab : 'mania';
+            const isFontGlyphKey = /^FontGlyph(?:Score|Combo)(?:Digit\d|Dot|Percent|X)$/.test(primaryKey);
+            const targetTab = isFontGlyphKey ? 'textures' : (schema ? schema.tab : 'mania');
             if (targetTab === 'fonts' && schema && schema.category === '字体排版') {
                 isFontsAdvancedExpanded = true;
             }
@@ -53968,7 +55421,7 @@ void primeDefaultSkin();
             }
 
             setTimeout(() => {
-                let firstCard = null;
+                const matchedCards = [];
                 keysToHighlight.forEach((k) => {
                     let card = document.getElementById(`param-card-${k}`);
                     if (!card) {
@@ -53977,46 +55430,35 @@ void primeDefaultSkin();
                     }
                     if (card) {
                         expandCategoryBlockFor(card);
-                        if (!firstCard) firstCard = card;
+                        matchedCards.push(card);
                         card.classList.add('highlight-pulse');
                         setTimeout(() => card.classList.remove('highlight-pulse'), 3500);
                     }
                 });
-                if (firstCard) {
-                    firstCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (matchedCards.length > 0) {
+                    if (typeof scrollFocusedCardsIntoView === 'function') {
+                        scrollFocusedCardsIntoView(document.getElementById('skinEditorBody'), matchedCards);
+                    } else {
+                        matchedCards[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
                 }
             }, 120);
             return true;
         }
 
-        // 从画布上的连击选中卡片跳到连击字体贴图。
-        // 有显式连击字体时定位到字帖网格；没有时定位 ComboPrefix，
-        // 让用户能看到它当前正在沿用 score 字体。
+        // 从画布上的连击选中卡片或左侧图层跳到贴图编辑窗口中的连击数字贴图。
         function focusComboTexture() {
-            const keys = getActiveKeyCount();
-            const hasExplicitComboFont = !!getExplicitComboFontPrefix(keys);
-            focusParameter('ComboPrefix');
-
-            setTimeout(() => {
-                const glyphCard = document.querySelector('.combo-font-glyphs-block .hud-glyph-card');
-                const target = glyphCard || document.getElementById('param-card-ComboPrefix');
-                if (!target) return;
-
-                if (typeof expandCategoryBlockFor === 'function') {
-                    expandCategoryBlockFor(target);
-                }
-                target.classList.add('highlight-pulse');
-                setTimeout(() => target.classList.remove('highlight-pulse'), 3500);
-                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-                if (!hasExplicitComboFont) {
-                    showToast('连击沿用数字贴图', '当前没有显式指定连击字体，正在定位 ComboPrefix 参数。');
-                }
-            }, 260);
+            const comboGlyphKeys = typeof getFontGlyphTextureKey === 'function'
+                ? Array.from({ length: 10 }, (_, d) => getFontGlyphTextureKey('combo', String(d)))
+                : Array.from({ length: 10 }, (_, d) => `FontGlyphComboDigit${d}`);
+            return focusParameter(comboGlyphKeys);
         }
 
         configureAppleTouchFileInputs();
         initLeftPanelUI();
+        if (window.LeftLayerPanel && typeof window.LeftLayerPanel.init === 'function') {
+            window.LeftLayerPanel.init();
+        }
         updateSkinInfoDisplay();
         loadDefaultSkin();
         // 初始化可视化皮肤参数编辑器系统

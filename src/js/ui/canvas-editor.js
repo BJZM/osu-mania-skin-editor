@@ -39,6 +39,48 @@
             }
         ];
 
+        // 统一解析游戏内画布元素在「贴图编辑」窗口中对应的贴图参数键列表。
+        function resolveCanvasElementTextureParamKeys(elem) {
+            if (!elem || !elem.id) return [];
+            if (elem.id === 'judgement') {
+                return Array.isArray(JUDGEMENT_TEXTURE_PARAM_KEYS) ? [...JUDGEMENT_TEXTURE_PARAM_KEYS] : [];
+            }
+            if (elem.id === 'combo') {
+                return typeof getFontGlyphTextureKey === 'function'
+                    ? Array.from({ length: 10 }, (_, d) => getFontGlyphTextureKey('combo', String(d)))
+                    : Array.from({ length: 10 }, (_, d) => `FontGlyphComboDigit${d}`);
+            }
+            if (elem.id === 'healthDisplay') {
+                return ['scorebar-colour', 'scorebar-bg'];
+            }
+            if (elem.id.startsWith('key_') && elem.colIndex != null) {
+                return [`KeyImage${elem.colIndex}`, `KeyImage${elem.colIndex}D`];
+            }
+            if (!elem.isTexture) return [];
+            const key = elem.textureParamKey || elem.paramKey;
+            return key ? [key] : [];
+        }
+
+        // 判断画布元素是否关联「详细设置」中的非贴图参数（纯贴图元素只显示「定位贴图」，避免重复按钮）。
+        function hasNonTextureParamForCanvasElement(elem) {
+            if (!elem || !elem.id) return false;
+            if (elem.id.startsWith('track_col_')) return true;
+            const paramKey = elem.paramKey;
+            if (!paramKey) return false;
+            if (typeof SKIN_INI_PARAM_SCHEMA === 'undefined' || !Array.isArray(SKIN_INI_PARAM_SCHEMA)) {
+                return !elem.isTexture;
+            }
+            let schema = SKIN_INI_PARAM_SCHEMA.find(p => p.key === paramKey);
+            if (!schema) {
+                const parsed = typeof parseManiaTextureParamKey === 'function'
+                    ? parseManiaTextureParamKey(paramKey)
+                    : null;
+                const baseKey = parsed ? parsed.baseParamKey : String(paramKey).replace(/\d+[A-Za-z]?$/, '');
+                schema = SKIN_INI_PARAM_SCHEMA.find(p => p.key === baseKey);
+            }
+            return schema ? schema.tab !== 'textures' : !elem.isTexture;
+        }
+
         // 1. 更新当前帧的可交互画布元素外接矩形与选中框渲染
         function syncCanvasSelectedCard(elem) {
             const card = document.getElementById('canvasSelectedCard');
@@ -81,43 +123,19 @@
 
             // 更新工具栏文字与显示
             const titleEl = document.getElementById('cardTitle');
+            const locateParamBtn = document.getElementById('cardLocateParamBtn');
             const replaceBtn = document.getElementById('cardReplaceTextureBtn');
-            const replaceScorebarBgBtn = document.getElementById('cardReplaceScorebarBgBtn');
-            const replaceScorebarColourBtn = document.getElementById('cardReplaceScorebarColourBtn');
 
             if (titleEl) {
                 titleEl.textContent = (elem.name || '').replace(/\s*\([^)]*\)/g, '').trim();
             }
 
-            if (elem.id === 'healthDisplay') {
-                if (replaceBtn) replaceBtn.style.display = 'none';
-                if (replaceScorebarBgBtn) replaceScorebarBgBtn.style.display = 'inline-flex';
-                if (replaceScorebarColourBtn) replaceScorebarColourBtn.style.display = 'inline-flex';
-            } else {
-                if (replaceScorebarBgBtn) replaceScorebarBgBtn.style.display = 'none';
-                if (replaceScorebarColourBtn) replaceScorebarColourBtn.style.display = 'none';
-                if (replaceBtn) {
-                    replaceBtn.style.display = (elem.isTexture && elem.id !== 'combo') ? 'inline-flex' : 'none';
-                    // 判定提示没有单张对应贴图：按钮仍显示「替换贴图」，
-                    // 点击后跳转参数面板并高亮全部判定贴图，而不是直接弹选取文件窗口。
-                    const isJudgementElem = (elem.id === 'judgement');
-                    const isKeyImageElem = elem.id.startsWith('key_') && elem.colIndex != null;
-                    if (isJudgementElem) {
-                        replaceBtn.title = '定位到 skin.ini 贴图区域并高亮全部判定贴图 (彩300g / 黄300 / 绿200 / 蓝100 / 灰50 / Miss)';
-                    } else if (isKeyImageElem) {
-                        replaceBtn.title = `定位到详细设置并高亮第 ${elem.colIndex + 1} 轨的 KeyImage 与 KeyImageD`;
-                    } else if (elem.openAnimOnReplace) {
-                        replaceBtn.title = '导入动态贴图序列 (多帧动画)：按键发光 StageLight / 打击特效 LightingN / LightingL 都是逐帧播放的动态贴图';
-                    } else {
-                        replaceBtn.title = '替换本地贴图图片';
-                    }
-                    const replaceBtnSpan = replaceBtn.querySelector('span');
-                    if (replaceBtnSpan) {
-                        replaceBtnSpan.textContent = isJudgementElem
-                            ? '替换贴图'
-                            : (isKeyImageElem ? '定位按键贴图' : '替换贴图');
-                    }
-                }
+            const textureParamKeys = resolveCanvasElementTextureParamKeys(elem);
+            if (locateParamBtn) {
+                locateParamBtn.style.display = hasNonTextureParamForCanvasElement(elem) ? 'inline-flex' : 'none';
+            }
+            if (replaceBtn) {
+                replaceBtn.style.display = textureParamKeys.length > 0 ? 'inline-flex' : 'none';
             }
 
             // 轨道拖拽模式切换与快捷步进调节器展示控制
@@ -231,12 +249,8 @@
             }
 
             const applyAllTracksBtn = document.getElementById('cardApplyAllTracksBtn');
-            const locateComboTextureBtn = document.getElementById('cardLocateComboTextureBtn');
             if (applyAllTracksBtn) {
                 applyAllTracksBtn.style.display = elem.id.startsWith('track_col_') ? 'inline-flex' : 'none';
-            }
-            if (locateComboTextureBtn) {
-                locateComboTextureBtn.style.display = (elem.id === 'combo') ? 'inline-flex' : 'none';
             }
             const previewJudgementBtn = document.getElementById('cardPreviewJudgementBtn');
             if (previewJudgementBtn) {

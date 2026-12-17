@@ -169,7 +169,7 @@
                 h: 70,
                 isTexture: true,
                 // 判定提示由 6 张贴图共同决定，此处的 textureParamKey 仅作记录；
-                // 「替换贴图」按钮会被特判为定位全部判定贴图，不会走单张上传。
+                // 「定位贴图」按钮会定位到贴图编辑窗口并高亮全部 6 张判定贴图。
                 textureParamKey: 'Hit300g',
                 textureName: 'Hit300g',
                 textureKey: LML.Hit300g,
@@ -226,15 +226,11 @@
                 visibleY: hasVisibleStageLight ? lightVisibleTop : null,
                 visibleH: hasVisibleStageLight ? (lightVisibleBottom - lightVisibleTop) : 0,
                 isTexture: true,
-                // 画布上点选「替换贴图」时，要写入的 ini 贴图参数键是 StageLight（而不是数值参数 LightPosition），
-                // 贴图名沿用 osu! 默认文件名 mania-stage-light，保证导出的 skin.ini 干净可读。
+                // 画布上点击「定位贴图」时定位到贴图编辑窗口中的 StageLight，
+                // 贴图名沿用 osu! 默认文件名 mania-stage-light。
                 textureParamKey: 'StageLight',
                 textureName: 'mania-stage-light',
                 textureKey: LML.LightImage,
-                // 按键发光和打击特效一样是「逐帧动画序列」(mania-stage-light-0 / -1 / …，
-                // 帧率由 LightFramePerSecond 决定) → 点「替换贴图」直接打开动态贴图序列管理器，
-                // 与 LightingN / LightingL 行为保持一致（单帧也能导入）。
-                openAnimOnReplace: true,
                 dragAxis: 'y',
                 valFormatter: () => {
                     const cfg = getManiaConfigForKeys(keys);
@@ -327,8 +323,6 @@
                         // 位置绑定 HitPosition + 轨道中心 → 不允许拖位置；dragType 走独立的宽度分支
                         dragAxis: 'x',
                         dragType: 'lighting_width',
-                        // 打击特效是动态贴图 → 点「替换贴图」直接打开动态贴图序列管理器
-                        openAnimOnReplace: true,
                         lightWidthValue: curVal,
                         lightWidthExplicit: explicit,
                         pxPerUnit: baseW / 30,

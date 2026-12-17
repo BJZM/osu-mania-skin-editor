@@ -1,17 +1,17 @@
 # left-info-panel
 
-**一句话职责：** 管理左侧边栏左上角按钮驱动的整栏收起/展开（220px ↔ 46px 对称纵栏）与栏内「详情」大项（整体包含谱面、皮肤、信息三项）的无卡片直出折叠动画、持久化、中英文无障碍同步及画布自适应重绘。
+**一句话职责：** 管理左侧边栏整栏收起/展开（220px ↔ 46px 对称纵栏）、栏内「详情」与「页面元素」折叠大项动画持久化、顶行同行可扩展搜索栏状态机、中英文无障碍同步及画布自适应重绘。
 
 ## 接口
-- `initLeftInfoPanel()` 初始化左侧边栏左上角整栏折叠按钮与栏内「详情」折叠项，读取持久化状态并监听语言切换与过渡结束事件。
-- `setLeftInfoPanelCollapsed(collapsed, options)` 设置左侧边栏整栏是否收起（`220px ↔ 46px`）；`options` 支持 `{ persist?: boolean, animate?: boolean }`。
-- `toggleLeftInfoPanel()` / `isLeftInfoPanelCollapsed()` 切换或查询整栏收起状态。
-- `setLeftDetailsFolded(folded, options)` 设置栏内「详情」大项是否折叠；`options` 支持 `{ persist?: boolean, animate?: boolean }`。
-- `toggleLeftDetailsFolded()` / `isLeftDetailsFolded()` 切换或查询「详情」大项的折叠状态。
+- `initLeftInfoPanel()` 初始化左侧边栏整栏折叠按钮、顶行搜索栏与「详情」「页面元素」折叠项，读取持久化状态并监听语言切换与过渡结束事件。
+- `setLeftInfoPanelCollapsed(collapsed, options)` / `toggleLeftInfoPanel()` / `isLeftInfoPanelCollapsed()` 控制或查询整栏收起状态；整栏收起时自动关闭顶行搜索栏。
+- `setLeftDetailsFolded(folded, options)` / `toggleLeftDetailsFolded()` / `isLeftDetailsFolded()` 控制或查询「详情」折叠状态。
+- `setLeftLayersFolded(folded, options)` / `toggleLeftLayersFolded()` / `isLeftLayersFolded()` 控制或查询「页面元素」折叠状态。
+- `setLeftLayerSearchOpen(open, options)` / `isLeftLayerSearchOpen()` / `getLeftLayerSearchQuery()` / `clearLeftLayerSearch(options)` / `syncLeftLayersAvailability()` 控制顶行搜索栏紧邻折叠按钮向右侧展开/收起、过滤词及启动未导入前可见性同步；输入非空关键词时自动展开已折叠的「页面元素」分组。
 - **不变量**：
   - 整栏收起状态与 `#leftInfoPanel.collapsed`、`#playerMainArea.left-panel-collapsed`、`#leftPanelToggleBtn.is-expanded` / `aria-expanded` 及 `#leftInfoContent` 的 `aria-hidden`、`inert` 保持一致。
-  - 「详情」折叠状态与 `#leftDetailsGroup.is-folded`、`#leftDetailsToggle[aria-expanded]` 及 `#leftDetailsBody` 的 `aria-hidden`、`inert` 保持一致；整栏收起与「详情」折叠相互独立。
-  - 栏内不套外层卡片壳，「详情」作为顶层可折叠大项整体收放其下的 `谱面 / 皮肤 / 信息` 三块；两类折叠状态均为纯视图偏好，不污染皮肤撤回栈。
+  - 「详情」与「页面元素」折叠状态各自独立持久化，不污染皮肤撤回栈。
+  - 整栏收起至 `46px` 时自动关闭顶行搜索并隐藏搜索控件；未同时导入/选择谱面与皮肤前（`!isStartupWorkspaceReady()`），保留「页面元素」折叠按钮与顶行搜索按钮但使展开列表保持为空，且搜索栏展开时绝不覆盖左上角折叠按钮。
 
 ## 输入
 - 用户点击左侧边栏左上角切换按钮（`#leftPanelToggleBtn`）或栏内「详情」折叠头（`#leftDetailsToggle`），或外部脚本调用上述 API。

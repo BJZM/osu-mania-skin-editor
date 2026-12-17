@@ -131,7 +131,7 @@ async function importDefaultWorkspace(page) {
   await page.waitForFunction(
     () => isStartupWorkspaceReady() &&
       isEditableDefaultSkinWorkspaceActive() &&
-      skinHitsoundCatalog.size === 28,
+      skinHitsoundCatalog.size === 32,
     null,
     { timeout: 60000 }
   );
@@ -288,7 +288,7 @@ test('恢复原音效同样进入撤回历史', async ({ page }) => {
 test('默认皮肤音效可编辑、撤回并作为增量导出', async ({ page }) => {
   const errors = await importDefaultWorkspace(page);
 
-  await expect(page.locator('[data-hitsound-category="skin"]')).toHaveCount(28);
+  await expect(page.locator('[data-hitsound-category="skin"]')).toHaveCount(32);
   const normalCard = page.locator(
     '[data-hitsound-category="skin"][data-hitsound-key="normal-hitnormal"]'
   );

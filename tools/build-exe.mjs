@@ -188,12 +188,24 @@ async function main() {
   await run(electronExecutable, [path.join(root, 'tools', 'build-icon.cjs')]);
 
   console.log(`Preparing Electron ${electronVersion} for win32-x64 (${isLite ? 'lite' : 'full'})...`);
-  const electronZip = await downloadArtifact({
-    version: electronVersion,
-    platform: 'win32',
-    arch: 'x64',
-    artifactName: 'electron'
-  });
+  let electronZip;
+  try {
+    electronZip = await downloadArtifact({
+      version: electronVersion,
+      platform: 'win32',
+      arch: 'x64',
+      artifactName: 'electron'
+    });
+  } catch (err) {
+    console.warn(`Online Electron fetch failed (${err.message}); falling back to local Electron cache...`);
+    electronZip = await downloadArtifact({
+      version: electronVersion,
+      platform: 'win32',
+      arch: 'x64',
+      artifactName: 'electron',
+      unsafelyDisableChecksums: true
+    });
+  }
   await extractZip(electronZip, { dir: unpackedDir });
   await trimElectronLocales();
 

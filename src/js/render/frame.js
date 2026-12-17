@@ -612,8 +612,8 @@
                         columnStartRaw, columnPressed, colXCache, keysUnderNotes,
                     });
                 }
-
                 gameplayRenderVersion += 1;
+                notifyGameplayLayerPresence({ stageBottomImg, columnPressed, activeNoteElements, activeStageLightBoxes, activeLightingBoxes, currentCombo, comboAnimState, comboburstAnimationActive, hudInteractiveElements });
 
             } catch (err) {
                 console.error("[drawFrame] 渲染异常（已捕获并跳过）：", err);
@@ -651,5 +651,11 @@
                 } else if (currentStageView !== 'gameplay' && typeof window.notifyStageViewGameplayUpdated === 'function') {
                     window.notifyStageViewGameplayUpdated();
                 }
+            }
+        }
+
+        function notifyGameplayLayerPresence(frameState) {
+            if (window.LeftLayerPanel && typeof window.LeftLayerPanel.syncGameplayPresence === 'function') {
+                window.LeftLayerPanel.syncGameplayPresence(frameState);
             }
         }

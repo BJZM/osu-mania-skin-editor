@@ -99,6 +99,9 @@
                     skinHitsoundsEl.removeAttribute('title');
                 }
             }
+            if (window.LeftLayerPanel && typeof window.LeftLayerPanel.refresh === 'function') {
+                window.LeftLayerPanel.refresh({ preserveSelection: true });
+            }
         }
 
         function initLeftPanelUI() {
@@ -276,7 +279,8 @@
                 if (schema) targetCardKey = schema.key;
             }
 
-            const targetTab = schema ? schema.tab : 'mania';
+            const isFontGlyphKey = /^FontGlyph(?:Score|Combo)(?:Digit\d|Dot|Percent|X)$/.test(primaryKey);
+            const targetTab = isFontGlyphKey ? 'textures' : (schema ? schema.tab : 'mania');
             if (targetTab === 'fonts' && schema && schema.category === '字体排版') {
                 isFontsAdvancedExpanded = true;
             }
@@ -310,7 +314,7 @@
             }
 
             setTimeout(() => {
-                let firstCard = null;
+                const matchedCards = [];
                 keysToHighlight.forEach((k) => {
                     let card = document.getElementById(`param-card-${k}`);
                     if (!card) {
@@ -319,46 +323,35 @@
                     }
                     if (card) {
                         expandCategoryBlockFor(card);
-                        if (!firstCard) firstCard = card;
+                        matchedCards.push(card);
                         card.classList.add('highlight-pulse');
                         setTimeout(() => card.classList.remove('highlight-pulse'), 3500);
                     }
                 });
-                if (firstCard) {
-                    firstCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (matchedCards.length > 0) {
+                    if (typeof scrollFocusedCardsIntoView === 'function') {
+                        scrollFocusedCardsIntoView(document.getElementById('skinEditorBody'), matchedCards);
+                    } else {
+                        matchedCards[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
                 }
             }, 120);
             return true;
         }
 
-        // 从画布上的连击选中卡片跳到连击字体贴图。
-        // 有显式连击字体时定位到字帖网格；没有时定位 ComboPrefix，
-        // 让用户能看到它当前正在沿用 score 字体。
+        // 从画布上的连击选中卡片或左侧图层跳到贴图编辑窗口中的连击数字贴图。
         function focusComboTexture() {
-            const keys = getActiveKeyCount();
-            const hasExplicitComboFont = !!getExplicitComboFontPrefix(keys);
-            focusParameter('ComboPrefix');
-
-            setTimeout(() => {
-                const glyphCard = document.querySelector('.combo-font-glyphs-block .hud-glyph-card');
-                const target = glyphCard || document.getElementById('param-card-ComboPrefix');
-                if (!target) return;
-
-                if (typeof expandCategoryBlockFor === 'function') {
-                    expandCategoryBlockFor(target);
-                }
-                target.classList.add('highlight-pulse');
-                setTimeout(() => target.classList.remove('highlight-pulse'), 3500);
-                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-                if (!hasExplicitComboFont) {
-                    showToast('连击沿用数字贴图', '当前没有显式指定连击字体，正在定位 ComboPrefix 参数。');
-                }
-            }, 260);
+            const comboGlyphKeys = typeof getFontGlyphTextureKey === 'function'
+                ? Array.from({ length: 10 }, (_, d) => getFontGlyphTextureKey('combo', String(d)))
+                : Array.from({ length: 10 }, (_, d) => `FontGlyphComboDigit${d}`);
+            return focusParameter(comboGlyphKeys);
         }
 
         configureAppleTouchFileInputs();
         initLeftPanelUI();
+        if (window.LeftLayerPanel && typeof window.LeftLayerPanel.init === 'function') {
+            window.LeftLayerPanel.init();
+        }
         updateSkinInfoDisplay();
         loadDefaultSkin();
         // 初始化可视化皮肤参数编辑器系统

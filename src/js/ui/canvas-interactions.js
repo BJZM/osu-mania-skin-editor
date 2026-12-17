@@ -155,6 +155,20 @@
             return { hit, keyImageHeightHandleHit };
         }
 
+        function dispatchCanvasElementSelection(elem) {
+            window.dispatchEvent(new CustomEvent('canvaselementselect', {
+                detail: { element: elem || null }
+            }));
+        }
+
+        function clearCanvasElementSelection(options) {
+            selectedCanvasElement = null;
+            const card = document.getElementById('canvasSelectedCard');
+            if (card) card.style.display = 'none';
+            if (typeof drawFrame === 'function') drawFrame();
+            if (!options || !options.silentLayerSync) dispatchCanvasElementSelection(null);
+        }
+
         function initCanvasEditorUI() {
             // 画布交互点击与拖拽监听
             if (canvas) {
@@ -181,7 +195,7 @@
                             selectionAnimStartTime = performance.now();
                         }
                         selectedCanvasElement = hit;
-                        syncCanvasSelectedCard(hit);
+                        syncCanvasSelectedCard(hit); dispatchCanvasElementSelection(hit);
                         if (hit.dragAxis || keyImageHeightHandleHit) {
                             isDraggingCanvasElement = true;
                             const keys = typeof getCanvasKeyCount === 'function' ? getCanvasKeyCount() : getActiveKeyCount();
@@ -269,10 +283,7 @@
                         }
                         drawFrame();
                     } else {
-                        selectedCanvasElement = null;
-                        const card = document.getElementById('canvasSelectedCard');
-                        if (card) card.style.display = 'none';
-                        drawFrame();
+                        clearCanvasElementSelection();
                     }
                 });
 

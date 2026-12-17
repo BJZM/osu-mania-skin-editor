@@ -10,6 +10,10 @@
             contain-intrinsic-size: auto 360px;
         }
 
+        .is-locating .param-category-block {
+            content-visibility: visible !important;
+        }
+
         .param-category-block:has(.texture-upload-dropdown:hover),
         .param-category-block:has(.texture-upload-dropdown.is-open),
         .param-category-block:has(.texture-upload-menu:hover),
