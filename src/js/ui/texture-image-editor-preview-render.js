@@ -571,28 +571,10 @@
                     keys: ['ranking-retry', 'ranking-retry-over', 'ranking-replay', 'ranking-replay-over']
                 },
                 {
-                    key: 'ranking-page2-banner',
-                    name: '第 2 页在线排行横幅',
-                    desc: '结算第 2 页在线排行左/中/右三段横幅贴图。',
-                    keys: [
-                        'ranking-dialog-left', 'ranking-dialog-middle', 'ranking-dialog-right'
-                    ]
-                },
-                {
-                    key: 'ranking-page2-profile',
-                    name: '第 2 页个人资料与筛选控件',
-                    desc: '结算第 2 页的复选框图标、个人资料卡底板与外框以及等级进度条贴图。',
-                    keys: [
-                        'circle-empty', 'circle-full',
-                        'user-bg', 'user-border',
-                        'levelbar-bg', 'levelbar'
-                    ]
-                },
-                {
                     key: 'ranking-shared',
-                    name: '共用背景与导航元素',
-                    desc: '与选歌页面共用的菜单背景、左下角返回按钮及其悬停图以及难度星星贴图。',
-                    keys: ['menu-background', 'menu-back', 'menu-back-over', 'star']
+                    name: '共用返回按钮',
+                    desc: '与选歌页面共用的左下角返回按钮及其悬停图。',
+                    keys: ['menu-back', 'menu-back-over']
                 }
             ]
         };

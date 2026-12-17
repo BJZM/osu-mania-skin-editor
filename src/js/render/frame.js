@@ -644,7 +644,7 @@
                     (performance.now() < testHoldingUntil) ||
                     comboburstAnimationActive ||
                     (isPreviewMode && isPreviewJudgementActive) ||
-                    (selectedCanvasElement && (performance.now() - selectionAnimStartTime < 240));
+                    (selectedCanvasElement && (performance.now() - selectionAnimStartTime < 240)) || (closingCanvasSelection && (performance.now() - closingCanvasSelection.startTime < 180));
                 if (currentStageView === 'gameplay' && (isPlaying || hasRunningAnims) && (currentBeatmap || isPreviewMode)) {
                     cancelAnimationFrame(animationId);
                     animationId = requestAnimationFrame(drawFrame);

@@ -79,6 +79,7 @@
     let keyListenerBound = false;
     let visibilityListenerBound = false;
     let toolbarBound = false;
+    let toolbarCollapsed = false;
     let previewGrade = 'S';
     let showPerfect = false;
     let showWinner = false;
@@ -431,6 +432,7 @@
             if (canvas) canvas.style.cursor = 'default';
             if (running) scheduleDraw();
             else scrollProgress = nextPage;
+            emitPreviewStateChange();
         }
     }
 
@@ -549,6 +551,15 @@
             winnerBtn.classList.toggle('active', showWinner);
             winnerBtn.setAttribute('aria-pressed', String(showWinner));
         }
+        const toolbar = document.getElementById('rankingPreviewToolbar');
+        const collapseBtn = document.getElementById('rankingPreviewCollapseBtn');
+        if (toolbar) toolbar.classList.toggle('is-collapsed', toolbarCollapsed);
+        if (collapseBtn) {
+            collapseBtn.setAttribute('aria-expanded', String(!toolbarCollapsed));
+            const titleKey = toolbarCollapsed ? '展开预览切换栏' : '收起预览切换栏';
+            const translated = (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(titleKey) : titleKey;
+            collapseBtn.title = translated;
+        }
     }
 
     function bindToolbarControls() {
@@ -574,6 +585,24 @@
         if (winnerBtn) {
             winnerBtn.addEventListener('click', function () {
                 setShowWinner(!showWinner);
+            });
+        }
+        let collapseAnimTimer = 0;
+        const collapseBtn = document.getElementById('rankingPreviewCollapseBtn');
+        if (collapseBtn) {
+            collapseBtn.addEventListener('click', function () {
+                toolbarCollapsed = !toolbarCollapsed;
+                if (collapseAnimTimer) {
+                    clearTimeout(collapseAnimTimer);
+                    collapseAnimTimer = 0;
+                }
+                toolbar.classList.add('is-animating-toggle');
+                collapseBtn.blur();
+                collapseAnimTimer = setTimeout(function () {
+                    collapseAnimTimer = 0;
+                    toolbar.classList.remove('is-animating-toggle');
+                }, toolbarCollapsed ? 300 : 270);
+                syncToolbarUI();
             });
         }
         syncToolbarUI();
@@ -668,7 +697,8 @@
             detail: {
                 grade: previewGrade,
                 showPerfect: showPerfect,
-                showWinner: showWinner
+                showWinner: showWinner,
+                page: targetPage
             }
         }));
     }

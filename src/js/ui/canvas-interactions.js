@@ -162,11 +162,39 @@
         }
 
         function clearCanvasElementSelection(options) {
+            const opts = options || {};
+            const prevElem = selectedCanvasElement;
             selectedCanvasElement = null;
+            const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const immediate = !!opts.immediate || reduced;
+            if (prevElem && !immediate) {
+                closingCanvasSelection = {
+                    elem: { id: prevElem.id || '', x: prevElem.x, y: prevElem.y, w: prevElem.w, h: prevElem.h },
+                    startTime: performance.now()
+                };
+            } else {
+                closingCanvasSelection = null;
+            }
             const card = document.getElementById('canvasSelectedCard');
-            if (card) card.style.display = 'none';
+            if (canvasCardHideTimer) {
+                clearTimeout(canvasCardHideTimer);
+                canvasCardHideTimer = 0;
+            }
+            if (card) {
+                if (immediate || card.style.display === 'none') {
+                    card.classList.remove('is-hiding');
+                    card.style.display = 'none';
+                } else {
+                    card.classList.add('is-hiding');
+                    canvasCardHideTimer = setTimeout(() => {
+                        canvasCardHideTimer = 0;
+                        card.classList.remove('is-hiding');
+                        card.style.display = 'none';
+                    }, 160);
+                }
+            }
             if (typeof drawFrame === 'function') drawFrame();
-            if (!options || !options.silentLayerSync) dispatchCanvasElementSelection(null);
+            if (!opts.silentLayerSync) dispatchCanvasElementSelection(null);
         }
 
         function initCanvasEditorUI() {

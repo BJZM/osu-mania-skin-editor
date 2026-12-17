@@ -119,19 +119,8 @@ test('贴图导入与编辑页面按界面分栏列出选歌（含Mod与模式�
     'ranking-retry-over',
     'ranking-replay',
     'ranking-replay-over',
-    'ranking-dialog-left',
-    'ranking-dialog-middle',
-    'ranking-dialog-right',
-    'circle-empty',
-    'circle-full',
-    'user-bg',
-    'user-border',
-    'levelbar-bg',
-    'levelbar',
-    'menu-background',
     'menu-back',
-    'menu-back-over',
-    'star'
+    'menu-back-over'
   ]);
 
   // 标题栏悬浮搜索按钮展开后可直接过滤出 back 相关贴图（含 menu-back 与 pause-back）
@@ -534,7 +523,7 @@ test('参数弹窗贴图标签与贴图编辑器页面分组及顺序完全一�
   });
 
   expect(panelResult.hasDuplicateIds).toBe(false);
-  expect(panelResult.sharedMenuBgCount).toBe(1);
+  expect(panelResult.sharedMenuBgCount).toBe(0);
   expect(panelResult.sharedPauseRetryCount).toBe(1);
   for (const cat of ['选歌页面', '暂停页面', '失败页面', '结算页面']) {
     expect(panelResult.byCat[cat]).toEqual(editorCats[cat]);

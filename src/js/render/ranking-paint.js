@@ -152,25 +152,20 @@
     }
 
     function drawJudgementIcon(ctx, tex, slot, s) {
-        const sh = Shared();
-        const cx = slot.iconX * s;
-        const cy = slot.iconY * s;
-        const box = sh.sdBox(tex);
+        const sh = Shared(), cx = slot.iconX * s, cy = slot.iconY * s, box = sh.sdBox(tex);
         if (box) {
-            const dw = box.w * 0.5 * s;
-            const dh = box.h * 0.5 * s;
+            const dw = box.w * 0.5 * s, dh = box.h * 0.5 * s;
             ctx.drawImage(tex, cx - dw / 2, cy - dh / 2, dw, dh);
-            return;
+            return { x: cx - dw / 2, y: cy - dh / 2, w: dw, h: dh };
         }
         ctx.save();
         sh.font(ctx, '700', 21 * s, 10, false);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = slot.color;
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
-        ctx.shadowBlur = 3 * s;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = slot.color; ctx.shadowColor = 'rgba(0, 0, 0, 0.75)'; ctx.shadowBlur = 3 * s;
         ctx.fillText(slot.fallback, cx, cy);
+        const tw = ctx.measureText(slot.fallback).width;
         ctx.restore();
+        return { x: cx - tw / 2, y: cy - 12 * s, w: tw, h: 24 * s };
     }
 
     function drawPage1Stats(ctx, view, s, panelInfo) {
@@ -200,6 +195,7 @@
 
         // 2. 6 个 Mania 判定图标（0.5x 原生 SD 缩放居中）与数量（1.12x 原生 SD 缩放顶左对齐）
         const hitNumOffsetY = useNewLayout ? -25.6 : -40;
+        let jMinX = Infinity, jMinY = Infinity, jMaxX = -Infinity, jMaxY = -Infinity;
         for (let i = 0; i < JUDGEMENT_SLOTS.length; i++) {
             const slot = JUDGEMENT_SLOTS[i];
             const hasUserHit = view.hasUserTexture ? view.hasUserTexture(slot.texName) : false;
@@ -211,7 +207,11 @@
                 jTex = view.getTexture(slot.texName, 0);
             }
             if (!sh.isSuppressedBlank(jTex)) {
-                drawJudgementIcon(ctx, jTex, slot, s);
+                const jb = drawJudgementIcon(ctx, jTex, slot, s);
+                if (jb) {
+                    if (jb.x < jMinX) jMinX = jb.x; if (jb.y < jMinY) jMinY = jb.y;
+                    if (jb.x + jb.w > jMaxX) jMaxX = jb.x + jb.w; if (jb.y + jb.h > jMaxY) jMaxY = jb.y + jb.h;
+                }
             }
             const numText = String(stats[slot.key]) + 'x';
             const numY = (slot.iconY + hitNumOffsetY) * s;
@@ -327,6 +327,7 @@
         }
         ctx.stroke();
         ctx.restore();
+        return (jMaxX > jMinX && jMaxY > jMinY) ? { judgement: { x: jMinX, y: jMinY, w: jMaxX - jMinX, h: jMaxY - jMinY } } : null;
     }
 
     const GRADE_FALLBACK_STYLES = {
@@ -358,29 +359,24 @@
 
         const box = sh.sdBox(gradeTex);
         if (box) {
-            const dw = box.w * s;
-            const dh = box.h * s;
-            ctx.drawImage(gradeTex, cx - dw / 2, cy - dh / 2, dw, dh);
-            return;
+            const dw = box.w * s, dh = box.h * s, dx = cx - dw / 2, dy = cy - dh / 2;
+            ctx.drawImage(gradeTex, dx, dy, dw, dh);
+            return { x: dx, y: dy, w: dw, h: dh };
         }
 
-        const style = GRADE_FALLBACK_STYLES[gradeKey];
+        const style = GRADE_FALLBACK_STYLES[gradeKey], fontH = (style.label.length > 1 ? 235 : 290) * s;
         ctx.save();
-        sh.font(ctx, '800', (style.label.length > 1 ? 235 : 290) * s, 48, false);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-        ctx.shadowBlur = 14 * s;
-        ctx.lineWidth = Math.max(4, 12 * s);
-        ctx.strokeStyle = '#181822';
+        sh.font(ctx, '800', fontH, 48, false);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)'; ctx.shadowBlur = 14 * s;
+        ctx.lineWidth = Math.max(4, 12 * s); ctx.strokeStyle = '#181822';
         ctx.strokeText(style.label, cx, cy + 8 * s);
         const grad = ctx.createLinearGradient(cx, cy - 120 * s, cx, cy + 120 * s);
-        grad.addColorStop(0, style.stops[0]);
-        grad.addColorStop(0.55, style.stops[1]);
-        grad.addColorStop(1, style.stops[2]);
-        ctx.fillStyle = grad;
-        ctx.fillText(style.label, cx, cy + 8 * s);
+        grad.addColorStop(0, style.stops[0]); grad.addColorStop(0.55, style.stops[1]); grad.addColorStop(1, style.stops[2]);
+        ctx.fillStyle = grad; ctx.fillText(style.label, cx, cy + 8 * s);
+        const textW = ctx.measureText(style.label).width;
         ctx.restore();
+        return { x: cx - textW / 2, y: cy - fontH * 0.45, w: textW, h: fontH * 0.9 };
     }
 
     function drawPerfectEmblem(ctx, view, s) {
@@ -398,24 +394,22 @@
         const cy = 688 * s;
         const box = sh.sdBox(tex);
         if (box) {
-            const dw = box.w * s;
-            const dh = box.h * s;
-            ctx.drawImage(tex, cx - dw / 2, cy - dh / 2, dw, dh);
-            return;
+            const dw = box.w * s, dh = box.h * s, dx = cx - dw / 2, dy = cy - dh / 2;
+            ctx.drawImage(tex, dx, dy, dw, dh);
+            return { x: dx, y: dy, w: dw, h: dh };
         }
 
+        const fontH = 54 * s;
         ctx.save();
-        sh.font(ctx, '800', 54 * s, 18, false);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
-        ctx.shadowBlur = 8 * s;
-        ctx.lineWidth = Math.max(3, 6 * s);
-        ctx.strokeStyle = '#1a1210';
+        sh.font(ctx, '800', fontH, 18, false);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)'; ctx.shadowBlur = 8 * s;
+        ctx.lineWidth = Math.max(3, 6 * s); ctx.strokeStyle = '#1a1210';
         ctx.strokeText('PERFECT!', cx, cy);
-        ctx.fillStyle = '#ffd94a';
-        ctx.fillText('PERFECT!', cx, cy);
+        ctx.fillStyle = '#ffd94a'; ctx.fillText('PERFECT!', cx, cy);
+        const textW = ctx.measureText('PERFECT!').width;
         ctx.restore();
+        return { x: cx - textW / 2, y: cy - fontH * 0.5, w: textW, h: fontH };
     }
 
     function drawWinnerEmblem(ctx, view, s) {
@@ -430,24 +424,22 @@
         const cy = 240 * s;
         const box = sh.sdBox(tex);
         if (box) {
-            const dw = box.w * s;
-            const dh = box.h * s;
-            ctx.drawImage(tex, cx - dw / 2, cy - dh / 2, dw, dh);
-            return;
+            const dw = box.w * s, dh = box.h * s, dx = cx - dw / 2, dy = cy - dh / 2;
+            ctx.drawImage(tex, dx, dy, dw, dh);
+            return { x: dx, y: dy, w: dw, h: dh };
         }
 
+        const fontH = 34 * s;
         ctx.save();
-        sh.font(ctx, '800', 34 * s, 14, false);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
-        ctx.shadowBlur = 8 * s;
-        ctx.lineWidth = Math.max(2, 5 * s);
-        ctx.strokeStyle = '#1a1410';
+        sh.font(ctx, '800', fontH, 14, false);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)'; ctx.shadowBlur = 8 * s;
+        ctx.lineWidth = Math.max(2, 5 * s); ctx.strokeStyle = '#1a1410';
         ctx.strokeText('WINNER', cx, cy);
-        ctx.fillStyle = '#ff66aa';
-        ctx.fillText('WINNER', cx, cy);
+        ctx.fillStyle = '#ff66aa'; ctx.fillText('WINNER', cx, cy);
+        const textW = ctx.measureText('WINNER').width;
         ctx.restore();
+        return { x: cx - textW / 2, y: cy - fontH * 0.5, w: textW, h: fontH };
     }
 
     /**
@@ -929,7 +921,7 @@
         // osu!stable 480p: y = 380 -> 768p 608; x = W/2 - 144 + 32*i -> 768p cx - 230.4 + 51.2*i
         const starY = p2Top + 608 * s;
         const stars = Math.max(0, Math.min(10, Math.round(view.stars || 0)));
-        const starTex = view.getTexture('star');
+        const starTex = view.getDefaultTexture ? view.getDefaultTexture('star') : view.getTexture('star');
         const starSpacing = 51.2 * s;
         const barW = 186 * s;
         const starStartX = cx - 230.4 * s;
@@ -1020,11 +1012,9 @@
 
         const box = sh.sdBox(titleTex);
         if (box) {
-            const dw = box.w * s;
-            const dh = box.h * s;
-            const drawX = view.width - 24 * s - dw;
+            const dw = box.w * s, dh = box.h * s, drawX = view.width - 24 * s - dw;
             ctx.drawImage(titleTex, drawX, 0, dw, dh);
-            return;
+            return { x: drawX, y: 0, w: dw, h: dh };
         }
 
         ctx.save();
@@ -1034,8 +1024,10 @@
         ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
         ctx.shadowBlur = 8 * s;
         ctx.fillStyle = '#ffffff';
-        ctx.fillText('Ranking', view.width - 28 * s, headerH * 0.56);
+        const textW = ctx.measureText('Ranking').width, rightX = view.width - 28 * s;
+        ctx.fillText('Ranking', rightX, headerH * 0.56);
         ctx.restore();
+        return { x: rightX - textW, y: 4 * s, w: textW, h: Math.max(24 * s, headerH - 8 * s) };
     }
 
     function drawFixedBackButton(ctx, view, s) {
@@ -1101,9 +1093,9 @@
         }
 
         const panelInfo = drawPanelSprite(ctx, view, s, resolvedPanel);
-        drawPage1Stats(ctx, view, s, panelInfo);
-        drawGradeEmblem(ctx, view, s);
-        drawWinnerEmblem(ctx, view, s);
+        const statsHits = drawPage1Stats(ctx, view, s, panelInfo);
+        const gradeHit = drawGradeEmblem(ctx, view, s);
+        const winnerHit = drawWinnerEmblem(ctx, view, s);
 
         const retryHit = drawRightActionButton(ctx, view, s, {
             id: 'retry',
@@ -1120,7 +1112,7 @@
             label: 'Replay'
         });
         // osu!stable Depth 0.99f > retry/replay (0.94f)，位于可滚动层最上方、顶栏与返回按钮之下
-        drawPerfectEmblem(ctx, view, s);
+        const perfectHit = drawPerfectEmblem(ctx, view, s);
         const promptHit = drawOnlinePrompt(ctx, view, s);
         ctx.restore();
 
@@ -1139,13 +1131,17 @@
         };
 
         if (scrollProgress < 0.5) {
+            hits.judgement = toScreenRect(statsHits && statsHits.judgement);
+            hits.grade = toScreenRect(gradeHit);
+            hits.winner = toScreenRect(winnerHit);
+            hits.perfect = toScreenRect(perfectHit);
             hits.buttons.push(toScreenRect(retryHit));
             hits.buttons.push(toScreenRect(replayHit));
             hits.scrollDownRect = toScreenRect(promptHit);
         }
 
         // 固定顶栏与返回按钮、滚动条
-        drawFixedHeader(ctx, view, s);
+        hits.title = drawFixedHeader(ctx, view, s) || null;
         const backHit = drawFixedBackButton(ctx, view, s);
         hits.buttons.push(backHit);
         hits.scrollbarTrackRect = drawScrollbar(ctx, view, s);

@@ -13,6 +13,7 @@
     let activeLayerId = null;
     let activeOverlayLayerId = null;
     let trackRafId = 0;
+    let hideOverlayTimer = 0;
     let leftLayersDevNoticeSeen = false;
     const subgroupFoldState = new Map();
     const gameplayPresence = new Map();
@@ -61,76 +62,104 @@
         return 4;
     }
 
-    function hasSkinEntry(name) {
-        const sh = window.StageUiShared;
-        if (!name || !sh) return false;
-        return !!(sh.hasUserTextureEntry(name) || sh.hasCustomTexture(name));
-    }
-
-    function isManiaTextureCustomized(paramKey, keys) {
-        if (typeof getTextureParamIniValue === 'function') {
-            const iniVal = getTextureParamIniValue(keys, { key: paramKey, tab: 'textures', type: 'texture' });
-            if (iniVal && iniVal.length > 0) return true;
-        }
-        if (typeof resolveTextureParam === 'function') {
-            const res = resolveTextureParam(keys, { key: paramKey, tab: 'textures', type: 'texture', default: '' });
-            if (res && res.name && hasSkinEntry(res.name)) return true;
-        }
-        if (typeof getTextureParamColumnKeys === 'function') {
-            const colKeys = getTextureParamColumnKeys(paramKey, keys);
-            for (let i = 0; i < colKeys.length; i++) {
-                const ck = colKeys[i];
-                if (typeof getTextureParamIniValue === 'function' && getTextureParamIniValue(keys, { key: ck, tab: 'textures', type: 'texture' })) {
-                    return true;
-                }
-            }
+    function isResolvedTextureTransparent(resolved) {
+        if (!resolved) return false;
+        if (resolved.state === 'blank') return true;
+        if (resolved.state === 'ok' && resolved.img && typeof isFullyTransparentImage === 'function') {
+            return isFullyTransparentImage(resolved.img, 44, 44);
         }
         return false;
     }
 
-    function isLayerCustomized(layer) {
+    function areAllResolvedTexturesTransparent(resolvedList) {
+        if (!Array.isArray(resolvedList) || resolvedList.length === 0) return false;
+        const active = resolvedList.filter((res) => res && (res.state === 'ok' || res.state === 'blank'));
+        if (active.length === 0) return false;
+        return active.every((res) => isResolvedTextureTransparent(res));
+    }
+
+    function isLayerTransparent(layer) {
         if (!layer || !layer.customCheck) return false;
         if (typeof isStartupSkinReady === 'function' && !isStartupSkinReady()) return false;
         const check = layer.customCheck;
         const keys = currentKeyCount();
 
         if (check.kind === 'fixed') {
-            return Array.isArray(check.names) && check.names.some((name) => hasSkinEntry(name));
+            if (!Array.isArray(check.names) || typeof resolveFixedSkinAssetByKeys !== 'function') return false;
+            const resolvedList = check.names.map((name) => resolveFixedSkinAssetByKeys(keys, [name]));
+            return areAllResolvedTexturesTransparent(resolvedList);
         }
         if (check.kind === 'mania-param') {
-            if (check.key === 'ColumnColour') {
-                const cfg = typeof getManiaConfigForKeys === 'function' ? getManiaConfigForKeys(keys) : null;
-                return !!(cfg && cfg.CustomColours && Object.keys(cfg.CustomColours).some((k) => /^colour\d+$/i.test(k)));
+            if (check.key === 'ColumnColour') return false;
+            if (typeof PER_TRACK_TEXTURE_PARAMS !== 'undefined' && PER_TRACK_TEXTURE_PARAMS && PER_TRACK_TEXTURE_PARAMS[check.key]) {
+                if (typeof expandPerTrackTextureParams !== 'function' || typeof resolveTextureParam !== 'function') return false;
+                const colParams = expandPerTrackTextureParams({ key: check.key, tab: 'textures', type: 'texture', default: '' }, keys, true);
+                if (!Array.isArray(colParams) || colParams.length === 0) return false;
+                const resolvedList = colParams.map((cp) => resolveTextureParam(keys, cp));
+                return areAllResolvedTexturesTransparent(resolvedList);
             }
-            return isManiaTextureCustomized(check.key, keys);
+            if (typeof resolveTextureParam !== 'function') return false;
+            const res = resolveTextureParam(keys, { key: check.key, tab: 'textures', type: 'texture', default: '' });
+            return isResolvedTextureTransparent(res);
         }
         if (check.kind === 'mania-param-any') {
-            return Array.isArray(check.keys) && check.keys.some((k) => isManiaTextureCustomized(k, keys));
+            if (!Array.isArray(check.keys) || typeof resolveTextureParam !== 'function') return false;
+            const resolvedList = check.keys.map((k) => resolveTextureParam(keys, { key: k, tab: 'textures', type: 'texture', default: '' }));
+            return areAllResolvedTexturesTransparent(resolvedList);
         }
         if (check.kind === 'comboburst') {
-            if (typeof getComboburstAssetState !== 'function') return false;
+            if (typeof getComboburstAssetState !== 'function' || typeof isFullyTransparentImage !== 'function') return false;
             const st = getComboburstAssetState();
-            return !!(st && ((st.primary && st.primary.source === 'skin') || (Array.isArray(st.numbered) && st.numbered.some((n) => n.source === 'skin'))));
+            if (!st) return false;
+            const imgs = [];
+            if (st.primary && st.primary.img) imgs.push(st.primary.img);
+            if (Array.isArray(st.numbered)) {
+                for (let i = 0; i < st.numbered.length; i++) {
+                    if (st.numbered[i] && st.numbered[i].img) imgs.push(st.numbered[i].img);
+                }
+            }
+            return imgs.length > 0 && imgs.every((img) => isFullyTransparentImage(img, 44, 44));
         }
-        if (check.kind === 'combo-font') {
-            if (typeof getExplicitComboFontPrefix === 'function' && getExplicitComboFontPrefix(keys)) return true;
-            return hasSkinEntry('combo-0') || hasSkinEntry('combo-1');
-        }
-        if (check.kind === 'score-font') {
-            if (typeof skinFontsConfig !== 'undefined' && skinFontsConfig && skinFontsConfig.scorePrefix && skinFontsConfig.scorePrefix !== 'score') return true;
-            return hasSkinEntry('score-0') || hasSkinEntry('score-1');
+        if (check.kind === 'combo-font' || check.kind === 'score-font') {
+            if (typeof isFullyTransparentImage !== 'function' || typeof getSkinAnimation !== 'function') return false;
+            const prefix = check.kind === 'combo-font'
+                ? ((typeof getExplicitComboFontPrefix === 'function' && getExplicitComboFontPrefix(keys)) || 'combo')
+                : ((typeof skinFontsConfig !== 'undefined' && skinFontsConfig && skinFontsConfig.scorePrefix) || 'score');
+            const imgs = [];
+            for (let d = 0; d <= 9; d++) {
+                const img = getSkinAnimation(`${prefix}-${d}`, true);
+                if (img) imgs.push(img);
+            }
+            return imgs.length > 0 && imgs.every((img) => isFullyTransparentImage(img, 44, 44));
         }
         return false;
     }
 
-    function hideOverlay() {
+    function hideOverlay(options) {
         if (trackRafId) {
             cancelAnimationFrame(trackRafId);
             trackRafId = 0;
         }
+        if (hideOverlayTimer) {
+            clearTimeout(hideOverlayTimer);
+            hideOverlayTimer = 0;
+        }
         activeOverlayLayerId = null;
         const overlay = document.getElementById('stageElementHighlightOverlay');
-        if (overlay) overlay.style.display = 'none';
+        if (!overlay) return;
+        const immediate = !!(options && options.immediate);
+        const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (immediate || reduced || overlay.style.display === 'none') {
+            overlay.classList.remove('is-hiding');
+            overlay.style.display = 'none';
+            return;
+        }
+        overlay.classList.add('is-hiding');
+        hideOverlayTimer = setTimeout(() => {
+            hideOverlayTimer = 0;
+            overlay.classList.remove('is-hiding');
+            overlay.style.display = 'none';
+        }, 160);
     }
 
     function getSnapshotForView(viewId) {
@@ -166,14 +195,49 @@
             return false;
         }
 
-        const wasHidden = overlay.style.display === 'none';
+        if (hideOverlayTimer) {
+            clearTimeout(hideOverlayTimer);
+            hideOverlayTimer = 0;
+        }
+        const wasHidden = overlay.style.display === 'none' || overlay.classList.contains('is-hiding');
+        overlay.classList.remove('is-hiding');
         overlay.style.display = 'block';
         box.style.left = rect.xPct.toFixed(3) + '%';
         box.style.top = rect.yPct.toFixed(3) + '%';
         box.style.width = rect.wPct.toFixed(3) + '%';
         box.style.height = rect.hPct.toFixed(3) + '%';
-        box.classList.toggle('is-label-inside', rect.yPct < 6);
         label.textContent = tr(layer.label);
+
+        const card = document.getElementById('stageElementHighlightCard');
+        if (card) {
+            const overlayW = overlay.clientWidth || 1280;
+            const overlayH = overlay.clientHeight || 720;
+            const boxX = (rect.xPct / 100) * overlayW;
+            const boxY = (rect.yPct / 100) * overlayH;
+            const boxW = (rect.wPct / 100) * overlayW;
+            const boxH = (rect.hPct / 100) * overlayH;
+            const cardW = card.offsetWidth || 180;
+            const cardH = card.offsetHeight || 34;
+
+            let cardTop = boxY - cardH - 8;
+            if (boxH >= overlayH * 0.7) {
+                cardTop = 16;
+            } else if (cardTop < 6) {
+                cardTop = boxY + boxH + 8;
+                if (cardTop + cardH > overlayH - 6) {
+                    cardTop = Math.max(6, overlayH - cardH - 6);
+                }
+            }
+
+            let cardLeft = boxX + (boxW - cardW) / 2;
+            if (cardLeft < 6) cardLeft = 6;
+            if (cardLeft + cardW > overlayW - 6) {
+                cardLeft = Math.max(6, overlayW - cardW - 6);
+            }
+
+            card.style.left = `${cardLeft}px`;
+            card.style.top = `${cardTop}px`;
+        }
 
         if (wasHidden) {
             box.style.animation = 'none';
@@ -182,6 +246,29 @@
         }
         activeOverlayLayerId = layer.id;
         return true;
+    }
+
+    function locateLayerTexture(layer) {
+        if (!layer) return false;
+        const workspaceReady = typeof isSkinEditingWorkspaceReady === 'function' ? isSkinEditingWorkspaceReady() : true;
+        if (!workspaceReady) {
+            if (typeof showToast === 'function') {
+                showToast('无法定位贴图', '请先确认谱面和皮肤均已载入。');
+            }
+            return false;
+        }
+        if (layer.focusMode === 'combo-texture' && typeof focusComboTexture === 'function') {
+            return focusComboTexture();
+        }
+        const keysToLocate = layer.id === 'gameplay:hit-position' ? ['StageHint'] : layer.paramKeys;
+        if (Array.isArray(keysToLocate) && keysToLocate.length > 0 && typeof focusParameter === 'function') {
+            const located = focusParameter(keysToLocate);
+            if (located === false && typeof showToast === 'function') {
+                showToast('无法定位贴图', '请先确认谱面和皮肤均已载入。');
+            }
+            return located;
+        }
+        return false;
     }
 
     function syncOverlayHighlight() {
@@ -452,8 +539,8 @@
         const isActive = available && activeLayerId === item.id;
         btn.classList.toggle('is-active', isActive);
         btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-        const customized = isLayerCustomized(item);
-        btn.classList.toggle('is-customized', customized);
+        const transparent = isLayerTransparent(item);
+        btn.classList.toggle('is-transparent', transparent);
 
         const labelSpan = document.createElement('span');
         labelSpan.className = 'left-layer-label';
@@ -461,12 +548,16 @@
         labelSpan.textContent = translated;
         btn.title = translated;
 
-        const dotSpan = document.createElement('span');
-        dotSpan.className = 'left-layer-custom-dot';
-        if (customized) dotSpan.title = tr('已自定义贴图');
-
         btn.appendChild(labelSpan);
-        btn.appendChild(dotSpan);
+
+        if (transparent) {
+            const transparentSpan = document.createElement('span');
+            transparentSpan.className = 'left-layer-transparent-badge';
+            transparentSpan.textContent = tr('透明');
+            transparentSpan.title = tr('透明');
+            btn.appendChild(transparentSpan);
+        }
+
         btn.addEventListener('click', () => {
             notifyLeftLayersInDevOnce();
             selectLayer(item.id, { toggle: true });
@@ -490,7 +581,7 @@
 
         if (!opts.preserveSelection) {
             activeLayerId = null;
-            hideOverlay();
+            hideOverlay({ immediate: true });
         }
 
         const viewId = currentViewId();
@@ -582,8 +673,33 @@
             window.addEventListener('stageviewchange', () => refresh({ preserveSelection: false }));
             window.addEventListener('leftlayersearchchange', () => refresh({ preserveSelection: true }));
             window.addEventListener('app-language-changed', () => refresh({ preserveSelection: true }));
-            window.addEventListener('rankingpreviewstatechange', () => {
-                if (currentViewId() === 'ranking') refresh({ preserveSelection: true });
+            window.addEventListener('rankingpreviewstatechange', (event) => {
+                if (currentViewId() !== 'ranking') return;
+                const detail = (event && event.detail) || {};
+                if (activeOverlayLayerId && window.SceneLayerCatalog) {
+                    const layer = window.SceneLayerCatalog.findLayerById('ranking', activeOverlayLayerId, { rankingGrade: detail.grade || 'S' });
+                    const action = layer && layer.sceneAction;
+                    const gradeMismatch = layer && layer.id.startsWith('ranking:grade-') && layer.id !== 'ranking:grade-current' && detail.grade && layer.id !== `ranking:grade-${detail.grade}`;
+                    if (!layer || gradeMismatch ||
+                        (action && action.showPerfect && !detail.showPerfect) ||
+                        (action && action.showWinner && !detail.showWinner) ||
+                        (action && action.rankingPage !== undefined && detail.page !== undefined && action.rankingPage !== detail.page)) {
+                        clearHighlight({ clearCanvas: true });
+                    }
+                }
+                refresh({ preserveSelection: true });
+            });
+            window.addEventListener('songselectoverlaychange', (event) => {
+                if (currentViewId() !== 'song-select' || !activeOverlayLayerId || !window.SceneLayerCatalog) return;
+                const detail = (event && event.detail) || {};
+                const layer = window.SceneLayerCatalog.findLayerById('song-select', activeOverlayLayerId);
+                const action = layer && layer.sceneAction;
+                if (!layer || !action) return;
+                if ((action.openMods && !detail.modsOpen) ||
+                    (action.openModeMenu && !detail.modeMenuOpen) ||
+                    (action.closeOverlays && (detail.modsOpen || detail.modeMenuOpen))) {
+                    clearHighlight({ clearCanvas: true });
+                }
             });
             window.addEventListener('canvaselementselect', handleCanvasElementSelect);
             window.addEventListener('resize', () => {
@@ -595,6 +711,24 @@
                     setTimeout(syncOverlayHighlight, 340);
                 }
             });
+            const locateBtn = document.getElementById('stageHighlightLocateTextureBtn');
+            if (locateBtn) {
+                locateBtn.addEventListener('click', () => {
+                    if (!activeOverlayLayerId || !window.SceneLayerCatalog) return;
+                    const viewId = currentViewId();
+                    const rankingGrade = (window.RankingPreview && typeof window.RankingPreview.getGrade === 'function')
+                        ? window.RankingPreview.getGrade()
+                        : 'S';
+                    const layer = window.SceneLayerCatalog.findLayerById(viewId, activeOverlayLayerId, { rankingGrade: rankingGrade });
+                    if (layer) locateLayerTexture(layer);
+                });
+            }
+            const closeBtn = document.getElementById('stageHighlightCloseBtn');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => {
+                    clearHighlight({ clearCanvas: true });
+                });
+            }
         }
         refresh({ preserveSelection: true });
         return true;

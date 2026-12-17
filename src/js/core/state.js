@@ -65,6 +65,8 @@
         let isDraggingCanvasElement = false;
         let canvasDragState = null;
         let selectionAnimStartTime = 0;
+        let closingCanvasSelection = null;
+        let canvasCardHideTimer = 0;
         let currentTrackDragMode = 'auto'; // 'auto' | 'width' | 'spacing'
         let activeEditorTab = 'mania';
         let activeEditorKeyCount = 4;
@@ -302,6 +304,8 @@
             isDraggingCanvasElement: [() => isDraggingCanvasElement, (v) => { isDraggingCanvasElement = v; }],
             canvasDragState: [() => canvasDragState, (v) => { canvasDragState = v; }],
             selectionAnimStartTime: [() => selectionAnimStartTime, (v) => { selectionAnimStartTime = v; }],
+            closingCanvasSelection: [() => closingCanvasSelection, (v) => { closingCanvasSelection = v; }],
+            canvasCardHideTimer: [() => canvasCardHideTimer, (v) => { canvasCardHideTimer = v; }],
             currentTrackDragMode: [() => currentTrackDragMode, (v) => { currentTrackDragMode = v; }],
             activeEditorTab: [() => activeEditorTab, (v) => { activeEditorTab = v; }],
             activeEditorKeyCount: [() => activeEditorKeyCount, (v) => { activeEditorKeyCount = v; }],

@@ -200,15 +200,18 @@
         // 现已按需求移除：改为「特效真正出现在画布上时才可点选」，与音符等元素的行为一致。
         // 选中后的可视化反馈统一交给 drawCanvasSelectionHighlight（白色圆角高亮外框）。
 
-        function drawCanvasSelectionHighlight(ctx, elem, scale48) {
+        function drawCanvasSelectionHighlight(ctx, elem, scale48, closingStartTime) {
             if (!elem) return;
 
             const now = performance.now();
-            const elapsed = now - selectionAnimStartTime;
-            const ANIM_DURATION = 220; // 展开动画时长 220ms
-            const progress = Math.min(1.0, Math.max(0.04, elapsed / ANIM_DURATION));
-            // 三次方缓出 (Ease-Out Cubic)
-            const ease = 1 - Math.pow(1 - progress, 3);
+            const isClosing = typeof closingStartTime === 'number' && closingStartTime > 0;
+            const elapsed = now - (isClosing ? closingStartTime : selectionAnimStartTime);
+            const ANIM_DURATION = isClosing ? 160 : 220;
+            const progress = Math.min(1.0, Math.max(isClosing ? 0 : 0.04, elapsed / ANIM_DURATION));
+            if (isClosing && progress >= 1) return;
+            const ease = isClosing
+                ? (1 - Math.pow(progress, 3))
+                : (1 - Math.pow(1 - progress, 3));
 
             // 比元素本体稍大一些：四周留 6px 留白 padding
             const pad = 6;
@@ -217,9 +220,10 @@
             const cx = elem.x + elem.w / 2;
             const cy = elem.y + elem.h / 2;
 
-            // 从元素中心平滑展开
-            const curW = Math.max(1, targetW * ease);
-            const curH = Math.max(1, targetH * ease);
+            // 展开时从中心放大，收起时微微收缩并淡出（与弹窗卡片一致）
+            const scaleFactor = isClosing ? (0.92 + 0.08 * ease) : ease;
+            const curW = Math.max(1, targetW * scaleFactor);
+            const curH = Math.max(1, targetH * scaleFactor);
             const curX = cx - curW / 2;
             const curY = cy - curH / 2;
 
@@ -231,11 +235,11 @@
             roundRect(ctx, curX, curY, curW, curH, cornerRadius);
 
             // 透明底色填充 (纯白微透明)
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.fillStyle = `rgba(255, 255, 255, ${(0.08 * ease).toFixed(3)})`;
             ctx.fill();
 
             // 高亮边框描边（分层半透明外描边替代逐帧 shadowBlur）
-            const strokeAlpha = 0.45 + 0.5 * ease;
+            const strokeAlpha = isClosing ? (0.95 * ease) : (0.45 + 0.5 * ease);
             ctx.strokeStyle = `rgba(255, 255, 255, ${(0.12 * ease).toFixed(3)})`;
             ctx.lineWidth = 6;
             ctx.stroke();
@@ -247,7 +251,7 @@
             ctx.stroke();
 
             // 针对单轨元素渲染精致的右边缘拉伸控制条手柄
-            if (elem.id.startsWith('track_col_') && progress >= 0.7) {
+            if (!isClosing && elem.id && elem.id.startsWith('track_col_') && progress >= 0.7) {
                 const rightX = curX + curW;
                 const handleH = Math.min(80, curH * 0.25);
                 const handleY = (canvas.height - handleH) / 2;

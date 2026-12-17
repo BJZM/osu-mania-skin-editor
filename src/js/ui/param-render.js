@@ -300,6 +300,9 @@
             for (const [catName, items] of groups.entries()) {
                 buildParamCategoryBlock(container, catName, items, cfg, keys, q, groupIndex++);
             }
+            if (window.LeftLayerPanel && typeof window.LeftLayerPanel.refresh === 'function') {
+                window.LeftLayerPanel.refresh({ preserveSelection: true });
+            }
         }
 
         const api = Object.freeze({

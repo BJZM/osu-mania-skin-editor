@@ -155,6 +155,16 @@
             to { opacity: 1; transform: scale(1); }
         }
 
+        @keyframes cardPopOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(0.92); }
+        }
+
+        .canvas-selected-card.is-hiding {
+            pointer-events: none;
+            animation: cardPopOut 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
         .card-title-group {
             display: flex;
             align-items: center;
@@ -531,4 +541,161 @@
             cursor: pointer;
             transition: all 0.15s ease;
             white-space: nowrap;
+        }
+
+        /* ===== 结算页面预览切换栏收起/展开 ===== */
+        .ranking-preview-toolbar {
+            overflow: hidden;
+            justify-content: center;
+            transform: translate3d(-50%, 0, 0);
+            transition:
+                top 0.20s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+                padding 0.20s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+                border-radius 0.20s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+                gap 0.20s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
+        }
+
+        .ranking-preview-toolbar-body {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+            max-width: 520px;
+            max-height: 48px;
+            opacity: 1;
+            visibility: visible;
+            clip-path: inset(0 0 0 0);
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            overflow: hidden;
+            transition:
+                max-width 0.20s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+                max-height 0.20s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+                clip-path 0.20s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+                opacity 0.18s ease 0.30s,
+                visibility 0s linear 0s;
+        }
+
+        .ranking-preview-toolbar.is-collapsed {
+            top: 0;
+            padding: 0;
+            gap: 0;
+            border-radius: 0 0 8px 8px;
+            transition:
+                top 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+                padding 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+                border-radius 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+                gap 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+        }
+
+        .ranking-preview-toolbar.is-collapsed .ranking-preview-toolbar-body {
+            max-width: 0;
+            max-height: 28px;
+            opacity: 0;
+            visibility: hidden;
+            clip-path: inset(0 50% 0 50%);
+            pointer-events: none;
+            transition:
+                max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+                max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+                clip-path 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+                opacity 0.14s ease 0s,
+                visibility 0s linear 0.32s;
+        }
+
+        .ranking-preview-collapse-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            padding: 4px 6px;
+            border: none;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.85);
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1.25;
+            opacity: 1;
+            cursor: pointer;
+            box-shadow: none;
+            flex-shrink: 0;
+            transition:
+                background-color 0.2s ease,
+                color 0.2s ease,
+                opacity 0.18s ease,
+                padding 0.14s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+                border-radius 0.14s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+                transform 0.12s ease;
+        }
+
+        .ranking-preview-toolbar.is-animating-toggle .ranking-preview-collapse-btn {
+            pointer-events: none;
+            background: transparent !important;
+            color: rgba(255, 255, 255, 0.85) !important;
+            opacity: 0;
+            transition:
+                background-color 0.12s ease,
+                color 0.12s ease,
+                opacity 0.12s ease 0s,
+                padding 0.14s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+                border-radius 0.14s cubic-bezier(0.22, 1, 0.36, 1) 0s;
+        }
+
+        .ranking-preview-toolbar.is-collapsed .ranking-preview-collapse-btn {
+            padding: 4px 12px;
+            border-radius: 0 0 8px 8px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .ranking-preview-collapse-btn:hover {
+            background: #ffffff !important;
+            color: #111118 !important;
+            border: none;
+            box-shadow: none !important;
+        }
+
+        .ranking-preview-collapse-btn:active {
+            transform: scale(0.96);
+            background: #e2e2e8 !important;
+            color: #111118 !important;
+        }
+
+        .ranking-preview-collapse-text {
+            max-width: 0;
+            opacity: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            transition:
+                max-width 0.14s cubic-bezier(0.22, 1, 0.36, 1) 0.02s,
+                opacity 0.12s ease 0s;
+        }
+
+        .ranking-preview-toolbar.is-collapsed .ranking-preview-collapse-text {
+            max-width: 140px;
+            opacity: 1;
+            transition:
+                max-width 0.20s cubic-bezier(0.22, 1, 0.36, 1) 0.26s,
+                opacity 0.22s ease 0.30s;
+        }
+
+        .ranking-preview-collapse-chevron {
+            width: 12px;
+            opacity: 1;
+            overflow: hidden;
+            transition:
+                width 0.10s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+                opacity 0.18s ease 0.30s;
+        }
+
+        .ranking-preview-toolbar.is-collapsed .ranking-preview-collapse-chevron {
+            width: 0;
+            opacity: 0;
+            transition:
+                width 0.14s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+                opacity 0.14s ease 0s;
         }

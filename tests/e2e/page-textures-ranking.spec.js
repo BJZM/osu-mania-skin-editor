@@ -23,13 +23,13 @@ async function boot(page) {
   });
 }
 
-test('结算页新增 9 项可替换固定贴图支持预览、上传、局部编辑与导出（不含不可替换的 ranking-background-overlay）', async ({ page }) => {
+test('结算页排除 osu!stable 不支持皮肤替换的第 2 页内置贴图，且可替换固定贴图支持上传、局部编辑与导出', async ({ page }) => {
   const errors = await boot(page);
 
   await page.click('#openTextureImageEditorBtn');
   await page.waitForSelector('#textureImagePickerGrid .texture-image-picker-item');
 
-  const addedKeys = [
+  const excludedKeys = [
     'ranking-dialog-left',
     'ranking-dialog-middle',
     'ranking-dialog-right',
@@ -41,36 +41,26 @@ test('结算页新增 9 项可替换固定贴图支持预览、上传、局部�
     'levelbar'
   ];
 
-  const resolvedStates = await page.evaluate((keysList) => {
-    const k = getActiveKeyCount();
+  const excludedFound = await page.evaluate((keysList) => {
     const params = getTextureTabParams();
-    return keysList.map((key) => {
-      const p = params.find((it) => it.key === key);
-      const r = resolveTextureParam(k, p);
-      return { key, state: r.state, hasImg: !!r.img };
-    });
-  }, addedKeys);
+    return keysList.filter((key) => params.some((it) => it.key === key) || !!document.getElementById(`param-card-${key}`));
+  }, excludedKeys);
+  expect(excludedFound).toEqual([]);
 
-  for (const entry of resolvedStates) {
-    expect(entry.state).toBe('ok');
-    expect(entry.hasImg).toBe(true);
-    await expect(page.locator(`#param-card-${entry.key} .texture-edit-main-btn`)).toBeEnabled();
-  }
-
-  // 上传替换 user-bg
+  // 上传替换 ranking-graph
   await page.evaluate(() => {
-    triggerTextureUpload('user-bg', 'user-bg', 'user-bg', null, '1x');
+    triggerTextureUpload('ranking-graph', 'ranking-graph', 'ranking-graph', null, '1x');
   });
   await page.setInputFiles('#textureReplaceInput', UPLOAD_IMAGE);
-  await page.waitForFunction(() => userReplacedTextures.has('user-bg.png'));
+  await page.waitForFunction(() => userReplacedTextures.has('ranking-graph.png'));
 
-  // 局部编辑 circle-empty
-  await page.click('#param-card-circle-empty .texture-edit-main-btn');
-  await page.waitForFunction(() => textureImageEditorUi.getState().selectedKey === 'circle-empty');
+  // 局部编辑 ranking-S
+  await page.click('#param-card-ranking-S .texture-edit-main-btn');
+  await page.waitForFunction(() => textureImageEditorUi.getState().selectedKey === 'ranking-S');
   await page.fill('#textureImageCropLeft', '-2');
   await page.waitForTimeout(120);
   await page.click('#textureImageApplyBtn');
-  await page.waitForFunction(() => userReplacedTextures.has('circle-empty.png') || userReplacedTextures.has('circle-empty@2x.png'));
+  await page.waitForFunction(() => userReplacedTextures.has('ranking-S.png') || userReplacedTextures.has('ranking-S@2x.png'));
 
   // 验证导出包中包含正确的固定文件名路径
   const downloadPromise = page.waitForEvent('download');
@@ -78,8 +68,8 @@ test('结算页新增 9 项可替换固定贴图支持预览、上传、局部�
   const download = await downloadPromise;
   const exportedZip = await JSZip.loadAsync(fs.readFileSync(await download.path()));
   const names = Object.keys(exportedZip.files);
-  expect(names).toContain('user-bg.png');
-  expect(names.some((n) => n === 'circle-empty.png' || n === 'circle-empty@2x.png')).toBe(true);
+  expect(names).toContain('ranking-graph.png');
+  expect(names.some((n) => n === 'ranking-S.png' || n === 'ranking-S@2x.png')).toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -322,6 +312,14 @@ test('结算页其余评级、Perfect/Winner 与小号评级支持预览切换�
   await expect(page.locator('#rankingPreviewToolbar')).toBeHidden();
   await page.click('#tabViewRanking');
   await expect(page.locator('#rankingPreviewToolbar')).toBeVisible();
+  await expect(page.locator('#rankingPreviewToolbar')).not.toHaveClass(/is-collapsed/);
+  await expect(page.locator('#rankingPreviewGrades')).toBeVisible();
+  await page.click('#rankingPreviewCollapseBtn');
+  await expect(page.locator('#rankingPreviewToolbar')).toHaveClass(/is-collapsed/);
+  await expect(page.locator('#rankingPreviewGrades')).toBeHidden();
+  await page.click('#rankingPreviewCollapseBtn');
+  await expect(page.locator('#rankingPreviewToolbar')).not.toHaveClass(/is-collapsed/);
+  await expect(page.locator('#rankingPreviewGrades')).toBeVisible();
 
   // 切换到 A 评级后，结算画布右侧评级位置应渲染绿色自定义 ranking-A
   await page.click('#rankingPreviewGrades .ranking-preview-pill[data-grade="A"]');

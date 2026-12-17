@@ -620,6 +620,8 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '基础图已屏蔽，当前悬停不生效': 'Base texture hidden; hover inactive',
                 '预览评级': 'Preview Grade',
                 '结算预览评级切换': 'Results preview grade switcher',
+                '收起预览切换栏': 'Collapse preview switcher',
+                '展开预览切换栏': 'Expand preview switcher',
                 '切换结算画布预览显示的成绩评级与小号评级图标': 'Switch the grade emblem and small grade icon shown on the results preview',
                 '显示结算全连 Perfect 徽章 (ranking-perfect)': 'Show the Perfect (Full Combo) badge (ranking-perfect)',
                 '显示多人胜利 Winner 徽章 (ranking-winner)': 'Show the multiplayer Winner badge (ranking-winner)',
@@ -1831,6 +1833,8 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '长条尾部': 'Long-note tail',
                 '按键光效': 'Stage light',
                 '判定文字': 'Judgement text',
+                '判定结果': 'Judgement results',
+                '数字与符号': 'Digits & symbols',
                 '连击数字': 'Combo numbers',
                 '分数 / 准度': 'Score / Accuracy',
                 '菜单背景': 'Menu background',
@@ -1841,6 +1845,7 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '曲目卡片底板': 'Song card background',
                 '分组选项卡': 'Group tabs',
                 '难度星星': 'Difficulty star',
+                '投票评分星星': 'Map rating stars',
                 '返回按钮': 'Back button',
                 'Mode 按钮': 'Mode button',
                 'Mania 小图标': 'Mania small icon',
@@ -2951,6 +2956,8 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
         let isDraggingCanvasElement = false;
         let canvasDragState = null;
         let selectionAnimStartTime = 0;
+        let closingCanvasSelection = null;
+        let canvasCardHideTimer = 0;
         let currentTrackDragMode = 'auto'; // 'auto' | 'width' | 'spacing'
         let activeEditorTab = 'mania';
         let activeEditorKeyCount = 4;
@@ -3188,6 +3195,8 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
             isDraggingCanvasElement: [() => isDraggingCanvasElement, (v) => { isDraggingCanvasElement = v; }],
             canvasDragState: [() => canvasDragState, (v) => { canvasDragState = v; }],
             selectionAnimStartTime: [() => selectionAnimStartTime, (v) => { selectionAnimStartTime = v; }],
+            closingCanvasSelection: [() => closingCanvasSelection, (v) => { closingCanvasSelection = v; }],
+            canvasCardHideTimer: [() => canvasCardHideTimer, (v) => { canvasCardHideTimer = v; }],
             currentTrackDragMode: [() => currentTrackDragMode, (v) => { currentTrackDragMode = v; }],
             activeEditorTab: [() => activeEditorTab, (v) => { activeEditorTab = v; }],
             activeEditorKeyCount: [() => activeEditorKeyCount, (v) => { activeEditorKeyCount = v; }],
@@ -5638,7 +5647,7 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
 
         const SKIN_INI_PARAM_SCHEMA_PAGE_TEXTURES = [
             // 选歌页面（含 Mod 图标与模式切换）
-            createFixedPageTextureSchema('选歌页面', 'menu-background', '菜单背景图', '选歌页面与结算页面共用的背景底图；存在谱面背景时优先显示谱面背景，仅无谱面背景或使用特定布局时可见 (menu-background)。', null, ['结算页面']),
+            createFixedPageTextureSchema('选歌页面', 'menu-background', '菜单背景图', '选歌页面与结算页面共用的背景底图；存在谱面背景时优先显示谱面背景，仅无谱面背景或使用特定布局时可见 (menu-background)。'),
             createFixedPageTextureSchema('选歌页面', 'songselect-top', '选歌顶栏贴图', '选歌页面顶部横向标题栏贴图；绘制时从左上角起铺，宽度不足屏幕时沿最右侧 2px 向右拉伸铺满全宽，若皮肤使用整屏 selection-mode / mode-mania-small 边框则可能被整屏框覆盖 (songselect-top)。'),
             createFixedPageTextureSchema('选歌页面', 'songselect-bottom', '选歌底栏贴图', '选歌页面底部操作栏的背景贴图 (songselect-bottom)。'),
             createFixedPageTextureSchema('选歌页面', 'menu-button-background', '曲目轮盘通用卡片底板', '选歌页面右侧轮盘中曲目组、单难度卡片及分组折叠/展开头共用的通用卡片底板贴图，按选中与展开状态乘色区分 (menu-button-background)。'),
@@ -5656,7 +5665,7 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
             createFixedPageTextureSchema('选歌页面', 'selection-options-over', '底栏选项按钮悬停贴图', '鼠标悬停在选歌底栏 Options 按钮上时叠加的贴图 (selection-options-over)。'),
             createFixedPageTextureSchema('选歌页面', 'mode-mania-small', '底栏 Mania 小图标', '选歌底栏 Mode 按钮上显示的 osu!mania 小图标贴图；部分皮肤也会放入整屏尺寸贴图来绘制整套选歌 HUD 外框（此时默认顶栏、底栏与 Logo 将被遮挡）(mode-mania-small)。'),
             createFixedPageTextureSchema('选歌页面', 'mode-mania', '选歌背景脉冲图标', '选歌页面中央以加法混合随节拍闪烁的背景模式标志贴图 (mode-mania)。'),
-            createFixedPageTextureSchema('选歌页面', 'star', '难度星级星星贴图', '选歌轮盘卡片与结算页面评分条共用的星级星星贴图 (star)。', null, ['结算页面']),
+            createFixedPageTextureSchema('选歌页面', 'star', '难度星级星星贴图', '选歌轮盘卡片中显示的难度星级星星贴图 (star)。'),
             createFixedPageTextureSchema('选歌页面', 'star2', '背景飘星粒子贴图', '选歌页面背景中横向飘动的星星粒子贴图 (star2)。'),
             createFixedPageTextureSchema('选歌页面', 'mode-mania-med', '模式切换: osu!mania', '选歌模式切换浮层中的 osu!mania 图标贴图 (mode-mania-med)。'),
             createFixedPageTextureSchema('选歌页面', 'mode-osu-med', '模式切换: osu!', '选歌模式切换浮层中的 osu!standard 图标贴图；部分皮肤会将四模式合并的整屏模式切换图放入该槽位覆盖绘制 (mode-osu-med)。'),
@@ -5708,16 +5717,7 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
             createFixedPageTextureSchema('结算页面', 'ranking-retry', '结算重试按钮贴图', '结算页面右侧 Retry 重试按钮默认贴图 (ranking-retry)。', ['ranking-retry', 'pause-retry']),
             createFixedPageTextureSchema('结算页面', 'ranking-retry-over', '结算重试按钮悬停贴图', '鼠标悬停在结算页面重试按钮上时显示的贴图 (ranking-retry-over / ranking-retry-hover)。', ['ranking-retry-over', 'ranking-retry-hover']),
             createFixedPageTextureSchema('结算页面', 'ranking-replay', '结算回放按钮贴图', '结算页面右侧 Replay 查看回放按钮默认贴图 (ranking-replay)。', ['ranking-replay', 'pause-replay']),
-            createFixedPageTextureSchema('结算页面', 'ranking-replay-over', '结算回放按钮悬停贴图', '鼠标悬停在结算页面回放按钮上时显示的贴图 (ranking-replay-over / ranking-replay-hover)。', ['ranking-replay-over', 'ranking-replay-hover']),
-            createFixedPageTextureSchema('结算页面', 'ranking-dialog-left', '在线排行横幅左段贴图', '结算页面第 2 页 Online Ranking 分段横幅左侧装饰块贴图，内置 LOCAL / ONLINE / BEATMAP 水印文字；需与 ranking-dialog-middle、ranking-dialog-right 三件同时存在才会替换默认分段带 (ranking-dialog-left)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-dialog-middle', '在线排行横幅中段贴图', '结算页面第 2 页 Online Ranking 分段横幅中间横向拉伸填充贴图；需与 ranking-dialog-left、ranking-dialog-right 三件同时存在才会替换默认分段带 (ranking-dialog-middle)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-dialog-right', '在线排行横幅右段贴图', '结算页面第 2 页 Online Ranking 分段横幅右侧装饰块贴图；需与 ranking-dialog-left、ranking-dialog-middle 三件同时存在才会替换默认分段带 (ranking-dialog-right)。'),
-            createFixedPageTextureSchema('结算页面', 'circle-empty', '复选框未勾选图标', '结算页面第 2 页右侧复选框未勾选状态的圆形图标贴图 (circle-empty)。'),
-            createFixedPageTextureSchema('结算页面', 'circle-full', '复选框已勾选图标', '结算页面第 2 页右侧复选框已勾选状态的圆形图标贴图 (circle-full)。'),
-            createFixedPageTextureSchema('结算页面', 'user-bg', '个人资料卡底板贴图', '结算页面第 2 页个人资料卡背景底板贴图，绘制时按暗色底 #1a1c24 乘色 (user-bg)。'),
-            createFixedPageTextureSchema('结算页面', 'user-border', '个人资料卡外框贴图', '结算页面第 2 页个人资料卡外框贴图 (user-border)。'),
-            createFixedPageTextureSchema('结算页面', 'levelbar-bg', '等级进度条底槽贴图', '结算页面第 2 页个人资料卡等级进度条背景槽贴图 (levelbar-bg)。'),
-            createFixedPageTextureSchema('结算页面', 'levelbar', '等级进度条填充贴图', '结算页面第 2 页个人资料卡等级进度条前景填充贴图，绘制时按金色 #fcb806 乘色 (levelbar)。')
+            createFixedPageTextureSchema('结算页面', 'ranking-replay-over', '结算回放按钮悬停贴图', '鼠标悬停在结算页面回放按钮上时显示的贴图 (ranking-replay-over / ranking-replay-hover)。', ['ranking-replay-over', 'ranking-replay-hover'])
         ];
 
         const api = Object.freeze({
@@ -14831,7 +14831,7 @@ async function getBeatmapDecoder() {
                     (performance.now() < testHoldingUntil) ||
                     comboburstAnimationActive ||
                     (isPreviewMode && isPreviewJudgementActive) ||
-                    (selectedCanvasElement && (performance.now() - selectionAnimStartTime < 240));
+                    (selectedCanvasElement && (performance.now() - selectionAnimStartTime < 240)) || (closingCanvasSelection && (performance.now() - closingCanvasSelection.startTime < 180));
                 if (currentStageView === 'gameplay' && (isPlaying || hasRunningAnims) && (currentBeatmap || isPreviewMode)) {
                     cancelAnimationFrame(animationId);
                     animationId = requestAnimationFrame(drawFrame);
@@ -15698,15 +15698,18 @@ async function getBeatmapDecoder() {
         // 现已按需求移除：改为「特效真正出现在画布上时才可点选」，与音符等元素的行为一致。
         // 选中后的可视化反馈统一交给 drawCanvasSelectionHighlight（白色圆角高亮外框）。
 
-        function drawCanvasSelectionHighlight(ctx, elem, scale48) {
+        function drawCanvasSelectionHighlight(ctx, elem, scale48, closingStartTime) {
             if (!elem) return;
 
             const now = performance.now();
-            const elapsed = now - selectionAnimStartTime;
-            const ANIM_DURATION = 220; // 展开动画时长 220ms
-            const progress = Math.min(1.0, Math.max(0.04, elapsed / ANIM_DURATION));
-            // 三次方缓出 (Ease-Out Cubic)
-            const ease = 1 - Math.pow(1 - progress, 3);
+            const isClosing = typeof closingStartTime === 'number' && closingStartTime > 0;
+            const elapsed = now - (isClosing ? closingStartTime : selectionAnimStartTime);
+            const ANIM_DURATION = isClosing ? 160 : 220;
+            const progress = Math.min(1.0, Math.max(isClosing ? 0 : 0.04, elapsed / ANIM_DURATION));
+            if (isClosing && progress >= 1) return;
+            const ease = isClosing
+                ? (1 - Math.pow(progress, 3))
+                : (1 - Math.pow(1 - progress, 3));
 
             // 比元素本体稍大一些：四周留 6px 留白 padding
             const pad = 6;
@@ -15715,9 +15718,10 @@ async function getBeatmapDecoder() {
             const cx = elem.x + elem.w / 2;
             const cy = elem.y + elem.h / 2;
 
-            // 从元素中心平滑展开
-            const curW = Math.max(1, targetW * ease);
-            const curH = Math.max(1, targetH * ease);
+            // 展开时从中心放大，收起时微微收缩并淡出（与弹窗卡片一致）
+            const scaleFactor = isClosing ? (0.92 + 0.08 * ease) : ease;
+            const curW = Math.max(1, targetW * scaleFactor);
+            const curH = Math.max(1, targetH * scaleFactor);
             const curX = cx - curW / 2;
             const curY = cy - curH / 2;
 
@@ -15729,11 +15733,11 @@ async function getBeatmapDecoder() {
             roundRect(ctx, curX, curY, curW, curH, cornerRadius);
 
             // 透明底色填充 (纯白微透明)
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.fillStyle = `rgba(255, 255, 255, ${(0.08 * ease).toFixed(3)})`;
             ctx.fill();
 
             // 高亮边框描边（分层半透明外描边替代逐帧 shadowBlur）
-            const strokeAlpha = 0.45 + 0.5 * ease;
+            const strokeAlpha = isClosing ? (0.95 * ease) : (0.45 + 0.5 * ease);
             ctx.strokeStyle = `rgba(255, 255, 255, ${(0.12 * ease).toFixed(3)})`;
             ctx.lineWidth = 6;
             ctx.stroke();
@@ -15745,7 +15749,7 @@ async function getBeatmapDecoder() {
             ctx.stroke();
 
             // 针对单轨元素渲染精致的右边缘拉伸控制条手柄
-            if (elem.id.startsWith('track_col_') && progress >= 0.7) {
+            if (!isClosing && elem.id && elem.id.startsWith('track_col_') && progress >= 0.7) {
                 const rightX = curX + curW;
                 const handleH = Math.min(80, curH * 0.25);
                 const handleY = (canvas.height - handleH) / 2;
@@ -19886,37 +19890,51 @@ async function getBeatmapDecoder() {
         return modState;
     }
 
+    function emitOverlayChange() {
+        window.dispatchEvent(new CustomEvent('songselectoverlaychange', {
+            detail: { modsOpen: modsOpen, modeMenuOpen: modeMenuOpen }
+        }));
+    }
+
     function openMods() {
         if (!Mods()) return;
+        const wasOpen = modsOpen;
         closeModeMenu();
         ensureModState();
         modsOpen = true;
         if (inputController) inputController.cancelDrag();
         hoverIndex = -1;
         hoverFooter = null;
+        if (!wasOpen) emitOverlayChange();
     }
 
     function closeMods() {
+        const wasOpen = modsOpen;
         modsOpen = false;
         modHoverId = null;
         modHits = null;
         if (canvas) canvas.style.cursor = 'default';
+        if (wasOpen) emitOverlayChange();
     }
 
     function openModeMenu() {
         if (!ModeMenu()) return;
+        const wasOpen = modeMenuOpen;
         closeMods();
         modeMenuOpen = true;
         if (inputController) inputController.cancelDrag();
         hoverIndex = -1;
         hoverFooter = null;
+        if (!wasOpen) emitOverlayChange();
     }
 
     function closeModeMenu() {
+        const wasOpen = modeMenuOpen;
         modeMenuOpen = false;
         modeHoverId = null;
         modeHits = null;
         if (canvas) canvas.style.cursor = 'default';
+        if (wasOpen) emitOverlayChange();
     }
 
     function importedBeatmaps() {
@@ -21154,25 +21172,20 @@ async function getBeatmapDecoder() {
     }
 
     function drawJudgementIcon(ctx, tex, slot, s) {
-        const sh = Shared();
-        const cx = slot.iconX * s;
-        const cy = slot.iconY * s;
-        const box = sh.sdBox(tex);
+        const sh = Shared(), cx = slot.iconX * s, cy = slot.iconY * s, box = sh.sdBox(tex);
         if (box) {
-            const dw = box.w * 0.5 * s;
-            const dh = box.h * 0.5 * s;
+            const dw = box.w * 0.5 * s, dh = box.h * 0.5 * s;
             ctx.drawImage(tex, cx - dw / 2, cy - dh / 2, dw, dh);
-            return;
+            return { x: cx - dw / 2, y: cy - dh / 2, w: dw, h: dh };
         }
         ctx.save();
         sh.font(ctx, '700', 21 * s, 10, false);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = slot.color;
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
-        ctx.shadowBlur = 3 * s;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = slot.color; ctx.shadowColor = 'rgba(0, 0, 0, 0.75)'; ctx.shadowBlur = 3 * s;
         ctx.fillText(slot.fallback, cx, cy);
+        const tw = ctx.measureText(slot.fallback).width;
         ctx.restore();
+        return { x: cx - tw / 2, y: cy - 12 * s, w: tw, h: 24 * s };
     }
 
     function drawPage1Stats(ctx, view, s, panelInfo) {
@@ -21202,6 +21215,7 @@ async function getBeatmapDecoder() {
 
         // 2. 6 个 Mania 判定图标（0.5x 原生 SD 缩放居中）与数量（1.12x 原生 SD 缩放顶左对齐）
         const hitNumOffsetY = useNewLayout ? -25.6 : -40;
+        let jMinX = Infinity, jMinY = Infinity, jMaxX = -Infinity, jMaxY = -Infinity;
         for (let i = 0; i < JUDGEMENT_SLOTS.length; i++) {
             const slot = JUDGEMENT_SLOTS[i];
             const hasUserHit = view.hasUserTexture ? view.hasUserTexture(slot.texName) : false;
@@ -21213,7 +21227,11 @@ async function getBeatmapDecoder() {
                 jTex = view.getTexture(slot.texName, 0);
             }
             if (!sh.isSuppressedBlank(jTex)) {
-                drawJudgementIcon(ctx, jTex, slot, s);
+                const jb = drawJudgementIcon(ctx, jTex, slot, s);
+                if (jb) {
+                    if (jb.x < jMinX) jMinX = jb.x; if (jb.y < jMinY) jMinY = jb.y;
+                    if (jb.x + jb.w > jMaxX) jMaxX = jb.x + jb.w; if (jb.y + jb.h > jMaxY) jMaxY = jb.y + jb.h;
+                }
             }
             const numText = String(stats[slot.key]) + 'x';
             const numY = (slot.iconY + hitNumOffsetY) * s;
@@ -21329,6 +21347,7 @@ async function getBeatmapDecoder() {
         }
         ctx.stroke();
         ctx.restore();
+        return (jMaxX > jMinX && jMaxY > jMinY) ? { judgement: { x: jMinX, y: jMinY, w: jMaxX - jMinX, h: jMaxY - jMinY } } : null;
     }
 
     const GRADE_FALLBACK_STYLES = {
@@ -21360,29 +21379,24 @@ async function getBeatmapDecoder() {
 
         const box = sh.sdBox(gradeTex);
         if (box) {
-            const dw = box.w * s;
-            const dh = box.h * s;
-            ctx.drawImage(gradeTex, cx - dw / 2, cy - dh / 2, dw, dh);
-            return;
+            const dw = box.w * s, dh = box.h * s, dx = cx - dw / 2, dy = cy - dh / 2;
+            ctx.drawImage(gradeTex, dx, dy, dw, dh);
+            return { x: dx, y: dy, w: dw, h: dh };
         }
 
-        const style = GRADE_FALLBACK_STYLES[gradeKey];
+        const style = GRADE_FALLBACK_STYLES[gradeKey], fontH = (style.label.length > 1 ? 235 : 290) * s;
         ctx.save();
-        sh.font(ctx, '800', (style.label.length > 1 ? 235 : 290) * s, 48, false);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-        ctx.shadowBlur = 14 * s;
-        ctx.lineWidth = Math.max(4, 12 * s);
-        ctx.strokeStyle = '#181822';
+        sh.font(ctx, '800', fontH, 48, false);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)'; ctx.shadowBlur = 14 * s;
+        ctx.lineWidth = Math.max(4, 12 * s); ctx.strokeStyle = '#181822';
         ctx.strokeText(style.label, cx, cy + 8 * s);
         const grad = ctx.createLinearGradient(cx, cy - 120 * s, cx, cy + 120 * s);
-        grad.addColorStop(0, style.stops[0]);
-        grad.addColorStop(0.55, style.stops[1]);
-        grad.addColorStop(1, style.stops[2]);
-        ctx.fillStyle = grad;
-        ctx.fillText(style.label, cx, cy + 8 * s);
+        grad.addColorStop(0, style.stops[0]); grad.addColorStop(0.55, style.stops[1]); grad.addColorStop(1, style.stops[2]);
+        ctx.fillStyle = grad; ctx.fillText(style.label, cx, cy + 8 * s);
+        const textW = ctx.measureText(style.label).width;
         ctx.restore();
+        return { x: cx - textW / 2, y: cy - fontH * 0.45, w: textW, h: fontH * 0.9 };
     }
 
     function drawPerfectEmblem(ctx, view, s) {
@@ -21400,24 +21414,22 @@ async function getBeatmapDecoder() {
         const cy = 688 * s;
         const box = sh.sdBox(tex);
         if (box) {
-            const dw = box.w * s;
-            const dh = box.h * s;
-            ctx.drawImage(tex, cx - dw / 2, cy - dh / 2, dw, dh);
-            return;
+            const dw = box.w * s, dh = box.h * s, dx = cx - dw / 2, dy = cy - dh / 2;
+            ctx.drawImage(tex, dx, dy, dw, dh);
+            return { x: dx, y: dy, w: dw, h: dh };
         }
 
+        const fontH = 54 * s;
         ctx.save();
-        sh.font(ctx, '800', 54 * s, 18, false);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
-        ctx.shadowBlur = 8 * s;
-        ctx.lineWidth = Math.max(3, 6 * s);
-        ctx.strokeStyle = '#1a1210';
+        sh.font(ctx, '800', fontH, 18, false);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)'; ctx.shadowBlur = 8 * s;
+        ctx.lineWidth = Math.max(3, 6 * s); ctx.strokeStyle = '#1a1210';
         ctx.strokeText('PERFECT!', cx, cy);
-        ctx.fillStyle = '#ffd94a';
-        ctx.fillText('PERFECT!', cx, cy);
+        ctx.fillStyle = '#ffd94a'; ctx.fillText('PERFECT!', cx, cy);
+        const textW = ctx.measureText('PERFECT!').width;
         ctx.restore();
+        return { x: cx - textW / 2, y: cy - fontH * 0.5, w: textW, h: fontH };
     }
 
     function drawWinnerEmblem(ctx, view, s) {
@@ -21432,24 +21444,22 @@ async function getBeatmapDecoder() {
         const cy = 240 * s;
         const box = sh.sdBox(tex);
         if (box) {
-            const dw = box.w * s;
-            const dh = box.h * s;
-            ctx.drawImage(tex, cx - dw / 2, cy - dh / 2, dw, dh);
-            return;
+            const dw = box.w * s, dh = box.h * s, dx = cx - dw / 2, dy = cy - dh / 2;
+            ctx.drawImage(tex, dx, dy, dw, dh);
+            return { x: dx, y: dy, w: dw, h: dh };
         }
 
+        const fontH = 34 * s;
         ctx.save();
-        sh.font(ctx, '800', 34 * s, 14, false);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
-        ctx.shadowBlur = 8 * s;
-        ctx.lineWidth = Math.max(2, 5 * s);
-        ctx.strokeStyle = '#1a1410';
+        sh.font(ctx, '800', fontH, 14, false);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)'; ctx.shadowBlur = 8 * s;
+        ctx.lineWidth = Math.max(2, 5 * s); ctx.strokeStyle = '#1a1410';
         ctx.strokeText('WINNER', cx, cy);
-        ctx.fillStyle = '#ff66aa';
-        ctx.fillText('WINNER', cx, cy);
+        ctx.fillStyle = '#ff66aa'; ctx.fillText('WINNER', cx, cy);
+        const textW = ctx.measureText('WINNER').width;
         ctx.restore();
+        return { x: cx - textW / 2, y: cy - fontH * 0.5, w: textW, h: fontH };
     }
 
     /**
@@ -21931,7 +21941,7 @@ async function getBeatmapDecoder() {
         // osu!stable 480p: y = 380 -> 768p 608; x = W/2 - 144 + 32*i -> 768p cx - 230.4 + 51.2*i
         const starY = p2Top + 608 * s;
         const stars = Math.max(0, Math.min(10, Math.round(view.stars || 0)));
-        const starTex = view.getTexture('star');
+        const starTex = view.getDefaultTexture ? view.getDefaultTexture('star') : view.getTexture('star');
         const starSpacing = 51.2 * s;
         const barW = 186 * s;
         const starStartX = cx - 230.4 * s;
@@ -22022,11 +22032,9 @@ async function getBeatmapDecoder() {
 
         const box = sh.sdBox(titleTex);
         if (box) {
-            const dw = box.w * s;
-            const dh = box.h * s;
-            const drawX = view.width - 24 * s - dw;
+            const dw = box.w * s, dh = box.h * s, drawX = view.width - 24 * s - dw;
             ctx.drawImage(titleTex, drawX, 0, dw, dh);
-            return;
+            return { x: drawX, y: 0, w: dw, h: dh };
         }
 
         ctx.save();
@@ -22036,8 +22044,10 @@ async function getBeatmapDecoder() {
         ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
         ctx.shadowBlur = 8 * s;
         ctx.fillStyle = '#ffffff';
-        ctx.fillText('Ranking', view.width - 28 * s, headerH * 0.56);
+        const textW = ctx.measureText('Ranking').width, rightX = view.width - 28 * s;
+        ctx.fillText('Ranking', rightX, headerH * 0.56);
         ctx.restore();
+        return { x: rightX - textW, y: 4 * s, w: textW, h: Math.max(24 * s, headerH - 8 * s) };
     }
 
     function drawFixedBackButton(ctx, view, s) {
@@ -22103,9 +22113,9 @@ async function getBeatmapDecoder() {
         }
 
         const panelInfo = drawPanelSprite(ctx, view, s, resolvedPanel);
-        drawPage1Stats(ctx, view, s, panelInfo);
-        drawGradeEmblem(ctx, view, s);
-        drawWinnerEmblem(ctx, view, s);
+        const statsHits = drawPage1Stats(ctx, view, s, panelInfo);
+        const gradeHit = drawGradeEmblem(ctx, view, s);
+        const winnerHit = drawWinnerEmblem(ctx, view, s);
 
         const retryHit = drawRightActionButton(ctx, view, s, {
             id: 'retry',
@@ -22122,7 +22132,7 @@ async function getBeatmapDecoder() {
             label: 'Replay'
         });
         // osu!stable Depth 0.99f > retry/replay (0.94f)，位于可滚动层最上方、顶栏与返回按钮之下
-        drawPerfectEmblem(ctx, view, s);
+        const perfectHit = drawPerfectEmblem(ctx, view, s);
         const promptHit = drawOnlinePrompt(ctx, view, s);
         ctx.restore();
 
@@ -22141,13 +22151,17 @@ async function getBeatmapDecoder() {
         };
 
         if (scrollProgress < 0.5) {
+            hits.judgement = toScreenRect(statsHits && statsHits.judgement);
+            hits.grade = toScreenRect(gradeHit);
+            hits.winner = toScreenRect(winnerHit);
+            hits.perfect = toScreenRect(perfectHit);
             hits.buttons.push(toScreenRect(retryHit));
             hits.buttons.push(toScreenRect(replayHit));
             hits.scrollDownRect = toScreenRect(promptHit);
         }
 
         // 固定顶栏与返回按钮、滚动条
-        drawFixedHeader(ctx, view, s);
+        hits.title = drawFixedHeader(ctx, view, s) || null;
         const backHit = drawFixedBackButton(ctx, view, s);
         hits.buttons.push(backHit);
         hits.scrollbarTrackRect = drawScrollbar(ctx, view, s);
@@ -22243,6 +22257,7 @@ async function getBeatmapDecoder() {
     let keyListenerBound = false;
     let visibilityListenerBound = false;
     let toolbarBound = false;
+    let toolbarCollapsed = false;
     let previewGrade = 'S';
     let showPerfect = false;
     let showWinner = false;
@@ -22595,6 +22610,7 @@ async function getBeatmapDecoder() {
             if (canvas) canvas.style.cursor = 'default';
             if (running) scheduleDraw();
             else scrollProgress = nextPage;
+            emitPreviewStateChange();
         }
     }
 
@@ -22713,6 +22729,15 @@ async function getBeatmapDecoder() {
             winnerBtn.classList.toggle('active', showWinner);
             winnerBtn.setAttribute('aria-pressed', String(showWinner));
         }
+        const toolbar = document.getElementById('rankingPreviewToolbar');
+        const collapseBtn = document.getElementById('rankingPreviewCollapseBtn');
+        if (toolbar) toolbar.classList.toggle('is-collapsed', toolbarCollapsed);
+        if (collapseBtn) {
+            collapseBtn.setAttribute('aria-expanded', String(!toolbarCollapsed));
+            const titleKey = toolbarCollapsed ? '展开预览切换栏' : '收起预览切换栏';
+            const translated = (window.I18n && typeof window.I18n.t === 'function') ? window.I18n.t(titleKey) : titleKey;
+            collapseBtn.title = translated;
+        }
     }
 
     function bindToolbarControls() {
@@ -22738,6 +22763,24 @@ async function getBeatmapDecoder() {
         if (winnerBtn) {
             winnerBtn.addEventListener('click', function () {
                 setShowWinner(!showWinner);
+            });
+        }
+        let collapseAnimTimer = 0;
+        const collapseBtn = document.getElementById('rankingPreviewCollapseBtn');
+        if (collapseBtn) {
+            collapseBtn.addEventListener('click', function () {
+                toolbarCollapsed = !toolbarCollapsed;
+                if (collapseAnimTimer) {
+                    clearTimeout(collapseAnimTimer);
+                    collapseAnimTimer = 0;
+                }
+                toolbar.classList.add('is-animating-toggle');
+                collapseBtn.blur();
+                collapseAnimTimer = setTimeout(function () {
+                    collapseAnimTimer = 0;
+                    toolbar.classList.remove('is-animating-toggle');
+                }, toolbarCollapsed ? 300 : 270);
+                syncToolbarUI();
             });
         }
         syncToolbarUI();
@@ -22832,7 +22875,8 @@ async function getBeatmapDecoder() {
             detail: {
                 grade: previewGrade,
                 showPerfect: showPerfect,
-                showWinner: showWinner
+                showWinner: showWinner,
+                page: targetPage
             }
         }));
     }
@@ -27074,7 +27118,9 @@ void primeDefaultSkin();
                 }
                 drawCanvasSelectionHighlight(ctx, liveElem, scale48);
                 syncCanvasSelectedCard(liveElem);
-            }
+            } else if (closingCanvasSelection && performance.now() - closingCanvasSelection.startTime < 160) {
+                drawCanvasSelectionHighlight(ctx, closingCanvasSelection.elem, scale48, closingCanvasSelection.startTime);
+            } else { closingCanvasSelection = null; }
         }
 
         // 2. 绘制画布元素的圆角高亮外框与中心展开动画
@@ -27168,6 +27214,12 @@ void primeDefaultSkin();
         function syncCanvasSelectedCard(elem) {
             const card = document.getElementById('canvasSelectedCard');
             if (!card || !canvas || !elem) return;
+            if (canvasCardHideTimer) {
+                clearTimeout(canvasCardHideTimer);
+                canvasCardHideTimer = 0;
+            }
+            closingCanvasSelection = null;
+            card.classList.remove('is-hiding');
 
             const rect = canvas.getBoundingClientRect();
             const scaleX = rect.width / canvas.width;
@@ -36867,6 +36919,9 @@ void primeDefaultSkin();
             let groupIndex = 0;
             for (const [catName, items] of groups.entries()) {
                 buildParamCategoryBlock(container, catName, items, cfg, keys, q, groupIndex++);
+            }
+            if (window.LeftLayerPanel && typeof window.LeftLayerPanel.refresh === 'function') {
+                window.LeftLayerPanel.refresh({ preserveSelection: true });
             }
         }
 
@@ -47374,28 +47429,10 @@ void primeDefaultSkin();
                     keys: ['ranking-retry', 'ranking-retry-over', 'ranking-replay', 'ranking-replay-over']
                 },
                 {
-                    key: 'ranking-page2-banner',
-                    name: '第 2 页在线排行横幅',
-                    desc: '结算第 2 页在线排行左/中/右三段横幅贴图。',
-                    keys: [
-                        'ranking-dialog-left', 'ranking-dialog-middle', 'ranking-dialog-right'
-                    ]
-                },
-                {
-                    key: 'ranking-page2-profile',
-                    name: '第 2 页个人资料与筛选控件',
-                    desc: '结算第 2 页的复选框图标、个人资料卡底板与外框以及等级进度条贴图。',
-                    keys: [
-                        'circle-empty', 'circle-full',
-                        'user-bg', 'user-border',
-                        'levelbar-bg', 'levelbar'
-                    ]
-                },
-                {
                     key: 'ranking-shared',
-                    name: '共用背景与导航元素',
-                    desc: '与选歌页面共用的菜单背景、左下角返回按钮及其悬停图以及难度星星贴图。',
-                    keys: ['menu-background', 'menu-back', 'menu-back-over', 'star']
+                    name: '共用返回按钮',
+                    desc: '与选歌页面共用的左下角返回按钮及其悬停图。',
+                    keys: ['menu-back', 'menu-back-over']
                 }
             ]
         };
@@ -52892,11 +52929,39 @@ void primeDefaultSkin();
         }
 
         function clearCanvasElementSelection(options) {
+            const opts = options || {};
+            const prevElem = selectedCanvasElement;
             selectedCanvasElement = null;
+            const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const immediate = !!opts.immediate || reduced;
+            if (prevElem && !immediate) {
+                closingCanvasSelection = {
+                    elem: { id: prevElem.id || '', x: prevElem.x, y: prevElem.y, w: prevElem.w, h: prevElem.h },
+                    startTime: performance.now()
+                };
+            } else {
+                closingCanvasSelection = null;
+            }
             const card = document.getElementById('canvasSelectedCard');
-            if (card) card.style.display = 'none';
+            if (canvasCardHideTimer) {
+                clearTimeout(canvasCardHideTimer);
+                canvasCardHideTimer = 0;
+            }
+            if (card) {
+                if (immediate || card.style.display === 'none') {
+                    card.classList.remove('is-hiding');
+                    card.style.display = 'none';
+                } else {
+                    card.classList.add('is-hiding');
+                    canvasCardHideTimer = setTimeout(() => {
+                        canvasCardHideTimer = 0;
+                        card.classList.remove('is-hiding');
+                        card.style.display = 'none';
+                    }, 160);
+                }
+            }
             if (typeof drawFrame === 'function') drawFrame();
-            if (!options || !options.silentLayerSync) dispatchCanvasElementSelection(null);
+            if (!opts.silentLayerSync) dispatchCanvasElementSelection(null);
         }
 
         function initCanvasEditorUI() {
@@ -53806,7 +53871,21 @@ void primeDefaultSkin();
                         fallbackRect: (ctx) => box768(0, 678, (ctx.width || 1280) / ((ctx.height || 720) / 768), 90, ctx)
                     }),
                     fixedLayer('song-select:mode-mania', '背景脉冲图标', 'fx', ['mode-mania'], ['mode-mania', 'pulse'], { sceneAction: closeAction, fallbackRect: () => pctBox(34, 24, 32, 52) }),
-                    fixedLayer('song-select:star2', '背景飘星', 'fx', ['star2'], ['star2', 'flyer', 'particle'], { sceneAction: closeAction, fallbackRect: () => pctBox(18, 22, 64, 54) })
+                    fixedLayer('song-select:star2', '背景飘星', 'fx', ['star2'], ['star2', 'flyer', 'particle'], {
+                        sceneAction: closeAction,
+                        resolveRect: (ctx) => {
+                            const rows = ctx.hits && ctx.hits.rows;
+                            const mid = (Array.isArray(rows) && rows.length) ? rows[Math.floor(rows.length / 2)] : null;
+                            const w = ctx.width || 1280;
+                            const h = ctx.height || 720;
+                            if (mid && mid.h > 0) {
+                                const bandH = Math.max(mid.h * 1.15, h * 0.14);
+                                const cy = mid.y + mid.h / 2;
+                                return normalizeRectPct({ x: w * 0.44, y: cy - bandH / 2, w: w * 0.54, h: bandH }, w, h);
+                            }
+                            return pctBox(44, 36, 54, 15);
+                        }
+                    })
                 ]
             },
             {
@@ -53901,6 +53980,7 @@ void primeDefaultSkin();
     }
 
     function rankingGradeRect(ctx) {
+        if (ctx.hits && ctx.hits.grade) return normalizeRectPct(ctx.hits.grade, ctx.width, ctx.height);
         const w = ctx.width || 1280, h = ctx.height || 720, s = h / 768;
         return normalizeRectPct({ x: w - 192 * s - 110 * s, y: 320 * s - rankingScrollPx(ctx) - 120 * s, w: 220 * s, h: 240 * s }, w, h);
     }
@@ -53919,9 +53999,12 @@ void primeDefaultSkin();
                 id: 'ranking-header-bg',
                 title: '背景与顶栏',
                 items: [
-                    fixedLayer('ranking:menu-background', '菜单背景', 'bg', ['menu-background'], ['menu-background', 'background'], { fallbackRect: () => pctBox(0, 0, 100, 100) }),
                     fixedLayer('ranking:panel', '结算面板底板', 'stage', ['ranking-panel'], ['ranking-panel', 'panel'], { sceneAction: p1, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 0, y: 102.4 * s - sp, w: Math.min(w, 640 * s), h: 660 * s }, w, h)) }),
-                    fixedLayer('ranking:title', '结算页标题', 'text', ['ranking-title'], ['ranking-title', 'title'], { resolveRect: p1Rect((_c, w, h, s) => normalizeRectPct({ x: Math.max(0, w - 270 * s), y: 4 * s, w: 246 * s, h: 90 * s }, w, h)) }),
+                    fixedLayer('ranking:title', '结算页标题', 'text', ['ranking-title'], ['ranking-title', 'title'], {
+                        resolveRect: (ctx) => (ctx.hits && ctx.hits.title)
+                            ? normalizeRectPct(ctx.hits.title, ctx.width, ctx.height)
+                            : p1Rect((_c, w, h, s) => normalizeRectPct({ x: Math.max(0, w - 270 * s), y: 4 * s, w: 246 * s, h: 90 * s }, w, h))(ctx)
+                    }),
                     fixedLayer('ranking:menu-back', '返回按钮', 'button', ['menu-back', 'menu-back-over'], ['menu-back', 'menu-back-over', 'back'], { resolveRect: pauseBtnRect('back', [0, 88, 17, 12]) })
                 ]
             },
@@ -53931,10 +54014,30 @@ void primeDefaultSkin();
                 items: [
                     fixedLayer('ranking:maxcombo', 'Max Combo 标签', 'text', ['ranking-maxcombo'], ['ranking-maxcombo', 'max combo'], { sceneAction: p1, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 8 * s, y: 480 * s - sp, w: 210 * s, h: 48 * s }, w, h)) }),
                     fixedLayer('ranking:accuracy', 'Accuracy 标签', 'text', ['ranking-accuracy'], ['ranking-accuracy', 'accuracy'], { sceneAction: p1, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 291.2 * s, y: 480 * s - sp, w: 210 * s, h: 48 * s }, w, h)) }),
+                    gpLayer('ranking:judgement', '判定结果', 'text', ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0'], ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0', 'judgement'], { kind: 'mania-param-any', keys: ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0'] }, {
+                        sceneAction: p1,
+                        resolveRect: (ctx) => (ctx.hits && ctx.hits.judgement)
+                            ? normalizeRectPct(ctx.hits.judgement, ctx.width, ctx.height)
+                            : p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 28 * s, y: 224 * s - sp, w: 392 * s, h: 256 * s }, w, h))(ctx)
+                    }),
+                    gpLayer('ranking:score-digits', '数字与符号', 'text', [...Array.from({ length: 10 }, (_, d) => `FontGlyphScoreDigit${d}`), 'FontGlyphScoreX', 'FontGlyphScoreDot', 'FontGlyphScorePercent'], ['score-0', 'score-x', 'score-dot', 'score-percent', 'FontGlyphScore', 'digits'], { kind: 'score-font' }, {
+                        sceneAction: p1,
+                        resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 24 * s, y: 118 * s - sp, w: 516 * s, h: 456 * s }, w, h))
+                    }),
                     fixedLayer('ranking:graph', '表现曲线底图', 'stage', ['ranking-graph'], ['ranking-graph', 'performance graph'], { sceneAction: p1, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 256 * s, y: 608 * s - sp, w: 314 * s, h: 152 * s }, w, h)) }),
                     fixedLayer('ranking:grade-current', '结算评级', 'fx', [`ranking-${activeGrade}`], ['ranking-S', 'ranking-XH', 'ranking-X', 'ranking-SH', 'ranking-A', 'ranking-B', 'ranking-C', 'ranking-D', 'grade'], { sceneAction: p1, resolveRect: rankingGradeRect }),
-                    fixedLayer('ranking:perfect', '全连 Perfect', 'fx', ['ranking-perfect'], ['ranking-perfect', 'perfect'], { sceneAction: { rankingPage: 0, showPerfect: true }, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 316 * s, y: 652 * s - sp, w: 200 * s, h: 72 * s }, w, h)) }),
-                    fixedLayer('ranking:winner', '多人胜利 Winner', 'fx', ['ranking-winner'], ['ranking-winner', 'winner'], { sceneAction: { rankingPage: 0, showWinner: true }, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: Math.max(660 * s, w - 420 * s) - 105 * s, y: 204 * s - sp, w: 210 * s, h: 72 * s }, w, h)) }),
+                    fixedLayer('ranking:perfect', '全连 Perfect', 'fx', ['ranking-perfect'], ['ranking-perfect', 'perfect'], {
+                        sceneAction: { rankingPage: 0, showPerfect: true },
+                        resolveRect: (ctx) => (ctx.hits && ctx.hits.perfect)
+                            ? normalizeRectPct(ctx.hits.perfect, ctx.width, ctx.height)
+                            : p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 316 * s, y: 652 * s - sp, w: 200 * s, h: 72 * s }, w, h))(ctx)
+                    }),
+                    fixedLayer('ranking:winner', '多人胜利 Winner', 'fx', ['ranking-winner'], ['ranking-winner', 'winner'], {
+                        sceneAction: { rankingPage: 0, showWinner: true },
+                        resolveRect: (ctx) => (ctx.hits && ctx.hits.winner)
+                            ? normalizeRectPct(ctx.hits.winner, ctx.width, ctx.height)
+                            : p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: Math.max(660 * s, w - 420 * s) - 105 * s, y: 204 * s - sp, w: 210 * s, h: 72 * s }, w, h))(ctx)
+                    }),
                     fixedLayer('ranking:retry', '重试按钮', 'button', ['ranking-retry', 'ranking-retry-over'], ['ranking-retry', 'ranking-retry-over', 'retry'], {
                         sceneAction: p1,
                         resolveRect: (ctx) => {
@@ -53956,27 +54059,10 @@ void primeDefaultSkin();
                 ]
             },
             {
-                id: 'ranking-page2',
-                title: '第 2 页在线排行',
-                items: [
-                    fixedLayer('ranking:dialog-banner', '在线排行横幅', 'stage', ['ranking-dialog-left', 'ranking-dialog-middle', 'ranking-dialog-right'], ['ranking-dialog-left', 'ranking-dialog-middle', 'ranking-dialog-right', 'online ranking'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: 0, y: p2Top, w: w, h: 64 * s }, w, h)) }),
-                    fixedLayer('ranking:user-card', '个人资料卡', 'stage', ['user-bg', 'user-border'], ['user-bg', 'user-border', 'profile'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: Math.max(24 * s, w - 816 * s) - 6.4 * s, y: p2Top + 89.6 * s, w: 330 * s, h: 86 * s }, w, h)) }),
-                    fixedLayer('ranking:levelbar', '等级进度条', 'stage', ['levelbar-bg', 'levelbar'], ['levelbar-bg', 'levelbar', 'level bar'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: Math.max(24 * s, w - 816 * s) + 120 * s, y: p2Top + 154 * s, w: 200 * s, h: 22 * s }, w, h)) }),
-                    fixedLayer('ranking:checkbox-icons', '复选框图标', 'button', ['circle-empty', 'circle-full'], ['circle-empty', 'circle-full', 'checkbox'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: w - 270 * s, y: p2Top + 4 * s, w: 250 * s, h: 58 * s }, w, h)) }),
-                    fixedLayer('ranking:star', '难度星星', 'fx', ['star'], ['star', 'difficulty'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: w / 2 - 256 * s, y: p2Top + 584 * s, w: 512 * s, h: 48 * s }, w, h)) })
-                ]
-            },
-            {
                 id: 'ranking-grades-all',
                 title: '全部评级图标',
                 defaultCollapsed: true,
                 items: RANKING_GRADES.map((g) => fixedLayer(`ranking:grade-${g}`, `评级 ${g}`, 'fx', [`ranking-${g}`], [`ranking-${g}`, g], { sceneAction: { rankingPage: 0, previewGrade: g }, resolveRect: rankingGradeRect }))
-            },
-            {
-                id: 'ranking-small-grades',
-                title: '小号评级图标',
-                defaultCollapsed: true,
-                items: RANKING_GRADES.map((g) => fixedLayer(`ranking:grade-small-${g}`, `小号评级 ${g}`, 'fx', [`ranking-${g}-small`], [`ranking-${g}-small`, g, 'small'], { fallbackRect: () => pctBox(78, 13, 18, 10) }))
             }
         ];
     }
@@ -54506,6 +54592,7 @@ void primeDefaultSkin();
     let activeLayerId = null;
     let activeOverlayLayerId = null;
     let trackRafId = 0;
+    let hideOverlayTimer = 0;
     let leftLayersDevNoticeSeen = false;
     const subgroupFoldState = new Map();
     const gameplayPresence = new Map();
@@ -54554,76 +54641,104 @@ void primeDefaultSkin();
         return 4;
     }
 
-    function hasSkinEntry(name) {
-        const sh = window.StageUiShared;
-        if (!name || !sh) return false;
-        return !!(sh.hasUserTextureEntry(name) || sh.hasCustomTexture(name));
-    }
-
-    function isManiaTextureCustomized(paramKey, keys) {
-        if (typeof getTextureParamIniValue === 'function') {
-            const iniVal = getTextureParamIniValue(keys, { key: paramKey, tab: 'textures', type: 'texture' });
-            if (iniVal && iniVal.length > 0) return true;
-        }
-        if (typeof resolveTextureParam === 'function') {
-            const res = resolveTextureParam(keys, { key: paramKey, tab: 'textures', type: 'texture', default: '' });
-            if (res && res.name && hasSkinEntry(res.name)) return true;
-        }
-        if (typeof getTextureParamColumnKeys === 'function') {
-            const colKeys = getTextureParamColumnKeys(paramKey, keys);
-            for (let i = 0; i < colKeys.length; i++) {
-                const ck = colKeys[i];
-                if (typeof getTextureParamIniValue === 'function' && getTextureParamIniValue(keys, { key: ck, tab: 'textures', type: 'texture' })) {
-                    return true;
-                }
-            }
+    function isResolvedTextureTransparent(resolved) {
+        if (!resolved) return false;
+        if (resolved.state === 'blank') return true;
+        if (resolved.state === 'ok' && resolved.img && typeof isFullyTransparentImage === 'function') {
+            return isFullyTransparentImage(resolved.img, 44, 44);
         }
         return false;
     }
 
-    function isLayerCustomized(layer) {
+    function areAllResolvedTexturesTransparent(resolvedList) {
+        if (!Array.isArray(resolvedList) || resolvedList.length === 0) return false;
+        const active = resolvedList.filter((res) => res && (res.state === 'ok' || res.state === 'blank'));
+        if (active.length === 0) return false;
+        return active.every((res) => isResolvedTextureTransparent(res));
+    }
+
+    function isLayerTransparent(layer) {
         if (!layer || !layer.customCheck) return false;
         if (typeof isStartupSkinReady === 'function' && !isStartupSkinReady()) return false;
         const check = layer.customCheck;
         const keys = currentKeyCount();
 
         if (check.kind === 'fixed') {
-            return Array.isArray(check.names) && check.names.some((name) => hasSkinEntry(name));
+            if (!Array.isArray(check.names) || typeof resolveFixedSkinAssetByKeys !== 'function') return false;
+            const resolvedList = check.names.map((name) => resolveFixedSkinAssetByKeys(keys, [name]));
+            return areAllResolvedTexturesTransparent(resolvedList);
         }
         if (check.kind === 'mania-param') {
-            if (check.key === 'ColumnColour') {
-                const cfg = typeof getManiaConfigForKeys === 'function' ? getManiaConfigForKeys(keys) : null;
-                return !!(cfg && cfg.CustomColours && Object.keys(cfg.CustomColours).some((k) => /^colour\d+$/i.test(k)));
+            if (check.key === 'ColumnColour') return false;
+            if (typeof PER_TRACK_TEXTURE_PARAMS !== 'undefined' && PER_TRACK_TEXTURE_PARAMS && PER_TRACK_TEXTURE_PARAMS[check.key]) {
+                if (typeof expandPerTrackTextureParams !== 'function' || typeof resolveTextureParam !== 'function') return false;
+                const colParams = expandPerTrackTextureParams({ key: check.key, tab: 'textures', type: 'texture', default: '' }, keys, true);
+                if (!Array.isArray(colParams) || colParams.length === 0) return false;
+                const resolvedList = colParams.map((cp) => resolveTextureParam(keys, cp));
+                return areAllResolvedTexturesTransparent(resolvedList);
             }
-            return isManiaTextureCustomized(check.key, keys);
+            if (typeof resolveTextureParam !== 'function') return false;
+            const res = resolveTextureParam(keys, { key: check.key, tab: 'textures', type: 'texture', default: '' });
+            return isResolvedTextureTransparent(res);
         }
         if (check.kind === 'mania-param-any') {
-            return Array.isArray(check.keys) && check.keys.some((k) => isManiaTextureCustomized(k, keys));
+            if (!Array.isArray(check.keys) || typeof resolveTextureParam !== 'function') return false;
+            const resolvedList = check.keys.map((k) => resolveTextureParam(keys, { key: k, tab: 'textures', type: 'texture', default: '' }));
+            return areAllResolvedTexturesTransparent(resolvedList);
         }
         if (check.kind === 'comboburst') {
-            if (typeof getComboburstAssetState !== 'function') return false;
+            if (typeof getComboburstAssetState !== 'function' || typeof isFullyTransparentImage !== 'function') return false;
             const st = getComboburstAssetState();
-            return !!(st && ((st.primary && st.primary.source === 'skin') || (Array.isArray(st.numbered) && st.numbered.some((n) => n.source === 'skin'))));
+            if (!st) return false;
+            const imgs = [];
+            if (st.primary && st.primary.img) imgs.push(st.primary.img);
+            if (Array.isArray(st.numbered)) {
+                for (let i = 0; i < st.numbered.length; i++) {
+                    if (st.numbered[i] && st.numbered[i].img) imgs.push(st.numbered[i].img);
+                }
+            }
+            return imgs.length > 0 && imgs.every((img) => isFullyTransparentImage(img, 44, 44));
         }
-        if (check.kind === 'combo-font') {
-            if (typeof getExplicitComboFontPrefix === 'function' && getExplicitComboFontPrefix(keys)) return true;
-            return hasSkinEntry('combo-0') || hasSkinEntry('combo-1');
-        }
-        if (check.kind === 'score-font') {
-            if (typeof skinFontsConfig !== 'undefined' && skinFontsConfig && skinFontsConfig.scorePrefix && skinFontsConfig.scorePrefix !== 'score') return true;
-            return hasSkinEntry('score-0') || hasSkinEntry('score-1');
+        if (check.kind === 'combo-font' || check.kind === 'score-font') {
+            if (typeof isFullyTransparentImage !== 'function' || typeof getSkinAnimation !== 'function') return false;
+            const prefix = check.kind === 'combo-font'
+                ? ((typeof getExplicitComboFontPrefix === 'function' && getExplicitComboFontPrefix(keys)) || 'combo')
+                : ((typeof skinFontsConfig !== 'undefined' && skinFontsConfig && skinFontsConfig.scorePrefix) || 'score');
+            const imgs = [];
+            for (let d = 0; d <= 9; d++) {
+                const img = getSkinAnimation(`${prefix}-${d}`, true);
+                if (img) imgs.push(img);
+            }
+            return imgs.length > 0 && imgs.every((img) => isFullyTransparentImage(img, 44, 44));
         }
         return false;
     }
 
-    function hideOverlay() {
+    function hideOverlay(options) {
         if (trackRafId) {
             cancelAnimationFrame(trackRafId);
             trackRafId = 0;
         }
+        if (hideOverlayTimer) {
+            clearTimeout(hideOverlayTimer);
+            hideOverlayTimer = 0;
+        }
         activeOverlayLayerId = null;
         const overlay = document.getElementById('stageElementHighlightOverlay');
-        if (overlay) overlay.style.display = 'none';
+        if (!overlay) return;
+        const immediate = !!(options && options.immediate);
+        const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (immediate || reduced || overlay.style.display === 'none') {
+            overlay.classList.remove('is-hiding');
+            overlay.style.display = 'none';
+            return;
+        }
+        overlay.classList.add('is-hiding');
+        hideOverlayTimer = setTimeout(() => {
+            hideOverlayTimer = 0;
+            overlay.classList.remove('is-hiding');
+            overlay.style.display = 'none';
+        }, 160);
     }
 
     function getSnapshotForView(viewId) {
@@ -54659,14 +54774,49 @@ void primeDefaultSkin();
             return false;
         }
 
-        const wasHidden = overlay.style.display === 'none';
+        if (hideOverlayTimer) {
+            clearTimeout(hideOverlayTimer);
+            hideOverlayTimer = 0;
+        }
+        const wasHidden = overlay.style.display === 'none' || overlay.classList.contains('is-hiding');
+        overlay.classList.remove('is-hiding');
         overlay.style.display = 'block';
         box.style.left = rect.xPct.toFixed(3) + '%';
         box.style.top = rect.yPct.toFixed(3) + '%';
         box.style.width = rect.wPct.toFixed(3) + '%';
         box.style.height = rect.hPct.toFixed(3) + '%';
-        box.classList.toggle('is-label-inside', rect.yPct < 6);
         label.textContent = tr(layer.label);
+
+        const card = document.getElementById('stageElementHighlightCard');
+        if (card) {
+            const overlayW = overlay.clientWidth || 1280;
+            const overlayH = overlay.clientHeight || 720;
+            const boxX = (rect.xPct / 100) * overlayW;
+            const boxY = (rect.yPct / 100) * overlayH;
+            const boxW = (rect.wPct / 100) * overlayW;
+            const boxH = (rect.hPct / 100) * overlayH;
+            const cardW = card.offsetWidth || 180;
+            const cardH = card.offsetHeight || 34;
+
+            let cardTop = boxY - cardH - 8;
+            if (boxH >= overlayH * 0.7) {
+                cardTop = 16;
+            } else if (cardTop < 6) {
+                cardTop = boxY + boxH + 8;
+                if (cardTop + cardH > overlayH - 6) {
+                    cardTop = Math.max(6, overlayH - cardH - 6);
+                }
+            }
+
+            let cardLeft = boxX + (boxW - cardW) / 2;
+            if (cardLeft < 6) cardLeft = 6;
+            if (cardLeft + cardW > overlayW - 6) {
+                cardLeft = Math.max(6, overlayW - cardW - 6);
+            }
+
+            card.style.left = `${cardLeft}px`;
+            card.style.top = `${cardTop}px`;
+        }
 
         if (wasHidden) {
             box.style.animation = 'none';
@@ -54675,6 +54825,29 @@ void primeDefaultSkin();
         }
         activeOverlayLayerId = layer.id;
         return true;
+    }
+
+    function locateLayerTexture(layer) {
+        if (!layer) return false;
+        const workspaceReady = typeof isSkinEditingWorkspaceReady === 'function' ? isSkinEditingWorkspaceReady() : true;
+        if (!workspaceReady) {
+            if (typeof showToast === 'function') {
+                showToast('无法定位贴图', '请先确认谱面和皮肤均已载入。');
+            }
+            return false;
+        }
+        if (layer.focusMode === 'combo-texture' && typeof focusComboTexture === 'function') {
+            return focusComboTexture();
+        }
+        const keysToLocate = layer.id === 'gameplay:hit-position' ? ['StageHint'] : layer.paramKeys;
+        if (Array.isArray(keysToLocate) && keysToLocate.length > 0 && typeof focusParameter === 'function') {
+            const located = focusParameter(keysToLocate);
+            if (located === false && typeof showToast === 'function') {
+                showToast('无法定位贴图', '请先确认谱面和皮肤均已载入。');
+            }
+            return located;
+        }
+        return false;
     }
 
     function syncOverlayHighlight() {
@@ -54945,8 +55118,8 @@ void primeDefaultSkin();
         const isActive = available && activeLayerId === item.id;
         btn.classList.toggle('is-active', isActive);
         btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-        const customized = isLayerCustomized(item);
-        btn.classList.toggle('is-customized', customized);
+        const transparent = isLayerTransparent(item);
+        btn.classList.toggle('is-transparent', transparent);
 
         const labelSpan = document.createElement('span');
         labelSpan.className = 'left-layer-label';
@@ -54954,12 +55127,16 @@ void primeDefaultSkin();
         labelSpan.textContent = translated;
         btn.title = translated;
 
-        const dotSpan = document.createElement('span');
-        dotSpan.className = 'left-layer-custom-dot';
-        if (customized) dotSpan.title = tr('已自定义贴图');
-
         btn.appendChild(labelSpan);
-        btn.appendChild(dotSpan);
+
+        if (transparent) {
+            const transparentSpan = document.createElement('span');
+            transparentSpan.className = 'left-layer-transparent-badge';
+            transparentSpan.textContent = tr('透明');
+            transparentSpan.title = tr('透明');
+            btn.appendChild(transparentSpan);
+        }
+
         btn.addEventListener('click', () => {
             notifyLeftLayersInDevOnce();
             selectLayer(item.id, { toggle: true });
@@ -54983,7 +55160,7 @@ void primeDefaultSkin();
 
         if (!opts.preserveSelection) {
             activeLayerId = null;
-            hideOverlay();
+            hideOverlay({ immediate: true });
         }
 
         const viewId = currentViewId();
@@ -55075,8 +55252,33 @@ void primeDefaultSkin();
             window.addEventListener('stageviewchange', () => refresh({ preserveSelection: false }));
             window.addEventListener('leftlayersearchchange', () => refresh({ preserveSelection: true }));
             window.addEventListener('app-language-changed', () => refresh({ preserveSelection: true }));
-            window.addEventListener('rankingpreviewstatechange', () => {
-                if (currentViewId() === 'ranking') refresh({ preserveSelection: true });
+            window.addEventListener('rankingpreviewstatechange', (event) => {
+                if (currentViewId() !== 'ranking') return;
+                const detail = (event && event.detail) || {};
+                if (activeOverlayLayerId && window.SceneLayerCatalog) {
+                    const layer = window.SceneLayerCatalog.findLayerById('ranking', activeOverlayLayerId, { rankingGrade: detail.grade || 'S' });
+                    const action = layer && layer.sceneAction;
+                    const gradeMismatch = layer && layer.id.startsWith('ranking:grade-') && layer.id !== 'ranking:grade-current' && detail.grade && layer.id !== `ranking:grade-${detail.grade}`;
+                    if (!layer || gradeMismatch ||
+                        (action && action.showPerfect && !detail.showPerfect) ||
+                        (action && action.showWinner && !detail.showWinner) ||
+                        (action && action.rankingPage !== undefined && detail.page !== undefined && action.rankingPage !== detail.page)) {
+                        clearHighlight({ clearCanvas: true });
+                    }
+                }
+                refresh({ preserveSelection: true });
+            });
+            window.addEventListener('songselectoverlaychange', (event) => {
+                if (currentViewId() !== 'song-select' || !activeOverlayLayerId || !window.SceneLayerCatalog) return;
+                const detail = (event && event.detail) || {};
+                const layer = window.SceneLayerCatalog.findLayerById('song-select', activeOverlayLayerId);
+                const action = layer && layer.sceneAction;
+                if (!layer || !action) return;
+                if ((action.openMods && !detail.modsOpen) ||
+                    (action.openModeMenu && !detail.modeMenuOpen) ||
+                    (action.closeOverlays && (detail.modsOpen || detail.modeMenuOpen))) {
+                    clearHighlight({ clearCanvas: true });
+                }
             });
             window.addEventListener('canvaselementselect', handleCanvasElementSelect);
             window.addEventListener('resize', () => {
@@ -55088,6 +55290,24 @@ void primeDefaultSkin();
                     setTimeout(syncOverlayHighlight, 340);
                 }
             });
+            const locateBtn = document.getElementById('stageHighlightLocateTextureBtn');
+            if (locateBtn) {
+                locateBtn.addEventListener('click', () => {
+                    if (!activeOverlayLayerId || !window.SceneLayerCatalog) return;
+                    const viewId = currentViewId();
+                    const rankingGrade = (window.RankingPreview && typeof window.RankingPreview.getGrade === 'function')
+                        ? window.RankingPreview.getGrade()
+                        : 'S';
+                    const layer = window.SceneLayerCatalog.findLayerById(viewId, activeOverlayLayerId, { rankingGrade: rankingGrade });
+                    if (layer) locateLayerTexture(layer);
+                });
+            }
+            const closeBtn = document.getElementById('stageHighlightCloseBtn');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => {
+                    clearHighlight({ clearCanvas: true });
+                });
+            }
         }
         refresh({ preserveSelection: true });
         return true;

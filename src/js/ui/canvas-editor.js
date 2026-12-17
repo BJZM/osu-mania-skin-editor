@@ -85,6 +85,12 @@
         function syncCanvasSelectedCard(elem) {
             const card = document.getElementById('canvasSelectedCard');
             if (!card || !canvas || !elem) return;
+            if (canvasCardHideTimer) {
+                clearTimeout(canvasCardHideTimer);
+                canvasCardHideTimer = 0;
+            }
+            closingCanvasSelection = null;
+            card.classList.remove('is-hiding');
 
             const rect = canvas.getBoundingClientRect();
             const scaleX = rect.width / canvas.width;

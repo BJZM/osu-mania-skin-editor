@@ -126,37 +126,51 @@
         return modState;
     }
 
+    function emitOverlayChange() {
+        window.dispatchEvent(new CustomEvent('songselectoverlaychange', {
+            detail: { modsOpen: modsOpen, modeMenuOpen: modeMenuOpen }
+        }));
+    }
+
     function openMods() {
         if (!Mods()) return;
+        const wasOpen = modsOpen;
         closeModeMenu();
         ensureModState();
         modsOpen = true;
         if (inputController) inputController.cancelDrag();
         hoverIndex = -1;
         hoverFooter = null;
+        if (!wasOpen) emitOverlayChange();
     }
 
     function closeMods() {
+        const wasOpen = modsOpen;
         modsOpen = false;
         modHoverId = null;
         modHits = null;
         if (canvas) canvas.style.cursor = 'default';
+        if (wasOpen) emitOverlayChange();
     }
 
     function openModeMenu() {
         if (!ModeMenu()) return;
+        const wasOpen = modeMenuOpen;
         closeMods();
         modeMenuOpen = true;
         if (inputController) inputController.cancelDrag();
         hoverIndex = -1;
         hoverFooter = null;
+        if (!wasOpen) emitOverlayChange();
     }
 
     function closeModeMenu() {
+        const wasOpen = modeMenuOpen;
         modeMenuOpen = false;
         modeHoverId = null;
         modeHits = null;
         if (canvas) canvas.style.cursor = 'default';
+        if (wasOpen) emitOverlayChange();
     }
 
     function importedBeatmaps() {

@@ -464,7 +464,9 @@
                 }
                 drawCanvasSelectionHighlight(ctx, liveElem, scale48);
                 syncCanvasSelectedCard(liveElem);
-            }
+            } else if (closingCanvasSelection && performance.now() - closingCanvasSelection.startTime < 160) {
+                drawCanvasSelectionHighlight(ctx, closingCanvasSelection.elem, scale48, closingCanvasSelection.startTime);
+            } else { closingCanvasSelection = null; }
         }
 
         // 2. 绘制画布元素的圆角高亮外框与中心展开动画

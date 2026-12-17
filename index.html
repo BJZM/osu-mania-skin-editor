@@ -385,9 +385,26 @@
             <canvas id="rankingCanvas" width="1280" height="720" style="display: none;"></canvas>
 
             <!-- 左侧页面元素选择器共享画布高亮覆层 (游玩回落 & 非游玩场景百分比定位) -->
-            <div class="stage-element-highlight-overlay" id="stageElementHighlightOverlay" aria-hidden="true" style="display: none;">
-                <div class="stage-element-highlight-box" id="stageElementHighlightBox">
-                    <span class="stage-element-highlight-label" id="stageElementHighlightLabel"></span>
+            <div class="stage-element-highlight-overlay" id="stageElementHighlightOverlay" style="display: none;">
+                <div class="stage-element-highlight-box" id="stageElementHighlightBox"></div>
+                <div class="canvas-selected-card stage-element-highlight-card" id="stageElementHighlightCard">
+                    <div class="card-row-first">
+                        <div class="card-title-group">
+                            <span class="card-title" id="stageElementHighlightLabel"></span>
+                        </div>
+                        <div class="card-divider"></div>
+                        <div class="card-actions">
+                            <button type="button" class="card-btn" id="stageHighlightLocateTextureBtn" title="在贴图编辑窗口中定位此贴图">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12" aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                                <span>定位贴图</span>
+                            </button>
+                            <button type="button" class="card-close-btn" id="stageHighlightCloseBtn" title="取消选中 (Esc)">✕</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -403,22 +420,30 @@
                 </svg>
             </button>
 
-            <!-- 结算页面预览评级与徽章切换栏 (仅在结算视图显示) -->
+            <!-- 结算页面预览评级与徽章切换栏 (仅在结算视图显示，默认展开可向上收起) -->
             <div class="ranking-preview-toolbar" id="rankingPreviewToolbar" role="toolbar" aria-label="结算预览评级切换">
-                <span class="ranking-preview-label">预览评级</span>
-                <div class="ranking-preview-grades" id="rankingPreviewGrades" role="group" aria-label="预览评级">
-                    <button type="button" class="ranking-preview-pill" data-grade="XH" title="切换结算预览评级为 XH">XH</button>
-                    <button type="button" class="ranking-preview-pill" data-grade="X" title="切换结算预览评级为 X">X</button>
-                    <button type="button" class="ranking-preview-pill" data-grade="SH" title="切换结算预览评级为 SH">SH</button>
-                    <button type="button" class="ranking-preview-pill active" data-grade="S" title="切换结算预览评级为 S">S</button>
-                    <button type="button" class="ranking-preview-pill" data-grade="A" title="切换结算预览评级为 A">A</button>
-                    <button type="button" class="ranking-preview-pill" data-grade="B" title="切换结算预览评级为 B">B</button>
-                    <button type="button" class="ranking-preview-pill" data-grade="C" title="切换结算预览评级为 C">C</button>
-                    <button type="button" class="ranking-preview-pill" data-grade="D" title="切换结算预览评级为 D">D</button>
+                <div class="ranking-preview-toolbar-body" id="rankingPreviewToolbarBody">
+                    <span class="ranking-preview-label">预览评级</span>
+                    <div class="ranking-preview-grades" id="rankingPreviewGrades" role="group" aria-label="预览评级">
+                        <button type="button" class="ranking-preview-pill" data-grade="XH" title="切换结算预览评级为 XH">XH</button>
+                        <button type="button" class="ranking-preview-pill" data-grade="X" title="切换结算预览评级为 X">X</button>
+                        <button type="button" class="ranking-preview-pill" data-grade="SH" title="切换结算预览评级为 SH">SH</button>
+                        <button type="button" class="ranking-preview-pill active" data-grade="S" title="切换结算预览评级为 S">S</button>
+                        <button type="button" class="ranking-preview-pill" data-grade="A" title="切换结算预览评级为 A">A</button>
+                        <button type="button" class="ranking-preview-pill" data-grade="B" title="切换结算预览评级为 B">B</button>
+                        <button type="button" class="ranking-preview-pill" data-grade="C" title="切换结算预览评级为 C">C</button>
+                        <button type="button" class="ranking-preview-pill" data-grade="D" title="切换结算预览评级为 D">D</button>
+                    </div>
+                    <span class="ranking-preview-sep" aria-hidden="true"></span>
+                    <button type="button" class="ranking-preview-pill" id="rankingPerfectToggleBtn" aria-pressed="false" title="显示结算全连 Perfect 徽章 (ranking-perfect)">Perfect</button>
+                    <button type="button" class="ranking-preview-pill" id="rankingWinnerToggleBtn" aria-pressed="false" title="显示多人胜利 Winner 徽章 (ranking-winner)">Winner</button>
                 </div>
-                <span class="ranking-preview-sep" aria-hidden="true"></span>
-                <button type="button" class="ranking-preview-pill" id="rankingPerfectToggleBtn" aria-pressed="false" title="显示结算全连 Perfect 徽章 (ranking-perfect)">Perfect</button>
-                <button type="button" class="ranking-preview-pill" id="rankingWinnerToggleBtn" aria-pressed="false" title="显示多人胜利 Winner 徽章 (ranking-winner)">Winner</button>
+                <button type="button" class="ranking-preview-collapse-btn" id="rankingPreviewCollapseBtn" aria-expanded="true" aria-controls="rankingPreviewToolbarBody" title="收起预览切换栏">
+                    <span class="ranking-preview-collapse-text">预览评级</span>
+                    <svg class="ranking-preview-collapse-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true">
+                        <polyline points="18 15 12 9 6 15"></polyline>
+                    </svg>
+                </button>
             </div>
 
             <!-- 缺失当前谱面键位配置时的画布非阻塞提示条 -->

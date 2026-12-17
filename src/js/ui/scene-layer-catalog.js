@@ -182,7 +182,21 @@
                         fallbackRect: (ctx) => box768(0, 678, (ctx.width || 1280) / ((ctx.height || 720) / 768), 90, ctx)
                     }),
                     fixedLayer('song-select:mode-mania', '背景脉冲图标', 'fx', ['mode-mania'], ['mode-mania', 'pulse'], { sceneAction: closeAction, fallbackRect: () => pctBox(34, 24, 32, 52) }),
-                    fixedLayer('song-select:star2', '背景飘星', 'fx', ['star2'], ['star2', 'flyer', 'particle'], { sceneAction: closeAction, fallbackRect: () => pctBox(18, 22, 64, 54) })
+                    fixedLayer('song-select:star2', '背景飘星', 'fx', ['star2'], ['star2', 'flyer', 'particle'], {
+                        sceneAction: closeAction,
+                        resolveRect: (ctx) => {
+                            const rows = ctx.hits && ctx.hits.rows;
+                            const mid = (Array.isArray(rows) && rows.length) ? rows[Math.floor(rows.length / 2)] : null;
+                            const w = ctx.width || 1280;
+                            const h = ctx.height || 720;
+                            if (mid && mid.h > 0) {
+                                const bandH = Math.max(mid.h * 1.15, h * 0.14);
+                                const cy = mid.y + mid.h / 2;
+                                return normalizeRectPct({ x: w * 0.44, y: cy - bandH / 2, w: w * 0.54, h: bandH }, w, h);
+                            }
+                            return pctBox(44, 36, 54, 15);
+                        }
+                    })
                 ]
             },
             {
@@ -277,6 +291,7 @@
     }
 
     function rankingGradeRect(ctx) {
+        if (ctx.hits && ctx.hits.grade) return normalizeRectPct(ctx.hits.grade, ctx.width, ctx.height);
         const w = ctx.width || 1280, h = ctx.height || 720, s = h / 768;
         return normalizeRectPct({ x: w - 192 * s - 110 * s, y: 320 * s - rankingScrollPx(ctx) - 120 * s, w: 220 * s, h: 240 * s }, w, h);
     }
@@ -295,9 +310,12 @@
                 id: 'ranking-header-bg',
                 title: '背景与顶栏',
                 items: [
-                    fixedLayer('ranking:menu-background', '菜单背景', 'bg', ['menu-background'], ['menu-background', 'background'], { fallbackRect: () => pctBox(0, 0, 100, 100) }),
                     fixedLayer('ranking:panel', '结算面板底板', 'stage', ['ranking-panel'], ['ranking-panel', 'panel'], { sceneAction: p1, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 0, y: 102.4 * s - sp, w: Math.min(w, 640 * s), h: 660 * s }, w, h)) }),
-                    fixedLayer('ranking:title', '结算页标题', 'text', ['ranking-title'], ['ranking-title', 'title'], { resolveRect: p1Rect((_c, w, h, s) => normalizeRectPct({ x: Math.max(0, w - 270 * s), y: 4 * s, w: 246 * s, h: 90 * s }, w, h)) }),
+                    fixedLayer('ranking:title', '结算页标题', 'text', ['ranking-title'], ['ranking-title', 'title'], {
+                        resolveRect: (ctx) => (ctx.hits && ctx.hits.title)
+                            ? normalizeRectPct(ctx.hits.title, ctx.width, ctx.height)
+                            : p1Rect((_c, w, h, s) => normalizeRectPct({ x: Math.max(0, w - 270 * s), y: 4 * s, w: 246 * s, h: 90 * s }, w, h))(ctx)
+                    }),
                     fixedLayer('ranking:menu-back', '返回按钮', 'button', ['menu-back', 'menu-back-over'], ['menu-back', 'menu-back-over', 'back'], { resolveRect: pauseBtnRect('back', [0, 88, 17, 12]) })
                 ]
             },
@@ -307,10 +325,30 @@
                 items: [
                     fixedLayer('ranking:maxcombo', 'Max Combo 标签', 'text', ['ranking-maxcombo'], ['ranking-maxcombo', 'max combo'], { sceneAction: p1, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 8 * s, y: 480 * s - sp, w: 210 * s, h: 48 * s }, w, h)) }),
                     fixedLayer('ranking:accuracy', 'Accuracy 标签', 'text', ['ranking-accuracy'], ['ranking-accuracy', 'accuracy'], { sceneAction: p1, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 291.2 * s, y: 480 * s - sp, w: 210 * s, h: 48 * s }, w, h)) }),
+                    gpLayer('ranking:judgement', '判定结果', 'text', ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0'], ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0', 'judgement'], { kind: 'mania-param-any', keys: ['Hit300g', 'Hit300', 'Hit200', 'Hit100', 'Hit50', 'Hit0'] }, {
+                        sceneAction: p1,
+                        resolveRect: (ctx) => (ctx.hits && ctx.hits.judgement)
+                            ? normalizeRectPct(ctx.hits.judgement, ctx.width, ctx.height)
+                            : p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 28 * s, y: 224 * s - sp, w: 392 * s, h: 256 * s }, w, h))(ctx)
+                    }),
+                    gpLayer('ranking:score-digits', '数字与符号', 'text', [...Array.from({ length: 10 }, (_, d) => `FontGlyphScoreDigit${d}`), 'FontGlyphScoreX', 'FontGlyphScoreDot', 'FontGlyphScorePercent'], ['score-0', 'score-x', 'score-dot', 'score-percent', 'FontGlyphScore', 'digits'], { kind: 'score-font' }, {
+                        sceneAction: p1,
+                        resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 24 * s, y: 118 * s - sp, w: 516 * s, h: 456 * s }, w, h))
+                    }),
                     fixedLayer('ranking:graph', '表现曲线底图', 'stage', ['ranking-graph'], ['ranking-graph', 'performance graph'], { sceneAction: p1, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 256 * s, y: 608 * s - sp, w: 314 * s, h: 152 * s }, w, h)) }),
                     fixedLayer('ranking:grade-current', '结算评级', 'fx', [`ranking-${activeGrade}`], ['ranking-S', 'ranking-XH', 'ranking-X', 'ranking-SH', 'ranking-A', 'ranking-B', 'ranking-C', 'ranking-D', 'grade'], { sceneAction: p1, resolveRect: rankingGradeRect }),
-                    fixedLayer('ranking:perfect', '全连 Perfect', 'fx', ['ranking-perfect'], ['ranking-perfect', 'perfect'], { sceneAction: { rankingPage: 0, showPerfect: true }, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 316 * s, y: 652 * s - sp, w: 200 * s, h: 72 * s }, w, h)) }),
-                    fixedLayer('ranking:winner', '多人胜利 Winner', 'fx', ['ranking-winner'], ['ranking-winner', 'winner'], { sceneAction: { rankingPage: 0, showWinner: true }, resolveRect: p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: Math.max(660 * s, w - 420 * s) - 105 * s, y: 204 * s - sp, w: 210 * s, h: 72 * s }, w, h)) }),
+                    fixedLayer('ranking:perfect', '全连 Perfect', 'fx', ['ranking-perfect'], ['ranking-perfect', 'perfect'], {
+                        sceneAction: { rankingPage: 0, showPerfect: true },
+                        resolveRect: (ctx) => (ctx.hits && ctx.hits.perfect)
+                            ? normalizeRectPct(ctx.hits.perfect, ctx.width, ctx.height)
+                            : p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: 316 * s, y: 652 * s - sp, w: 200 * s, h: 72 * s }, w, h))(ctx)
+                    }),
+                    fixedLayer('ranking:winner', '多人胜利 Winner', 'fx', ['ranking-winner'], ['ranking-winner', 'winner'], {
+                        sceneAction: { rankingPage: 0, showWinner: true },
+                        resolveRect: (ctx) => (ctx.hits && ctx.hits.winner)
+                            ? normalizeRectPct(ctx.hits.winner, ctx.width, ctx.height)
+                            : p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: Math.max(660 * s, w - 420 * s) - 105 * s, y: 204 * s - sp, w: 210 * s, h: 72 * s }, w, h))(ctx)
+                    }),
                     fixedLayer('ranking:retry', '重试按钮', 'button', ['ranking-retry', 'ranking-retry-over'], ['ranking-retry', 'ranking-retry-over', 'retry'], {
                         sceneAction: p1,
                         resolveRect: (ctx) => {
@@ -332,27 +370,10 @@
                 ]
             },
             {
-                id: 'ranking-page2',
-                title: '第 2 页在线排行',
-                items: [
-                    fixedLayer('ranking:dialog-banner', '在线排行横幅', 'stage', ['ranking-dialog-left', 'ranking-dialog-middle', 'ranking-dialog-right'], ['ranking-dialog-left', 'ranking-dialog-middle', 'ranking-dialog-right', 'online ranking'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: 0, y: p2Top, w: w, h: 64 * s }, w, h)) }),
-                    fixedLayer('ranking:user-card', '个人资料卡', 'stage', ['user-bg', 'user-border'], ['user-bg', 'user-border', 'profile'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: Math.max(24 * s, w - 816 * s) - 6.4 * s, y: p2Top + 89.6 * s, w: 330 * s, h: 86 * s }, w, h)) }),
-                    fixedLayer('ranking:levelbar', '等级进度条', 'stage', ['levelbar-bg', 'levelbar'], ['levelbar-bg', 'levelbar', 'level bar'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: Math.max(24 * s, w - 816 * s) + 120 * s, y: p2Top + 154 * s, w: 200 * s, h: 22 * s }, w, h)) }),
-                    fixedLayer('ranking:checkbox-icons', '复选框图标', 'button', ['circle-empty', 'circle-full'], ['circle-empty', 'circle-full', 'checkbox'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: w - 270 * s, y: p2Top + 4 * s, w: 250 * s, h: 58 * s }, w, h)) }),
-                    fixedLayer('ranking:star', '难度星星', 'fx', ['star'], ['star', 'difficulty'], { sceneAction: p2, resolveRect: p2Rect((w, h, s, p2Top) => normalizeRectPct({ x: w / 2 - 256 * s, y: p2Top + 584 * s, w: 512 * s, h: 48 * s }, w, h)) })
-                ]
-            },
-            {
                 id: 'ranking-grades-all',
                 title: '全部评级图标',
                 defaultCollapsed: true,
                 items: RANKING_GRADES.map((g) => fixedLayer(`ranking:grade-${g}`, `评级 ${g}`, 'fx', [`ranking-${g}`], [`ranking-${g}`, g], { sceneAction: { rankingPage: 0, previewGrade: g }, resolveRect: rankingGradeRect }))
-            },
-            {
-                id: 'ranking-small-grades',
-                title: '小号评级图标',
-                defaultCollapsed: true,
-                items: RANKING_GRADES.map((g) => fixedLayer(`ranking:grade-small-${g}`, `小号评级 ${g}`, 'fx', [`ranking-${g}-small`], [`ranking-${g}-small`, g, 'small'], { fallbackRect: () => pctBox(78, 13, 18, 10) }))
             }
         ];
     }

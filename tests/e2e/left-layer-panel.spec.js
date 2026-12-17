@@ -235,14 +235,14 @@ test.describe('左侧页面元素（图层）选择器与双向联动 (Left Laye
     await expect(page.locator('#canvasUndoBtn')).toBeDisabled();
   });
 
-  test('用例 3：全 5 场景动态切换、浮层/翻页联动、自定义粉点与高亮框验证（不弹窗）', async ({ page }) => {
+  test('用例 3：全 5 场景动态切换、浮层/翻页联动与高亮框验证（不弹窗）', async ({ page }) => {
     test.setTimeout(90000);
     await setupBuiltinWorkspace(page);
 
-    // 导入社区皮肤样本以验证自定义贴图粉点指示器
+    // 导入社区皮肤样本并验证不显示自定义粉点
     await page.setInputFiles('#oskInput', SAMPLE_SKIN);
     await expect(page.locator('#oskFileName')).toHaveText(/Kumakalerki/i);
-    await expect.poll(() => page.locator('#leftLayersList .left-layer-row.is-customized').count()).toBeGreaterThan(0);
+    await expect(page.locator('#leftLayersList .left-layer-custom-dot')).toHaveCount(0);
 
     const overlay = page.locator('#stageElementHighlightOverlay');
     const skinModal = page.locator('#skinEditorModal');
@@ -289,11 +289,10 @@ test.describe('左侧页面元素（图层）选择器与双向联动 (Left Laye
     await expect(skinModal).not.toHaveClass(/active/);
     await expect(texModal).not.toHaveClass(/active/);
 
-    // 4. 结算场景：点击第 2 页在线排行横幅自动翻页至 Page 2，高亮且不弹窗
+    // 4. 结算场景：点击全连 Perfect 自动开启徽章并显示高亮，且不弹窗
     await page.click('#tabViewRanking');
     await expect(overlay).toBeHidden();
-    await page.click('.left-layer-row[data-layer-id="ranking:dialog-banner"]');
-    await page.waitForFunction(() => window.RankingPreview && window.RankingPreview.getPage() === 1);
+    await page.click('.left-layer-row[data-layer-id="ranking:perfect"]');
     await expect(overlay).toBeVisible();
     await expect(skinModal).not.toHaveClass(/active/);
     await expect(texModal).not.toHaveClass(/active/);
@@ -342,5 +341,110 @@ test.describe('左侧页面元素（图层）选择器与双向联动 (Left Laye
     await page.evaluate(() => window.I18n.setLanguage('zh-CN'));
     await expect(page.locator('#leftLayersToggle .left-group-title')).toHaveText('页面元素');
     await expect(page.locator('#canvasUndoBtn')).toBeDisabled();
+  });
+
+  test('用例 5：透明贴图在页面元素选项右侧显示「透明」标记', async ({ page }) => {
+    await setupBuiltinWorkspace(page);
+
+    const stageBottomRow = page.locator('.left-layer-row[data-layer-id="gameplay:stage-bottom"]');
+    const holdTailRow = page.locator('.left-layer-row[data-layer-id="gameplay:hold-tail"]');
+    const noteRow = page.locator('.left-layer-row[data-layer-id="gameplay:note"]');
+
+    // 1. 初始默认皮肤：非透明贴图不显示「透明」标记
+    await expect(noteRow.locator('.left-layer-transparent-badge')).toHaveCount(0);
+
+    // 2. 将 StageBottom 设为 blank 且将全部 4K 长条尾部设为 1x1 全透明贴图
+    await page.evaluate(() => {
+      const keys = typeof getCanvasKeyCount === 'function' ? getCanvasKeyCount() : 4;
+      const cfg = getManiaConfigForKeys(keys);
+      if (cfg) {
+        if (!cfg.ImageLookups) cfg.ImageLookups = new Map();
+        cfg.StageBottom = 'blank';
+        cfg.ImageLookups.set('StageBottom', 'blank');
+        cfg.ImageLookups.set('stagebottom', 'blank');
+        for (let c = 0; c < keys; c++) {
+          const k = `NoteImage${c}T`;
+          cfg[k] = 'blank';
+          cfg.ImageLookups.set(k, 'blank');
+          cfg.ImageLookups.set(k.toLowerCase(), 'blank');
+        }
+      }
+      if (window.LeftLayerPanel && typeof window.LeftLayerPanel.refresh === 'function') {
+        window.LeftLayerPanel.refresh({ preserveSelection: true });
+      }
+    });
+
+    await expect(stageBottomRow).toHaveClass(/is-transparent/);
+    await expect(stageBottomRow.locator('.left-layer-transparent-badge')).toHaveText('透明');
+    await expect(holdTailRow).toHaveClass(/is-transparent/);
+    await expect(holdTailRow.locator('.left-layer-transparent-badge')).toHaveText('透明');
+    await expect(noteRow.locator('.left-layer-transparent-badge')).toHaveCount(0);
+
+    // 3. 验证「透明」标记位于文本标签右侧
+    const labelBox = await stageBottomRow.locator('.left-layer-label').boundingBox();
+    const badgeBox = await stageBottomRow.locator('.left-layer-transparent-badge').boundingBox();
+    expect(badgeBox.x).toBeGreaterThan(labelBox.x + labelBox.width - 1);
+
+    // 4. 英文模式下同步显示 Transparent
+    await page.evaluate(() => window.I18n.setLanguage('en'));
+    await expect(stageBottomRow.locator('.left-layer-transparent-badge')).toHaveText('Transparent');
+  });
+
+  test('用例 6：高亮框附带定位贴图工具条，点击定位贴图打开编辑器且仅提供定位贴图按钮', async ({ page }) => {
+    await setupBuiltinWorkspace(page);
+
+    await page.click('#tabViewSongSelect');
+    await page.click('.left-layer-row[data-layer-id="song-select:top"]');
+
+    const card = page.locator('#stageElementHighlightCard');
+    const locateBtn = page.locator('#stageHighlightLocateTextureBtn');
+    const closeBtn = page.locator('#stageHighlightCloseBtn');
+
+    await expect(card).toBeVisible();
+    await expect(page.locator('#stageElementHighlightLabel')).toHaveText('选歌顶栏');
+    await expect(locateBtn).toBeVisible();
+    await expect(locateBtn).toHaveText(/定位贴图/);
+    await expect(card.locator('.card-btn')).toHaveCount(1);
+    await expect(closeBtn).toBeVisible();
+
+    await locateBtn.click();
+    await expect(page.locator('#textureImageEditorModal')).toHaveClass(/active/);
+    await page.click('#textureImageEditorCloseBtn');
+    await expect(page.locator('#textureImageEditorModal')).not.toHaveClass(/active/);
+
+    await closeBtn.click();
+    await expect(page.locator('#stageElementHighlightOverlay')).toBeHidden();
+  });
+
+  test('用例 7：关闭选歌二级浮层或关闭结算徽章开关时自动清除对应高亮框', async ({ page }) => {
+    await setupBuiltinWorkspace(page);
+
+    // 1. 选歌页面：选中 Mod 面板内元素后关闭 Mod 面板，高亮框自动消失
+    await page.click('#tabViewSongSelect');
+    const modSubgroupToggle = page.locator('.left-layer-category[data-subgroup-id="song-select-mods"] .left-layer-subgroup-toggle');
+    await modSubgroupToggle.click();
+    await page.click('.left-layer-row[data-layer-id="song-select:selection-mod-easy"]');
+    await page.waitForFunction(() => window.SongSelectPreview && window.SongSelectPreview.isModsOpen());
+    await expect(page.locator('#stageElementHighlightOverlay')).toBeVisible();
+
+    await page.evaluate(() => window.SongSelectPreview.closeMods());
+    await expect(page.locator('#stageElementHighlightOverlay')).toBeHidden();
+
+    // 2. 结算页面：无小号评级图标；判定结果与数字与符号可选中高亮
+    await page.click('#tabViewRanking');
+    await expect(page.locator('.left-layer-category[data-subgroup-id="ranking-small-grades"]')).toHaveCount(0);
+    await page.click('.left-layer-row[data-layer-id="ranking:judgement"]');
+    await expect(page.locator('#stageElementHighlightOverlay')).toBeVisible();
+    await page.click('.left-layer-row[data-layer-id="ranking:score-digits"]');
+    await expect(page.locator('#stageElementHighlightOverlay')).toBeVisible();
+
+    // 3. 结算页面：选中全连 Perfect 后在顶部切换栏关闭 Perfect，高亮框自动消失
+    await page.click('.left-layer-row[data-layer-id="ranking:perfect"]');
+    await expect(page.locator('#stageElementHighlightOverlay')).toBeVisible();
+    await expect(page.locator('#rankingPerfectToggleBtn')).toHaveClass(/active/);
+
+    await page.click('#rankingPerfectToggleBtn');
+    await expect(page.locator('#rankingPerfectToggleBtn')).not.toHaveClass(/active/);
+    await expect(page.locator('#stageElementHighlightOverlay')).toBeHidden();
   });
 });

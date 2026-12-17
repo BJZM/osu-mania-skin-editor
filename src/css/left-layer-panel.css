@@ -273,18 +273,24 @@
             white-space: nowrap;
         }
 
-        .left-layer-custom-dot {
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            background: #ff66aa;
+        .left-layer-transparent-badge {
             flex-shrink: 0;
-            opacity: 0;
-            transition: opacity 0.15s ease;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: rgba(255, 255, 255, 0.58);
+            font-size: 0.64rem;
+            font-weight: 600;
+            line-height: 1.35;
+            letter-spacing: 0.2px;
+            transition: background-color 0.14s ease, color 0.14s ease;
         }
 
-        .left-layer-row.is-customized .left-layer-custom-dot {
-            opacity: 1;
+        .left-layer-row:not(:disabled):hover .left-layer-transparent-badge,
+        .left-layer-row:not(:disabled):active .left-layer-transparent-badge {
+            background: rgba(17, 17, 24, 0.12);
+            color: #111118;
         }
 
         .left-layers-empty {
@@ -314,6 +320,17 @@
             }
         }
 
+        @keyframes stageHighlightHide {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.92);
+            }
+        }
+
         .stage-element-highlight-box {
             position: absolute;
             background: rgba(255, 255, 255, 0.08);
@@ -331,34 +348,30 @@
                 height 0.18s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .stage-element-highlight-label {
-            position: absolute;
-            left: 0;
-            top: -22px;
-            max-width: 220px;
-            padding: 2px 7px;
-            border-radius: 5px;
-            background: rgba(17, 17, 24, 0.92);
-            color: #ffffff;
-            font-size: 0.7rem;
-            font-weight: 600;
-            line-height: 1.35;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+        .stage-element-highlight-card {
+            z-index: 150;
+            pointer-events: auto;
         }
 
-        .stage-element-highlight-box.is-label-inside .stage-element-highlight-label {
-            top: 4px;
-            left: 4px;
+        .stage-element-highlight-overlay.is-hiding .stage-element-highlight-box,
+        .stage-element-highlight-overlay.is-hiding .stage-element-highlight-card {
+            pointer-events: none;
+            animation: stageHighlightHide 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .stage-element-highlight-card .card-title {
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         @media (prefers-reduced-motion: reduce) {
             .left-layer-search-bar,
             .left-layer-search-input,
             .left-layer-subgroup-chevron,
-            .stage-element-highlight-box {
+            .stage-element-highlight-box,
+            .stage-element-highlight-card {
                 transition: none !important;
                 animation: none !important;
             }

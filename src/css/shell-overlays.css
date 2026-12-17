@@ -23,10 +23,10 @@
             display: none !important;
         }
 
-        .canvas-wrapper[data-stage-view="song-select"] .canvas-selected-card,
-        .canvas-wrapper[data-stage-view="pause"] .canvas-selected-card,
-        .canvas-wrapper[data-stage-view="fail"] .canvas-selected-card,
-        .canvas-wrapper[data-stage-view="ranking"] .canvas-selected-card,
+        .canvas-wrapper[data-stage-view="song-select"] .canvas-selected-card:not(.stage-element-highlight-card),
+        .canvas-wrapper[data-stage-view="pause"] .canvas-selected-card:not(.stage-element-highlight-card),
+        .canvas-wrapper[data-stage-view="fail"] .canvas-selected-card:not(.stage-element-highlight-card),
+        .canvas-wrapper[data-stage-view="ranking"] .canvas-selected-card:not(.stage-element-highlight-card),
         .canvas-wrapper[data-stage-view="song-select"] .missing-key-banner,
         .canvas-wrapper[data-stage-view="pause"] .missing-key-banner,
         .canvas-wrapper[data-stage-view="fail"] .missing-key-banner,
