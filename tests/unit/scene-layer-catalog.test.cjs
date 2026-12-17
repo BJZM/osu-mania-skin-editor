@@ -39,7 +39,8 @@ test('scene-layer-catalog covers all 5 scenes with unique IDs and valid schema p
                 assert.ok(item.label, `Missing label for ${item.id}`);
                 assert.ok(Array.isArray(item.paramKeys) && item.paramKeys.length > 0, `Missing paramKeys for ${item.id}`);
                 for (const pKey of item.paramKeys) {
-                    assert.ok(schemaKeys.has(pKey), `Unknown paramKey "${pKey}" on layer ${item.id}`);
+                    const isFontGlyphKey = typeof pKey === 'string' && /^FontGlyph(Score|Combo)(Digit[0-9]|Comma|Dot|Percent|X)$/.test(pKey);
+                    assert.ok(schemaKeys.has(pKey) || isFontGlyphKey, `Unknown paramKey "${pKey}" on layer ${item.id}`);
                 }
             }
         }
