@@ -29,6 +29,20 @@ osu!mania Skin Editor 把传统「改贴图、进游戏、反复确认」的皮�
 
 项目以 osu!stable 的 mania 皮肤解析与渲染行为为兼容目标，支持 storyboard、背景图片与视频。所有解析、编辑与打包默认在本地完成，皮肤、谱面与贴图不会被上传到服务器。
 
+## 界面预览
+
+| 画布实时预览与轨道编辑 | 详细参数设置（`skin.ini`） |
+| :---: | :---: |
+| ![画布实时预览与轨道编辑](docs/screenshots/01-canvas-column-selected.png) | ![详细参数设置](docs/screenshots/04-detailed-settings.png) |
+
+| 贴图映射与导入 | 内置贴图编辑器 |
+| :---: | :---: |
+| ![贴图映射与导入](docs/screenshots/05-texture-mapper.png) | ![内置贴图编辑器](docs/screenshots/06-image-editor.png) |
+
+| 非游玩场景预览与元素定位（结算页） |
+| :---: |
+| ![结算页预览与元素定位](docs/screenshots/07-ranking-element-selected.png) |
+
 ## 主要功能
 
 ### 实时预览与播放

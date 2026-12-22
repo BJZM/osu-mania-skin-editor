@@ -28,6 +28,20 @@ osu!mania Skin Editor moves the traditional "swap textures → launch game → c
 
 All parsing, editing, and packaging happens locally by default. Your skins, beatmaps, and textures are never uploaded to a server.
 
+## Screenshots
+
+| Real-Time Playfield & Column Editing | Visual `skin.ini` Settings |
+| :---: | :---: |
+| ![Real-Time Playfield & Column Editing](docs/screenshots/01-canvas-column-selected.png) | ![Visual skin.ini Settings](docs/screenshots/04-detailed-settings.png) |
+
+| Texture Mapping & Import | Built-In Texture Editor |
+| :---: | :---: |
+| ![Texture Mapping & Import](docs/screenshots/05-texture-mapper.png) | ![Built-In Texture Editor](docs/screenshots/06-image-editor.png) |
+
+| Non-Gameplay Scene Preview & Element Locator (Results Screen) |
+| :---: |
+| ![Results Screen Preview](docs/screenshots/07-ranking-element-selected.png) |
+
 ## Features
 
 ### Real-Time Preview & Playback
