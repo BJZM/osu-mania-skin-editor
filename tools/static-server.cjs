@@ -1,6 +1,7 @@
 const path = require('node:path');
 const { createStaticServer } = require('../electron/static-server.cjs');
 const { abortAllVideoTranscodes } = require('../electron/video-transcoder.cjs');
+const { attachDevInspector } = require('./dev-inspector/index.cjs');
 
 const root = path.resolve(__dirname, '..');
 const extraAllowedPrefixes = (process.env.STATIC_SERVER_EXTRA_PREFIXES || '')
@@ -9,6 +10,9 @@ const extraAllowedPrefixes = (process.env.STATIC_SERVER_EXTRA_PREFIXES || '')
   .filter(Boolean);
 
 const server = createStaticServer(root, { extraAllowedPrefixes });
+if (process.env.DEV_INSPECTOR !== '0') {
+  attachDevInspector(server, root);
+}
 
 server.on('error', (err) => {
   console.error('Server error:', err);
