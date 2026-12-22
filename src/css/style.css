@@ -6970,6 +6970,30 @@
             position: relative;
         }
 
+        .texture-library-card-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            opacity: 0.55;
+            transition: opacity 0.15s ease;
+        }
+
+        .texture-library-card:hover .texture-library-card-actions,
+        .texture-library-card.selected .texture-library-card-actions,
+        .texture-library-card:focus-within .texture-library-card-actions {
+            opacity: 1;
+        }
+
+        .texture-library-card-btn {
+            width: 28px;
+            height: 28px;
+        }
+
+        .texture-library-delete-btn {
+            color: #ff8aa8;
+        }
+
         .texture-existing-preview {
             width: 88px;
             height: 58px;

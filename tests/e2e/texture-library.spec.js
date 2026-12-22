@@ -1,5 +1,9 @@
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
+const JSZip = require('../../vendor/jszip.min.js');
+const { MINIMAL_BEATMAP, makeSolidPng } = require('./helpers/app');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SKIN = path.join(ROOT, 'samples', 'skins', 'Kumakalerki.osk');
@@ -223,6 +227,194 @@ test('主菜单和全部贴图下底栏四按钮保持隐藏留空，进入贴�
   await expect(menuTab).toHaveClass(/is-active/);
   await expect(footer).toBeHidden();
   await expect(applyBtn).toBeHidden();
+
+  expect(errors).toEqual([]);
+});
+
+test('全部贴图支持删除与复制贴图，且撤回/重做保持一致', async ({ page }) => {
+  const errors = await boot(page);
+  const libraryTab = page.locator('.texture-image-tab[data-tab-id="texture-library"]');
+  await libraryTab.click();
+  await expect(page.locator('#textureImageLibraryView')).toBeVisible();
+
+  const initialCount = await page.locator('#textureImageLibraryGrid .texture-library-card').count();
+  expect(initialCount).toBeGreaterThan(2);
+
+  // 1. 删除一张贴图并验证撤回/重做
+  const targetCard = page.locator('#textureImageLibraryGrid .texture-library-card').first();
+  const targetPath = await targetCard.getAttribute('data-texture-path');
+  expect(targetPath).toBeTruthy();
+
+  await targetCard.locator('.texture-library-delete-btn').click();
+  const actionModal = page.locator('#textureImageLibraryActionModal');
+  await expect(actionModal).toBeVisible();
+  await expect(page.locator('#textureImageLibraryActionTitle')).toHaveText('删除贴图');
+  await expect(page.locator('#textureImageLibraryActionSource')).toContainText(`${targetPath}.png`);
+
+  await page.click('#textureImageLibraryActionConfirmBtn');
+  await expect(actionModal).toBeHidden();
+  await expect(
+    page.locator(`#textureImageLibraryGrid .texture-library-card[data-texture-path="${targetPath}"]`)
+  ).toHaveCount(0);
+  await expect(page.locator('#textureImageLibraryGrid .texture-library-card')).toHaveCount(initialCount - 1);
+
+  // 撤回删除 -> 贴图恢复
+  await page.evaluate(() => performSkinUndo());
+  await expect(
+    page.locator(`#textureImageLibraryGrid .texture-library-card[data-texture-path="${targetPath}"]`)
+  ).toHaveCount(1);
+  await expect(page.locator('#textureImageLibraryGrid .texture-library-card')).toHaveCount(initialCount);
+
+  // 重做删除 -> 贴图再次移除
+  await page.evaluate(() => performSkinRedo());
+  await expect(
+    page.locator(`#textureImageLibraryGrid .texture-library-card[data-texture-path="${targetPath}"]`)
+  ).toHaveCount(0);
+  await expect(page.locator('#textureImageLibraryGrid .texture-library-card')).toHaveCount(initialCount - 1);
+
+  // 恢复回初始状态再测复制
+  await page.evaluate(() => performSkinUndo());
+  await expect(page.locator('#textureImageLibraryGrid .texture-library-card')).toHaveCount(initialCount);
+
+  // 2. 复制一张贴图并验证撤回/重做
+  const copyCard = page.locator(`#textureImageLibraryGrid .texture-library-card[data-texture-path="${targetPath}"]`);
+  await copyCard.locator('.texture-library-copy-btn').click();
+  await expect(actionModal).toBeVisible();
+  await expect(page.locator('#textureImageLibraryActionTitle')).toHaveText('复制贴图');
+  const copyBasename = 'e2e_library_copy_test';
+  await page.fill('#textureImageLibraryCopyName', copyBasename);
+  await page.click('#textureImageLibraryActionConfirmBtn');
+  await expect(actionModal).toBeHidden();
+
+  const expectedCopyPath = targetPath.includes('/')
+    ? `${targetPath.slice(0, targetPath.lastIndexOf('/'))}/${copyBasename}`
+    : copyBasename;
+  await expect(
+    page.locator(`#textureImageLibraryGrid .texture-library-card[data-texture-path="${expectedCopyPath}"]`)
+  ).toHaveCount(1);
+  await expect(page.locator('#textureImageLibraryGrid .texture-library-card')).toHaveCount(initialCount + 1);
+
+  // 撤回复制 -> 副本消失
+  await page.evaluate(() => performSkinUndo());
+  await expect(
+    page.locator(`#textureImageLibraryGrid .texture-library-card[data-texture-path="${expectedCopyPath}"]`)
+  ).toHaveCount(0);
+  await expect(page.locator('#textureImageLibraryGrid .texture-library-card')).toHaveCount(initialCount);
+
+  // 重做复制 -> 副本恢复
+  await page.evaluate(() => performSkinRedo());
+  await expect(
+    page.locator(`#textureImageLibraryGrid .texture-library-card[data-texture-path="${expectedCopyPath}"]`)
+  ).toHaveCount(1);
+  await expect(page.locator('#textureImageLibraryGrid .texture-library-card')).toHaveCount(initialCount + 1);
+
+  expect(errors).toEqual([]);
+});
+
+test('全部贴图排除 osu!stable 不可换皮与无效固定贴图，且不误杀子目录自定义贴图', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console: ${message.text()}`);
+  });
+
+  await page.goto('/index.html');
+  await page.waitForFunction(
+    () => typeof textureImageEditorUi !== 'undefined' && typeof textureLibraryUi !== 'undefined',
+    null,
+    { timeout: 30000 }
+  );
+
+  await page.setInputFiles('#oszInput', MINIMAL_BEATMAP);
+  await page.waitForFunction(() => isStartupBeatmapReady(), null, { timeout: 60000 });
+
+  // 1. 默认皮肤工作区：排除内置不可换皮资源
+  await page.click('#startupUseDefaultSkinBtn');
+  await page.waitForFunction(
+    () => isStartupWorkspaceReady() && typeof isDefaultSkinFullyLoaded === 'boolean' && isDefaultSkinFullyLoaded,
+    null,
+    { timeout: 60000 }
+  );
+
+  await page.click('#openTextureImageEditorBtn');
+  await page.waitForFunction(() =>
+    document.getElementById('textureImageEditorModal').classList.contains('active')
+  );
+  const libraryTab = page.locator('.texture-image-tab[data-tab-id="texture-library"]');
+  await libraryTab.click();
+  await expect(page.locator('#textureImageLibraryView')).toBeVisible();
+
+  const defaultUnskinnable = [
+    'menu-osu',
+    'ranking-background-overlay',
+    'ranking-dialog-left',
+    'ranking-dialog-middle',
+    'ranking-dialog-right',
+    'circle-empty',
+    'circle-full',
+    'user-bg',
+    'user-border',
+    'levelbar',
+    'levelbar-bg',
+    'mania-stage-hidden'
+  ];
+  const leakedInDefault = await page.evaluate((forbidden) => {
+    const paths = new Set(
+      Array.from(document.querySelectorAll('#textureImageLibraryGrid .texture-library-card'))
+        .map((el) => String(el.dataset.texturePath || '').toLowerCase())
+    );
+    return forbidden.filter((name) => paths.has(name));
+  }, defaultUnskinnable);
+  expect(leakedInDefault).toEqual([]);
+
+  // 2. 外部皮肤包：排除根目录无效固定贴图，但保留子目录同名自定义贴图与正常有效贴图
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'texture-library-unskinnable-'));
+  try {
+    const zip = new JSZip();
+    const samplePng = makeSolidPng(32, 32, [90, 180, 255, 255]);
+    zip.file('skin.ini', '[General]\nName: FilterTestSkin\nVersion: latest\n[Mania]\nKeys: 4\nNoteImage0: custom/circle-empty\n');
+    zip.file('mania-note1.png', samplePng);
+    zip.file('custom/circle-empty.png', samplePng);
+    for (const invalidName of [
+      'menu-osu.png',
+      'menu-back-over.png',
+      'pause-continue-hover.png',
+      'pause-retry-hover.png',
+      'pause-back-hover.png',
+      'ranking-retry.png',
+      'ranking-replay-over.png',
+      'ranking-background-overlay.png',
+      'ranking-dialog-left.png',
+      'user-bg.png',
+      'levelbar.png',
+      'mania-stage-hidden.png'
+    ]) {
+      zip.file(invalidName, samplePng);
+    }
+    const customSkinPath = path.join(tmpDir, 'filter-test.osk');
+    fs.writeFileSync(customSkinPath, await zip.generateAsync({ type: 'nodebuffer' }));
+
+    await page.setInputFiles('#oskInput', customSkinPath);
+    await page.waitForFunction(
+      () => isSkinLoading === false && typeof currentSkinFileName === 'string' && currentSkinFileName.includes('filter-test'),
+      null,
+      { timeout: 60000 }
+    );
+    await page.waitForFunction(
+      () => document.querySelectorAll('#textureImageLibraryGrid .texture-library-card').length === 2,
+      null,
+      { timeout: 15000 }
+    );
+
+    const visiblePaths = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('#textureImageLibraryGrid .texture-library-card'))
+        .map((el) => el.dataset.texturePath)
+        .sort()
+    );
+    expect(visiblePaths).toEqual(['custom/circle-empty', 'mania-note1']);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 
   expect(errors).toEqual([]);
 });

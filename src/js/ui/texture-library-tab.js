@@ -75,12 +75,26 @@
                 setActionError('');
             }
 
+            const modalIcon = modal ? modal.querySelector('.texture-image-scope-icon') : null;
+            const COPY_MODAL_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+            const DELETE_MODAL_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+
             function openAction(mode, source) {
                 if (!source || !modal) return;
                 actionState.mode = mode;
                 actionState.source = source;
-                actionState.sources = collectExistingTextureSources();
+                const groupedSources = collectExistingTextureSources(null, currentSkinZip, {
+                    includeUnskinnable: true
+                });
+                const expandedSources = collectExistingTextureSources(null, currentSkinZip, {
+                    expandAnimationFrames: true,
+                    includeUnskinnable: true
+                });
+                actionState.sources = [...groupedSources, ...expandedSources];
                 actionState.busy = false;
+                if (modalIcon) {
+                    modalIcon.innerHTML = mode === 'copy' ? COPY_MODAL_ICON_SVG : DELETE_MODAL_ICON_SVG;
+                }
                 if (title) title.textContent = mode === 'copy' ? '复制贴图' : '删除贴图';
                 if (text) {
                     text.textContent = mode === 'copy'
@@ -94,7 +108,11 @@
                 if (field) field.style.display = mode === 'copy' ? 'flex' : 'none';
                 if (input) input.value = '';
                 setActionError('');
-                if (confirmBtn) confirmBtn.classList.toggle('is-danger', mode === 'delete');
+                if (confirmBtn) {
+                    confirmBtn.classList.toggle('is-danger', mode === 'delete');
+                    confirmBtn.classList.toggle('btn-danger', mode === 'delete');
+                    confirmBtn.classList.toggle('btn-primary', mode !== 'delete');
+                }
                 updateActionConfirm();
                 modal.style.display = 'flex';
                 if (mode === 'copy' && input) setTimeout(() => input.focus(), 0);
@@ -131,6 +149,9 @@
                         );
                     } else {
                         const result = deleteTextureLibrarySource(actionState.source);
+                        if (libraryState.selectedPath === result.path) {
+                            libraryState.selectedPath = null;
+                        }
                         actionState.busy = false;
                         closeAction();
                         refreshAfterMutation();

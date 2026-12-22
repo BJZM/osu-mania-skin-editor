@@ -6,6 +6,44 @@
 (function (window) {
         'use strict';
 
+        // osu!stable 内置不可换皮（SkinSource.Osu）或游戏内不读取的无效固定贴图文件名（仅限皮肤根目录）
+        const UNSKINNABLE_STABLE_TEXTURE_BASENAMES = new Set([
+            'menu-osu',
+            'ranking-background-overlay',
+            'ranking-dialog-left',
+            'ranking-dialog-middle',
+            'ranking-dialog-right',
+            'circle-empty',
+            'circle-full',
+            'user-bg',
+            'user-border',
+            'levelbar',
+            'levelbar-bg',
+            'mania-stage-hidden',
+            'menu-back-over',
+            'menu-back-hover',
+            'pause-continue-hover',
+            'pause-continue-over',
+            'pause-retry-hover',
+            'pause-retry-over',
+            'pause-back-hover',
+            'pause-back-over',
+            'ranking-retry',
+            'ranking-retry-over',
+            'ranking-retry-hover',
+            'ranking-replay',
+            'ranking-replay-over',
+            'ranking-replay-hover'
+        ]);
+
+        function isUnskinnableStableTextureSource(key, path) {
+            const candidate = normalizeSkinKey(path || key || '').replace(/@2x$/i, '');
+            if (!candidate || candidate.includes('/')) return false;
+            if (UNSKINNABLE_STABLE_TEXTURE_BASENAMES.has(candidate)) return true;
+            const frameBase = candidate.replace(/-\d+$/, '');
+            return frameBase !== candidate && UNSKINNABLE_STABLE_TEXTURE_BASENAMES.has(frameBase);
+        }
+
         function getExistingTextureOriginalBasePath(zipName) {
             return String(zipName || '')
                 .replace(/\\/g, '/')
@@ -157,6 +195,7 @@
 
                 const path = originalPaths.get(key) || (entry && entry._materializedDefaultExportPath) || key;
                 if (isExistingTextureSourceDeleted(key, path)) continue;
+                if (!options.includeUnskinnable && isUnskinnableStableTextureSource(key, path)) continue;
 
                 // 动画帧条目会同时以 base 和 base-N 出现，列表中只保留有效动画的 base；自建贴图不作为帧被剔除。
                 const frameMatch = String(key).match(/^(.*)-\d+$/);
@@ -241,6 +280,8 @@
         }
 
         const api = Object.freeze({
+            UNSKINNABLE_STABLE_TEXTURE_BASENAMES,
+            isUnskinnableStableTextureSource,
             getExistingTextureOriginalBasePath,
             buildExistingTexturePathCaseMap,
             countExistingTexturePathSegments,

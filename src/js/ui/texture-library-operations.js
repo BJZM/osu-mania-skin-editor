@@ -124,9 +124,11 @@
         function collectTextureLibraryStoreKeys(source) {
             const base = normalizeSkinKey(source && source.path);
             const keys = new Set([base]);
-            const frameCount = Math.max(1, source && source.frames ? source.frames.length : 1);
-            for (let index = 0; index < frameCount; index++) {
-                keys.add(`${base}-${index}`);
+            const frameCount = source && source.frames ? source.frames.length : 0;
+            if (source && (source.isAnimation || frameCount > 1)) {
+                for (let index = 0; index < frameCount; index++) {
+                    keys.add(`${base}-${index}`);
+                }
             }
             return keys;
         }
@@ -216,7 +218,7 @@
             const storeKey = normalizeSkinKey(source.storeKey || sourceBase);
             const fallbackBase = sourceBase.split('/').pop();
             const fallbackFrames = resolveEntryFrames(skinFallbackImageStore.get(fallbackBase)) || [];
-            const fallbackMatchesSource = storeKey.includes('/') &&
+            const fallbackMatchesSource =
                 fallbackFrames.length === source.frames.length &&
                 fallbackFrames.every((frame, index) => frame === source.frames[index]);
             const removedFiles = new Set();
