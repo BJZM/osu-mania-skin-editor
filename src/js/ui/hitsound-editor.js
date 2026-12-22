@@ -222,10 +222,7 @@
             const title = document.createElement('span');
             title.className = 'hitsound-card-title';
             title.textContent = window.I18n.t(getHitsoundDisplayTitle(group));
-            const keyEl = document.createElement('code');
-            keyEl.className = 'hitsound-key';
-            keyEl.textContent = group.key;
-            titleArea.append(title, keyEl);
+            titleArea.appendChild(title);
 
             const replacement = skinHitsoundReplacements.get(group.key);
             const originalSkinGroup = getOriginalSkinHitsoundGroup(group.key);
@@ -235,34 +232,6 @@
                 (replacement && replacement.isSilentPlaceholder)
             );
             header.appendChild(titleArea);
-
-            const meta = document.createElement('div');
-            meta.className = 'hitsound-meta';
-            if ((group.category || 'hitsound') === 'hitsound') {
-                meta.append(
-                    createHitsoundBadge(HITSOUND_EDITOR_SAMPLE_SET_LABELS[group.sampleSet] || group.sampleSet),
-                    createHitsoundBadge(group.customIndex > 0 ? `索引 ${group.customIndex}` : '默认索引')
-                );
-            } else if (group.sceneLabel) {
-                meta.appendChild(createHitsoundBadge(group.sceneLabel));
-            }
-            if (group.selectedExtension) {
-                meta.appendChild(createHitsoundBadge(String(group.selectedExtension).toUpperCase()));
-            }
-            if (isMuted) {
-                meta.appendChild(createHitsoundBadge('静音占位'));
-            } else if (group.source === 'deleted') {
-                meta.appendChild(createHitsoundBadge('未设置'));
-            } else if (group.source === 'default') {
-                meta.appendChild(createHitsoundBadge('默认回退'));
-                if (isDeleted) {
-                    meta.appendChild(createHitsoundBadge('已移除原音效'));
-                }
-            } else if (group.source === 'skin') {
-                meta.appendChild(createHitsoundBadge('当前皮肤'));
-            } else if (group.source === 'replacement') {
-                meta.appendChild(createHitsoundBadge('已替换'));
-            }
 
             const pathEl = document.createElement('div');
             pathEl.className = 'hitsound-path';
@@ -335,7 +304,7 @@
                 actions.appendChild(resetBtn);
             }
 
-            card.append(header, meta, pathEl, actions);
+            card.append(header, pathEl, actions);
             return card;
         }
 

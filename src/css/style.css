@@ -4682,7 +4682,6 @@
             grid-template-columns: minmax(0, 1fr) auto;
             grid-template-areas:
                 "header actions"
-                "meta actions"
                 "path actions";
             column-gap: 14px;
             row-gap: 4px;
@@ -4718,6 +4717,10 @@
 
         .hitsound-card-readonly {
             background: transparent;
+            grid-template-areas:
+                "header actions"
+                "meta actions"
+                "path actions";
         }
 
         .hitsound-card-header {
