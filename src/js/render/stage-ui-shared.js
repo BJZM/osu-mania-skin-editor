@@ -521,7 +521,6 @@
         const hovered = !!opts.hovered;
         const getTextureFn = opts.getTexture;
         const back = getTextureFn('menu-back');
-        const backOver = hovered ? (getTextureFn('menu-back-over') || getTextureFn('menu-back-hover')) : null;
         const backBox = sdBox(back);
         const backOverflow = backBox && (backBox.w > 420 || backBox.h > 280);
         const backW = (backBox && !backOverflow ? backBox.w : 140) * s;
@@ -531,17 +530,12 @@
             const dw = backBox.w * s;
             const dh = backBox.h * s;
             ctx.drawImage(back, 0, bottom - dh, dw, dh);
-            if (hovered) {
-                if (usable(backOver)) {
-                    const overBox = sdBox(backOver);
-                    ctx.drawImage(backOver, 0, bottom - overBox.h * s, overBox.w * s, overBox.h * s);
-                } else if (!backOverflow) {
-                    ctx.save();
-                    ctx.globalCompositeOperation = 'lighter';
-                    ctx.globalAlpha = 0.22;
-                    ctx.drawImage(back, 0, bottom - dh, dw, dh);
-                    ctx.restore();
-                }
+            if (hovered && !backOverflow) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = 0.22;
+                ctx.drawImage(back, 0, bottom - dh, dw, dh);
+                ctx.restore();
             }
             return { x: 0, y: bottom - Math.min(backH, footerH), w: Math.min(backW, 220 * s), h: Math.min(backH, footerH) };
         }

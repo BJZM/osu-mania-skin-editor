@@ -58,14 +58,12 @@
 
         const SKIN_INI_PARAM_SCHEMA_PAGE_TEXTURES = [
             // 选歌页面（含 Mod 图标与模式切换）
-            createFixedPageTextureSchema('选歌页面', 'menu-background', '菜单背景图', '选歌页面与结算页面共用的背景底图；存在谱面背景时优先显示谱面背景，仅无谱面背景或使用特定布局时可见 (menu-background)。'),
+            createFixedPageTextureSchema('选歌页面', 'menu-background', '菜单背景图', '主菜单、选歌页面与结算页面共用的背景底图；在 osu!stable 中必须导出为 menu-background.jpg，且需拥有 osu!supporter 并关闭季节背景才会显示，存在谱面背景时优先显示谱面背景 (menu-background.jpg)。'),
             createFixedPageTextureSchema('选歌页面', 'songselect-top', '选歌顶栏贴图', '选歌页面顶部横向标题栏贴图；绘制时从左上角起铺，宽度不足屏幕时沿最右侧 2px 向右拉伸铺满全宽，若皮肤使用整屏 selection-mode / mode-mania-small 边框则可能被整屏框覆盖 (songselect-top)。'),
             createFixedPageTextureSchema('选歌页面', 'songselect-bottom', '选歌底栏贴图', '选歌页面底部操作栏的背景贴图 (songselect-bottom)。'),
             createFixedPageTextureSchema('选歌页面', 'menu-button-background', '曲目轮盘通用卡片底板', '选歌页面右侧轮盘中曲目组、单难度卡片及分组折叠/展开头共用的通用卡片底板贴图，按选中与展开状态乘色区分 (menu-button-background)。'),
             createFixedPageTextureSchema('选歌页面', 'selection-tab', '分组选项卡贴图', '选歌页面右上角分组标签页签的背景贴图 (selection-tab)。'),
-            createFixedPageTextureSchema('选歌页面', 'menu-osu', '右下角 osu! 标志', '选歌页面右下角随节拍跳动的 osu! Cookie 图标贴图 (menu-osu)。'),
             createFixedPageTextureSchema('选歌页面', 'menu-back', '返回按钮贴图 (Back)', '选歌页面与结算页面左下角共用的返回按钮贴图 (menu-back)。', null, ['结算页面']),
-            createFixedPageTextureSchema('选歌页面', 'menu-back-over', '返回按钮悬停贴图 (Back)', '鼠标悬停在返回按钮上时叠加的贴图 (menu-back-over / menu-back-hover)。', ['menu-back-over', 'menu-back-hover'], ['结算页面']),
             createFixedPageTextureSchema('选歌页面', 'selection-mode', '底栏模式按钮贴图', '选歌页面底栏 Mode 按钮默认贴图；除默认底栏按钮外，部分皮肤会放入整屏尺寸贴图来绘制整套选歌 HUD 外框（此时默认顶栏、底栏与 Logo 将被遮挡）(selection-mode)。'),
             createFixedPageTextureSchema('选歌页面', 'selection-mode-over', '底栏模式按钮悬停贴图', '鼠标悬停在选歌底栏 Mode 按钮上时叠加的贴图 (selection-mode-over)。'),
             createFixedPageTextureSchema('选歌页面', 'selection-mods', '底栏 Mod 按钮贴图', '选歌页面底栏 Mods 按钮默认贴图 (selection-mods)。'),
@@ -92,11 +90,8 @@
             // 暂停页面
             createFixedPageTextureSchema('暂停页面', 'pause-overlay', '暂停叠加层贴图', '暂停页面在暗化游玩画面上方居中叠加的装饰底图 (pause-overlay)。'),
             createFixedPageTextureSchema('暂停页面', 'pause-continue', '继续按钮贴图', '暂停页面中 Continue 继续游玩按钮贴图 (pause-continue)。'),
-            createFixedPageTextureSchema('暂停页面', 'pause-continue-hover', '继续按钮悬停贴图', '鼠标悬停在暂停页面继续按钮上时显示的贴图 (pause-continue-hover)。'),
-            createFixedPageTextureSchema('暂停页面', 'pause-retry', '重试按钮贴图', '暂停页面与失败页面共用的 Retry 重试按钮贴图 (pause-retry)。', null, ['失败页面']),
-            createFixedPageTextureSchema('暂停页面', 'pause-retry-hover', '重试按钮悬停贴图', '鼠标悬停在暂停或失败页面重试按钮上时显示的贴图 (pause-retry-hover)。', null, ['失败页面']),
+            createFixedPageTextureSchema('暂停页面', 'pause-retry', '重试按钮贴图', '暂停页面、失败页面与结算页面共用的 Retry 重试按钮贴图 (pause-retry)。', null, ['失败页面', '结算页面']),
             createFixedPageTextureSchema('暂停页面', 'pause-back', '返回菜单按钮贴图', '暂停页面与失败页面共用的 Back 返回菜单按钮贴图 (pause-back)。', null, ['失败页面']),
-            createFixedPageTextureSchema('暂停页面', 'pause-back-hover', '返回菜单按钮悬停贴图', '鼠标悬停在暂停或失败页面返回菜单按钮上时显示的贴图 (pause-back-hover)。', null, ['失败页面']),
 
             // 失败页面
             createFixedPageTextureSchema('失败页面', 'fail-background', '失败背景贴图', '失败页面在暗化游玩画面上方全屏铺满的背景贴图 (fail-background)。'),
@@ -125,10 +120,7 @@
             createFixedPageTextureSchema('结算页面', 'ranking-maxcombo', 'Max Combo 标签贴图', '结算页面最大连击数上方的标题贴图 (ranking-maxcombo)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-accuracy', 'Accuracy 标签贴图', '结算页面准度上方的标题贴图 (ranking-accuracy)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-graph', '表现曲线底图', '结算页面第 1 页下方表现曲线区底框贴图，程序会在该贴图上方叠加绘制绿色准度/生命折线 (ranking-graph)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-retry', '结算重试按钮贴图', '结算页面右侧 Retry 重试按钮默认贴图 (ranking-retry)。', ['ranking-retry', 'pause-retry']),
-            createFixedPageTextureSchema('结算页面', 'ranking-retry-over', '结算重试按钮悬停贴图', '鼠标悬停在结算页面重试按钮上时显示的贴图 (ranking-retry-over / ranking-retry-hover)。', ['ranking-retry-over', 'ranking-retry-hover']),
-            createFixedPageTextureSchema('结算页面', 'ranking-replay', '结算回放按钮贴图', '结算页面右侧 Replay 查看回放按钮默认贴图 (ranking-replay)。', ['ranking-replay', 'pause-replay']),
-            createFixedPageTextureSchema('结算页面', 'ranking-replay-over', '结算回放按钮悬停贴图', '鼠标悬停在结算页面回放按钮上时显示的贴图 (ranking-replay-over / ranking-replay-hover)。', ['ranking-replay-over', 'ranking-replay-hover'])
+            createFixedPageTextureSchema('结算页面', 'pause-replay', '结算回放按钮贴图', '结算页面右侧 Replay 查看回放按钮贴图，osu!stable 实际读取 pause-replay (pause-replay)。')
         ];
 
         const api = Object.freeze({

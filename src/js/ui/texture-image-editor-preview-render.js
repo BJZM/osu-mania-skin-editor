@@ -426,10 +426,10 @@
                 {
                     key: 'songselect-frame',
                     name: '页面框架与轮盘',
-                    desc: '选歌界面的背景底图、顶栏、底栏、曲目轮盘卡片、分组页签与右下角标志。',
+                    desc: '选歌界面的背景底图、顶栏、底栏、曲目轮盘卡片与分组页签。',
                     keys: [
                         'menu-background', 'songselect-top', 'songselect-bottom',
-                        'menu-button-background', 'selection-tab', 'menu-osu'
+                        'menu-button-background', 'selection-tab'
                     ]
                 },
                 {
@@ -437,7 +437,7 @@
                     name: '底栏操作按钮',
                     desc: '选歌底栏的返回、模式、Mod、随机与选项按钮及其悬停状态与 Mania 小图标。',
                     keys: [
-                        'menu-back', 'menu-back-over',
+                        'menu-back',
                         'selection-mode', 'selection-mode-over',
                         'selection-mods', 'selection-mods-over',
                         'selection-random', 'selection-random-over',
@@ -505,11 +505,11 @@
                 {
                     key: 'pause-buttons',
                     name: '暂停操作按钮',
-                    desc: '暂停界面的继续、重试与返回菜单按钮及其悬停状态贴图。',
+                    desc: '暂停界面的继续、重试与返回菜单按钮贴图。',
                     keys: [
-                        'pause-continue', 'pause-continue-hover',
-                        'pause-retry', 'pause-retry-hover',
-                        'pause-back', 'pause-back-hover'
+                        'pause-continue',
+                        'pause-retry',
+                        'pause-back'
                     ]
                 }
             ],
@@ -523,8 +523,8 @@
                 {
                     key: 'fail-buttons',
                     name: '失败操作按钮',
-                    desc: '失败界面与暂停界面共用的重试、返回菜单按钮及其悬停状态贴图。',
-                    keys: ['pause-retry', 'pause-retry-hover', 'pause-back', 'pause-back-hover']
+                    desc: '失败界面与暂停界面共用的重试与返回菜单按钮贴图。',
+                    keys: ['pause-retry', 'pause-back']
                 }
             ],
             '结算页面': [
@@ -567,14 +567,14 @@
                 {
                     key: 'ranking-buttons',
                     name: '结算操作按钮',
-                    desc: '结算页面右侧的重试与查看回放按钮及其悬停状态贴图。',
-                    keys: ['ranking-retry', 'ranking-retry-over', 'ranking-replay', 'ranking-replay-over']
+                    desc: '结算页面右侧的查看回放按钮贴图。',
+                    keys: ['pause-replay']
                 },
                 {
                     key: 'ranking-shared',
-                    name: '共用返回按钮',
-                    desc: '与选歌页面共用的左下角返回按钮及其悬停图。',
-                    keys: ['menu-back', 'menu-back-over']
+                    name: '共用操作按钮',
+                    desc: '与选歌、暂停及失败页面共用的返回与重试按钮贴图。',
+                    keys: ['menu-back', 'pause-retry']
                 }
             ]
         };

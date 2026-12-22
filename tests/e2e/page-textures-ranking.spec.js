@@ -38,7 +38,16 @@ test('结算页排除 osu!stable 不支持皮肤替换的第 2 页内置贴图�
     'user-bg',
     'user-border',
     'levelbar-bg',
-    'levelbar'
+    'levelbar',
+    'menu-osu',
+    'menu-back-over',
+    'pause-continue-hover',
+    'pause-retry-hover',
+    'pause-back-hover',
+    'ranking-retry',
+    'ranking-retry-over',
+    'ranking-replay',
+    'ranking-replay-over'
   ];
 
   const excludedFound = await page.evaluate((keysList) => {
@@ -203,28 +212,21 @@ test('第二批动态状态徽标：矢量回退、悬停失效、谱面背景�
     await page.waitForSelector('#param-card-menu-back');
 
     await expect(page.locator('#param-card-menu-back .param-status-badge')).toHaveText(['当前使用内置矢量样式']);
-    await expect(page.locator('#param-card-menu-back-over .param-status-badge')).toHaveText(['基础图缺失，当前悬停不生效']);
     await expect(page.locator('#param-card-songselect-top .param-status-badge')).toHaveText(['当前画布已被整屏选歌框覆盖']);
     await expect(page.locator('#param-card-songselect-bottom .param-status-badge')).toHaveText(['当前画布已被整屏选歌框覆盖']);
     await expect(page.locator('#param-card-mode-mania-med .param-status-badge')).toHaveText(['当前已被 mode-osu-med 覆盖']);
-    await expect(page.locator('#param-card-pause-retry-hover .param-status-badge')).toHaveText(['基础图已屏蔽，当前悬停不生效']);
 
-    // 悬停图即使基础图被屏蔽仍可上传或编辑
-    await expect(page.locator('#param-card-pause-retry-hover .texture-edit-main-btn')).toBeEnabled();
-
-    // 上传 menu-back 后，矢量回退与悬停不生效徽标应同步消失；撤回后恢复
+    // 上传 menu-back 后，矢量回退徽标应同步消失；撤回后恢复
     await page.evaluate(() => {
       triggerTextureUpload('menu-back', 'menu-back', 'menu-back', null, '1x');
     });
     await page.setInputFiles('#textureReplaceInput', UPLOAD_IMAGE);
     await page.waitForFunction(() => userReplacedTextures.has('menu-back.png'));
     await expect(page.locator('#param-card-menu-back .param-status-badge')).toHaveCount(0);
-    await expect(page.locator('#param-card-menu-back-over .param-status-badge')).toHaveCount(0);
 
     await page.evaluate(() => performSkinUndo());
     await page.waitForFunction(() => !userReplacedTextures.has('menu-back.png'));
     await expect(page.locator('#param-card-menu-back .param-status-badge')).toHaveText(['当前使用内置矢量样式']);
-    await expect(page.locator('#param-card-menu-back-over .param-status-badge')).toHaveText(['基础图缺失，当前悬停不生效']);
 
     // 模拟加载谱面背景后，menu-background 显示被谱面背景遮挡徽标
     await page.evaluate(() => {

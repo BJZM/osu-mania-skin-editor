@@ -294,13 +294,9 @@
             'ranking-' + previewGrade,
             'ranking-perfect',
             'ranking-winner',
-            'ranking-retry',
-            'ranking-replay',
             'pause-retry',
             'pause-replay',
-            'menu-back',
-            'menu-back-over',
-            'menu-back-hover'
+            'menu-back'
         ];
         for (let i = 0; i < keys.length; i++) {
             if (sh.hasAnimatedTexture(keys[i])) return true;

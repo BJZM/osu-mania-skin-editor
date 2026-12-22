@@ -223,16 +223,31 @@
             }
         }
 
+        function isJpegOnlyTexturePath(path) {
+            const normalized = String(path || '')
+                .replace(/\\/g, '/')
+                .replace(/^\/+/, '')
+                .replace(/\.(png|jpg|jpeg)$/i, '')
+                .replace(/@2x$/i, '')
+                .toLowerCase();
+            return normalized === 'menu-background';
+        }
+
         function persistTextureFramesAtPath(serialized, path, options = {}) {
             if (!serialized || serialized.length === 0) {
                 throw new Error('缺少要保存的贴图帧');
             }
             const normalizedPath = normalizeTextureLookupPath(path) || 'texture';
             const fallbackBase = normalizedPath.split('/').pop() || normalizedPath;
-            const is2x = !!serialized[0].img._is2x;
-            const currentSuffix = is2x ? '@2x.png' : '.png';
-            const oppositeSuffix = is2x ? '.png' : '@2x.png';
-            const imageFrames = serialized.map((frame) => frame.img);
+            const jpegOnly = isJpegOnlyTexturePath(normalizedPath);
+            const is2x = jpegOnly ? false : !!serialized[0].img._is2x;
+            const ext = jpegOnly ? '.jpg' : '.png';
+            const currentSuffix = is2x ? `@2x${ext}` : ext;
+            const oppositeSuffix = is2x ? ext : `@2x${ext}`;
+            const imageFrames = serialized.map((frame) => {
+                if (jpegOnly && frame && frame.img) frame.img._is2x = false;
+                return frame.img;
+            });
 
             recordSkinUndoBeforeChange(
                 `编辑贴图: ${path} (${serialized.length} 帧)`,
@@ -338,12 +353,25 @@
             }, 120);
         }
 
-        function canvasToBlob(canvas) {
+        function canvasToBlob(canvas, mimeType = 'image/png') {
+            let source = canvas;
+            if (mimeType === 'image/jpeg') {
+                const flat = document.createElement('canvas');
+                flat.width = Math.max(1, canvas.width || 1);
+                flat.height = Math.max(1, canvas.height || 1);
+                const flatCtx = flat.getContext('2d');
+                if (flatCtx) {
+                    flatCtx.fillStyle = '#000000';
+                    flatCtx.fillRect(0, 0, flat.width, flat.height);
+                    flatCtx.drawImage(canvas, 0, 0);
+                }
+                source = flat;
+            }
             return new Promise((resolve, reject) => {
-                canvas.toBlob((blob) => {
+                source.toBlob((blob) => {
                     if (blob) resolve(blob);
-                    else reject(new Error('无法生成 PNG 数据'));
-                }, 'image/png');
+                    else reject(new Error(mimeType === 'image/jpeg' ? '无法生成 JPG 数据' : '无法生成 PNG 数据'));
+                }, mimeType, mimeType === 'image/jpeg' ? 0.92 : undefined);
             });
         }
 
@@ -363,24 +391,27 @@
 
         async function serializeFrames(baseName, sourceFrames = null) {
             const serialized = [];
+            const jpegOnly = isJpegOnlyTexturePath(baseName);
+            const mimeType = jpegOnly ? 'image/jpeg' : 'image/png';
+            const ext = jpegOnly ? '.jpg' : '.png';
             const frames = (sourceFrames && sourceFrames.length > 0)
                 ? sourceFrames
                 : (state.previewFrames.length > 0 ? state.previewFrames : state.workingFrames);
             for (let i = 0; i < frames.length; i++) {
                 const canvas = frames[i];
-                const blob = await canvasToBlob(canvas);
+                const blob = await canvasToBlob(canvas, mimeType);
                 const arrayBuffer = await blob.arrayBuffer();
                 const img = await loadImageFromBlob(blob);
-                img._is2x = !!canvas._is2x;
+                img._is2x = jpegOnly ? false : !!canvas._is2x;
                 img._isRootLevel = !!canvas._isRootLevel;
                 img._isTransparent1x1 = !!canvas._isTransparent1x1;
                 img._isBlankPlaceholder = !!canvas._isBlankPlaceholder;
                 img._keyImageHeightOffset1x = Number(canvas._keyImageHeightOffset1x) || 0;
                 img._keyImageHeightPadding1x = Number(canvas._keyImageHeightPadding1x) || 0;
                 const plainName = String(baseName || 'texture').split('/').pop();
-                const fileName = frames.length > 1 ? `${plainName}-${i}.png` : `${plainName}.png`;
+                const fileName = frames.length > 1 ? `${plainName}-${i}${ext}` : `${plainName}${ext}`;
                 serialized.push({
-                    file: new File([blob], fileName, { type: 'image/png' }),
+                    file: new File([blob], fileName, { type: mimeType }),
                     arrayBuffer,
                     img,
                     blob

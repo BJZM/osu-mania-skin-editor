@@ -218,13 +218,9 @@
                         }
                     }),
                     fixedLayer('song-select:star', '难度星星', 'fx', ['star'], ['star', 'difficulty'], { sceneAction: closeAction, fallbackRect: () => pctBox(62, 43, 18, 6) }),
-                    fixedLayer('song-select:menu-back', '返回按钮', 'button', ['menu-back', 'menu-back-over'], ['menu-back', 'menu-back-over', 'back'], {
+                    fixedLayer('song-select:menu-back', '返回按钮', 'button', ['menu-back'], ['menu-back', 'back'], {
                         sceneAction: closeAction,
                         resolveRect: (ctx) => (ctx.hits && ctx.hits.footer && ctx.hits.footer.back) ? normalizeRectPct(ctx.hits.footer.back, ctx.width, ctx.height) : pctBox(0, 88, 17, 12)
-                    }),
-                    fixedLayer('song-select:menu-osu', '右下角 osu! 标志', 'fx', ['menu-osu'], ['menu-osu', 'cookie', 'logo'], {
-                        sceneAction: closeAction,
-                        resolveRect: (ctx) => (ctx.hits && ctx.hits.footer && ctx.hits.footer.cookie) ? normalizeRectPct(ctx.hits.footer.cookie, ctx.width, ctx.height) : pctBox(84, 76, 16, 24)
                     })
                 ]
             },
@@ -265,9 +261,9 @@
             id: 'pause-buttons',
             title: '操作按钮',
             items: [
-                fixedLayer('pause:continue', '继续按钮', 'button', ['pause-continue', 'pause-continue-hover'], ['pause-continue', 'pause-continue-hover', 'continue'], { resolveRect: pauseBtnRect('continue', [37, 23, 26, 12]) }),
-                fixedLayer('pause:retry', '重试按钮', 'button', ['pause-retry', 'pause-retry-hover'], ['pause-retry', 'pause-retry-hover', 'retry'], { resolveRect: pauseBtnRect('retry', [37, 46, 26, 12]) }),
-                fixedLayer('pause:back', '返回菜单按钮', 'button', ['pause-back', 'pause-back-hover'], ['pause-back', 'pause-back-hover', 'back'], { resolveRect: pauseBtnRect('back', [37, 69, 26, 12]) })
+                fixedLayer('pause:continue', '继续按钮', 'button', ['pause-continue'], ['pause-continue', 'continue'], { resolveRect: pauseBtnRect('continue', [37, 23, 26, 12]) }),
+                fixedLayer('pause:retry', '重试按钮', 'button', ['pause-retry'], ['pause-retry', 'retry'], { resolveRect: pauseBtnRect('retry', [37, 46, 26, 12]) }),
+                fixedLayer('pause:back', '返回菜单按钮', 'button', ['pause-back'], ['pause-back', 'back'], { resolveRect: pauseBtnRect('back', [37, 69, 26, 12]) })
             ]
         }
     ];
@@ -278,8 +274,8 @@
             id: 'fail-buttons',
             title: '操作按钮',
             items: [
-                fixedLayer('fail:retry', '重试按钮', 'button', ['pause-retry', 'pause-retry-hover'], ['pause-retry', 'pause-retry-hover', 'retry'], { resolveRect: pauseBtnRect('retry', [37, 46, 26, 12]) }),
-                fixedLayer('fail:back', '返回菜单按钮', 'button', ['pause-back', 'pause-back-hover'], ['pause-back', 'pause-back-hover', 'back'], { resolveRect: pauseBtnRect('back', [37, 69, 26, 12]) })
+                fixedLayer('fail:retry', '重试按钮', 'button', ['pause-retry'], ['pause-retry', 'retry'], { resolveRect: pauseBtnRect('retry', [37, 46, 26, 12]) }),
+                fixedLayer('fail:back', '返回菜单按钮', 'button', ['pause-back'], ['pause-back', 'back'], { resolveRect: pauseBtnRect('back', [37, 69, 26, 12]) })
             ]
         }
     ];
@@ -316,7 +312,7 @@
                             ? normalizeRectPct(ctx.hits.title, ctx.width, ctx.height)
                             : p1Rect((_c, w, h, s) => normalizeRectPct({ x: Math.max(0, w - 270 * s), y: 4 * s, w: 246 * s, h: 90 * s }, w, h))(ctx)
                     }),
-                    fixedLayer('ranking:menu-back', '返回按钮', 'button', ['menu-back', 'menu-back-over'], ['menu-back', 'menu-back-over', 'back'], { resolveRect: pauseBtnRect('back', [0, 88, 17, 12]) })
+                    fixedLayer('ranking:menu-back', '返回按钮', 'button', ['menu-back'], ['menu-back', 'back'], { resolveRect: pauseBtnRect('back', [0, 88, 17, 12]) })
                 ]
             },
             {
@@ -349,7 +345,7 @@
                             ? normalizeRectPct(ctx.hits.winner, ctx.width, ctx.height)
                             : p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: Math.max(660 * s, w - 420 * s) - 105 * s, y: 204 * s - sp, w: 210 * s, h: 72 * s }, w, h))(ctx)
                     }),
-                    fixedLayer('ranking:retry', '重试按钮', 'button', ['ranking-retry', 'ranking-retry-over'], ['ranking-retry', 'ranking-retry-over', 'retry'], {
+                    fixedLayer('ranking:retry', '重试按钮', 'button', ['pause-retry'], ['pause-retry', 'retry'], {
                         sceneAction: p1,
                         resolveRect: (ctx) => {
                             const hit = ctx.hits && findHitById(ctx.hits.buttons, 'retry');
@@ -358,7 +354,7 @@
                             return normalizeRectPct({ x: w - 200 * s, y: 548 * s - rankingScrollPx(ctx), w: 180 * s, h: 56 * s }, w, h);
                         }
                     }),
-                    fixedLayer('ranking:replay', '回放按钮', 'button', ['ranking-replay', 'ranking-replay-over'], ['ranking-replay', 'ranking-replay-over', 'replay'], {
+                    fixedLayer('ranking:replay', '回放按钮', 'button', ['pause-replay'], ['pause-replay', 'replay'], {
                         sceneAction: p1,
                         resolveRect: (ctx) => {
                             const hit = ctx.hits && findHitById(ctx.hits.buttons, 'replay');

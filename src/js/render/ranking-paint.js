@@ -445,44 +445,17 @@
     /**
      * Resolve primary or fallback button texture, honoring explicit 1x1/blank user suppression.
      */
-    function resolveActionButtonTexture(view, sh, spec, isHovered) {
-        const candidates = spec.fallbackTexName ? [spec.texName, spec.fallbackTexName] : [spec.texName];
-        let matchedBaseName = null;
-        let matchedBaseTex = null;
-        for (let i = 0; i < candidates.length; i++) {
-            const name = candidates[i];
-            const baseTex = view.getTexture(name);
-            const hasUserEntry = view.hasUserTexture ? view.hasUserTexture(name) : false;
-            if (hasUserEntry && sh.isSuppressedBlank(baseTex)) {
-                return { suppressed: true, tex: null };
-            }
-            if (sh.sdBox(baseTex)) {
-                matchedBaseName = name;
-                matchedBaseTex = baseTex;
-                break;
-            }
+    function resolveActionButtonTexture(view, sh, spec) {
+        const name = spec.texName;
+        const baseTex = view.getTexture(name);
+        const hasUserEntry = view.hasUserTexture ? view.hasUserTexture(name) : false;
+        if (hasUserEntry && sh.isSuppressedBlank(baseTex)) {
+            return { suppressed: true, tex: null };
         }
-        if (!matchedBaseTex) {
-            return { suppressed: false, tex: null };
+        if (sh.sdBox(baseTex)) {
+            return { suppressed: false, tex: baseTex };
         }
-        if (isHovered) {
-            // 专属基础图已配置时仅读取自身 -over/-hover；跨槽回退到 pause-* 时允许 ranking-*-over/hover 优先。
-            const hoverPrefixes = matchedBaseName === spec.texName
-                ? [spec.texName]
-                : [spec.texName, matchedBaseName];
-            for (let i = 0; i < hoverPrefixes.length; i++) {
-                const prefix = hoverPrefixes[i];
-                const overTex = view.getTexture(prefix + '-over');
-                if (sh.sdBox(overTex)) {
-                    return { suppressed: false, tex: overTex };
-                }
-                const hoverTex = view.getTexture(prefix + '-hover');
-                if (sh.sdBox(hoverTex)) {
-                    return { suppressed: false, tex: hoverTex };
-                }
-            }
-        }
-        return { suppressed: false, tex: matchedBaseTex };
+        return { suppressed: false, tex: null };
     }
 
     function drawRightActionButton(ctx, view, s, spec) {
@@ -492,7 +465,7 @@
         const cy = spec.y768 * s;
         const rightEdge = view.width - 20 * s;
 
-        const resolved = resolveActionButtonTexture(view, sh, spec, isHovered);
+        const resolved = resolveActionButtonTexture(view, sh, spec);
         if (resolved.suppressed) {
             const fbW = 160 * s;
             const fbH = 54 * s;
@@ -1099,15 +1072,13 @@
 
         const retryHit = drawRightActionButton(ctx, view, s, {
             id: 'retry',
-            texName: 'ranking-retry',
-            fallbackTexName: 'pause-retry',
+            texName: 'pause-retry',
             y768: 576,
             label: 'Retry'
         });
         const replayHit = drawRightActionButton(ctx, view, s, {
             id: 'replay',
-            texName: 'ranking-replay',
-            fallbackTexName: 'pause-replay',
+            texName: 'pause-replay',
             y768: 672,
             label: 'Replay'
         });

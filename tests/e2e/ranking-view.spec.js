@@ -408,8 +408,8 @@ test.describe('结算页面 (Ranking Screen)', () => {
           bgImage: null,
           getTexture: (name) => {
             if (name === 'ranking-perfect') return perfectImg;
-            if (name === 'ranking-retry') return retryImg;
-            if (name === 'ranking-replay') return replayImg;
+            if (name === 'pause-retry') return retryImg;
+            if (name === 'pause-replay') return replayImg;
             return null;
           },
           getDefaultTexture: () => null,

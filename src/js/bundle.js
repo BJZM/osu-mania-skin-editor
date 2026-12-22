@@ -1449,6 +1449,7 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '已导入已有贴图': 'Imported existing texture',
                 '无法读取所选贴图并应用到该界面贴图。': 'Unable to read the selected texture and apply it to this interface texture.',
                 '菜单背景图': 'Menu background',
+                '主菜单、选歌页面与结算页面共用的背景底图；在 osu!stable 中必须导出为 menu-background.jpg，且需拥有 osu!supporter 并关闭季节背景才会显示，存在谱面背景时优先显示谱面背景 (menu-background.jpg)。': 'Shared background texture for the main menu, song select, and results screens; in osu!stable it must be exported as menu-background.jpg and requires osu!supporter with seasonal backgrounds disabled to display, while beatmap backgrounds take priority when present (menu-background.jpg).',
                 '选歌页面与结算页面共用的背景底图；存在谱面背景时优先显示谱面背景，仅无谱面背景或使用特定布局时可见 (menu-background)。': 'Shared background texture for song select and results screens; beatmap backgrounds take priority when present, so this is visible only without a beatmap background or in specific layouts (menu-background).',
                 '选歌顶栏贴图': 'Song select top bar',
                 '选歌页面顶部横向标题栏贴图；绘制时从左上角起铺，宽度不足屏幕时沿最右侧 2px 向右拉伸铺满全宽，若皮肤使用整屏 selection-mode / mode-mania-small 边框则可能被整屏框覆盖 (songselect-top)。': 'Top horizontal header bar texture on song select; drawn from the top-left and stretched across the remaining width from its rightmost 2px when narrower than the screen, and may be covered if the skin uses a fullscreen selection-mode or mode-mania-small frame (songselect-top).',
@@ -1490,6 +1491,7 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '选歌背景脉冲图标': 'Song select pulse mode icon',
                 '选歌页面中央以加法混合随节拍闪烁的背景模式标志贴图 (mode-mania)。': 'Center background mode emblem pulsing additively to the beat in song select (mode-mania).',
                 '难度星级星星贴图': 'Difficulty star',
+                '选歌轮盘卡片中显示的难度星级星星贴图 (star)。': 'Difficulty star texture shown on song select carousel cards (star).',
                 '选歌轮盘卡片与结算页面评分条共用的星级星星贴图 (star)。': 'Shared star texture for carousel difficulty ratings and the results rating bar (star).',
                 '背景飘星粒子贴图': 'Floating star particle',
                 '选歌页面背景中横向飘动的星星粒子贴图 (star2)。': 'Drifting background star particle texture on the song select screen (star2).',
@@ -1548,6 +1550,7 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '继续按钮悬停贴图': 'Continue button hover',
                 '鼠标悬停在暂停页面继续按钮上时显示的贴图 (pause-continue-hover)。': 'Hover texture for the Continue button on the pause screen (pause-continue-hover).',
                 '重试按钮贴图': 'Retry button',
+                '暂停页面、失败页面与结算页面共用的 Retry 重试按钮贴图 (pause-retry)。': 'Shared Retry button texture for the pause, fail, and results screens (pause-retry).',
                 '暂停页面与失败页面共用的 Retry 重试按钮贴图 (pause-retry)。': 'Shared Retry button texture for the pause and fail screens (pause-retry).',
                 '重试按钮悬停贴图': 'Retry button hover',
                 '鼠标悬停在暂停或失败页面重试按钮上时显示的贴图 (pause-retry-hover)。': 'Hover texture for the Retry button on the pause and fail screens (pause-retry-hover).',
@@ -1608,6 +1611,7 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '结算重试按钮悬停贴图': 'Results Retry button hover',
                 '鼠标悬停在结算页面重试按钮上时显示的贴图 (ranking-retry-over / ranking-retry-hover)。': 'Hover texture for the Retry button on the results screen (ranking-retry-over / ranking-retry-hover).',
                 '结算回放按钮贴图': 'Results Replay button',
+                '结算页面右侧 Replay 查看回放按钮贴图，osu!stable 实际读取 pause-replay (pause-replay)。': 'Replay button texture on the right side of the results screen; osu!stable loads pause-replay (pause-replay).',
                 '结算页面右侧 Replay 查看回放按钮默认贴图 (ranking-replay)。': 'Default Replay button texture on the results screen (ranking-replay).',
                 '结算回放按钮悬停贴图': 'Results Replay button hover',
                 '鼠标悬停在结算页面回放按钮上时显示的贴图 (ranking-replay-over / ranking-replay-hover)。': 'Hover texture for the Replay button on the results screen (ranking-replay-over / ranking-replay-hover).',
@@ -1646,6 +1650,7 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '连击数字 (0–9)': 'Combo digits (0–9)',
                 '轨道中央实时连击计数显示的 0–9 数字贴图。': '0–9 digit textures for the center playfield combo counter.',
                 '页面框架与轮盘': 'Page frame & carousel',
+                '选歌界面的背景底图、顶栏、底栏、曲目轮盘卡片与分组页签。': 'Background, top/bottom bars, song carousel card, and grouping tab.',
                 '选歌界面的背景底图、顶栏、底栏、曲目轮盘卡片、分组页签与右下角标志。': 'Background, top/bottom bars, song carousel card, grouping tab, and osu! emblem.',
                 '底栏操作按钮': 'Bottom bar buttons',
                 '选歌底栏的返回、模式、Mod、随机与选项按钮及其悬停状态与 Mania 小图标。': 'Back, Mode, Mods, Random, and Options buttons with hover states and small mania icon.',
@@ -1666,10 +1671,12 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '页面叠加层': 'Pause overlay',
                 '暂停游玩时覆盖在暗化画面上方的装饰叠加层贴图。': 'Overlay texture displayed over the dimmed playfield while paused.',
                 '暂停操作按钮': 'Pause buttons',
+                '暂停界面的继续、重试与返回菜单按钮贴图。': 'Continue, Retry, and Back button textures on the pause screen.',
                 '暂停界面的继续、重试与返回菜单按钮及其悬停状态贴图。': 'Continue, Retry, and Back buttons with hover states on the pause screen.',
                 '失败页面背景': 'Fail background',
                 '游玩失败时铺满屏幕的背景贴图。': 'Fullscreen background texture shown on the fail screen.',
                 '失败操作按钮': 'Fail buttons',
+                '失败界面与暂停界面共用的重试与返回菜单按钮贴图。': 'Retry and Back button textures shared with the pause screen.',
                 '失败界面与暂停界面共用的重试、返回菜单按钮及其悬停状态贴图。': 'Retry and Back buttons with hover states shared with the pause screen.',
                 '结算面板与标题': 'Panel & title',
                 '结算页面主数据底板与右上角 Ranking 标题贴图。': 'Main results panel frame and top-right Ranking header texture.',
@@ -1682,7 +1689,13 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
                 '数据标签与表现曲线': 'Stats labels & performance graph',
                 '最大连击标签、准度标签与下方表现曲线底框贴图。': 'Max Combo label, Accuracy label, and performance graph frame textures.',
                 '结算操作按钮': 'Results buttons',
+                '结算页面右侧的查看回放按钮贴图。': 'Replay button texture on the right side of the results screen.',
+                '结算页面右侧的重试与查看回放按钮贴图。': 'Retry and Replay button textures on the results screen.',
                 '结算页面右侧的重试与查看回放按钮及其悬停状态贴图。': 'Retry and Replay buttons with hover states on the results screen.',
+                '共用操作按钮': 'Shared action buttons',
+                '与选歌、暂停及失败页面共用的返回与重试按钮贴图。': 'Back and Retry button textures shared with the song select, pause, and fail screens.',
+                '共用返回按钮': 'Shared back button',
+                '与选歌页面共用的左下角返回按钮贴图。': 'Bottom-left Back button texture shared with song select.',
                 '第 2 页在线排行横幅': 'Page 2 online ranking banner',
                 '结算第 2 页在线排行左/中/右三段横幅贴图。': 'Left, middle, and right online ranking banner textures on page 2.',
                 '第 2 页个人资料与筛选控件': 'Page 2 profile & filter controls',
@@ -5647,14 +5660,12 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
 
         const SKIN_INI_PARAM_SCHEMA_PAGE_TEXTURES = [
             // 选歌页面（含 Mod 图标与模式切换）
-            createFixedPageTextureSchema('选歌页面', 'menu-background', '菜单背景图', '选歌页面与结算页面共用的背景底图；存在谱面背景时优先显示谱面背景，仅无谱面背景或使用特定布局时可见 (menu-background)。'),
+            createFixedPageTextureSchema('选歌页面', 'menu-background', '菜单背景图', '主菜单、选歌页面与结算页面共用的背景底图；在 osu!stable 中必须导出为 menu-background.jpg，且需拥有 osu!supporter 并关闭季节背景才会显示，存在谱面背景时优先显示谱面背景 (menu-background.jpg)。'),
             createFixedPageTextureSchema('选歌页面', 'songselect-top', '选歌顶栏贴图', '选歌页面顶部横向标题栏贴图；绘制时从左上角起铺，宽度不足屏幕时沿最右侧 2px 向右拉伸铺满全宽，若皮肤使用整屏 selection-mode / mode-mania-small 边框则可能被整屏框覆盖 (songselect-top)。'),
             createFixedPageTextureSchema('选歌页面', 'songselect-bottom', '选歌底栏贴图', '选歌页面底部操作栏的背景贴图 (songselect-bottom)。'),
             createFixedPageTextureSchema('选歌页面', 'menu-button-background', '曲目轮盘通用卡片底板', '选歌页面右侧轮盘中曲目组、单难度卡片及分组折叠/展开头共用的通用卡片底板贴图，按选中与展开状态乘色区分 (menu-button-background)。'),
             createFixedPageTextureSchema('选歌页面', 'selection-tab', '分组选项卡贴图', '选歌页面右上角分组标签页签的背景贴图 (selection-tab)。'),
-            createFixedPageTextureSchema('选歌页面', 'menu-osu', '右下角 osu! 标志', '选歌页面右下角随节拍跳动的 osu! Cookie 图标贴图 (menu-osu)。'),
             createFixedPageTextureSchema('选歌页面', 'menu-back', '返回按钮贴图 (Back)', '选歌页面与结算页面左下角共用的返回按钮贴图 (menu-back)。', null, ['结算页面']),
-            createFixedPageTextureSchema('选歌页面', 'menu-back-over', '返回按钮悬停贴图 (Back)', '鼠标悬停在返回按钮上时叠加的贴图 (menu-back-over / menu-back-hover)。', ['menu-back-over', 'menu-back-hover'], ['结算页面']),
             createFixedPageTextureSchema('选歌页面', 'selection-mode', '底栏模式按钮贴图', '选歌页面底栏 Mode 按钮默认贴图；除默认底栏按钮外，部分皮肤会放入整屏尺寸贴图来绘制整套选歌 HUD 外框（此时默认顶栏、底栏与 Logo 将被遮挡）(selection-mode)。'),
             createFixedPageTextureSchema('选歌页面', 'selection-mode-over', '底栏模式按钮悬停贴图', '鼠标悬停在选歌底栏 Mode 按钮上时叠加的贴图 (selection-mode-over)。'),
             createFixedPageTextureSchema('选歌页面', 'selection-mods', '底栏 Mod 按钮贴图', '选歌页面底栏 Mods 按钮默认贴图 (selection-mods)。'),
@@ -5681,11 +5692,8 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
             // 暂停页面
             createFixedPageTextureSchema('暂停页面', 'pause-overlay', '暂停叠加层贴图', '暂停页面在暗化游玩画面上方居中叠加的装饰底图 (pause-overlay)。'),
             createFixedPageTextureSchema('暂停页面', 'pause-continue', '继续按钮贴图', '暂停页面中 Continue 继续游玩按钮贴图 (pause-continue)。'),
-            createFixedPageTextureSchema('暂停页面', 'pause-continue-hover', '继续按钮悬停贴图', '鼠标悬停在暂停页面继续按钮上时显示的贴图 (pause-continue-hover)。'),
-            createFixedPageTextureSchema('暂停页面', 'pause-retry', '重试按钮贴图', '暂停页面与失败页面共用的 Retry 重试按钮贴图 (pause-retry)。', null, ['失败页面']),
-            createFixedPageTextureSchema('暂停页面', 'pause-retry-hover', '重试按钮悬停贴图', '鼠标悬停在暂停或失败页面重试按钮上时显示的贴图 (pause-retry-hover)。', null, ['失败页面']),
+            createFixedPageTextureSchema('暂停页面', 'pause-retry', '重试按钮贴图', '暂停页面、失败页面与结算页面共用的 Retry 重试按钮贴图 (pause-retry)。', null, ['失败页面', '结算页面']),
             createFixedPageTextureSchema('暂停页面', 'pause-back', '返回菜单按钮贴图', '暂停页面与失败页面共用的 Back 返回菜单按钮贴图 (pause-back)。', null, ['失败页面']),
-            createFixedPageTextureSchema('暂停页面', 'pause-back-hover', '返回菜单按钮悬停贴图', '鼠标悬停在暂停或失败页面返回菜单按钮上时显示的贴图 (pause-back-hover)。', null, ['失败页面']),
 
             // 失败页面
             createFixedPageTextureSchema('失败页面', 'fail-background', '失败背景贴图', '失败页面在暗化游玩画面上方全屏铺满的背景贴图 (fail-background)。'),
@@ -5714,10 +5722,7 @@ window.DEFAULT_SKIN_SOUND_ASSETS = window.DEFAULT_SKIN_HITSOUND_ASSETS;
             createFixedPageTextureSchema('结算页面', 'ranking-maxcombo', 'Max Combo 标签贴图', '结算页面最大连击数上方的标题贴图 (ranking-maxcombo)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-accuracy', 'Accuracy 标签贴图', '结算页面准度上方的标题贴图 (ranking-accuracy)。'),
             createFixedPageTextureSchema('结算页面', 'ranking-graph', '表现曲线底图', '结算页面第 1 页下方表现曲线区底框贴图，程序会在该贴图上方叠加绘制绿色准度/生命折线 (ranking-graph)。'),
-            createFixedPageTextureSchema('结算页面', 'ranking-retry', '结算重试按钮贴图', '结算页面右侧 Retry 重试按钮默认贴图 (ranking-retry)。', ['ranking-retry', 'pause-retry']),
-            createFixedPageTextureSchema('结算页面', 'ranking-retry-over', '结算重试按钮悬停贴图', '鼠标悬停在结算页面重试按钮上时显示的贴图 (ranking-retry-over / ranking-retry-hover)。', ['ranking-retry-over', 'ranking-retry-hover']),
-            createFixedPageTextureSchema('结算页面', 'ranking-replay', '结算回放按钮贴图', '结算页面右侧 Replay 查看回放按钮默认贴图 (ranking-replay)。', ['ranking-replay', 'pause-replay']),
-            createFixedPageTextureSchema('结算页面', 'ranking-replay-over', '结算回放按钮悬停贴图', '鼠标悬停在结算页面回放按钮上时显示的贴图 (ranking-replay-over / ranking-replay-hover)。', ['ranking-replay-over', 'ranking-replay-hover'])
+            createFixedPageTextureSchema('结算页面', 'pause-replay', '结算回放按钮贴图', '结算页面右侧 Replay 查看回放按钮贴图，osu!stable 实际读取 pause-replay (pause-replay)。')
         ];
 
         const api = Object.freeze({
@@ -16340,7 +16345,6 @@ async function getBeatmapDecoder() {
         const hovered = !!opts.hovered;
         const getTextureFn = opts.getTexture;
         const back = getTextureFn('menu-back');
-        const backOver = hovered ? (getTextureFn('menu-back-over') || getTextureFn('menu-back-hover')) : null;
         const backBox = sdBox(back);
         const backOverflow = backBox && (backBox.w > 420 || backBox.h > 280);
         const backW = (backBox && !backOverflow ? backBox.w : 140) * s;
@@ -16350,17 +16354,12 @@ async function getBeatmapDecoder() {
             const dw = backBox.w * s;
             const dh = backBox.h * s;
             ctx.drawImage(back, 0, bottom - dh, dw, dh);
-            if (hovered) {
-                if (usable(backOver)) {
-                    const overBox = sdBox(backOver);
-                    ctx.drawImage(backOver, 0, bottom - overBox.h * s, overBox.w * s, overBox.h * s);
-                } else if (!backOverflow) {
-                    ctx.save();
-                    ctx.globalCompositeOperation = 'lighter';
-                    ctx.globalAlpha = 0.22;
-                    ctx.drawImage(back, 0, bottom - dh, dw, dh);
-                    ctx.restore();
-                }
+            if (hovered && !backOverflow) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = 0.22;
+                ctx.drawImage(back, 0, bottom - dh, dw, dh);
+                ctx.restore();
             }
             return { x: 0, y: bottom - Math.min(backH, footerH), w: Math.min(backW, 220 * s), h: Math.min(backH, footerH) };
         }
@@ -18076,10 +18075,8 @@ async function getBeatmapDecoder() {
         const logoR = 119 * s * scale;
         const cx = view.width - 66 * s;
         const cy = view.height - 51 * s;
-        const logo = view.getTexture('menu-osu');
-        if (sh.isSuppressedBlank(logo)) {
-            return { x: cx - logoR, y: cy - logoR, w: logoR * 2, h: logoR * 2 };
-        }
+        // osu!stable 中 menu-osu 由 SkinSource.Osu 内置加载，不可通过皮肤包替换
+        const logo = view.getDefaultTexture ? view.getDefaultTexture('menu-osu') : view.getTexture('menu-osu');
         if (sh.usable(logo)) {
             ctx.drawImage(logo, cx - logoR, cy - logoR, logoR * 2, logoR * 2);
             return { x: cx - logoR, y: cy - logoR, w: logoR * 2, h: logoR * 2 };
@@ -20104,6 +20101,7 @@ async function getBeatmapDecoder() {
                 state: ensureModState(),
                 hoverId: modHoverId,
                 getTexture: function (name) { return getTexture(name, now); },
+            getDefaultTexture: function (name) { return sh.getDefaultTexture(name, now, images); },
                 hasUserTexture: sh.hasUserTextureEntry
             });
             modHoverId = null;
@@ -20290,6 +20288,7 @@ async function getBeatmapDecoder() {
             customBottom: sh.hasUserTextureEntry('songselect-bottom'),
             customStar2: sh.hasCustomTexture('star2'),
             getTexture: function (name) { return getTexture(name, now); },
+            getDefaultTexture: function (name) { return sh.getDefaultTexture(name, now, images); },
             drawModeOverlay: (modeMenuOpen && ModeMenu()) ? function () {
                 return ModeMenu().draw(ctx, {
                     width: width,
@@ -20298,6 +20297,7 @@ async function getBeatmapDecoder() {
                     mouse: mouse,
                     hoverId: modeHoverId,
                     getTexture: function (name) { return getTexture(name, now); },
+            getDefaultTexture: function (name) { return sh.getDefaultTexture(name, now, images); },
                     hasUserTexture: sh.hasUserTextureEntry
                 });
             } : null,
@@ -20614,8 +20614,7 @@ async function getBeatmapDecoder() {
             const scaleMul = hoverScales[def.id] || 1;
 
             const baseTex = view.getTexture ? view.getTexture(def.texName) : null;
-            const hoverTex = (isHovered && view.getTexture) ? view.getTexture(def.texName + '-hover') : null;
-            const activeTex = (hoverTex && !sh.isSuppressedBlank(hoverTex)) ? hoverTex : baseTex;
+            const activeTex = baseTex;
             const hasUserEntry = view.hasUserTexture ? view.hasUserTexture(def.texName) : false;
 
             let hitRect;
@@ -21465,44 +21464,17 @@ async function getBeatmapDecoder() {
     /**
      * Resolve primary or fallback button texture, honoring explicit 1x1/blank user suppression.
      */
-    function resolveActionButtonTexture(view, sh, spec, isHovered) {
-        const candidates = spec.fallbackTexName ? [spec.texName, spec.fallbackTexName] : [spec.texName];
-        let matchedBaseName = null;
-        let matchedBaseTex = null;
-        for (let i = 0; i < candidates.length; i++) {
-            const name = candidates[i];
-            const baseTex = view.getTexture(name);
-            const hasUserEntry = view.hasUserTexture ? view.hasUserTexture(name) : false;
-            if (hasUserEntry && sh.isSuppressedBlank(baseTex)) {
-                return { suppressed: true, tex: null };
-            }
-            if (sh.sdBox(baseTex)) {
-                matchedBaseName = name;
-                matchedBaseTex = baseTex;
-                break;
-            }
+    function resolveActionButtonTexture(view, sh, spec) {
+        const name = spec.texName;
+        const baseTex = view.getTexture(name);
+        const hasUserEntry = view.hasUserTexture ? view.hasUserTexture(name) : false;
+        if (hasUserEntry && sh.isSuppressedBlank(baseTex)) {
+            return { suppressed: true, tex: null };
         }
-        if (!matchedBaseTex) {
-            return { suppressed: false, tex: null };
+        if (sh.sdBox(baseTex)) {
+            return { suppressed: false, tex: baseTex };
         }
-        if (isHovered) {
-            // 专属基础图已配置时仅读取自身 -over/-hover；跨槽回退到 pause-* 时允许 ranking-*-over/hover 优先。
-            const hoverPrefixes = matchedBaseName === spec.texName
-                ? [spec.texName]
-                : [spec.texName, matchedBaseName];
-            for (let i = 0; i < hoverPrefixes.length; i++) {
-                const prefix = hoverPrefixes[i];
-                const overTex = view.getTexture(prefix + '-over');
-                if (sh.sdBox(overTex)) {
-                    return { suppressed: false, tex: overTex };
-                }
-                const hoverTex = view.getTexture(prefix + '-hover');
-                if (sh.sdBox(hoverTex)) {
-                    return { suppressed: false, tex: hoverTex };
-                }
-            }
-        }
-        return { suppressed: false, tex: matchedBaseTex };
+        return { suppressed: false, tex: null };
     }
 
     function drawRightActionButton(ctx, view, s, spec) {
@@ -21512,7 +21484,7 @@ async function getBeatmapDecoder() {
         const cy = spec.y768 * s;
         const rightEdge = view.width - 20 * s;
 
-        const resolved = resolveActionButtonTexture(view, sh, spec, isHovered);
+        const resolved = resolveActionButtonTexture(view, sh, spec);
         if (resolved.suppressed) {
             const fbW = 160 * s;
             const fbH = 54 * s;
@@ -22119,15 +22091,13 @@ async function getBeatmapDecoder() {
 
         const retryHit = drawRightActionButton(ctx, view, s, {
             id: 'retry',
-            texName: 'ranking-retry',
-            fallbackTexName: 'pause-retry',
+            texName: 'pause-retry',
             y768: 576,
             label: 'Retry'
         });
         const replayHit = drawRightActionButton(ctx, view, s, {
             id: 'replay',
-            texName: 'ranking-replay',
-            fallbackTexName: 'pause-replay',
+            texName: 'pause-replay',
             y768: 672,
             label: 'Replay'
         });
@@ -22472,13 +22442,9 @@ async function getBeatmapDecoder() {
             'ranking-' + previewGrade,
             'ranking-perfect',
             'ranking-winner',
-            'ranking-retry',
-            'ranking-replay',
             'pause-retry',
             'pause-replay',
-            'menu-back',
-            'menu-back-over',
-            'menu-back-hover'
+            'menu-back'
         ];
         for (let i = 0; i < keys.length; i++) {
             if (sh.hasAnimatedTexture(keys[i])) return true;
@@ -29158,10 +29124,6 @@ void primeDefaultSkin();
                         return normCand && normCand.toLowerCase() === actual.toLowerCase();
                     });
                 if (sameSlotAliases.length > 0) {
-                    if (/^ranking-(?:retry|replay)(?:-over)?$/i.test(canonical) &&
-                        /^pause-(?:retry|replay)(?:-(?:over|hover))?$/i.test(actual)) {
-                        return true;
-                    }
                     return false;
                 }
             }
@@ -29176,14 +29138,7 @@ void primeDefaultSkin();
             return isFixedSkinAssetCrossSlotFallback(p, resolved) ? canonical : resolved.name;
         }
 
-        const PAGE_TEXTURE_HOVER_BASE_MAP = {
-            'menu-back-over': ['menu-back'],
-            'pause-continue-hover': ['pause-continue'],
-            'pause-retry-hover': ['pause-retry'],
-            'pause-back-hover': ['pause-back'],
-            'ranking-retry-over': ['ranking-retry', 'pause-retry'],
-            'ranking-replay-over': ['ranking-replay', 'pause-replay']
-        };
+        const PAGE_TEXTURE_HOVER_BASE_MAP = {};
 
         function resolveFixedSkinAssetByKeys(keys, candidates) {
             if (!Array.isArray(candidates) || candidates.length === 0) return null;
@@ -29305,20 +29260,7 @@ void primeDefaultSkin();
         // 通用贴图参数在 ini 未显式指定时的备选文件名列表 (按 osu! 官方回退规则排列)
         function getTextureParamFallbackCandidates(p, keys) {
             if (p && Array.isArray(p._fallbackCandidates) && p._fallbackCandidates.length > 0) {
-                const list = p._fallbackCandidates.slice();
-                if (p.key === 'ranking-retry-over' || p.key === 'ranking-replay-over') {
-                    const baseKey = p.key === 'ranking-retry-over' ? 'ranking-retry' : 'ranking-replay';
-                    const pauseBase = p.key === 'ranking-retry-over' ? 'pause-retry' : 'pause-replay';
-                    const hasUserRankingBase = typeof skinImageStore !== 'undefined' && skinImageStore &&
-                        !!getSkinAnimationFromStore(skinImageStore, baseKey, true);
-                    if (!hasUserRankingBase) {
-                        for (const suffix of ['-over', '-hover']) {
-                            const cand = `${pauseBase}${suffix}`;
-                            if (!list.includes(cand)) list.push(cand);
-                        }
-                    }
-                }
-                return list;
+                return p._fallbackCandidates.slice();
             }
             const lookup = TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
             const candidates = [];
@@ -38093,17 +38035,24 @@ void primeDefaultSkin();
                     const baseWithoutExt = entry.writePath.replace(/\.png$/i, '');
                     removeSkinArchivePathVariants(zip, `${baseWithoutExt}.jpg`);
                     removeSkinArchivePathVariants(zip, `${baseWithoutExt}.jpeg`);
+                } else if (/\.jpe?g$/i.test(entry.writePath)) {
+                    const baseWithoutExt = entry.writePath.replace(/\.jpe?g$/i, '');
+                    removeSkinArchivePathVariants(zip, `${baseWithoutExt}.png`);
+                    removeSkinArchivePathVariants(zip, `${baseWithoutExt}.jpg`);
+                    removeSkinArchivePathVariants(zip, `${baseWithoutExt}.jpeg`);
                 }
             }
 
             // 若替换的是 1x 普通贴图且没有对应的 2x 替换，移除旧 @2x，防止游戏优先读取旧高清贴图。
             for (const entry of replacementEntries) {
-                if (isHighResolutionSkinArchivePath(entry.writePath) || !/\.png$/i.test(entry.writePath)) continue;
-                const baseName = entry.writePath.replace(/\.png$/i, '');
-                const old2xName = `${baseName}@2x.png`;
-                if (!replacementPathKeys.has(normalizeSkinArchivePathKey(old2xName))) {
-                    removeSkinArchivePathVariants(zip, old2xName);
-                    removeSkinArchivePathVariants(zip, `${baseName}@2x.jpg`);
+                if (isHighResolutionSkinArchivePath(entry.writePath) || !/\.(?:png|jpe?g)$/i.test(entry.writePath)) continue;
+                const baseName = entry.writePath.replace(/\.(?:png|jpe?g)$/i, '');
+                const old2xPng = `${baseName}@2x.png`;
+                const old2xJpg = `${baseName}@2x.jpg`;
+                if (!replacementPathKeys.has(normalizeSkinArchivePathKey(old2xPng)) &&
+                    !replacementPathKeys.has(normalizeSkinArchivePathKey(old2xJpg))) {
+                    removeSkinArchivePathVariants(zip, old2xPng);
+                    removeSkinArchivePathVariants(zip, old2xJpg);
                     removeSkinArchivePathVariants(zip, `${baseName}@2x.jpeg`);
                 }
             }
@@ -41124,6 +41073,72 @@ void primeDefaultSkin();
 (function (window) {
         'use strict';
 
+        function isJpegOnlySkinTextureBase(basePath) {
+            const normalized = String(basePath || '')
+                .replace(/\\/g, '/')
+                .replace(/^\/+/, '')
+                .replace(/\.(png|jpg|jpeg)$/i, '')
+                .replace(/@2x$/i, '')
+                .toLowerCase();
+            return normalized === 'menu-background';
+        }
+
+        async function convertImageToJpegBuffer(img) {
+            const w = Math.max(1, img.naturalWidth || img.width || 1);
+            const h = Math.max(1, img.naturalHeight || img.height || 1);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+            }
+            const blob = await new Promise((resolve, reject) => {
+                canvas.toBlob((out) => {
+                    if (out) resolve(out);
+                    else reject(new Error('无法生成 JPG 数据'));
+                }, 'image/jpeg', 0.92);
+            });
+            return blob.arrayBuffer();
+        }
+
+        async function resolveUploadExportSpec(file, arrayBuffer, img, is2x, cleanRawBase, targetBase) {
+            const jpegOnly = isJpegOnlySkinTextureBase(cleanRawBase);
+            const effectiveIs2x = jpegOnly ? false : is2x;
+            img._is2x = effectiveIs2x;
+            let exportArrayBuffer = arrayBuffer;
+            if (jpegOnly) {
+                const isAlreadyJpeg = /^image\/jpe?g$/i.test(String(file && file.type || '')) ||
+                    /\.jpe?g$/i.test(String(file && file.name || ''));
+                if (!isAlreadyJpeg) exportArrayBuffer = await convertImageToJpegBuffer(img);
+            }
+            const ext = jpegOnly ? '.jpg' : '.png';
+            return {
+                jpegOnly,
+                effectiveIs2x,
+                exportArrayBuffer,
+                exportFilename: effectiveIs2x ? `${cleanRawBase}@2x${ext}` : `${cleanRawBase}${ext}`,
+                exportFilenameLower: effectiveIs2x ? `${targetBase}@2x${ext}` : `${targetBase}${ext}`,
+                oppExt: effectiveIs2x ? ext : `@2x${ext}`
+            };
+        }
+
+        function clearStaleJpegOnlyUploadEntries(keysToUpdate, cleanRawBase, targetBase) {
+            for (const k of keysToUpdate) {
+                const storeKey = normalizeSkinAssetStoreKey(k);
+                const existingEntry = skinImageStore && skinImageStore.get(storeKey);
+                if (existingEntry) existingEntry.static2x = null;
+                const existingFallback = skinFallbackImageStore && skinFallbackImageStore.get(storeKey);
+                if (existingFallback) existingFallback.static2x = null;
+            }
+            for (const staleSuffix of ['.png', '@2x.png', '@2x.jpg', '.jpeg', '@2x.jpeg']) {
+                userReplacedTextures.delete(`${cleanRawBase}${staleSuffix}`);
+                userReplacedTextures.delete(`${targetBase}${staleSuffix}`);
+            }
+        }
+
         function initTextureUploadUI() {
             // ===== 贴图上传规格选择弹窗管理系统 (1x 普通贴图 vs @2x 高清贴图) =====
             let pendingTextureUpload = null;
@@ -41167,11 +41182,11 @@ void primeDefaultSkin();
                     dimEl.textContent = `${p.img.width} × ${p.img.height} px (${kb} KB)`;
                 }
 
+                const isJpegOnly = isJpegOnlySkinTextureBase(p.cleanRawBase);
                 const file1xEl = document.getElementById('specFileName1x');
-                if (file1xEl) file1xEl.textContent = `导出文件名: ${p.cleanRawBase}.png`;
-
+                if (file1xEl) file1xEl.textContent = `导出文件名: ${p.cleanRawBase}.${isJpegOnly ? 'jpg' : 'png'}`;
                 const file2xEl = document.getElementById('specFileName2x');
-                if (file2xEl) file2xEl.textContent = `导出文件名: ${p.cleanRawBase}@2x.png`;
+                if (file2xEl) file2xEl.textContent = isJpegOnly ? `导出文件名: ${p.cleanRawBase}.jpg (osu!stable 仅支持 JPG)` : `导出文件名: ${p.cleanRawBase}@2x.png`;
 
                 const fileAnimEl = document.getElementById('specFileNameAnim');
                 if (fileAnimEl) fileAnimEl.textContent = `制作多帧序列: ${p.cleanRawBase}-0.png, ${p.cleanRawBase}-1.png...`;
@@ -41347,10 +41362,8 @@ void primeDefaultSkin();
                         targetBase = cleanRawBase.toLowerCase();
                     }
 
-                    const exportFilename = is2x ? `${cleanRawBase}@2x.png` : `${cleanRawBase}.png`;
-                    const exportFilenameLower = is2x ? `${targetBase}@2x.png` : `${targetBase}.png`;
-                    const curExt = is2x ? '@2x.png' : '.png';
-                    const oppExt = is2x ? '.png' : '@2x.png';
+                    const uploadSpec = await resolveUploadExportSpec(file, arrayBuffer, img, is2x, cleanRawBase, targetBase);
+                    const { jpegOnly: jpegOnlyTarget, effectiveIs2x, exportArrayBuffer, exportFilename, exportFilenameLower, oppExt } = uploadSpec;
                     const replacementParam = {
                         key: canonicalParamKey,
                         _trackLookup: targetKey,
@@ -41419,17 +41432,18 @@ void primeDefaultSkin();
                     }
 
                     // 强制写入内存图片仓库 (force = true)
+                    if (jpegOnlyTarget) clearStaleJpegOnlyUploadEntries(keysToUpdate, cleanRawBase, targetBase);
                     for (const k of keysToUpdate) {
-                        saveSkinAssetToStore(skinImageStore, k, img, is2x, true, true);
+                        saveSkinAssetToStore(skinImageStore, k, img, effectiveIs2x, true, true);
                         if (skinFallbackImageStore) {
-                            saveSkinAssetToStore(skinFallbackImageStore, k, img, is2x, true, true);
+                            saveSkinAssetToStore(skinFallbackImageStore, k, img, effectiveIs2x, true, true);
                         }
                     }
 
                     // 存入待导出打包文件列表
-                    userReplacedTextures.set(exportFilename, arrayBuffer);
+                    userReplacedTextures.set(exportFilename, exportArrayBuffer);
                     if (exportFilenameLower !== exportFilename) {
-                        userReplacedTextures.set(exportFilenameLower, arrayBuffer);
+                        userReplacedTextures.set(exportFilenameLower, exportArrayBuffer);
                     }
 
                     // 清除冲突的相反规格贴图条目，避免在导出或解析时混淆
@@ -47284,10 +47298,10 @@ void primeDefaultSkin();
                 {
                     key: 'songselect-frame',
                     name: '页面框架与轮盘',
-                    desc: '选歌界面的背景底图、顶栏、底栏、曲目轮盘卡片、分组页签与右下角标志。',
+                    desc: '选歌界面的背景底图、顶栏、底栏、曲目轮盘卡片与分组页签。',
                     keys: [
                         'menu-background', 'songselect-top', 'songselect-bottom',
-                        'menu-button-background', 'selection-tab', 'menu-osu'
+                        'menu-button-background', 'selection-tab'
                     ]
                 },
                 {
@@ -47295,7 +47309,7 @@ void primeDefaultSkin();
                     name: '底栏操作按钮',
                     desc: '选歌底栏的返回、模式、Mod、随机与选项按钮及其悬停状态与 Mania 小图标。',
                     keys: [
-                        'menu-back', 'menu-back-over',
+                        'menu-back',
                         'selection-mode', 'selection-mode-over',
                         'selection-mods', 'selection-mods-over',
                         'selection-random', 'selection-random-over',
@@ -47363,11 +47377,11 @@ void primeDefaultSkin();
                 {
                     key: 'pause-buttons',
                     name: '暂停操作按钮',
-                    desc: '暂停界面的继续、重试与返回菜单按钮及其悬停状态贴图。',
+                    desc: '暂停界面的继续、重试与返回菜单按钮贴图。',
                     keys: [
-                        'pause-continue', 'pause-continue-hover',
-                        'pause-retry', 'pause-retry-hover',
-                        'pause-back', 'pause-back-hover'
+                        'pause-continue',
+                        'pause-retry',
+                        'pause-back'
                     ]
                 }
             ],
@@ -47381,8 +47395,8 @@ void primeDefaultSkin();
                 {
                     key: 'fail-buttons',
                     name: '失败操作按钮',
-                    desc: '失败界面与暂停界面共用的重试、返回菜单按钮及其悬停状态贴图。',
-                    keys: ['pause-retry', 'pause-retry-hover', 'pause-back', 'pause-back-hover']
+                    desc: '失败界面与暂停界面共用的重试与返回菜单按钮贴图。',
+                    keys: ['pause-retry', 'pause-back']
                 }
             ],
             '结算页面': [
@@ -47425,14 +47439,14 @@ void primeDefaultSkin();
                 {
                     key: 'ranking-buttons',
                     name: '结算操作按钮',
-                    desc: '结算页面右侧的重试与查看回放按钮及其悬停状态贴图。',
-                    keys: ['ranking-retry', 'ranking-retry-over', 'ranking-replay', 'ranking-replay-over']
+                    desc: '结算页面右侧的查看回放按钮贴图。',
+                    keys: ['pause-replay']
                 },
                 {
                     key: 'ranking-shared',
-                    name: '共用返回按钮',
-                    desc: '与选歌页面共用的左下角返回按钮及其悬停图。',
-                    keys: ['menu-back', 'menu-back-over']
+                    name: '共用操作按钮',
+                    desc: '与选歌、暂停及失败页面共用的返回与重试按钮贴图。',
+                    keys: ['menu-back', 'pause-retry']
                 }
             ]
         };
@@ -49662,16 +49676,31 @@ void primeDefaultSkin();
             }
         }
 
+        function isJpegOnlyTexturePath(path) {
+            const normalized = String(path || '')
+                .replace(/\\/g, '/')
+                .replace(/^\/+/, '')
+                .replace(/\.(png|jpg|jpeg)$/i, '')
+                .replace(/@2x$/i, '')
+                .toLowerCase();
+            return normalized === 'menu-background';
+        }
+
         function persistTextureFramesAtPath(serialized, path, options = {}) {
             if (!serialized || serialized.length === 0) {
                 throw new Error('缺少要保存的贴图帧');
             }
             const normalizedPath = normalizeTextureLookupPath(path) || 'texture';
             const fallbackBase = normalizedPath.split('/').pop() || normalizedPath;
-            const is2x = !!serialized[0].img._is2x;
-            const currentSuffix = is2x ? '@2x.png' : '.png';
-            const oppositeSuffix = is2x ? '.png' : '@2x.png';
-            const imageFrames = serialized.map((frame) => frame.img);
+            const jpegOnly = isJpegOnlyTexturePath(normalizedPath);
+            const is2x = jpegOnly ? false : !!serialized[0].img._is2x;
+            const ext = jpegOnly ? '.jpg' : '.png';
+            const currentSuffix = is2x ? `@2x${ext}` : ext;
+            const oppositeSuffix = is2x ? ext : `@2x${ext}`;
+            const imageFrames = serialized.map((frame) => {
+                if (jpegOnly && frame && frame.img) frame.img._is2x = false;
+                return frame.img;
+            });
 
             recordSkinUndoBeforeChange(
                 `编辑贴图: ${path} (${serialized.length} 帧)`,
@@ -49777,12 +49806,25 @@ void primeDefaultSkin();
             }, 120);
         }
 
-        function canvasToBlob(canvas) {
+        function canvasToBlob(canvas, mimeType = 'image/png') {
+            let source = canvas;
+            if (mimeType === 'image/jpeg') {
+                const flat = document.createElement('canvas');
+                flat.width = Math.max(1, canvas.width || 1);
+                flat.height = Math.max(1, canvas.height || 1);
+                const flatCtx = flat.getContext('2d');
+                if (flatCtx) {
+                    flatCtx.fillStyle = '#000000';
+                    flatCtx.fillRect(0, 0, flat.width, flat.height);
+                    flatCtx.drawImage(canvas, 0, 0);
+                }
+                source = flat;
+            }
             return new Promise((resolve, reject) => {
-                canvas.toBlob((blob) => {
+                source.toBlob((blob) => {
                     if (blob) resolve(blob);
-                    else reject(new Error('无法生成 PNG 数据'));
-                }, 'image/png');
+                    else reject(new Error(mimeType === 'image/jpeg' ? '无法生成 JPG 数据' : '无法生成 PNG 数据'));
+                }, mimeType, mimeType === 'image/jpeg' ? 0.92 : undefined);
             });
         }
 
@@ -49802,24 +49844,27 @@ void primeDefaultSkin();
 
         async function serializeFrames(baseName, sourceFrames = null) {
             const serialized = [];
+            const jpegOnly = isJpegOnlyTexturePath(baseName);
+            const mimeType = jpegOnly ? 'image/jpeg' : 'image/png';
+            const ext = jpegOnly ? '.jpg' : '.png';
             const frames = (sourceFrames && sourceFrames.length > 0)
                 ? sourceFrames
                 : (state.previewFrames.length > 0 ? state.previewFrames : state.workingFrames);
             for (let i = 0; i < frames.length; i++) {
                 const canvas = frames[i];
-                const blob = await canvasToBlob(canvas);
+                const blob = await canvasToBlob(canvas, mimeType);
                 const arrayBuffer = await blob.arrayBuffer();
                 const img = await loadImageFromBlob(blob);
-                img._is2x = !!canvas._is2x;
+                img._is2x = jpegOnly ? false : !!canvas._is2x;
                 img._isRootLevel = !!canvas._isRootLevel;
                 img._isTransparent1x1 = !!canvas._isTransparent1x1;
                 img._isBlankPlaceholder = !!canvas._isBlankPlaceholder;
                 img._keyImageHeightOffset1x = Number(canvas._keyImageHeightOffset1x) || 0;
                 img._keyImageHeightPadding1x = Number(canvas._keyImageHeightPadding1x) || 0;
                 const plainName = String(baseName || 'texture').split('/').pop();
-                const fileName = frames.length > 1 ? `${plainName}-${i}.png` : `${plainName}.png`;
+                const fileName = frames.length > 1 ? `${plainName}-${i}${ext}` : `${plainName}${ext}`;
                 serialized.push({
-                    file: new File([blob], fileName, { type: 'image/png' }),
+                    file: new File([blob], fileName, { type: mimeType }),
                     arrayBuffer,
                     img,
                     blob
@@ -53907,13 +53952,9 @@ void primeDefaultSkin();
                         }
                     }),
                     fixedLayer('song-select:star', '难度星星', 'fx', ['star'], ['star', 'difficulty'], { sceneAction: closeAction, fallbackRect: () => pctBox(62, 43, 18, 6) }),
-                    fixedLayer('song-select:menu-back', '返回按钮', 'button', ['menu-back', 'menu-back-over'], ['menu-back', 'menu-back-over', 'back'], {
+                    fixedLayer('song-select:menu-back', '返回按钮', 'button', ['menu-back'], ['menu-back', 'back'], {
                         sceneAction: closeAction,
                         resolveRect: (ctx) => (ctx.hits && ctx.hits.footer && ctx.hits.footer.back) ? normalizeRectPct(ctx.hits.footer.back, ctx.width, ctx.height) : pctBox(0, 88, 17, 12)
-                    }),
-                    fixedLayer('song-select:menu-osu', '右下角 osu! 标志', 'fx', ['menu-osu'], ['menu-osu', 'cookie', 'logo'], {
-                        sceneAction: closeAction,
-                        resolveRect: (ctx) => (ctx.hits && ctx.hits.footer && ctx.hits.footer.cookie) ? normalizeRectPct(ctx.hits.footer.cookie, ctx.width, ctx.height) : pctBox(84, 76, 16, 24)
                     })
                 ]
             },
@@ -53954,9 +53995,9 @@ void primeDefaultSkin();
             id: 'pause-buttons',
             title: '操作按钮',
             items: [
-                fixedLayer('pause:continue', '继续按钮', 'button', ['pause-continue', 'pause-continue-hover'], ['pause-continue', 'pause-continue-hover', 'continue'], { resolveRect: pauseBtnRect('continue', [37, 23, 26, 12]) }),
-                fixedLayer('pause:retry', '重试按钮', 'button', ['pause-retry', 'pause-retry-hover'], ['pause-retry', 'pause-retry-hover', 'retry'], { resolveRect: pauseBtnRect('retry', [37, 46, 26, 12]) }),
-                fixedLayer('pause:back', '返回菜单按钮', 'button', ['pause-back', 'pause-back-hover'], ['pause-back', 'pause-back-hover', 'back'], { resolveRect: pauseBtnRect('back', [37, 69, 26, 12]) })
+                fixedLayer('pause:continue', '继续按钮', 'button', ['pause-continue'], ['pause-continue', 'continue'], { resolveRect: pauseBtnRect('continue', [37, 23, 26, 12]) }),
+                fixedLayer('pause:retry', '重试按钮', 'button', ['pause-retry'], ['pause-retry', 'retry'], { resolveRect: pauseBtnRect('retry', [37, 46, 26, 12]) }),
+                fixedLayer('pause:back', '返回菜单按钮', 'button', ['pause-back'], ['pause-back', 'back'], { resolveRect: pauseBtnRect('back', [37, 69, 26, 12]) })
             ]
         }
     ];
@@ -53967,8 +54008,8 @@ void primeDefaultSkin();
             id: 'fail-buttons',
             title: '操作按钮',
             items: [
-                fixedLayer('fail:retry', '重试按钮', 'button', ['pause-retry', 'pause-retry-hover'], ['pause-retry', 'pause-retry-hover', 'retry'], { resolveRect: pauseBtnRect('retry', [37, 46, 26, 12]) }),
-                fixedLayer('fail:back', '返回菜单按钮', 'button', ['pause-back', 'pause-back-hover'], ['pause-back', 'pause-back-hover', 'back'], { resolveRect: pauseBtnRect('back', [37, 69, 26, 12]) })
+                fixedLayer('fail:retry', '重试按钮', 'button', ['pause-retry'], ['pause-retry', 'retry'], { resolveRect: pauseBtnRect('retry', [37, 46, 26, 12]) }),
+                fixedLayer('fail:back', '返回菜单按钮', 'button', ['pause-back'], ['pause-back', 'back'], { resolveRect: pauseBtnRect('back', [37, 69, 26, 12]) })
             ]
         }
     ];
@@ -54005,7 +54046,7 @@ void primeDefaultSkin();
                             ? normalizeRectPct(ctx.hits.title, ctx.width, ctx.height)
                             : p1Rect((_c, w, h, s) => normalizeRectPct({ x: Math.max(0, w - 270 * s), y: 4 * s, w: 246 * s, h: 90 * s }, w, h))(ctx)
                     }),
-                    fixedLayer('ranking:menu-back', '返回按钮', 'button', ['menu-back', 'menu-back-over'], ['menu-back', 'menu-back-over', 'back'], { resolveRect: pauseBtnRect('back', [0, 88, 17, 12]) })
+                    fixedLayer('ranking:menu-back', '返回按钮', 'button', ['menu-back'], ['menu-back', 'back'], { resolveRect: pauseBtnRect('back', [0, 88, 17, 12]) })
                 ]
             },
             {
@@ -54038,7 +54079,7 @@ void primeDefaultSkin();
                             ? normalizeRectPct(ctx.hits.winner, ctx.width, ctx.height)
                             : p1Rect((_c, w, h, s, sp) => normalizeRectPct({ x: Math.max(660 * s, w - 420 * s) - 105 * s, y: 204 * s - sp, w: 210 * s, h: 72 * s }, w, h))(ctx)
                     }),
-                    fixedLayer('ranking:retry', '重试按钮', 'button', ['ranking-retry', 'ranking-retry-over'], ['ranking-retry', 'ranking-retry-over', 'retry'], {
+                    fixedLayer('ranking:retry', '重试按钮', 'button', ['pause-retry'], ['pause-retry', 'retry'], {
                         sceneAction: p1,
                         resolveRect: (ctx) => {
                             const hit = ctx.hits && findHitById(ctx.hits.buttons, 'retry');
@@ -54047,7 +54088,7 @@ void primeDefaultSkin();
                             return normalizeRectPct({ x: w - 200 * s, y: 548 * s - rankingScrollPx(ctx), w: 180 * s, h: 56 * s }, w, h);
                         }
                     }),
-                    fixedLayer('ranking:replay', '回放按钮', 'button', ['ranking-replay', 'ranking-replay-over'], ['ranking-replay', 'ranking-replay-over', 'replay'], {
+                    fixedLayer('ranking:replay', '回放按钮', 'button', ['pause-replay'], ['pause-replay', 'replay'], {
                         sceneAction: p1,
                         resolveRect: (ctx) => {
                             const hit = ctx.hits && findHitById(ctx.hits.buttons, 'replay');

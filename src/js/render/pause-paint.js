@@ -226,8 +226,7 @@
             const scaleMul = hoverScales[def.id] || 1;
 
             const baseTex = view.getTexture ? view.getTexture(def.texName) : null;
-            const hoverTex = (isHovered && view.getTexture) ? view.getTexture(def.texName + '-hover') : null;
-            const activeTex = (hoverTex && !sh.isSuppressedBlank(hoverTex)) ? hoverTex : baseTex;
+            const activeTex = baseTex;
             const hasUserEntry = view.hasUserTexture ? view.hasUserTexture(def.texName) : false;
 
             let hitRect;

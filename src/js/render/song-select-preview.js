@@ -340,6 +340,7 @@
                 state: ensureModState(),
                 hoverId: modHoverId,
                 getTexture: function (name) { return getTexture(name, now); },
+            getDefaultTexture: function (name) { return sh.getDefaultTexture(name, now, images); },
                 hasUserTexture: sh.hasUserTextureEntry
             });
             modHoverId = null;
@@ -526,6 +527,7 @@
             customBottom: sh.hasUserTextureEntry('songselect-bottom'),
             customStar2: sh.hasCustomTexture('star2'),
             getTexture: function (name) { return getTexture(name, now); },
+            getDefaultTexture: function (name) { return sh.getDefaultTexture(name, now, images); },
             drawModeOverlay: (modeMenuOpen && ModeMenu()) ? function () {
                 return ModeMenu().draw(ctx, {
                     width: width,
@@ -534,6 +536,7 @@
                     mouse: mouse,
                     hoverId: modeHoverId,
                     getTexture: function (name) { return getTexture(name, now); },
+            getDefaultTexture: function (name) { return sh.getDefaultTexture(name, now, images); },
                     hasUserTexture: sh.hasUserTextureEntry
                 });
             } : null,

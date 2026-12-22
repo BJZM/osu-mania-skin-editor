@@ -187,10 +187,8 @@
         const logoR = 119 * s * scale;
         const cx = view.width - 66 * s;
         const cy = view.height - 51 * s;
-        const logo = view.getTexture('menu-osu');
-        if (sh.isSuppressedBlank(logo)) {
-            return { x: cx - logoR, y: cy - logoR, w: logoR * 2, h: logoR * 2 };
-        }
+        // osu!stable 中 menu-osu 由 SkinSource.Osu 内置加载，不可通过皮肤包替换
+        const logo = view.getDefaultTexture ? view.getDefaultTexture('menu-osu') : view.getTexture('menu-osu');
         if (sh.usable(logo)) {
             ctx.drawImage(logo, cx - logoR, cy - logoR, logoR * 2, logoR * 2);
             return { x: cx - logoR, y: cy - logoR, w: logoR * 2, h: logoR * 2 };

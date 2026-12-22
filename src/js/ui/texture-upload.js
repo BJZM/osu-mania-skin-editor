@@ -6,6 +6,72 @@
 (function (window) {
         'use strict';
 
+        function isJpegOnlySkinTextureBase(basePath) {
+            const normalized = String(basePath || '')
+                .replace(/\\/g, '/')
+                .replace(/^\/+/, '')
+                .replace(/\.(png|jpg|jpeg)$/i, '')
+                .replace(/@2x$/i, '')
+                .toLowerCase();
+            return normalized === 'menu-background';
+        }
+
+        async function convertImageToJpegBuffer(img) {
+            const w = Math.max(1, img.naturalWidth || img.width || 1);
+            const h = Math.max(1, img.naturalHeight || img.height || 1);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+            }
+            const blob = await new Promise((resolve, reject) => {
+                canvas.toBlob((out) => {
+                    if (out) resolve(out);
+                    else reject(new Error('无法生成 JPG 数据'));
+                }, 'image/jpeg', 0.92);
+            });
+            return blob.arrayBuffer();
+        }
+
+        async function resolveUploadExportSpec(file, arrayBuffer, img, is2x, cleanRawBase, targetBase) {
+            const jpegOnly = isJpegOnlySkinTextureBase(cleanRawBase);
+            const effectiveIs2x = jpegOnly ? false : is2x;
+            img._is2x = effectiveIs2x;
+            let exportArrayBuffer = arrayBuffer;
+            if (jpegOnly) {
+                const isAlreadyJpeg = /^image\/jpe?g$/i.test(String(file && file.type || '')) ||
+                    /\.jpe?g$/i.test(String(file && file.name || ''));
+                if (!isAlreadyJpeg) exportArrayBuffer = await convertImageToJpegBuffer(img);
+            }
+            const ext = jpegOnly ? '.jpg' : '.png';
+            return {
+                jpegOnly,
+                effectiveIs2x,
+                exportArrayBuffer,
+                exportFilename: effectiveIs2x ? `${cleanRawBase}@2x${ext}` : `${cleanRawBase}${ext}`,
+                exportFilenameLower: effectiveIs2x ? `${targetBase}@2x${ext}` : `${targetBase}${ext}`,
+                oppExt: effectiveIs2x ? ext : `@2x${ext}`
+            };
+        }
+
+        function clearStaleJpegOnlyUploadEntries(keysToUpdate, cleanRawBase, targetBase) {
+            for (const k of keysToUpdate) {
+                const storeKey = normalizeSkinAssetStoreKey(k);
+                const existingEntry = skinImageStore && skinImageStore.get(storeKey);
+                if (existingEntry) existingEntry.static2x = null;
+                const existingFallback = skinFallbackImageStore && skinFallbackImageStore.get(storeKey);
+                if (existingFallback) existingFallback.static2x = null;
+            }
+            for (const staleSuffix of ['.png', '@2x.png', '@2x.jpg', '.jpeg', '@2x.jpeg']) {
+                userReplacedTextures.delete(`${cleanRawBase}${staleSuffix}`);
+                userReplacedTextures.delete(`${targetBase}${staleSuffix}`);
+            }
+        }
+
         function initTextureUploadUI() {
             // ===== 贴图上传规格选择弹窗管理系统 (1x 普通贴图 vs @2x 高清贴图) =====
             let pendingTextureUpload = null;
@@ -49,11 +115,11 @@
                     dimEl.textContent = `${p.img.width} × ${p.img.height} px (${kb} KB)`;
                 }
 
+                const isJpegOnly = isJpegOnlySkinTextureBase(p.cleanRawBase);
                 const file1xEl = document.getElementById('specFileName1x');
-                if (file1xEl) file1xEl.textContent = `导出文件名: ${p.cleanRawBase}.png`;
-
+                if (file1xEl) file1xEl.textContent = `导出文件名: ${p.cleanRawBase}.${isJpegOnly ? 'jpg' : 'png'}`;
                 const file2xEl = document.getElementById('specFileName2x');
-                if (file2xEl) file2xEl.textContent = `导出文件名: ${p.cleanRawBase}@2x.png`;
+                if (file2xEl) file2xEl.textContent = isJpegOnly ? `导出文件名: ${p.cleanRawBase}.jpg (osu!stable 仅支持 JPG)` : `导出文件名: ${p.cleanRawBase}@2x.png`;
 
                 const fileAnimEl = document.getElementById('specFileNameAnim');
                 if (fileAnimEl) fileAnimEl.textContent = `制作多帧序列: ${p.cleanRawBase}-0.png, ${p.cleanRawBase}-1.png...`;
@@ -229,10 +295,8 @@
                         targetBase = cleanRawBase.toLowerCase();
                     }
 
-                    const exportFilename = is2x ? `${cleanRawBase}@2x.png` : `${cleanRawBase}.png`;
-                    const exportFilenameLower = is2x ? `${targetBase}@2x.png` : `${targetBase}.png`;
-                    const curExt = is2x ? '@2x.png' : '.png';
-                    const oppExt = is2x ? '.png' : '@2x.png';
+                    const uploadSpec = await resolveUploadExportSpec(file, arrayBuffer, img, is2x, cleanRawBase, targetBase);
+                    const { jpegOnly: jpegOnlyTarget, effectiveIs2x, exportArrayBuffer, exportFilename, exportFilenameLower, oppExt } = uploadSpec;
                     const replacementParam = {
                         key: canonicalParamKey,
                         _trackLookup: targetKey,
@@ -301,17 +365,18 @@
                     }
 
                     // 强制写入内存图片仓库 (force = true)
+                    if (jpegOnlyTarget) clearStaleJpegOnlyUploadEntries(keysToUpdate, cleanRawBase, targetBase);
                     for (const k of keysToUpdate) {
-                        saveSkinAssetToStore(skinImageStore, k, img, is2x, true, true);
+                        saveSkinAssetToStore(skinImageStore, k, img, effectiveIs2x, true, true);
                         if (skinFallbackImageStore) {
-                            saveSkinAssetToStore(skinFallbackImageStore, k, img, is2x, true, true);
+                            saveSkinAssetToStore(skinFallbackImageStore, k, img, effectiveIs2x, true, true);
                         }
                     }
 
                     // 存入待导出打包文件列表
-                    userReplacedTextures.set(exportFilename, arrayBuffer);
+                    userReplacedTextures.set(exportFilename, exportArrayBuffer);
                     if (exportFilenameLower !== exportFilename) {
-                        userReplacedTextures.set(exportFilenameLower, arrayBuffer);
+                        userReplacedTextures.set(exportFilenameLower, exportArrayBuffer);
                     }
 
                     // 清除冲突的相反规格贴图条目，避免在导出或解析时混淆

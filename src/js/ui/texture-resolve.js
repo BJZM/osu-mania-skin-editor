@@ -445,10 +445,6 @@
                         return normCand && normCand.toLowerCase() === actual.toLowerCase();
                     });
                 if (sameSlotAliases.length > 0) {
-                    if (/^ranking-(?:retry|replay)(?:-over)?$/i.test(canonical) &&
-                        /^pause-(?:retry|replay)(?:-(?:over|hover))?$/i.test(actual)) {
-                        return true;
-                    }
                     return false;
                 }
             }
@@ -463,14 +459,7 @@
             return isFixedSkinAssetCrossSlotFallback(p, resolved) ? canonical : resolved.name;
         }
 
-        const PAGE_TEXTURE_HOVER_BASE_MAP = {
-            'menu-back-over': ['menu-back'],
-            'pause-continue-hover': ['pause-continue'],
-            'pause-retry-hover': ['pause-retry'],
-            'pause-back-hover': ['pause-back'],
-            'ranking-retry-over': ['ranking-retry', 'pause-retry'],
-            'ranking-replay-over': ['ranking-replay', 'pause-replay']
-        };
+        const PAGE_TEXTURE_HOVER_BASE_MAP = {};
 
         function resolveFixedSkinAssetByKeys(keys, candidates) {
             if (!Array.isArray(candidates) || candidates.length === 0) return null;
@@ -592,20 +581,7 @@
         // 通用贴图参数在 ini 未显式指定时的备选文件名列表 (按 osu! 官方回退规则排列)
         function getTextureParamFallbackCandidates(p, keys) {
             if (p && Array.isArray(p._fallbackCandidates) && p._fallbackCandidates.length > 0) {
-                const list = p._fallbackCandidates.slice();
-                if (p.key === 'ranking-retry-over' || p.key === 'ranking-replay-over') {
-                    const baseKey = p.key === 'ranking-retry-over' ? 'ranking-retry' : 'ranking-replay';
-                    const pauseBase = p.key === 'ranking-retry-over' ? 'pause-retry' : 'pause-replay';
-                    const hasUserRankingBase = typeof skinImageStore !== 'undefined' && skinImageStore &&
-                        !!getSkinAnimationFromStore(skinImageStore, baseKey, true);
-                    if (!hasUserRankingBase) {
-                        for (const suffix of ['-over', '-hover']) {
-                            const cand = `${pauseBase}${suffix}`;
-                            if (!list.includes(cand)) list.push(cand);
-                        }
-                    }
-                }
-                return list;
+                return p._fallbackCandidates.slice();
             }
             const lookup = TEXTURE_PARAM_LOOKUP_MAP[p.key] || LML[p.key];
             const candidates = [];

@@ -440,17 +440,24 @@
                     const baseWithoutExt = entry.writePath.replace(/\.png$/i, '');
                     removeSkinArchivePathVariants(zip, `${baseWithoutExt}.jpg`);
                     removeSkinArchivePathVariants(zip, `${baseWithoutExt}.jpeg`);
+                } else if (/\.jpe?g$/i.test(entry.writePath)) {
+                    const baseWithoutExt = entry.writePath.replace(/\.jpe?g$/i, '');
+                    removeSkinArchivePathVariants(zip, `${baseWithoutExt}.png`);
+                    removeSkinArchivePathVariants(zip, `${baseWithoutExt}.jpg`);
+                    removeSkinArchivePathVariants(zip, `${baseWithoutExt}.jpeg`);
                 }
             }
 
             // 若替换的是 1x 普通贴图且没有对应的 2x 替换，移除旧 @2x，防止游戏优先读取旧高清贴图。
             for (const entry of replacementEntries) {
-                if (isHighResolutionSkinArchivePath(entry.writePath) || !/\.png$/i.test(entry.writePath)) continue;
-                const baseName = entry.writePath.replace(/\.png$/i, '');
-                const old2xName = `${baseName}@2x.png`;
-                if (!replacementPathKeys.has(normalizeSkinArchivePathKey(old2xName))) {
-                    removeSkinArchivePathVariants(zip, old2xName);
-                    removeSkinArchivePathVariants(zip, `${baseName}@2x.jpg`);
+                if (isHighResolutionSkinArchivePath(entry.writePath) || !/\.(?:png|jpe?g)$/i.test(entry.writePath)) continue;
+                const baseName = entry.writePath.replace(/\.(?:png|jpe?g)$/i, '');
+                const old2xPng = `${baseName}@2x.png`;
+                const old2xJpg = `${baseName}@2x.jpg`;
+                if (!replacementPathKeys.has(normalizeSkinArchivePathKey(old2xPng)) &&
+                    !replacementPathKeys.has(normalizeSkinArchivePathKey(old2xJpg))) {
+                    removeSkinArchivePathVariants(zip, old2xPng);
+                    removeSkinArchivePathVariants(zip, old2xJpg);
                     removeSkinArchivePathVariants(zip, `${baseName}@2x.jpeg`);
                 }
             }

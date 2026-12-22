@@ -55,9 +55,7 @@ test('贴图导入与编辑页面按界面分栏列出选歌（含Mod与模式�
     'songselect-bottom',
     'menu-button-background',
     'selection-tab',
-    'menu-osu',
     'menu-back',
-    'menu-back-over',
     'selection-mode',
     'selection-mods',
     'mode-mania-small',
@@ -75,21 +73,18 @@ test('贴图导入与编辑页面按界面分栏列出选歌（含Mod与模式�
     'selection-mod-key4',
     'selection-mod-scorev2'
   ]));
+  expect(byTitle['选歌页面']).not.toContain('menu-osu');
+  expect(byTitle['选歌页面']).not.toContain('menu-back-over');
   expect(byTitle['暂停页面']).toEqual([
     'pause-overlay',
     'pause-continue',
-    'pause-continue-hover',
     'pause-retry',
-    'pause-retry-hover',
-    'pause-back',
-    'pause-back-hover'
+    'pause-back'
   ]);
   expect(byTitle['失败页面']).toEqual([
     'fail-background',
     'pause-retry',
-    'pause-retry-hover',
-    'pause-back',
-    'pause-back-hover'
+    'pause-back'
   ]);
   expect(byTitle['结算页面']).toEqual([
     'ranking-panel',
@@ -115,12 +110,9 @@ test('贴图导入与编辑页面按界面分栏列出选歌（含Mod与模式�
     'ranking-maxcombo',
     'ranking-accuracy',
     'ranking-graph',
-    'ranking-retry',
-    'ranking-retry-over',
-    'ranking-replay',
-    'ranking-replay-over',
+    'pause-replay',
     'menu-back',
-    'menu-back-over'
+    'pause-retry'
   ]);
 
   // 标题栏悬浮搜索按钮展开后可直接过滤出 back 相关贴图（含 menu-back 与 pause-back）
@@ -132,7 +124,9 @@ test('贴图导入与编辑页面按界面分栏列出选歌（含Mod与模式�
   const filteredKeys = await page
     .locator('#textureImagePickerGrid .texture-image-picker-item')
     .evaluateAll((cards) => Array.from(new Set(cards.map((card) => card.dataset.paramKey))));
-  expect(filteredKeys).toEqual(expect.arrayContaining(['menu-back', 'menu-back-over', 'pause-back', 'pause-back-hover']));
+  expect(filteredKeys).toEqual(expect.arrayContaining(['menu-back', 'pause-back']));
+  expect(filteredKeys).not.toContain('menu-back-over');
+  expect(filteredKeys).not.toContain('pause-back-hover');
   await page.click('#textureImageClearSearchBtn');
   await expect(page.locator('#textureImagePickerSearch')).toHaveValue('');
   await expect(page.locator('#textureImageSearchToggleBtn')).not.toHaveClass(/has-query/);
@@ -271,25 +265,24 @@ test('英文界面下新增界面分类标题与固定贴图提示正确本地�
   expect(errors).toEqual([]);
 });
 
-test('结算按钮正确回退读取 pause-retry / pause-replay 且编辑与上传不误覆盖暂停按钮', async ({ page }) => {
+test('结算按钮直接读写 pause-retry / pause-replay，menu-background 导出为 JPG 且支持撤回重做', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(`console: ${message.text()}`);
   });
 
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'page-textures-fallback-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'page-textures-stable-'));
   try {
-    const pauseFallbackZip = new JSZip();
-    pauseFallbackZip.file('skin.ini', '[General]\nName: PauseFallbackSkin\nVersion: latest\n\n[Mania]\nKeys: 4\n');
-    pauseFallbackZip.file('pause-retry.png', makeSolidPng(80, 32, [255, 80, 20, 255]));
-    pauseFallbackZip.file('pause-retry-hover.png', makeSolidPng(84, 34, [255, 160, 40, 255]));
-    pauseFallbackZip.file('pause-replay.png', makeSolidPng(80, 32, [40, 140, 255, 255]));
-    pauseFallbackZip.file('pause-replay-hover.png', makeSolidPng(84, 34, [100, 200, 255, 255]));
-    pauseFallbackZip.file('score-0.png', makeSolidPng(16, 20, [255, 255, 255, 255]));
-    pauseFallbackZip.file('score-1.png', makeSolidPng(16, 20, [255, 255, 255, 255]));
-    const pauseFallbackSkin = path.join(tmpDir, 'pause-fallback.osk');
-    fs.writeFileSync(pauseFallbackSkin, await pauseFallbackZip.generateAsync({ type: 'nodebuffer' }));
+    const stableZip = new JSZip();
+    stableZip.file('skin.ini', '[General]\nName: StableButtonsSkin\nVersion: latest\n\n[Mania]\nKeys: 4\n');
+    stableZip.file('pause-retry.png', makeSolidPng(80, 32, [255, 80, 20, 255]));
+    stableZip.file('pause-replay.png', makeSolidPng(80, 32, [40, 140, 255, 255]));
+    stableZip.file('menu-background.png', makeSolidPng(64, 36, [20, 30, 40, 255]));
+    stableZip.file('score-0.png', makeSolidPng(16, 20, [255, 255, 255, 255]));
+    stableZip.file('score-1.png', makeSolidPng(16, 20, [255, 255, 255, 255]));
+    const stableSkin = path.join(tmpDir, 'stable-buttons.osk');
+    fs.writeFileSync(stableSkin, await stableZip.generateAsync({ type: 'nodebuffer' }));
 
     await page.goto('/index.html');
     await page.waitForFunction(
@@ -303,174 +296,86 @@ test('结算按钮正确回退读取 pause-retry / pause-replay 且编辑与上�
     await page.setInputFiles('#oszInput', BEATMAP);
     await page.waitForFunction(() => isStartupBeatmapReady() && beatmaps.length > 0, null, { timeout: 60000 });
 
-    // 1. 默认皮肤下 ranking-retry 与 ranking-replay 应回退识别 pause-retry / pause-replay
-    await page.click('#startupUseDefaultSkinBtn');
-    await page.waitForFunction(() => isStartupWorkspaceReady(), null, { timeout: 60000 });
-    await page.click('#openTextureImageEditorBtn');
-    await page.waitForSelector('#param-card-ranking-retry');
-
-    const defaultState = await page.evaluate(() => {
-      const keys = getActiveKeyCount();
-      const params = getTextureTabParams();
-      const pick = (k) => resolveTextureParam(keys, params.find((it) => it.key === k));
-      return {
-        retry: { state: pick('ranking-retry').state, name: pick('ranking-retry').name },
-        replay: { state: pick('ranking-replay').state, name: pick('ranking-replay').name },
-        retryInputVal: document.querySelector('#param-card-ranking-retry .texture-path-input')?.value,
-        retryPlaceholder: document.querySelector('#param-card-ranking-retry .texture-path-input')?.placeholder
-      };
-    });
-    expect(defaultState.retry).toEqual({ state: 'ok', name: 'pause-retry' });
-    expect(defaultState.replay).toEqual({ state: 'ok', name: 'pause-replay' });
-    expect(defaultState.retryInputVal).toBe('');
-    expect(defaultState.retryPlaceholder).toContain('pause-retry');
-    await expect(page.locator('#param-card-ranking-retry .texture-edit-main-btn')).toBeEnabled();
-    await expect(page.locator('#param-card-ranking-replay .texture-edit-main-btn')).toBeEnabled();
-
-    // 2. 导入仅包含 pause-retry* / pause-replay* 的皮肤后，结算按钮与悬停按钮均正确识别皮肤资源
-    await page.setInputFiles('#oskInput', pauseFallbackSkin);
+    await page.setInputFiles('#oskInput', stableSkin);
     await page.waitForFunction(
-      () => isSkinLoading === false && currentSkinFileName === 'pause-fallback.osk',
+      () => isSkinLoading === false && currentSkinFileName === 'stable-buttons.osk',
       null,
       { timeout: 60000 }
     );
     await page.waitForTimeout(200);
 
-    const skinFallbackState = await page.evaluate(() => {
+    await page.click('#openTextureImageEditorBtn');
+    await page.waitForSelector('#param-card-pause-replay');
+
+    // 1. 结算页直接读取 pause-retry / pause-replay，不存在无效的 ranking-retry / ranking-replay / -hover / -over
+    const skinState = await page.evaluate(() => {
       const keys = getActiveKeyCount();
       const params = getTextureTabParams();
       const pick = (k) => resolveTextureParam(keys, params.find((it) => it.key === k));
       return {
-        retry: { state: pick('ranking-retry').state, name: pick('ranking-retry').name, w: pick('ranking-retry').img?.width },
-        retryOver: { state: pick('ranking-retry-over').state, name: pick('ranking-retry-over').name, w: pick('ranking-retry-over').img?.width },
-        replay: { state: pick('ranking-replay').state, name: pick('ranking-replay').name, w: pick('ranking-replay').img?.width },
-        replayOver: { state: pick('ranking-replay-over').state, name: pick('ranking-replay-over').name, w: pick('ranking-replay-over').img?.width }
+        retry: { state: pick('pause-retry').state, name: pick('pause-retry').name, w: pick('pause-retry').img?.width },
+        replay: { state: pick('pause-replay').state, name: pick('pause-replay').name, w: pick('pause-replay').img?.width },
+        invalidPresent: [
+          'menu-osu', 'menu-back-over', 'pause-continue-hover', 'pause-retry-hover',
+          'pause-back-hover', 'ranking-retry', 'ranking-retry-over', 'ranking-replay', 'ranking-replay-over'
+        ].filter((k) => params.some((it) => it.key === k))
       };
     });
-    expect(skinFallbackState).toEqual({
+    expect(skinState).toEqual({
       retry: { state: 'ok', name: 'pause-retry', w: 80 },
-      retryOver: { state: 'ok', name: 'pause-retry-hover', w: 84 },
       replay: { state: 'ok', name: 'pause-replay', w: 80 },
-      replayOver: { state: 'ok', name: 'pause-replay-hover', w: 84 }
+      invalidPresent: []
     });
 
-    // 3. 在仅存在 pause-retry* 时编辑保存 ranking-retry-over：写入 ranking-retry-over.png，不覆盖 pause-retry-hover.png，且画布/缩略图/提示/撤回同步
-    const retryOverPlaceholderBefore = await page.locator('#param-card-ranking-retry-over .texture-path-input').getAttribute('placeholder');
-    expect(retryOverPlaceholderBefore).toContain('pause-retry-hover');
-    await page.click('#param-card-ranking-retry-over .texture-edit-main-btn');
-    await page.waitForFunction(() => textureImageEditorUi.getState().selectedKey === 'ranking-retry-over');
-    await page.fill('#textureImageCropLeft', '-6');
-    await page.waitForTimeout(120);
-    await page.click('#textureImageApplyBtn');
-    await page.waitForFunction(() => userReplacedTextures.has('ranking-retry-over.png'));
-
-    const afterOverSave = await page.evaluate(() => ({
-      hasPauseRetryHoverReplaced: userReplacedTextures.has('pause-retry-hover.png'),
-      pauseRetryHoverWidth: getSkinAnimationFromStore(skinImageStore, 'pause-retry-hover', true)?.width,
-      rankingRetryOverWidth: getSkinAnimationFromStore(skinImageStore, 'ranking-retry-over', true)?.width,
-      resolvedOverName: resolveTextureParam(
-        getActiveKeyCount(),
-        getTextureTabParams().find((it) => it.key === 'ranking-retry-over')
-      ).name,
-      overInputVal: document.querySelector('#param-card-ranking-retry-over .texture-path-input')?.value,
-      overPlaceholder: document.querySelector('#param-card-ranking-retry-over .texture-path-input')?.placeholder
-    }));
-    expect(afterOverSave.hasPauseRetryHoverReplaced).toBe(false);
-    expect(afterOverSave.pauseRetryHoverWidth).toBe(84);
-    expect(afterOverSave.rankingRetryOverWidth).toBe(78);
-    expect(afterOverSave.resolvedOverName).toBe('ranking-retry-over');
-    expect(afterOverSave.overInputVal).toBe('ranking-retry-over');
-    expect(afterOverSave.overPlaceholder).toContain('ranking-retry-over');
-
-    // 验证 RankingPaint 在仅存在 pause-retry + ranking-retry-over 时悬停会使用 ranking-retry-over，撤回后回到 pause-retry-hover
-    const rankingHoverWidthSaved = await page.evaluate(() => {
-      let drawnTex = null;
-      const cvs = document.createElement('canvas');
-      cvs.width = 1366;
-      cvs.height = 768;
-      const realCtx = cvs.getContext('2d');
-      const origDrawImage = realCtx.drawImage.bind(realCtx);
-      realCtx.drawImage = function (img, ...rest) {
-        if (img && (img.width === 78 || img.width === 84)) drawnTex = img.width;
-        return origDrawImage(img, ...rest);
-      };
-      window.RankingPaint.draw(realCtx, {
-        width: 1366, height: 768, scrollProgress: 0, useNewLayout: true, keyCount: 4,
-        beatmapInfo: {}, stats: { scoreText: '0950000', maxCombo: 100, accuracyText: '98.50', count300: 1, count300g: 1, count200: 0, count100: 0, count50: 0, countMiss: 0 },
-        stars: 4, hoverId: 'retry', hoverScales: { retry: 1 },
-        getTexture: (name) => window.StageUiShared.getTexture(name, 0),
-        hasUserTexture: window.StageUiShared.hasUserTextureEntry
-      });
-      return drawnTex;
-    });
-    expect(rankingHoverWidthSaved).toBe(78);
-
-    await page.evaluate(() => performSkinUndo());
-    await page.waitForFunction(() => !userReplacedTextures.has('ranking-retry-over.png'));
-    const afterOverUndo = await page.evaluate(() => {
-      let drawnTex = null;
-      const cvs = document.createElement('canvas');
-      cvs.width = 1366;
-      cvs.height = 768;
-      const realCtx = cvs.getContext('2d');
-      const origDrawImage = realCtx.drawImage.bind(realCtx);
-      realCtx.drawImage = function (img, ...rest) {
-        if (img && (img.width === 78 || img.width === 84)) drawnTex = img.width;
-        return origDrawImage(img, ...rest);
-      };
-      window.RankingPaint.draw(realCtx, {
-        width: 1366, height: 768, scrollProgress: 0, useNewLayout: true, keyCount: 4,
-        beatmapInfo: {}, stats: { scoreText: '0950000', maxCombo: 100, accuracyText: '98.50', count300: 1, count300g: 1, count200: 0, count100: 0, count50: 0, countMiss: 0 },
-        stars: 4, hoverId: 'retry', hoverScales: { retry: 1 },
-        getTexture: (name) => window.StageUiShared.getTexture(name, 0),
-        hasUserTexture: window.StageUiShared.hasUserTextureEntry
-      });
-      return {
-        drawnTex,
-        inputVal: document.querySelector('#param-card-ranking-retry-over .texture-path-input')?.value,
-        placeholder: document.querySelector('#param-card-ranking-retry-over .texture-path-input')?.placeholder
-      };
-    });
-    expect(afterOverUndo.drawnTex).toBe(84);
-    expect(afterOverUndo.inputVal).toBe('');
-    expect(afterOverUndo.placeholder).toContain('pause-retry-hover');
-
-    await page.evaluate(() => performSkinRedo());
-    await page.waitForFunction(() => userReplacedTextures.has('ranking-retry-over.png'));
-    expect(await page.locator('#param-card-ranking-retry-over .texture-path-input').inputValue()).toBe('ranking-retry-over');
-    await page.evaluate(() => performSkinUndo());
-    await page.waitForFunction(() => !userReplacedTextures.has('ranking-retry-over.png'));
-
-    // 4. 在贴图编辑器中裁剪并保存 ranking-retry：应保存为 ranking-retry.png，不覆盖 pause-retry.png，且支持撤回/重做
-    await page.click('#textureImageTabList .texture-image-tab[data-tab-id="menu"]');
-    await page.click('#param-card-ranking-retry .texture-edit-main-btn');
-    await page.waitForFunction(() => textureImageEditorUi.getState().selectedKey === 'ranking-retry');
+    // 2. 编辑 pause-replay 后直接写入 pause-replay.png 并支持撤回/重做
+    await page.click('#param-card-pause-replay .texture-edit-main-btn');
+    await page.waitForFunction(() => textureImageEditorUi.getState().selectedKey === 'pause-replay');
     await page.fill('#textureImageCropLeft', '-4');
     await page.waitForTimeout(120);
     await page.click('#textureImageApplyBtn');
-    await page.waitForFunction(() => userReplacedTextures.has('ranking-retry.png'));
+    await page.waitForFunction(() => userReplacedTextures.has('pause-replay.png'));
 
-    const afterSave = await page.evaluate(() => ({
-      hasPauseRetryReplaced: userReplacedTextures.has('pause-retry.png'),
-      pauseRetryWidth: getSkinAnimationFromStore(skinImageStore, 'pause-retry', true)?.width,
-      rankingRetryWidth: getSkinAnimationFromStore(skinImageStore, 'ranking-retry', true)?.width,
-      rankingRetryOverState: resolveTextureParam(
-        getActiveKeyCount(),
-        getTextureTabParams().find((it) => it.key === 'ranking-retry-over')
-      ).state
-    }));
-    expect(afterSave.hasPauseRetryReplaced).toBe(false);
-    expect(afterSave.pauseRetryWidth).toBe(80);
-    expect(afterSave.rankingRetryWidth).toBe(76);
-    // 一旦用户拥有专属 ranking-retry，不再把 pause-retry-hover 混用到 ranking-retry-over
-    expect(afterSave.rankingRetryOverState).toBe('unset');
+    expect(await page.evaluate(() => getSkinAnimationFromStore(skinImageStore, 'pause-replay', true)?.width)).toBe(76);
+    await page.evaluate(() => performSkinUndo());
+    await page.waitForFunction(() => !userReplacedTextures.has('pause-replay.png'));
+    await page.evaluate(() => performSkinRedo());
+    await page.waitForFunction(() => userReplacedTextures.has('pause-replay.png'));
+
+    // 3. 上传 PNG 到 menu-background：应自动转码并导出为 menu-background.jpg，且清除旧 .png，并支持撤回/重做
+    await page.evaluate(() => {
+      triggerTextureUpload('menu-background', 'menu-background', 'menu-background', null, '2x');
+    });
+    await page.setInputFiles('#textureReplaceInput', UPLOAD_IMAGE);
+    await page.waitForFunction(() => userReplacedTextures.has('menu-background.jpg'));
+
+    const bgUploadState = await page.evaluate(() => {
+      const buf = userReplacedTextures.get('menu-background.jpg');
+      const bytes = buf ? new Uint8Array(buf) : new Uint8Array();
+      return {
+        hasJpg: userReplacedTextures.has('menu-background.jpg'),
+        hasPng: userReplacedTextures.has('menu-background.png') || userReplacedTextures.has('menu-background@2x.png'),
+        isJpegHeader: bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xd8
+      };
+    });
+    expect(bgUploadState).toEqual({ hasJpg: true, hasPng: false, isJpegHeader: true });
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.evaluate(() => exportSkin('osk'));
+    const download = await downloadPromise;
+    const exportedZip = await JSZip.loadAsync(fs.readFileSync(await download.path()));
+    const exportedNames = Object.keys(exportedZip.files);
+    expect(exportedNames).toContain('menu-background.jpg');
+    expect(exportedNames).not.toContain('menu-background.png');
+    expect(exportedNames).not.toContain('menu-background@2x.png');
+    expect(exportedNames).not.toContain('menu-background@2x.jpg');
+    expect(exportedNames).toContain('pause-replay.png');
 
     await page.evaluate(() => performSkinUndo());
-    await page.waitForFunction(() => !userReplacedTextures.has('ranking-retry.png'));
+    await page.waitForFunction(() => !userReplacedTextures.has('menu-background.jpg'));
     await page.evaluate(() => performSkinRedo());
-    await page.waitForFunction(() => userReplacedTextures.has('ranking-retry.png'));
+    await page.waitForFunction(() => userReplacedTextures.has('menu-background.jpg'));
 
-    // 5. 字形卡的「从已有贴图导入」弹窗能直接看到独立的 score-0 / score-1 条目
+    // 4. 字形卡的「从已有贴图导入」弹窗能直接看到独立的 score-0 / score-1 条目
     await page.evaluate(() => {
       const p = getTextureTabParams().find((item) => item.key === 'FontGlyphScoreDigit0');
       openTextureExistingPicker(p, getActiveKeyCount());
@@ -524,22 +429,22 @@ test('参数弹窗贴图标签与贴图编辑器页面分组及顺序完全一�
 
   expect(panelResult.hasDuplicateIds).toBe(false);
   expect(panelResult.sharedMenuBgCount).toBe(0);
-  expect(panelResult.sharedPauseRetryCount).toBe(1);
+  expect(panelResult.sharedPauseRetryCount).toBe(2);
   for (const cat of ['选歌页面', '暂停页面', '失败页面', '结算页面']) {
     expect(panelResult.byCat[cat]).toEqual(editorCats[cat]);
   }
 
-  // 在详细设置中替换 pause-retry 后，暂停页面与失败页面共享卡片同步更新并支持撤回
+  // 在详细设置中替换 pause-retry 后，暂停页面、失败页面与结算页面共享卡片同步更新并支持撤回
   await page.evaluate(() => {
     triggerTextureUpload('pause-retry', 'pause-retry', 'pause-retry', null, '1x');
   });
   await page.setInputFiles('#textureReplaceInput', UPLOAD_IMAGE);
   await page.waitForFunction(() => userReplacedTextures.has('pause-retry.png'));
 
-  const sharedRetryVal = await page
+  const sharedRetryVals = await page
     .locator('#paramListContainer .param-card[data-param-key="pause-retry"][data-shared-alias="true"] .texture-path-input')
-    .inputValue();
-  expect(sharedRetryVal).toBe('pause-retry');
+    .evaluateAll((inputs) => inputs.map((el) => el.value));
+  expect(sharedRetryVals).toEqual(['pause-retry', 'pause-retry']);
 
   await page.evaluate(() => performSkinUndo());
   await page.waitForFunction(() => !userReplacedTextures.has('pause-retry.png'));
