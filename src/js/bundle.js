@@ -12824,8 +12824,13 @@ async function getBeatmapDecoder() {
                     }
                 }
 
-                // 5b. 尾巴 (到达头部中点即停止渲染)
-                if (tailBottomY > -tailDrawHeight * 2 && tailTopY < canvas.height + tailDrawHeight * 2) {
+                // 5b. 尾巴 (到达头部中点即停止渲染；一键投皮预览期临时隐藏对应轨道原尾部避免重影)
+                const hiddenTailPreview = window._longBodyPreviewHiddenTailCols;
+                const hideTailForPreview = !!(hiddenTailPreview &&
+                    hiddenTailPreview.keys === keys &&
+                    hiddenTailPreview.cols &&
+                    hiddenTailPreview.cols.has(col));
+                if (!hideTailForPreview && tailBottomY > -tailDrawHeight * 2 && tailTopY < canvas.height + tailDrawHeight * 2) {
                     if (canvasEditMode && tailBottomY <= hitPos + 25) {
                         activeNoteElements.push({
                             id: `hold_tail_${col}`,
@@ -38360,6 +38365,7 @@ void primeDefaultSkin();
                 'FlipSettings', 'FontCombo', 'ComboOverlap', 'FontScore', 'ScoreOverlap',
                 'UpsideDown', 'SplitStages', 'StageSeparation',
                 'SpecialStyle',
+                'NoteBodyStyles',
                 '_isDefaultFallback',
                 '_useDefaultSkinForUnsetManiaTextures'
             ];
@@ -41908,7 +41914,7 @@ void primeDefaultSkin();
         const PREVIEW_ZOOM_STEP = 0.1;
         const LONG_BODY_DEFAULT_HEIGHT = 40000;
         const LONG_BODY_OPEN_HEIGHT_LIMIT = 5000;
-        const LONG_BODY_PREVIEW_HEIGHT = 800;
+        const LONG_BODY_PREVIEW_HEIGHT = 2400;
         const LONG_BODY_FADE_MAX = 100;
         const LONG_BODY_EDIT_LOCK_MESSAGE = '一键投皮开启时不能修改其他参数，请先关闭一键投皮。';
         const longBodyComposerSessions = new Map();
@@ -42290,7 +42296,7 @@ void primeDefaultSkin();
                 if (p._refKeys != null && p._refKeys !== currentKeys) return true;
                 if (p.key === paramKey) return false;
                 const track = typeof getParamTrackIndex === 'function' ? getParamTrackIndex(p) : null;
-                if (track == null) return false;
+                if (track == null) return true;
                 if (track !== currentTrack) return true;
                 const otherKind = typeof getKeyImageParamKind === 'function' ? getKeyImageParamKind(p) : null;
                 return !(currentKind && otherKind && currentKind !== otherKind);
@@ -42675,6 +42681,16 @@ void primeDefaultSkin();
                 state.selected && state.previewFrames.length > 0) {
                 installFramesToStores(state.previewFrames, state.selected, { persist: false });
             }
+            if (options.installPreview !== false &&
+                state.longBodyComposer.active &&
+                !state.longBodyComposer.preserveImportedOutput) {
+                if (typeof setNoteBodyStyleOne === 'function') {
+                    setNoteBodyStyleOne(false, false, { syncSharedColumns: true });
+                }
+                if (typeof applyLongBodyPreviewTransparentTails === 'function') {
+                    applyLongBodyPreviewTransparentTails();
+                }
+            }
             setViews(false);
             updateMeta();
         }
@@ -42691,6 +42707,14 @@ void primeDefaultSkin();
             if (currentTab && currentTab.kind === 'texture') {
                 flushActiveTabState();
                 absorbExternalChanges();
+                if (currentTab.state.longBodyComposer && currentTab.state.longBodyComposer.active) {
+                    if (typeof restoreLongBodyPreviewTransparentTails === 'function') {
+                        restoreLongBodyPreviewTransparentTails(currentTab.state);
+                    }
+                    if (typeof restoreNoteBodyStyle === 'function') {
+                        restoreNoteBodyStyle(currentTab.state);
+                    }
+                }
                 if (currentTab.state.previewSnapshot) {
                     applySkinSnapshot(currentTab.state.previewSnapshot, { preserveNonTextureSettings: true });
                 }
@@ -44085,7 +44109,10 @@ void primeDefaultSkin();
                 return null;
             }
             const baseFrame = editorState.originalFrames[0];
-            if (!baseFrame || baseFrame._isBlankPlaceholder) return null;
+            const workingFrame = editorState.workingFrames && editorState.workingFrames[0];
+            if (!baseFrame || baseFrame._isBlankPlaceholder || (workingFrame && workingFrame._isBlankPlaceholder)) {
+                return null;
+            }
             const cropRect = editorState.cropRect;
             return {
                 sourceFrames: editorState.originalFrames.map(cloneFrame),
@@ -44129,26 +44156,53 @@ void primeDefaultSkin();
             const originalSources = cloneKeyImageEditSources(state.keyImageOriginalSources);
             for (const item of prepared) {
                 if (!item || !item.group || !item.group.entries) continue;
+                const savedRef = normalizeSkinKey(item.base || item.group.reference);
+                const isBlankGroup = !!(item.group.sourceFrames[0] && item.group.sourceFrames[0]._isBlankPlaceholder);
                 for (const entry of item.group.entries) {
-                    originalSources[entry.p.key] = {
-                        reference: item.group.reference,
-                        frames: item.group.sourceFrames.map(cloneFrame)
-                    };
+                    if (isBlankGroup) {
+                        delete originalSources[entry.p.key];
+                        if (state.keyImageOriginalSources) {
+                            delete state.keyImageOriginalSources[entry.p.key];
+                        }
+                    } else {
+                        const nextSource = {
+                            reference: savedRef,
+                            frames: item.group.sourceFrames.map(cloneFrame)
+                        };
+                        originalSources[entry.p.key] = nextSource;
+                        if (state.keyImageOriginalSources) {
+                            state.keyImageOriginalSources[entry.p.key] = {
+                                reference: savedRef,
+                                frames: item.group.sourceFrames.map(cloneFrame)
+                            };
+                        }
+                    }
+                    if (entry.isSelected && state) {
+                        state.originalReference = savedRef;
+                    }
                 }
             }
 
             for (const item of prepared) {
                 if (!item || !item.group || !item.group.entries) continue;
+                const savedRef = normalizeSkinKey(item.base || item.group.reference);
+                const isBlankGroup = !!(item.group.sourceFrames[0] && item.group.sourceFrames[0]._isBlankPlaceholder);
+                const effectiveParams = item.appliedParams || params;
                 for (const entry of item.group.entries) {
                     const target = buildEditorTarget(entry.p);
                     if (!target || !target.frames || target.frames.length === 0) continue;
-                    textureEditRecipes.set(getTextureEditRecipeKey(target), {
+                    const recipeKey = getTextureEditRecipeKey(target);
+                    if (isBlankGroup) {
+                        if (recipeKey) textureEditRecipes.delete(recipeKey);
+                        continue;
+                    }
+                    textureEditRecipes.set(recipeKey, {
                         sourceFrames: item.group.sourceFrames.map(cloneFrame),
-                        originalReference: item.group.reference,
+                        originalReference: savedRef,
                         keyImageOriginalSources: cloneKeyImageEditSources(originalSources),
                         params: cloneTextureEditRecipeParams(
-                            params,
-                            item.group.rgbAdjustment != null ? item.group.rgbAdjustment : params.rgbAdjustment
+                            effectiveParams,
+                            item.group.rgbAdjustment != null ? item.group.rgbAdjustment : effectiveParams.rgbAdjustment
                         ),
                         outputFrames: target.frames.slice()
                     });
@@ -44430,8 +44484,18 @@ void primeDefaultSkin();
             const wasActive = tab.id === activeTabId;
             if (tab.state) {
                 clearEditorStateTimers(tab.state);
-                if (wasActive && options.restorePreview !== false && tab.state.previewSnapshot) {
-                    applySkinSnapshot(tab.state.previewSnapshot, { preserveNonTextureSettings: true });
+                if (wasActive && options.restorePreview !== false) {
+                    if (tab.state.longBodyComposer && tab.state.longBodyComposer.active) {
+                        if (typeof restoreLongBodyPreviewTransparentTails === 'function') {
+                            restoreLongBodyPreviewTransparentTails(tab.state);
+                        }
+                        if (typeof restoreNoteBodyStyle === 'function') {
+                            restoreNoteBodyStyle(tab.state);
+                        }
+                    }
+                    if (tab.state.previewSnapshot) {
+                        applySkinSnapshot(tab.state.previewSnapshot, { preserveNonTextureSettings: true });
+                    }
                 }
             }
             if (tab.kind === 'creator' &&
@@ -44481,6 +44545,18 @@ void primeDefaultSkin();
                 if (tab.kind === 'texture') clearEditorStateTimers(tab.state);
             }
             absorbExternalChanges();
+            if (options.restoreSnapshot !== false) {
+                for (const tab of tabs) {
+                    if (tab.kind === 'texture' && tab.state && tab.state.longBodyComposer) {
+                        if (typeof restoreLongBodyPreviewTransparentTails === 'function') {
+                            restoreLongBodyPreviewTransparentTails(tab.state);
+                        }
+                        if (typeof restoreNoteBodyStyle === 'function') {
+                            restoreNoteBodyStyle(tab.state);
+                        }
+                    }
+                }
+            }
             if (editorBaseSnapshot && options.restoreSnapshot !== false) {
                 applySkinSnapshot(editorBaseSnapshot, { preserveNonTextureSettings: true });
             }
@@ -44907,7 +44983,29 @@ void primeDefaultSkin();
             updateSelectionSummary();
         }
 
-        function setNoteBodyStyleOne(recordUndo = false, applyAll = true) {
+        function collectLongBodyPreviewColumns(keys, selectedColumn) {
+            if (selectedColumn == null) return [];
+            const columns = new Set([selectedColumn]);
+            if (typeof getEffectiveTextureSourceName === 'function') {
+                const selectedSource = normalizeTextureLookupPath(
+                    getEffectiveTextureSourceName(keys, LML.HoldNoteBodyImage, selectedColumn)
+                ).toLowerCase();
+                if (selectedSource) {
+                    for (let col = 0; col < keys; col++) {
+                        if (col === selectedColumn) continue;
+                        const colSource = normalizeTextureLookupPath(
+                            getEffectiveTextureSourceName(keys, LML.HoldNoteBodyImage, col)
+                        ).toLowerCase();
+                        if (colSource && colSource === selectedSource) {
+                            columns.add(col);
+                        }
+                    }
+                }
+            }
+            return Array.from(columns).sort((a, b) => a - b);
+        }
+
+        function setNoteBodyStyleOne(recordUndo = false, applyAll = true, options = {}) {
             if (!state.selected) return;
             const keys = state.selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
             const previewCfg = getManiaConfigForKeys(keys);
@@ -44915,6 +45013,7 @@ void primeDefaultSkin();
             if (!state.longBodyComposer.previousNoteBodyStyle) {
                 const column = getSelectedTrackIndex();
                 state.longBodyComposer.previousNoteBodyStyle = {
+                    keys,
                     global: previewCfg.NoteBodyStyle,
                     column,
                     columnValue: column != null && Array.isArray(previewCfg.NoteBodyStyles)
@@ -44935,14 +45034,23 @@ void primeDefaultSkin();
             if (!cfg) return;
             if (recordUndo && hadExisting) recordSkinUndoBeforeChange('一键投皮: NoteBodyStyle = 1');
             cfg.NoteBodyStyle = 1;
-            if (!Array.isArray(cfg.NoteBodyStyles)) cfg.NoteBodyStyles = [];
+            if (!Array.isArray(cfg.NoteBodyStyles)) {
+                cfg.NoteBodyStyles = new Array(keys).fill(null);
+            } else {
+                while (cfg.NoteBodyStyles.length < keys) cfg.NoteBodyStyles.push(null);
+            }
             if (applyAll) {
                 for (let i = 0; i < keys; i++) {
                     cfg.NoteBodyStyles[i] = 1;
                 }
             } else {
                 const column = getSelectedTrackIndex();
-                if (column != null) cfg.NoteBodyStyles[column] = 1;
+                const targetCols = options && options.syncSharedColumns
+                    ? collectLongBodyPreviewColumns(keys, column)
+                    : (column != null ? [column] : []);
+                for (const col of targetCols) {
+                    cfg.NoteBodyStyles[col] = 1;
+                }
             }
             const rawTextarea = document.getElementById('rawIniTextarea');
             if (rawTextarea && typeof generateSkinIniText === 'function') {
@@ -44952,11 +45060,13 @@ void primeDefaultSkin();
             drawFrame();
         }
 
-        function restoreNoteBodyStyle() {
-            const previous = state.longBodyComposer.previousNoteBodyStyle;
-            if (!previous || !state.selected) return;
-            const keys = state.selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+        function restoreNoteBodyStyle(targetState = state) {
+            const composer = targetState && targetState.longBodyComposer;
+            const previous = composer && composer.previousNoteBodyStyle;
+            if (!previous || !targetState.selected) return;
+            const keys = previous.keys || targetState.selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
             const cfg = maniaSkinConfigurations.get(keys);
+            composer.previousNoteBodyStyle = null;
             if (!cfg) return;
             cfg.NoteBodyStyle = previous.global;
             if (previous.columns) {
@@ -44970,6 +45080,25 @@ void primeDefaultSkin();
                 rawTextarea.value = generateSkinIniText();
             }
             if (typeof renderSkinEditorParams === 'function') renderSkinEditorParams();
+            drawFrame();
+        }
+
+        function applyLongBodyPreviewTransparentTails() {
+            const composer = state.longBodyComposer;
+            if (!composer || !composer.active || !state.selected) return;
+            const keys = state.selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+            const columns = collectLongBodyPreviewColumns(keys, getSelectedTrackIndex());
+            if (columns.length === 0) return;
+            window._longBodyPreviewHiddenTailCols = {
+                keys,
+                cols: new Set(columns)
+            };
+            drawFrame();
+        }
+
+        function restoreLongBodyPreviewTransparentTails() {
+            if (!window._longBodyPreviewHiddenTailCols) return;
+            window._longBodyPreviewHiddenTailCols = null;
             drawFrame();
         }
 
@@ -44988,8 +45117,11 @@ void primeDefaultSkin();
             getLongBodySessionKey,
             updateLongBodyControlValues,
             updateLongBodyComposerUI,
+            collectLongBodyPreviewColumns,
             setNoteBodyStyleOne,
-            restoreNoteBodyStyle
+            restoreNoteBodyStyle,
+            applyLongBodyPreviewTransparentTails,
+            restoreLongBodyPreviewTransparentTails
         });
         window.TextureImageEditorPreviewZoom = api;
         Object.assign(window, api);
@@ -45455,6 +45587,9 @@ void primeDefaultSkin();
             state.contentBoundsCache = null;
             if (options.installPreview !== false && !composer.preserveImportedOutput) {
                 installFramesToStores(state.previewFrames, state.selected, { persist: false });
+                if (typeof applyLongBodyPreviewTransparentTails === 'function') {
+                    applyLongBodyPreviewTransparentTails();
+                }
             }
             updateMeta();
             updateLongBodyComposerUI();
@@ -46127,14 +46262,10 @@ void primeDefaultSkin();
                 : (draft ? draft.presetHeight : 0);
             composer.preserveImportedOutput = !!(session && session.preserveImportedOutput);
             composer.previousNoteBodyStyle = null;
-            state.savedLongBodyComposer = session
-                ? captureLongBodyComposerState(composer)
-                : null;
+            state.savedLongBodyComposer = session ? captureLongBodyComposerState(composer) : null;
             state.previewBaseViewport = null;
             state.previewViewport = null;
-            if (options.installPreview !== false) {
-                setNoteBodyStyleOne(false, false);
-            }
+            if (options.installPreview !== false) setNoteBodyStyleOne(false, false, { syncSharedColumns: true });
             regenerateLongBodyComposite({ installPreview: options.installPreview });
             updateLongBodyComposerUI();
             renderTabs();
@@ -46168,6 +46299,7 @@ void primeDefaultSkin();
                 resetTransformInputs();
             }
             setLongBodyEditorSourceReference(restoreSourceName);
+            restoreLongBodyPreviewTransparentTails();
             restoreNoteBodyStyle();
             state.previewFrames = buildPreviewFrames().map((frame) =>
                 applyRgbAdjustmentToCanvas(cloneFrame(frame), state.rgbAdjustment)
@@ -49283,23 +49415,30 @@ void primeDefaultSkin();
                         (state.selected.p && state.selected.p.key === p.key) ||
                         (effParam && effParam.key === p.key)
                     );
-                    const cachedSource = state.keyImageOriginalSources[p.key] ||
-                        (isSelected && editRecipe
-                            ? editRecipe.keyImageOriginalSources[p.key]
-                            : null);
+                    const isSelectedBlank = isSelected &&
+                        state.workingFrames[0] &&
+                        state.workingFrames[0]._isBlankPlaceholder;
+                    const cachedSource = isSelectedBlank
+                        ? null
+                        : (state.keyImageOriginalSources[p.key] ||
+                            (isSelected && editRecipe
+                                ? editRecipe.keyImageOriginalSources[p.key]
+                                : null));
                     const storedRecipe = !isSelected
                         ? getStoredTextureEditRecipe(target)
                         : null;
-                    const selectedRecipeFrames = isSelected && editRecipe
+                    const selectedRecipeFrames = isSelected && !isSelectedBlank && editRecipe
                         ? editRecipe.sourceFrames.map(cloneFrame)
                         : null;
-                    let sourceFrames = selectedRecipeFrames ||
-                        (cachedSource
-                            ? cachedSource.frames.map(cloneFrame)
-                            : (isSelected
-                                ? state.workingFrames.map(cloneFrame)
-                                : ((storedRecipe && storedRecipe.sourceFrames) ||
-                                    target.frames).map(cloneFrame)));
+                    let sourceFrames = isSelectedBlank
+                        ? state.workingFrames.map(cloneFrame)
+                        : (selectedRecipeFrames ||
+                            (cachedSource
+                                ? cachedSource.frames.map(cloneFrame)
+                                : (isSelected
+                                    ? state.workingFrames.map(cloneFrame)
+                                    : ((storedRecipe && storedRecipe.sourceFrames) ||
+                                        target.frames).map(cloneFrame))));
                     if (!isSelected && !cachedSource && (!storedRecipe || !storedRecipe.sourceFrames || storedRecipe.sourceFrames.length === 0) &&
                         typeof hasCreatedTextureParams === 'function' &&
                         hasCreatedTextureParams(target.base) &&
@@ -49326,6 +49465,7 @@ void primeDefaultSkin();
                                             p.key
                                         ))
                                     : ''));
+                    const useSelectedRgb = isSelected || (scope === 'all' && kind === selectedKind);
                     entries.push({
                         p,
                         target,
@@ -49334,7 +49474,7 @@ void primeDefaultSkin();
                         isSelected,
                         sourceFrames,
                         rgbAdjustment: cloneRgbAdjustment(
-                            isSelected
+                            useSelectedRgb
                                 ? state.rgbAdjustment
                                 : (storedRecipe && storedRecipe.params
                                     ? storedRecipe.params.rgbAdjustment
@@ -49407,12 +49547,52 @@ void primeDefaultSkin();
             return base;
         }
 
+        function scaleKeyImageEditParamsForRatio(params, selectedRatio, groupRatio) {
+            if (!params || !selectedRatio || !groupRatio || selectedRatio === groupRatio) {
+                return params;
+            }
+            const factor = groupRatio / selectedRatio;
+            const scaleVal = (val) => (val != null && Number.isFinite(Number(val)))
+                ? Math.round(Number(val) * factor)
+                : val;
+            const nextTransform = params.imageTransform
+                ? {
+                    ...cloneImageTransform(params.imageTransform),
+                    stretchX: scaleVal(params.imageTransform.stretchX),
+                    stretchY: scaleVal(params.imageTransform.stretchY),
+                    referenceWidth: params.imageTransform.referenceWidth != null
+                        ? Math.max(1, scaleVal(params.imageTransform.referenceWidth))
+                        : null,
+                    referenceHeight: params.imageTransform.referenceHeight != null
+                        ? Math.max(1, scaleVal(params.imageTransform.referenceHeight))
+                        : null
+                }
+                : null;
+            return {
+                ...params,
+                left: scaleVal(params.left),
+                right: scaleVal(params.right),
+                top: scaleVal(params.top),
+                bottom: scaleVal(params.bottom),
+                cropLeft: scaleVal(params.cropLeft),
+                cropRight: scaleVal(params.cropRight),
+                cropTop: scaleVal(params.cropTop),
+                cropBottom: scaleVal(params.cropBottom),
+                cropX: scaleVal(params.cropX),
+                cropY: scaleVal(params.cropY),
+                widthDelta: scaleVal(params.widthDelta),
+                heightDelta: scaleVal(params.heightDelta),
+                imageTransform: nextTransform
+            };
+        }
+
         async function persistKeyImageEditGroups(groups, params, options = {}) {
             if (!groups || groups.length === 0) return false;
             const prepared = [];
             const usedBases = new Set();
             const mode = options.mode || 'overwrite';
             const groupModes = options.groupModes || null;
+            const selectedRatio = (state && state.workingFrames && state.workingFrames[0] && state.workingFrames[0]._is2x) ? 2 : 1;
 
             for (const group of groups) {
                 const groupMode = (groupModes && groupModes.get(group)) || mode;
@@ -49433,13 +49613,17 @@ void primeDefaultSkin();
                     base = chooseKeyImageGroupBase(group, usedBases);
                 }
                 usedBases.add(base.toLowerCase());
-                const result = buildEditedFrames(group.sourceFrames, params);
+                const groupRatio = (group.sourceFrames[0] && group.sourceFrames[0]._is2x) ? 2 : 1;
+                const appliedParams = group.entries.some((entry) => entry.isSelected)
+                    ? params
+                    : scaleKeyImageEditParamsForRatio(params, selectedRatio, groupRatio);
+                const result = buildEditedFrames(group.sourceFrames, appliedParams);
                 if (!result || result.frames.length === 0) return false;
                 const frames = result.frames.map((frame) =>
                     applyRgbAdjustmentToCanvas(frame, group.rgbAdjustment)
                 );
                 const serialized = await serializeFrames(base, frames);
-                prepared.push({ group, base, frames, serialized, sourcePath, groupMode });
+                prepared.push({ group, base, frames, serialized, sourcePath, groupMode, appliedParams });
             }
 
             for (const item of prepared) {
@@ -49465,12 +49649,15 @@ void primeDefaultSkin();
                             : ensureManiaConfigForKeys(curKeys));
                     if (!curCfg) return false;
                     if (!curCfg.ImageLookups) curCfg.ImageLookups = new Map();
-                    if (item.group.kind === 'normal') {
+                    const sameKindCount = prepared.filter((pItem) => pItem.group.kind === item.group.kind).length;
+                    if (sameKindCount === 1 && item.group.kind === 'normal' &&
+                        (curCfg['KeyImage'] || curCfg.ImageLookups.has('keyimage'))) {
                         curCfg['KeyImage'] = item.base;
                         curCfg.ImageLookups.set('KeyImage', item.base);
                         curCfg.ImageLookups.set('keyimage', item.base);
                         if (typeof syncParamInputValue === 'function') syncParamInputValue('KeyImage', item.base);
-                    } else if (item.group.kind === 'down') {
+                    } else if (sameKindCount === 1 && item.group.kind === 'down' &&
+                        (curCfg['KeyImageDown'] || curCfg.ImageLookups.has('keyimagedown'))) {
                         curCfg['KeyImageDown'] = item.base;
                         curCfg.ImageLookups.set('KeyImageDown', item.base);
                         curCfg.ImageLookups.set('keyimagedown', item.base);
@@ -49487,9 +49674,10 @@ void primeDefaultSkin();
                         cloneCreatedTextureParams(createdRef, item.base);
                     }
                     if (typeof saveCreatedTextureGeneralEditParams === 'function') {
+                        const effectiveParams = item.appliedParams || params;
                         saveCreatedTextureGeneralEditParams(item.base, {
-                            ...params,
-                            imageTransform: cloneImageTransform(params.imageTransform),
+                            ...effectiveParams,
+                            imageTransform: cloneImageTransform(effectiveParams.imageTransform),
                             rgbAdjustment: cloneRgbAdjustment(item.group.rgbAdjustment)
                         });
                     }
@@ -49502,16 +49690,34 @@ void primeDefaultSkin();
                     const frameKey = item.serialized.length > 1
                         ? `${item.base}-${index}`
                         : item.base;
-                    userReplacedTextures.set(`${frameKey}${currentSuffix}`, frame.arrayBuffer);
+                    const fileName = `${frameKey}${currentSuffix}`;
+                    userReplacedTextures.set(fileName, frame.arrayBuffer);
                     userReplacedTextures.delete(`${frameKey}${oppositeSuffix}`);
+                    if (typeof deletedSkinTexturePaths !== 'undefined') {
+                        deletedSkinTexturePaths.delete(fileName.toLowerCase());
+                    }
                 });
-                if (item.serialized.length > 1) {
-                    for (let i = item.serialized.length; i < 64; i++) {
-                        const frameKey = `${item.base}-${i}`;
-                        skinImageStore.delete(frameKey);
-                        skinFallbackImageStore.delete(frameKey);
-                        userReplacedTextures.delete(`${frameKey}.png`);
-                        userReplacedTextures.delete(`${frameKey}@2x.png`);
+                const staleStartIndex = item.serialized.length > 1 ? item.serialized.length : 0;
+                const fallbackBase = item.base.split('/').pop();
+                for (let i = staleStartIndex; i < 64; i++) {
+                    const frameKey = `${item.base}-${i}`;
+                    skinImageStore.delete(normalizeSkinKey(frameKey));
+                    skinFallbackImageStore.delete(normalizeSkinKey(frameKey));
+                    if (fallbackBase && fallbackBase !== item.base) {
+                        skinFallbackImageStore.delete(normalizeSkinKey(`${fallbackBase}-${i}`));
+                    }
+                    userReplacedTextures.delete(`${frameKey}.png`);
+                    userReplacedTextures.delete(`${frameKey}@2x.png`);
+                    if (typeof currentSkinZip !== 'undefined' && currentSkinZip &&
+                        typeof deletedSkinTexturePaths !== 'undefined') {
+                        const stalePng = `${frameKey}.png`.replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
+                        const stale2xPng = `${frameKey}@2x.png`.replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
+                        for (const zipName of Object.keys(currentSkinZip.files || {})) {
+                            const normalizedZip = zipName.replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
+                            if (normalizedZip === stalePng || normalizedZip === stale2xPng) {
+                                deletedSkinTexturePaths.add(normalizedZip);
+                            }
+                        }
                     }
                 }
             }
@@ -49786,10 +49992,12 @@ void primeDefaultSkin();
                 return frame.img;
             });
 
-            recordSkinUndoBeforeChange(
-                `编辑贴图: ${path} (${serialized.length} 帧)`,
-                { force: true }
-            );
+            if (options.recordUndo !== false) {
+                recordSkinUndoBeforeChange(
+                    `编辑贴图: ${path} (${serialized.length} 帧)`,
+                    { force: true }
+                );
+            }
             installTextureLibraryFramesToStores(imageFrames, {
                 kind: 'library',
                 base: normalizedPath,
@@ -50257,10 +50465,36 @@ void primeDefaultSkin();
                 removeTextureEditRecipe(savedTab);
             }
             updateEditorBaseAfterSave();
+            let refreshedSiblingTab = false;
+            for (const tab of getTextureTabs()) {
+                if (!tab || tab === savedTab || isTabDirty(tab)) continue;
+                const refreshed = resolveRefreshedTabTarget(tab);
+                if (!refreshed) continue;
+                tab.target = refreshed;
+                if (refreshed.kind === 'library' && refreshed.p) {
+                    tab.title = refreshed.p.zhName;
+                }
+                initializeTextureTab(tab, { installPreview: false });
+                refreshedSiblingTab = true;
+            }
+            if (refreshedSiblingTab && getActiveTab() === savedTab) {
+                state = savedTab.state;
+                updateCropInputs(state.cropRect);
+                updateImageTransformInputs();
+                updateRgbAdjustmentInputs();
+                updateSelectionSummary();
+            }
             renderPicker();
 
             if (options.closeTabAfterSave !== true) {
+                if (savedTab.state.workingFrames[0] && savedTab.state.workingFrames[0]._isBlankPlaceholder) {
+                    savedTab.state.originalFrames = savedTab.state.workingFrames.map(cloneFrame);
+                }
                 if (savedTab.state.longBodyComposer && savedTab.state.longBodyComposer.active) {
+                    savedTab.state.longBodyComposer.previousNoteBodyStyle = null;
+                    if (typeof restoreLongBodyPreviewTransparentTails === 'function') {
+                        restoreLongBodyPreviewTransparentTails();
+                    }
                     const previewOutput = buildLongBodyComposite(LONG_BODY_PREVIEW_HEIGHT);
                     if (previewOutput) {
                         savedTab.state.previewFrames = [previewOutput];
@@ -50323,6 +50557,12 @@ void primeDefaultSkin();
             const groupModes = new Map();
             const sharedGroupInfos = [];
             const explicitMode = (options && options.mode) || null;
+            const updatedParamKeys = new Set();
+            for (const group of groups) {
+                for (const entry of group.entries) {
+                    if (entry && entry.p && entry.p.key) updatedParamKeys.add(entry.p.key);
+                }
+            }
 
             for (const group of groups) {
                 let needsDefaultIsolation = false;
@@ -50356,9 +50596,7 @@ void primeDefaultSkin();
                     groupSourcePaths.add(sourcePath.toLowerCase());
                     const refs = collectTexturePathReferences(sourcePath, { allKeyCounts: true, caseInsensitive: true }).filter((p) => {
                         if (p._refKeys != null && p._refKeys !== targetKeys) return true;
-                        if (keyImageApplyScope === 'all') return false;
-                        const track = getParamTrackIndex(p);
-                        return track != null && track !== entry.column;
+                        return !updatedParamKeys.has(p.key);
                     });
                     if (refs.length > 0 && displayPath && !groupDisplayPaths.includes(displayPath)) {
                         groupDisplayPaths.push(displayPath);
@@ -50454,6 +50692,7 @@ void primeDefaultSkin();
             }
 
             if (state.previewSnapshot) applySkinSnapshot(state.previewSnapshot, { preserveNonTextureSettings: true });
+            if (typeof restoreLongBodyPreviewTransparentTails === 'function') restoreLongBodyPreviewTransparentTails();
             const stateLabel = syncKeyImagePair
                 ? 'KeyImage + KeyImageD'
                 : (selectedKeyImageKind === 'down' ? 'KeyImageD' : 'KeyImage');
@@ -50476,6 +50715,7 @@ void primeDefaultSkin();
             }
             const hasIndependentGroup = prepared.some((item) => item.groupMode === 'independent');
             const hasOverwriteGroup = prepared.some((item) => item.groupMode !== 'independent');
+            if (typeof renderTextureLibrary === 'function') renderTextureLibrary();
             showToast(
                 '贴图编辑成功',
                 hasIndependentGroup && hasOverwriteGroup
@@ -50501,6 +50741,7 @@ void primeDefaultSkin();
 
             const serialized = await serializeFrames(savePlan.savePath, framesToSave);
             if (state.previewSnapshot) applySkinSnapshot(state.previewSnapshot, { preserveNonTextureSettings: true });
+            if (typeof restoreLongBodyPreviewTransparentTails === 'function') restoreLongBodyPreviewTransparentTails();
 
             const editingCreatedTexture =
                 typeof hasCreatedTextureParams === 'function' &&
@@ -50508,6 +50749,9 @@ void primeDefaultSkin();
             const hasExistingRecipe = !!getStoredTextureEditRecipe(state.selected);
             const targetKeys = (state.selected && state.selected.keys)
                 || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+            const targetZh = (state.selected && state.selected.p && state.selected.p.zhName) || savePlan.savePath;
+            const modeZh = savePlan.mode === 'independent' ? '独立创建' : '同步替换';
+            recordUndoForApply(`贴图编辑: ${targetZh}（${modeZh}）`);
             if (savePlan.paramKey &&
                 typeof preserveHoldHeadsBeforeNoteEdit === 'function') {
                 const currentParam = getTextureTabParams().find(
@@ -50534,12 +50778,10 @@ void primeDefaultSkin();
                     { draw: false }
                 );
             }
-            const targetZh = (state.selected && state.selected.p && state.selected.p.zhName) || savePlan.savePath;
-            const modeZh = savePlan.mode === 'independent' ? '独立创建' : '同步替换';
-            recordUndoForApply(`贴图编辑: ${targetZh}（${modeZh}）`);
             persistTextureFramesAtPath(serialized, savePlan.savePath, {
                 refresh: false,
-                showToast: false
+                showToast: false,
+                recordUndo: false
             });
             if (savePlan.mode === 'independent' && editingCreatedTexture) {
                 cloneCreatedTextureParams(
@@ -50618,6 +50860,7 @@ void primeDefaultSkin();
             setLongBodyProgress('正在替换身体贴图...', 82);
             await waitForUiPaint();
             if (state.previewSnapshot) applySkinSnapshot(state.previewSnapshot, { preserveNonTextureSettings: true });
+            if (typeof restoreLongBodyPreviewTransparentTails === 'function') restoreLongBodyPreviewTransparentTails();
 
             // 预览期间会临时把 NoteBodyStyle 设为 1；历史快照必须记录进入编辑器前的原值，
             // 否则撤销“一键投皮”时会把临时值一起保留下来。
@@ -51277,7 +51520,7 @@ void primeDefaultSkin();
                     }
                     return applySelectedTexture({
                         closeTabAfterSave: true,
-                        closeEditorWhenLast: true
+                        closeEditorWhenLast: false
                     });
                 }
             }
@@ -52638,6 +52881,86 @@ void primeDefaultSkin();
             return true;
         }
 
+        function filterOtherKeyImageHeightRefs(refs, keys, col) {
+            return (refs || []).filter((p) => {
+                if (p._refKeys != null && p._refKeys !== keys) return true;
+                const track = typeof getParamTrackIndex === 'function' ? getParamTrackIndex(p) : null;
+                const kind = typeof getKeyImageParamKind === 'function' ? getKeyImageParamKind(p) : null;
+                if (track === col && (kind === 'normal' || kind === 'down')) return false;
+                return true;
+            });
+        }
+
+        function saveKeyImageHeightTargetRecipes(target, keys, basePath, refs) {
+            if (target.isCreated) {
+                if (typeof saveCreatedTextureGeneralEditParams === 'function') {
+                    saveCreatedTextureGeneralEditParams(basePath, target.currentParams);
+                }
+                return;
+            }
+            for (const ref of refs) {
+                if (ref && ref.key) {
+                    saveKeyImageRecipe(ref._refKeys || keys, ref.key, basePath, target.sourceFrames, target.currentParams, target.outputFrames);
+                }
+            }
+        }
+
+        function commitKeyImageHeightInPlace(target, keys, col, cfg, refs, defaultParamKey) {
+            const sourcePath = normalizeTextureLookupPath(target.base);
+            const allRefs = refs && refs.length > 0 ? refs : [{ key: defaultParamKey, _refKeys: keys }];
+            target.paramKeys = allRefs.map((r) => r.key);
+            if (target.previewBase && cfg && cfg.ImageLookups) {
+                for (const ref of allRefs) {
+                    if (!ref || !ref.key || (ref._refKeys != null && ref._refKeys !== keys)) continue;
+                    for (const alias of getTextureParamAliases(ref.key, keys)) {
+                        cfg[alias] = sourcePath;
+                        cfg.ImageLookups.set(alias, sourcePath);
+                        cfg.ImageLookups.set(alias.toLowerCase(), sourcePath);
+                    }
+                    syncParamInputValue(ref.key, sourcePath);
+                }
+            }
+            installKeyImageHeightTargetFrames(target, target.outputFrames, keys, sourcePath);
+            syncTextureImageEditorTarget({ ...target, previewBase: null });
+            saveKeyImageHeightTargetRecipes(target, keys, sourcePath, allRefs);
+            return { ...target, previewBase: null };
+        }
+
+        function commitKeyImageHeightIndependent(target, keys, col, isDown) {
+            const sourcePath = normalizeTextureLookupPath(target.base);
+            const paramKey = isDown ? `KeyImage${col}D` : `KeyImage${col}`;
+            const independentBase = target.previewBase || createIndependentTexturePath(sourcePath, paramKey);
+            if (!target.previewBase) revertKeyImagePreviewInStores(target);
+            if (target.isCreated && typeof cloneCreatedTextureParams === 'function') {
+                cloneCreatedTextureParams(sourcePath, independentBase);
+                if (typeof saveCreatedTextureGeneralEditParams === 'function') {
+                    saveCreatedTextureGeneralEditParams(independentBase, target.currentParams);
+                }
+            } else {
+                saveKeyImageRecipe(keys, paramKey, independentBase, target.sourceFrames, target.currentParams, target.outputFrames);
+            }
+            const independentTarget = {
+                ...target,
+                previewBase: null,
+                base: independentBase,
+                storeKey: normalizeSkinKey(independentBase)
+            };
+            installKeyImageHeightTargetFrames(independentTarget, target.outputFrames, keys, independentBase);
+            if (isDown) {
+                const activeCfg = ensureManiaConfigForKeys(keys);
+                if (!activeCfg.ImageLookups) activeCfg.ImageLookups = new Map();
+                for (const alias of getTextureParamAliases(paramKey, keys)) {
+                    activeCfg[alias] = independentBase;
+                    activeCfg.ImageLookups.set(alias, independentBase);
+                    activeCfg.ImageLookups.set(alias.toLowerCase(), independentBase);
+                }
+                syncParamInputValue(paramKey, independentBase);
+            } else {
+                pointKeyImageParamToPath(keys, col, sourcePath, independentBase);
+            }
+            return independentTarget;
+        }
+
         async function handleKeyImageHeightDragEnd(dragState) {
             const target = dragState.keyImageHeightTarget;
             if (!target) return;
@@ -52653,32 +52976,37 @@ void primeDefaultSkin();
                 getSkinAnimationFromStore(skinImageStore, sourcePath, true)
             );
 
-            // 检查是否有其他轨道或跨 K 地方引用了该贴图
             const references = typeof collectTexturePathReferences === 'function'
                 ? collectTexturePathReferences(sourcePath, { allKeyCounts: true, caseInsensitive: true })
                 : [];
-            const otherReferences = references.filter((p) => {
-                if (p._refKeys != null && p._refKeys !== keys) return true;
-                const track = typeof getParamTrackIndex === 'function' ? getParamTrackIndex(p) : null;
-                const kind = typeof getKeyImageParamKind === 'function' ? getKeyImageParamKind(p) : null;
-                if (track === col && kind === 'normal') return false;
-                if (track === col && kind === 'down') return false;
-                return true;
-            });
+            const otherReferences = filterOtherKeyImageHeightRefs(references, keys, col);
 
+            const downTarget = dragState.keyImageDownHeightTarget || null;
+            const downSourcePath = downTarget ? normalizeTextureLookupPath(downTarget.base) : '';
+            const downRefs = (downTarget && downSourcePath && typeof collectTexturePathReferences === 'function')
+                ? collectTexturePathReferences(downSourcePath, { allKeyCounts: true, caseInsensitive: true })
+                : [];
+            const downOtherRefs = filterOtherKeyImageHeightRefs(downRefs, keys, col);
+
+            const hasAnyOtherRef = otherReferences.length > 0 || downOtherRefs.length > 0;
             let decision = forceIndependentForDefaultIsolation ? 'current' : 'all';
-            if (!forceIndependentForDefaultIsolation && otherReferences.length > 0 && typeof requestLongBodyApplyScope === 'function') {
+            if (!forceIndependentForDefaultIsolation && hasAnyOtherRef && typeof requestLongBodyApplyScope === 'function') {
+                const promptText = otherReferences.length === 0 && downOtherRefs.length > 0
+                    ? `本次高度调整将连带更新 KeyImageD，其贴图“${downSourcePath}”还被其他 ${downOtherRefs.length} 个地方引用。是否同步替换所有引用？选择“同步替换”将直接更新原贴图；选择“独立创建”仅会为被共享的 KeyImageD 创建独立副本（当前独享的 KeyImage 仍原地保存）。`
+                    : `“${sourcePath}”还被其他 ${otherReferences.length} 个地方引用。是否同步替换所有引用？选择“同步替换”将直接更新原贴图；选择“独立创建”将为当前轨道独立创建贴图。`;
                 decision = await requestLongBodyApplyScope({
                     title: '贴图被多处引用',
-                    text: `“${sourcePath}”还被其他 ${otherReferences.length} 个地方引用。是否同步替换所有引用？选择“同步替换”将直接更新原贴图；选择“独立创建”将为当前轨道独立创建贴图。`,
+                    text: promptText,
                     currentLabel: '独立创建',
                     allLabel: '同步替换'
                 });
                 if (!decision) {
-                    // 用户取消：撤回实时预览产生的变动
+                    if (typeof externalFrameUpdates !== 'undefined' && externalFrameUpdates && typeof externalFrameUpdates.clear === 'function') {
+                        externalFrameUpdates.clear();
+                    }
+                    if (typeof externalChangesPending !== 'undefined') externalChangesPending = false;
                     if (typeof undoStack !== 'undefined' && undoStack.length > 0) {
-                        const cancelSnap = undoStack.pop();
-                        applySkinSnapshot(cancelSnap);
+                        applySkinSnapshot(undoStack.pop());
                         drawFrame();
                         updateUndoButtonState();
                     }
@@ -52687,50 +53015,17 @@ void primeDefaultSkin();
             }
 
             const persistGeneration = ++keyImageHeightPersistGeneration;
+            const targetsToPersist = [];
 
             if (decision === 'current') {
-                // 为当前轨道独立创建新贴图
-                const independentBase = target.previewBase || createIndependentTexturePath(sourcePath, `KeyImage${col}`);
+                const normalNeedsIndependent = forceIndependentForDefaultIsolation || otherReferences.length > 0;
+                const persistedNormal = normalNeedsIndependent
+                    ? commitKeyImageHeightIndependent(target, keys, col, false)
+                    : commitKeyImageHeightInPlace(target, keys, col, cfg, references, `KeyImage${col}`);
+                targetsToPersist.push(persistedNormal);
+                let toastBaseName = persistedNormal.base;
 
-                // 1. 先把原贴图 sourcePath 在 stores 中的实时预览还原为未拖动前的状态（若走 previewBase 则原图从未被写入）
-                if (!target.previewBase) {
-                    revertKeyImagePreviewInStores(target);
-                }
-
-                // 2. 如果是自建贴图，拷贝创建参数并保存通用设置
-                if (target.isCreated && typeof cloneCreatedTextureParams === 'function') {
-                    cloneCreatedTextureParams(sourcePath, independentBase);
-                    if (typeof saveCreatedTextureGeneralEditParams === 'function') {
-                        saveCreatedTextureGeneralEditParams(independentBase, target.currentParams);
-                    }
-                } else {
-                    saveKeyImageRecipe(keys, `KeyImage${col}`, independentBase, target.sourceFrames, target.currentParams, target.outputFrames);
-                }
-
-                // 3. 将新贴图安装到 stores
-                const independentTarget = {
-                    ...target,
-                    previewBase: null,
-                    base: independentBase,
-                    storeKey: normalizeSkinKey(independentBase)
-                };
-                installKeyImageHeightTargetFrames(independentTarget, target.outputFrames, keys, independentBase);
-
-                // 4. 将当前轨道的 KeyImage（及如果原本共享同一图的 KeyImageD）重定向到 independentBase
-                pointKeyImageParamToPath(keys, col, sourcePath, independentBase);
-
-                const targetsToPersist = [independentTarget];
-                if (dragState.keyImageDownHeightTarget) {
-                    const downTarget = dragState.keyImageDownHeightTarget;
-                    const downSourcePath = normalizeTextureLookupPath(downTarget.base);
-                    const downRefs = typeof collectTexturePathReferences === 'function'
-                        ? collectTexturePathReferences(downSourcePath, { allKeyCounts: true, caseInsensitive: true })
-                        : [];
-                    const downOtherRefs = downRefs.filter((p) => {
-                        if (p._refKeys != null && p._refKeys !== keys) return true;
-                        const track = typeof getParamTrackIndex === 'function' ? getParamTrackIndex(p) : null;
-                        return track != null && track !== col;
-                    });
+                if (downTarget) {
                     const downForceIndependent = !!(
                         downTarget.previewBase ||
                         downOtherRefs.length > 0 ||
@@ -52738,156 +53033,28 @@ void primeDefaultSkin();
                          typeof getSkinAnimationFromStore === 'function' &&
                          getSkinAnimationFromStore(skinImageStore, downSourcePath, true))
                     );
-                    if (downForceIndependent) {
-                        const independentDownBase = downTarget.previewBase || createIndependentTexturePath(downSourcePath, `KeyImage${col}D`);
-                        if (!downTarget.previewBase) {
-                            revertKeyImagePreviewInStores(downTarget);
-                        }
-                        if (downTarget.isCreated && typeof cloneCreatedTextureParams === 'function') {
-                            cloneCreatedTextureParams(downSourcePath, independentDownBase);
-                            if (typeof saveCreatedTextureGeneralEditParams === 'function') {
-                                saveCreatedTextureGeneralEditParams(independentDownBase, downTarget.currentParams);
-                            }
-                        } else {
-                            saveKeyImageRecipe(keys, `KeyImage${col}D`, independentDownBase, downTarget.sourceFrames, downTarget.currentParams, downTarget.outputFrames);
-                        }
-                        const independentDownTarget = {
-                            ...downTarget,
-                            previewBase: null,
-                            base: independentDownBase,
-                            storeKey: normalizeSkinKey(independentDownBase)
-                        };
-                        installKeyImageHeightTargetFrames(independentDownTarget, downTarget.outputFrames, keys, independentDownBase);
-                        const activeCfg = ensureManiaConfigForKeys(keys);
-                        if (!activeCfg.ImageLookups) activeCfg.ImageLookups = new Map();
-                        for (const alias of getTextureParamAliases(`KeyImage${col}D`, keys)) {
-                            activeCfg[alias] = independentDownBase;
-                            activeCfg.ImageLookups.set(alias, independentDownBase);
-                            activeCfg.ImageLookups.set(alias.toLowerCase(), independentDownBase);
-                        }
-                        syncParamInputValue(`KeyImage${col}D`, independentDownBase);
-                        targetsToPersist.push(independentDownTarget);
-                    }
+                    const persistedDown = downForceIndependent
+                        ? commitKeyImageHeightIndependent(downTarget, keys, col, true)
+                        : commitKeyImageHeightInPlace(downTarget, keys, col, cfg, downRefs, `KeyImage${col}D`);
+                    if (!normalNeedsIndependent && downForceIndependent) toastBaseName = persistedDown.base;
+                    targetsToPersist.push(persistedDown);
                 }
 
-                // 5. 持久化新贴图到 userReplacedTextures
                 await persistKeyImageHeightTargets(targetsToPersist, persistGeneration);
-
                 drawFrame();
                 renderSkinEditorParams();
-                showToast('按键高度已调整', `已为第 ${col + 1} 轨创建独立贴图 “${independentBase}”`);
+                showToast('按键高度已调整', `已为第 ${col + 1} 轨创建独立贴图 “${toastBaseName}”`);
             } else {
-                // 同步替换（或无其他引用直接更新原图）
-                const allRefs = references.length > 0 ? references : [{ key: `KeyImage${col}`, _refKeys: keys }];
-                target.paramKeys = allRefs.map((r) => r.key);
-
-                if (target.isCreated) {
-                    if (typeof saveCreatedTextureGeneralEditParams === 'function') {
-                        saveCreatedTextureGeneralEditParams(sourcePath, target.currentParams);
-                    }
-                } else {
-                    for (const ref of allRefs) {
-                        if (ref && ref.key) {
-                            saveKeyImageRecipe(ref._refKeys || keys, ref.key, sourcePath, target.sourceFrames, target.currentParams, target.outputFrames);
-                        }
-                    }
-                }
-
-                if (target.previewBase && cfg && cfg.ImageLookups) {
-                    for (const ref of allRefs) {
-                        if (!ref || !ref.key || (ref._refKeys != null && ref._refKeys !== keys)) continue;
-                        for (const alias of getTextureParamAliases(ref.key, keys)) {
-                            cfg[alias] = sourcePath;
-                            cfg.ImageLookups.set(alias, sourcePath);
-                            cfg.ImageLookups.set(alias.toLowerCase(), sourcePath);
-                        }
-                        syncParamInputValue(ref.key, sourcePath);
-                    }
-                }
-
-                installKeyImageHeightTargetFrames(target, target.outputFrames, keys, sourcePath);
-                syncTextureImageEditorTarget({ ...target, previewBase: null });
-
-                const targetsToPersist = [{ ...target, previewBase: null }];
-                if (dragState.keyImageDownHeightTarget) {
-                    const downTarget = dragState.keyImageDownHeightTarget;
-                    const downSourcePath = normalizeTextureLookupPath(downTarget.base);
-                    const downRefs = typeof collectTexturePathReferences === 'function'
-                        ? collectTexturePathReferences(downSourcePath, { allKeyCounts: true, caseInsensitive: true })
-                        : [];
-                    const allDownRefs = downRefs.length > 0 ? downRefs : [{ key: `KeyImage${col}D`, _refKeys: keys }];
-                    downTarget.paramKeys = allDownRefs.map((r) => r.key);
-
-                    if (downTarget.isCreated && typeof saveCreatedTextureGeneralEditParams === 'function') {
-                        saveCreatedTextureGeneralEditParams(downSourcePath, downTarget.currentParams);
-                    } else {
-                        for (const ref of allDownRefs) {
-                            if (ref && ref.key) {
-                                saveKeyImageRecipe(ref._refKeys || keys, ref.key, downSourcePath, downTarget.sourceFrames, downTarget.currentParams, downTarget.outputFrames);
-                            }
-                        }
-                    }
-                    if (downTarget.previewBase && cfg && cfg.ImageLookups) {
-                        for (const ref of allDownRefs) {
-                            if (!ref || !ref.key || (ref._refKeys != null && ref._refKeys !== keys)) continue;
-                            for (const alias of getTextureParamAliases(ref.key, keys)) {
-                                cfg[alias] = downSourcePath;
-                                cfg.ImageLookups.set(alias, downSourcePath);
-                                cfg.ImageLookups.set(alias.toLowerCase(), downSourcePath);
-                            }
-                            syncParamInputValue(ref.key, downSourcePath);
-                        }
-                    }
-                    installKeyImageHeightTargetFrames(downTarget, downTarget.outputFrames, keys, downSourcePath);
-                    syncTextureImageEditorTarget({ ...downTarget, previewBase: null });
-                    targetsToPersist.push({ ...downTarget, previewBase: null });
-                }
-
-                // syncExternalFrames 会主动移除旧 recipe；外部帧同步完成后必须用
-                // 本次拖拽的原图与参数重新登记，否则下一次拖拽会把已缩放输出当成原图。
-                if (!target.isCreated) {
-                    for (const ref of allRefs) {
-                        if (ref && ref.key) {
-                            saveKeyImageRecipe(
-                                ref._refKeys || keys,
-                                ref.key,
-                                sourcePath,
-                                target.sourceFrames,
-                                target.currentParams,
-                                target.outputFrames
-                            );
-                        }
-                    }
-                }
-                if (dragState.keyImageDownHeightTarget && !dragState.keyImageDownHeightTarget.isCreated) {
-                    const downTarget = dragState.keyImageDownHeightTarget;
-                    const downSourcePath = normalizeTextureLookupPath(downTarget.base);
-                    const downRefs = typeof collectTexturePathReferences === 'function'
-                        ? collectTexturePathReferences(downSourcePath, { allKeyCounts: true, caseInsensitive: true })
-                        : [];
-                    const allDownRefs = downRefs.length > 0 ? downRefs : [{ key: `KeyImage${col}D`, _refKeys: keys }];
-                    for (const ref of allDownRefs) {
-                        if (ref && ref.key) {
-                            saveKeyImageRecipe(
-                                ref._refKeys || keys,
-                                ref.key,
-                                downSourcePath,
-                                downTarget.sourceFrames,
-                                downTarget.currentParams,
-                                downTarget.outputFrames
-                            );
-                        }
-                    }
+                targetsToPersist.push(commitKeyImageHeightInPlace(target, keys, col, cfg, references, `KeyImage${col}`));
+                if (downTarget) {
+                    targetsToPersist.push(commitKeyImageHeightInPlace(downTarget, keys, col, cfg, downRefs, `KeyImage${col}D`));
                 }
 
                 await persistKeyImageHeightTargets(targetsToPersist, persistGeneration);
-
                 drawFrame();
                 renderSkinEditorParams();
                 const offset = dragState.currentOffset1x;
-                const offsetText = offset >= 0
-                    ? `底部透明 +${offset}px`
-                    : `裁短 ${Math.abs(offset)}px`;
+                const offsetText = offset >= 0 ? `底部透明 +${offset}px` : `裁短 ${Math.abs(offset)}px`;
                 showToast('按键高度已调整', `第 ${col + 1} 轨: ${offsetText}`);
             }
         }

@@ -447,7 +447,7 @@
                     }
                     return applySelectedTexture({
                         closeTabAfterSave: true,
-                        closeEditorWhenLast: true
+                        closeEditorWhenLast: false
                     });
                 }
             }

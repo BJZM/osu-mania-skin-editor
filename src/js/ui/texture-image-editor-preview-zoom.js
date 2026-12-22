@@ -294,7 +294,29 @@
             updateSelectionSummary();
         }
 
-        function setNoteBodyStyleOne(recordUndo = false, applyAll = true) {
+        function collectLongBodyPreviewColumns(keys, selectedColumn) {
+            if (selectedColumn == null) return [];
+            const columns = new Set([selectedColumn]);
+            if (typeof getEffectiveTextureSourceName === 'function') {
+                const selectedSource = normalizeTextureLookupPath(
+                    getEffectiveTextureSourceName(keys, LML.HoldNoteBodyImage, selectedColumn)
+                ).toLowerCase();
+                if (selectedSource) {
+                    for (let col = 0; col < keys; col++) {
+                        if (col === selectedColumn) continue;
+                        const colSource = normalizeTextureLookupPath(
+                            getEffectiveTextureSourceName(keys, LML.HoldNoteBodyImage, col)
+                        ).toLowerCase();
+                        if (colSource && colSource === selectedSource) {
+                            columns.add(col);
+                        }
+                    }
+                }
+            }
+            return Array.from(columns).sort((a, b) => a - b);
+        }
+
+        function setNoteBodyStyleOne(recordUndo = false, applyAll = true, options = {}) {
             if (!state.selected) return;
             const keys = state.selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
             const previewCfg = getManiaConfigForKeys(keys);
@@ -302,6 +324,7 @@
             if (!state.longBodyComposer.previousNoteBodyStyle) {
                 const column = getSelectedTrackIndex();
                 state.longBodyComposer.previousNoteBodyStyle = {
+                    keys,
                     global: previewCfg.NoteBodyStyle,
                     column,
                     columnValue: column != null && Array.isArray(previewCfg.NoteBodyStyles)
@@ -322,14 +345,23 @@
             if (!cfg) return;
             if (recordUndo && hadExisting) recordSkinUndoBeforeChange('一键投皮: NoteBodyStyle = 1');
             cfg.NoteBodyStyle = 1;
-            if (!Array.isArray(cfg.NoteBodyStyles)) cfg.NoteBodyStyles = [];
+            if (!Array.isArray(cfg.NoteBodyStyles)) {
+                cfg.NoteBodyStyles = new Array(keys).fill(null);
+            } else {
+                while (cfg.NoteBodyStyles.length < keys) cfg.NoteBodyStyles.push(null);
+            }
             if (applyAll) {
                 for (let i = 0; i < keys; i++) {
                     cfg.NoteBodyStyles[i] = 1;
                 }
             } else {
                 const column = getSelectedTrackIndex();
-                if (column != null) cfg.NoteBodyStyles[column] = 1;
+                const targetCols = options && options.syncSharedColumns
+                    ? collectLongBodyPreviewColumns(keys, column)
+                    : (column != null ? [column] : []);
+                for (const col of targetCols) {
+                    cfg.NoteBodyStyles[col] = 1;
+                }
             }
             const rawTextarea = document.getElementById('rawIniTextarea');
             if (rawTextarea && typeof generateSkinIniText === 'function') {
@@ -339,11 +371,13 @@
             drawFrame();
         }
 
-        function restoreNoteBodyStyle() {
-            const previous = state.longBodyComposer.previousNoteBodyStyle;
-            if (!previous || !state.selected) return;
-            const keys = state.selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+        function restoreNoteBodyStyle(targetState = state) {
+            const composer = targetState && targetState.longBodyComposer;
+            const previous = composer && composer.previousNoteBodyStyle;
+            if (!previous || !targetState.selected) return;
+            const keys = previous.keys || targetState.selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
             const cfg = maniaSkinConfigurations.get(keys);
+            composer.previousNoteBodyStyle = null;
             if (!cfg) return;
             cfg.NoteBodyStyle = previous.global;
             if (previous.columns) {
@@ -357,6 +391,25 @@
                 rawTextarea.value = generateSkinIniText();
             }
             if (typeof renderSkinEditorParams === 'function') renderSkinEditorParams();
+            drawFrame();
+        }
+
+        function applyLongBodyPreviewTransparentTails() {
+            const composer = state.longBodyComposer;
+            if (!composer || !composer.active || !state.selected) return;
+            const keys = state.selected.keys || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+            const columns = collectLongBodyPreviewColumns(keys, getSelectedTrackIndex());
+            if (columns.length === 0) return;
+            window._longBodyPreviewHiddenTailCols = {
+                keys,
+                cols: new Set(columns)
+            };
+            drawFrame();
+        }
+
+        function restoreLongBodyPreviewTransparentTails() {
+            if (!window._longBodyPreviewHiddenTailCols) return;
+            window._longBodyPreviewHiddenTailCols = null;
             drawFrame();
         }
 
@@ -375,8 +428,11 @@
             getLongBodySessionKey,
             updateLongBodyControlValues,
             updateLongBodyComposerUI,
+            collectLongBodyPreviewColumns,
             setNoteBodyStyleOne,
-            restoreNoteBodyStyle
+            restoreNoteBodyStyle,
+            applyLongBodyPreviewTransparentTails,
+            restoreLongBodyPreviewTransparentTails
         });
         window.TextureImageEditorPreviewZoom = api;
         Object.assign(window, api);

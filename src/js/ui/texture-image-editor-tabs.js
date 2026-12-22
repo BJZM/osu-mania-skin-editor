@@ -310,6 +310,16 @@
                 state.selected && state.previewFrames.length > 0) {
                 installFramesToStores(state.previewFrames, state.selected, { persist: false });
             }
+            if (options.installPreview !== false &&
+                state.longBodyComposer.active &&
+                !state.longBodyComposer.preserveImportedOutput) {
+                if (typeof setNoteBodyStyleOne === 'function') {
+                    setNoteBodyStyleOne(false, false, { syncSharedColumns: true });
+                }
+                if (typeof applyLongBodyPreviewTransparentTails === 'function') {
+                    applyLongBodyPreviewTransparentTails();
+                }
+            }
             setViews(false);
             updateMeta();
         }
@@ -326,6 +336,14 @@
             if (currentTab && currentTab.kind === 'texture') {
                 flushActiveTabState();
                 absorbExternalChanges();
+                if (currentTab.state.longBodyComposer && currentTab.state.longBodyComposer.active) {
+                    if (typeof restoreLongBodyPreviewTransparentTails === 'function') {
+                        restoreLongBodyPreviewTransparentTails(currentTab.state);
+                    }
+                    if (typeof restoreNoteBodyStyle === 'function') {
+                        restoreNoteBodyStyle(currentTab.state);
+                    }
+                }
                 if (currentTab.state.previewSnapshot) {
                     applySkinSnapshot(currentTab.state.previewSnapshot, { preserveNonTextureSettings: true });
                 }

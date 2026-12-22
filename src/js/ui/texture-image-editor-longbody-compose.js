@@ -456,6 +456,9 @@
             state.contentBoundsCache = null;
             if (options.installPreview !== false && !composer.preserveImportedOutput) {
                 installFramesToStores(state.previewFrames, state.selected, { persist: false });
+                if (typeof applyLongBodyPreviewTransparentTails === 'function') {
+                    applyLongBodyPreviewTransparentTails();
+                }
             }
             updateMeta();
             updateLongBodyComposerUI();

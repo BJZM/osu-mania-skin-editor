@@ -205,6 +205,10 @@ test('从关闭提示保存贴图后应用修改并关闭对应标签', async ({
   await page.waitForFunction(() => userReplacedTextures.size > 0);
   await expect(page.locator('.texture-image-tab')).toHaveCount(2);
   await expect(page.locator('.texture-image-tab[data-tab-id="menu"]')).toHaveClass(/is-active/);
+  await expect(page.locator('#textureImageEditorModal')).toHaveClass(/active/);
+  await expect(page.locator('#textureImageEditorModal')).not.toHaveClass(/is-closing/);
+  await page.waitForTimeout(250);
+  await expect(page.locator('#textureImageEditorModal')).toBeVisible();
 
   const appliedWidth = await page.evaluate(() => {
     const img = getManiaSkinImage(getActiveKeyCount(), LML.KeyImage, 0);

@@ -70,23 +70,30 @@
                         (state.selected.p && state.selected.p.key === p.key) ||
                         (effParam && effParam.key === p.key)
                     );
-                    const cachedSource = state.keyImageOriginalSources[p.key] ||
-                        (isSelected && editRecipe
-                            ? editRecipe.keyImageOriginalSources[p.key]
-                            : null);
+                    const isSelectedBlank = isSelected &&
+                        state.workingFrames[0] &&
+                        state.workingFrames[0]._isBlankPlaceholder;
+                    const cachedSource = isSelectedBlank
+                        ? null
+                        : (state.keyImageOriginalSources[p.key] ||
+                            (isSelected && editRecipe
+                                ? editRecipe.keyImageOriginalSources[p.key]
+                                : null));
                     const storedRecipe = !isSelected
                         ? getStoredTextureEditRecipe(target)
                         : null;
-                    const selectedRecipeFrames = isSelected && editRecipe
+                    const selectedRecipeFrames = isSelected && !isSelectedBlank && editRecipe
                         ? editRecipe.sourceFrames.map(cloneFrame)
                         : null;
-                    let sourceFrames = selectedRecipeFrames ||
-                        (cachedSource
-                            ? cachedSource.frames.map(cloneFrame)
-                            : (isSelected
-                                ? state.workingFrames.map(cloneFrame)
-                                : ((storedRecipe && storedRecipe.sourceFrames) ||
-                                    target.frames).map(cloneFrame)));
+                    let sourceFrames = isSelectedBlank
+                        ? state.workingFrames.map(cloneFrame)
+                        : (selectedRecipeFrames ||
+                            (cachedSource
+                                ? cachedSource.frames.map(cloneFrame)
+                                : (isSelected
+                                    ? state.workingFrames.map(cloneFrame)
+                                    : ((storedRecipe && storedRecipe.sourceFrames) ||
+                                        target.frames).map(cloneFrame))));
                     if (!isSelected && !cachedSource && (!storedRecipe || !storedRecipe.sourceFrames || storedRecipe.sourceFrames.length === 0) &&
                         typeof hasCreatedTextureParams === 'function' &&
                         hasCreatedTextureParams(target.base) &&
@@ -113,6 +120,7 @@
                                             p.key
                                         ))
                                     : ''));
+                    const useSelectedRgb = isSelected || (scope === 'all' && kind === selectedKind);
                     entries.push({
                         p,
                         target,
@@ -121,7 +129,7 @@
                         isSelected,
                         sourceFrames,
                         rgbAdjustment: cloneRgbAdjustment(
-                            isSelected
+                            useSelectedRgb
                                 ? state.rgbAdjustment
                                 : (storedRecipe && storedRecipe.params
                                     ? storedRecipe.params.rgbAdjustment
@@ -194,12 +202,52 @@
             return base;
         }
 
+        function scaleKeyImageEditParamsForRatio(params, selectedRatio, groupRatio) {
+            if (!params || !selectedRatio || !groupRatio || selectedRatio === groupRatio) {
+                return params;
+            }
+            const factor = groupRatio / selectedRatio;
+            const scaleVal = (val) => (val != null && Number.isFinite(Number(val)))
+                ? Math.round(Number(val) * factor)
+                : val;
+            const nextTransform = params.imageTransform
+                ? {
+                    ...cloneImageTransform(params.imageTransform),
+                    stretchX: scaleVal(params.imageTransform.stretchX),
+                    stretchY: scaleVal(params.imageTransform.stretchY),
+                    referenceWidth: params.imageTransform.referenceWidth != null
+                        ? Math.max(1, scaleVal(params.imageTransform.referenceWidth))
+                        : null,
+                    referenceHeight: params.imageTransform.referenceHeight != null
+                        ? Math.max(1, scaleVal(params.imageTransform.referenceHeight))
+                        : null
+                }
+                : null;
+            return {
+                ...params,
+                left: scaleVal(params.left),
+                right: scaleVal(params.right),
+                top: scaleVal(params.top),
+                bottom: scaleVal(params.bottom),
+                cropLeft: scaleVal(params.cropLeft),
+                cropRight: scaleVal(params.cropRight),
+                cropTop: scaleVal(params.cropTop),
+                cropBottom: scaleVal(params.cropBottom),
+                cropX: scaleVal(params.cropX),
+                cropY: scaleVal(params.cropY),
+                widthDelta: scaleVal(params.widthDelta),
+                heightDelta: scaleVal(params.heightDelta),
+                imageTransform: nextTransform
+            };
+        }
+
         async function persistKeyImageEditGroups(groups, params, options = {}) {
             if (!groups || groups.length === 0) return false;
             const prepared = [];
             const usedBases = new Set();
             const mode = options.mode || 'overwrite';
             const groupModes = options.groupModes || null;
+            const selectedRatio = (state && state.workingFrames && state.workingFrames[0] && state.workingFrames[0]._is2x) ? 2 : 1;
 
             for (const group of groups) {
                 const groupMode = (groupModes && groupModes.get(group)) || mode;
@@ -220,13 +268,17 @@
                     base = chooseKeyImageGroupBase(group, usedBases);
                 }
                 usedBases.add(base.toLowerCase());
-                const result = buildEditedFrames(group.sourceFrames, params);
+                const groupRatio = (group.sourceFrames[0] && group.sourceFrames[0]._is2x) ? 2 : 1;
+                const appliedParams = group.entries.some((entry) => entry.isSelected)
+                    ? params
+                    : scaleKeyImageEditParamsForRatio(params, selectedRatio, groupRatio);
+                const result = buildEditedFrames(group.sourceFrames, appliedParams);
                 if (!result || result.frames.length === 0) return false;
                 const frames = result.frames.map((frame) =>
                     applyRgbAdjustmentToCanvas(frame, group.rgbAdjustment)
                 );
                 const serialized = await serializeFrames(base, frames);
-                prepared.push({ group, base, frames, serialized, sourcePath, groupMode });
+                prepared.push({ group, base, frames, serialized, sourcePath, groupMode, appliedParams });
             }
 
             for (const item of prepared) {
@@ -252,12 +304,15 @@
                             : ensureManiaConfigForKeys(curKeys));
                     if (!curCfg) return false;
                     if (!curCfg.ImageLookups) curCfg.ImageLookups = new Map();
-                    if (item.group.kind === 'normal') {
+                    const sameKindCount = prepared.filter((pItem) => pItem.group.kind === item.group.kind).length;
+                    if (sameKindCount === 1 && item.group.kind === 'normal' &&
+                        (curCfg['KeyImage'] || curCfg.ImageLookups.has('keyimage'))) {
                         curCfg['KeyImage'] = item.base;
                         curCfg.ImageLookups.set('KeyImage', item.base);
                         curCfg.ImageLookups.set('keyimage', item.base);
                         if (typeof syncParamInputValue === 'function') syncParamInputValue('KeyImage', item.base);
-                    } else if (item.group.kind === 'down') {
+                    } else if (sameKindCount === 1 && item.group.kind === 'down' &&
+                        (curCfg['KeyImageDown'] || curCfg.ImageLookups.has('keyimagedown'))) {
                         curCfg['KeyImageDown'] = item.base;
                         curCfg.ImageLookups.set('KeyImageDown', item.base);
                         curCfg.ImageLookups.set('keyimagedown', item.base);
@@ -274,9 +329,10 @@
                         cloneCreatedTextureParams(createdRef, item.base);
                     }
                     if (typeof saveCreatedTextureGeneralEditParams === 'function') {
+                        const effectiveParams = item.appliedParams || params;
                         saveCreatedTextureGeneralEditParams(item.base, {
-                            ...params,
-                            imageTransform: cloneImageTransform(params.imageTransform),
+                            ...effectiveParams,
+                            imageTransform: cloneImageTransform(effectiveParams.imageTransform),
                             rgbAdjustment: cloneRgbAdjustment(item.group.rgbAdjustment)
                         });
                     }
@@ -289,16 +345,34 @@
                     const frameKey = item.serialized.length > 1
                         ? `${item.base}-${index}`
                         : item.base;
-                    userReplacedTextures.set(`${frameKey}${currentSuffix}`, frame.arrayBuffer);
+                    const fileName = `${frameKey}${currentSuffix}`;
+                    userReplacedTextures.set(fileName, frame.arrayBuffer);
                     userReplacedTextures.delete(`${frameKey}${oppositeSuffix}`);
+                    if (typeof deletedSkinTexturePaths !== 'undefined') {
+                        deletedSkinTexturePaths.delete(fileName.toLowerCase());
+                    }
                 });
-                if (item.serialized.length > 1) {
-                    for (let i = item.serialized.length; i < 64; i++) {
-                        const frameKey = `${item.base}-${i}`;
-                        skinImageStore.delete(frameKey);
-                        skinFallbackImageStore.delete(frameKey);
-                        userReplacedTextures.delete(`${frameKey}.png`);
-                        userReplacedTextures.delete(`${frameKey}@2x.png`);
+                const staleStartIndex = item.serialized.length > 1 ? item.serialized.length : 0;
+                const fallbackBase = item.base.split('/').pop();
+                for (let i = staleStartIndex; i < 64; i++) {
+                    const frameKey = `${item.base}-${i}`;
+                    skinImageStore.delete(normalizeSkinKey(frameKey));
+                    skinFallbackImageStore.delete(normalizeSkinKey(frameKey));
+                    if (fallbackBase && fallbackBase !== item.base) {
+                        skinFallbackImageStore.delete(normalizeSkinKey(`${fallbackBase}-${i}`));
+                    }
+                    userReplacedTextures.delete(`${frameKey}.png`);
+                    userReplacedTextures.delete(`${frameKey}@2x.png`);
+                    if (typeof currentSkinZip !== 'undefined' && currentSkinZip &&
+                        typeof deletedSkinTexturePaths !== 'undefined') {
+                        const stalePng = `${frameKey}.png`.replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
+                        const stale2xPng = `${frameKey}@2x.png`.replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
+                        for (const zipName of Object.keys(currentSkinZip.files || {})) {
+                            const normalizedZip = zipName.replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
+                            if (normalizedZip === stalePng || normalizedZip === stale2xPng) {
+                                deletedSkinTexturePaths.add(normalizedZip);
+                            }
+                        }
                     }
                 }
             }

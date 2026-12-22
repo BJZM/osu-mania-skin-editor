@@ -41,7 +41,7 @@ test('长条身体一键投皮生成 40000px 合成图并可继续调整', async
     const state = textureImageEditorUi.getState();
     return state.longBody.active &&
       state.longBody.targetHeight === 40000 &&
-      state.previewSize.height <= 800;
+      state.previewSize.height <= 2400;
   });
   await expect(page.locator('#textureImageLongBodyFade')).toHaveClass(/texture-image-range/);
   const centeredTailBottom = await page.evaluate(() => {
@@ -169,7 +169,7 @@ test('长条身体一键投皮生成 40000px 合成图并可继续调整', async
   expect(restored.longBody.coverage).toBe(123);
   expect(restored.longBody.fade).toBe(80);
   expect(restored.longBody.targetHeight).toBe(40000);
-  expect(restored.previewSize.height).toBeLessThanOrEqual(800);
+  expect(restored.previewSize.height).toBeLessThanOrEqual(2400);
   expect(errors).toEqual([]);
 });
 
@@ -213,7 +213,7 @@ test('一键投皮主预览绘制合成图并随参数实时更新', async ({ pa
   await page.locator('#textureImageLongBodyEnable').check({ force: true });
   await page.waitForFunction(() => {
     const state = textureImageEditorUi.getState();
-    return state.longBody.active && state.previewSize.height === 800;
+    return state.longBody.active && state.previewSize.height === 2400;
   });
 
   const samplePreview = () => page.evaluate(() => {

@@ -120,6 +120,7 @@
                 'FlipSettings', 'FontCombo', 'ComboOverlap', 'FontScore', 'ScoreOverlap',
                 'UpsideDown', 'SplitStages', 'StageSeparation',
                 'SpecialStyle',
+                'NoteBodyStyles',
                 '_isDefaultFallback',
                 '_useDefaultSkinForUnsetManiaTextures'
             ];

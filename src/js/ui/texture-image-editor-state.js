@@ -17,7 +17,7 @@
         const PREVIEW_ZOOM_STEP = 0.1;
         const LONG_BODY_DEFAULT_HEIGHT = 40000;
         const LONG_BODY_OPEN_HEIGHT_LIMIT = 5000;
-        const LONG_BODY_PREVIEW_HEIGHT = 800;
+        const LONG_BODY_PREVIEW_HEIGHT = 2400;
         const LONG_BODY_FADE_MAX = 100;
         const LONG_BODY_EDIT_LOCK_MESSAGE = '一键投皮开启时不能修改其他参数，请先关闭一键投皮。';
         const longBodyComposerSessions = new Map();
@@ -399,7 +399,7 @@
                 if (p._refKeys != null && p._refKeys !== currentKeys) return true;
                 if (p.key === paramKey) return false;
                 const track = typeof getParamTrackIndex === 'function' ? getParamTrackIndex(p) : null;
-                if (track == null) return false;
+                if (track == null) return true;
                 if (track !== currentTrack) return true;
                 const otherKind = typeof getKeyImageParamKind === 'function' ? getKeyImageParamKind(p) : null;
                 return !(currentKind && otherKind && currentKind !== otherKind);

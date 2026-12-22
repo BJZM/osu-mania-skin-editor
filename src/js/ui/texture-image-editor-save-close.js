@@ -161,10 +161,36 @@
                 removeTextureEditRecipe(savedTab);
             }
             updateEditorBaseAfterSave();
+            let refreshedSiblingTab = false;
+            for (const tab of getTextureTabs()) {
+                if (!tab || tab === savedTab || isTabDirty(tab)) continue;
+                const refreshed = resolveRefreshedTabTarget(tab);
+                if (!refreshed) continue;
+                tab.target = refreshed;
+                if (refreshed.kind === 'library' && refreshed.p) {
+                    tab.title = refreshed.p.zhName;
+                }
+                initializeTextureTab(tab, { installPreview: false });
+                refreshedSiblingTab = true;
+            }
+            if (refreshedSiblingTab && getActiveTab() === savedTab) {
+                state = savedTab.state;
+                updateCropInputs(state.cropRect);
+                updateImageTransformInputs();
+                updateRgbAdjustmentInputs();
+                updateSelectionSummary();
+            }
             renderPicker();
 
             if (options.closeTabAfterSave !== true) {
+                if (savedTab.state.workingFrames[0] && savedTab.state.workingFrames[0]._isBlankPlaceholder) {
+                    savedTab.state.originalFrames = savedTab.state.workingFrames.map(cloneFrame);
+                }
                 if (savedTab.state.longBodyComposer && savedTab.state.longBodyComposer.active) {
+                    savedTab.state.longBodyComposer.previousNoteBodyStyle = null;
+                    if (typeof restoreLongBodyPreviewTransparentTails === 'function') {
+                        restoreLongBodyPreviewTransparentTails();
+                    }
                     const previewOutput = buildLongBodyComposite(LONG_BODY_PREVIEW_HEIGHT);
                     if (previewOutput) {
                         savedTab.state.previewFrames = [previewOutput];
@@ -227,6 +253,12 @@
             const groupModes = new Map();
             const sharedGroupInfos = [];
             const explicitMode = (options && options.mode) || null;
+            const updatedParamKeys = new Set();
+            for (const group of groups) {
+                for (const entry of group.entries) {
+                    if (entry && entry.p && entry.p.key) updatedParamKeys.add(entry.p.key);
+                }
+            }
 
             for (const group of groups) {
                 let needsDefaultIsolation = false;
@@ -260,9 +292,7 @@
                     groupSourcePaths.add(sourcePath.toLowerCase());
                     const refs = collectTexturePathReferences(sourcePath, { allKeyCounts: true, caseInsensitive: true }).filter((p) => {
                         if (p._refKeys != null && p._refKeys !== targetKeys) return true;
-                        if (keyImageApplyScope === 'all') return false;
-                        const track = getParamTrackIndex(p);
-                        return track != null && track !== entry.column;
+                        return !updatedParamKeys.has(p.key);
                     });
                     if (refs.length > 0 && displayPath && !groupDisplayPaths.includes(displayPath)) {
                         groupDisplayPaths.push(displayPath);
@@ -358,6 +388,7 @@
             }
 
             if (state.previewSnapshot) applySkinSnapshot(state.previewSnapshot, { preserveNonTextureSettings: true });
+            if (typeof restoreLongBodyPreviewTransparentTails === 'function') restoreLongBodyPreviewTransparentTails();
             const stateLabel = syncKeyImagePair
                 ? 'KeyImage + KeyImageD'
                 : (selectedKeyImageKind === 'down' ? 'KeyImageD' : 'KeyImage');
@@ -380,6 +411,7 @@
             }
             const hasIndependentGroup = prepared.some((item) => item.groupMode === 'independent');
             const hasOverwriteGroup = prepared.some((item) => item.groupMode !== 'independent');
+            if (typeof renderTextureLibrary === 'function') renderTextureLibrary();
             showToast(
                 '贴图编辑成功',
                 hasIndependentGroup && hasOverwriteGroup
@@ -405,6 +437,7 @@
 
             const serialized = await serializeFrames(savePlan.savePath, framesToSave);
             if (state.previewSnapshot) applySkinSnapshot(state.previewSnapshot, { preserveNonTextureSettings: true });
+            if (typeof restoreLongBodyPreviewTransparentTails === 'function') restoreLongBodyPreviewTransparentTails();
 
             const editingCreatedTexture =
                 typeof hasCreatedTextureParams === 'function' &&
@@ -412,6 +445,9 @@
             const hasExistingRecipe = !!getStoredTextureEditRecipe(state.selected);
             const targetKeys = (state.selected && state.selected.keys)
                 || (typeof getEditorKeyCount === 'function' ? getEditorKeyCount() : getActiveKeyCount());
+            const targetZh = (state.selected && state.selected.p && state.selected.p.zhName) || savePlan.savePath;
+            const modeZh = savePlan.mode === 'independent' ? '独立创建' : '同步替换';
+            recordUndoForApply(`贴图编辑: ${targetZh}（${modeZh}）`);
             if (savePlan.paramKey &&
                 typeof preserveHoldHeadsBeforeNoteEdit === 'function') {
                 const currentParam = getTextureTabParams().find(
@@ -438,12 +474,10 @@
                     { draw: false }
                 );
             }
-            const targetZh = (state.selected && state.selected.p && state.selected.p.zhName) || savePlan.savePath;
-            const modeZh = savePlan.mode === 'independent' ? '独立创建' : '同步替换';
-            recordUndoForApply(`贴图编辑: ${targetZh}（${modeZh}）`);
             persistTextureFramesAtPath(serialized, savePlan.savePath, {
                 refresh: false,
-                showToast: false
+                showToast: false,
+                recordUndo: false
             });
             if (savePlan.mode === 'independent' && editingCreatedTexture) {
                 cloneCreatedTextureParams(
@@ -522,6 +556,7 @@
             setLongBodyProgress('正在替换身体贴图...', 82);
             await waitForUiPaint();
             if (state.previewSnapshot) applySkinSnapshot(state.previewSnapshot, { preserveNonTextureSettings: true });
+            if (typeof restoreLongBodyPreviewTransparentTails === 'function') restoreLongBodyPreviewTransparentTails();
 
             // 预览期间会临时把 NoteBodyStyle 设为 1；历史快照必须记录进入编辑器前的原值，
             // 否则撤销“一键投皮”时会把临时值一起保留下来。

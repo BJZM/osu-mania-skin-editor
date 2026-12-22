@@ -220,8 +220,13 @@
                     }
                 }
 
-                // 5b. 尾巴 (到达头部中点即停止渲染)
-                if (tailBottomY > -tailDrawHeight * 2 && tailTopY < canvas.height + tailDrawHeight * 2) {
+                // 5b. 尾巴 (到达头部中点即停止渲染；一键投皮预览期临时隐藏对应轨道原尾部避免重影)
+                const hiddenTailPreview = window._longBodyPreviewHiddenTailCols;
+                const hideTailForPreview = !!(hiddenTailPreview &&
+                    hiddenTailPreview.keys === keys &&
+                    hiddenTailPreview.cols &&
+                    hiddenTailPreview.cols.has(col));
+                if (!hideTailForPreview && tailBottomY > -tailDrawHeight * 2 && tailTopY < canvas.height + tailDrawHeight * 2) {
                     if (canvasEditMode && tailBottomY <= hitPos + 25) {
                         activeNoteElements.push({
                             id: `hold_tail_${col}`,

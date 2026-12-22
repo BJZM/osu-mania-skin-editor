@@ -249,10 +249,12 @@
                 return frame.img;
             });
 
-            recordSkinUndoBeforeChange(
-                `编辑贴图: ${path} (${serialized.length} 帧)`,
-                { force: true }
-            );
+            if (options.recordUndo !== false) {
+                recordSkinUndoBeforeChange(
+                    `编辑贴图: ${path} (${serialized.length} 帧)`,
+                    { force: true }
+                );
+            }
             installTextureLibraryFramesToStores(imageFrames, {
                 kind: 'library',
                 base: normalizedPath,

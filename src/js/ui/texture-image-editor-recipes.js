@@ -80,7 +80,10 @@
                 return null;
             }
             const baseFrame = editorState.originalFrames[0];
-            if (!baseFrame || baseFrame._isBlankPlaceholder) return null;
+            const workingFrame = editorState.workingFrames && editorState.workingFrames[0];
+            if (!baseFrame || baseFrame._isBlankPlaceholder || (workingFrame && workingFrame._isBlankPlaceholder)) {
+                return null;
+            }
             const cropRect = editorState.cropRect;
             return {
                 sourceFrames: editorState.originalFrames.map(cloneFrame),
@@ -124,26 +127,53 @@
             const originalSources = cloneKeyImageEditSources(state.keyImageOriginalSources);
             for (const item of prepared) {
                 if (!item || !item.group || !item.group.entries) continue;
+                const savedRef = normalizeSkinKey(item.base || item.group.reference);
+                const isBlankGroup = !!(item.group.sourceFrames[0] && item.group.sourceFrames[0]._isBlankPlaceholder);
                 for (const entry of item.group.entries) {
-                    originalSources[entry.p.key] = {
-                        reference: item.group.reference,
-                        frames: item.group.sourceFrames.map(cloneFrame)
-                    };
+                    if (isBlankGroup) {
+                        delete originalSources[entry.p.key];
+                        if (state.keyImageOriginalSources) {
+                            delete state.keyImageOriginalSources[entry.p.key];
+                        }
+                    } else {
+                        const nextSource = {
+                            reference: savedRef,
+                            frames: item.group.sourceFrames.map(cloneFrame)
+                        };
+                        originalSources[entry.p.key] = nextSource;
+                        if (state.keyImageOriginalSources) {
+                            state.keyImageOriginalSources[entry.p.key] = {
+                                reference: savedRef,
+                                frames: item.group.sourceFrames.map(cloneFrame)
+                            };
+                        }
+                    }
+                    if (entry.isSelected && state) {
+                        state.originalReference = savedRef;
+                    }
                 }
             }
 
             for (const item of prepared) {
                 if (!item || !item.group || !item.group.entries) continue;
+                const savedRef = normalizeSkinKey(item.base || item.group.reference);
+                const isBlankGroup = !!(item.group.sourceFrames[0] && item.group.sourceFrames[0]._isBlankPlaceholder);
+                const effectiveParams = item.appliedParams || params;
                 for (const entry of item.group.entries) {
                     const target = buildEditorTarget(entry.p);
                     if (!target || !target.frames || target.frames.length === 0) continue;
-                    textureEditRecipes.set(getTextureEditRecipeKey(target), {
+                    const recipeKey = getTextureEditRecipeKey(target);
+                    if (isBlankGroup) {
+                        if (recipeKey) textureEditRecipes.delete(recipeKey);
+                        continue;
+                    }
+                    textureEditRecipes.set(recipeKey, {
                         sourceFrames: item.group.sourceFrames.map(cloneFrame),
-                        originalReference: item.group.reference,
+                        originalReference: savedRef,
                         keyImageOriginalSources: cloneKeyImageEditSources(originalSources),
                         params: cloneTextureEditRecipeParams(
-                            params,
-                            item.group.rgbAdjustment != null ? item.group.rgbAdjustment : params.rgbAdjustment
+                            effectiveParams,
+                            item.group.rgbAdjustment != null ? item.group.rgbAdjustment : effectiveParams.rgbAdjustment
                         ),
                         outputFrames: target.frames.slice()
                     });
@@ -425,8 +455,18 @@
             const wasActive = tab.id === activeTabId;
             if (tab.state) {
                 clearEditorStateTimers(tab.state);
-                if (wasActive && options.restorePreview !== false && tab.state.previewSnapshot) {
-                    applySkinSnapshot(tab.state.previewSnapshot, { preserveNonTextureSettings: true });
+                if (wasActive && options.restorePreview !== false) {
+                    if (tab.state.longBodyComposer && tab.state.longBodyComposer.active) {
+                        if (typeof restoreLongBodyPreviewTransparentTails === 'function') {
+                            restoreLongBodyPreviewTransparentTails(tab.state);
+                        }
+                        if (typeof restoreNoteBodyStyle === 'function') {
+                            restoreNoteBodyStyle(tab.state);
+                        }
+                    }
+                    if (tab.state.previewSnapshot) {
+                        applySkinSnapshot(tab.state.previewSnapshot, { preserveNonTextureSettings: true });
+                    }
                 }
             }
             if (tab.kind === 'creator' &&
@@ -476,6 +516,18 @@
                 if (tab.kind === 'texture') clearEditorStateTimers(tab.state);
             }
             absorbExternalChanges();
+            if (options.restoreSnapshot !== false) {
+                for (const tab of tabs) {
+                    if (tab.kind === 'texture' && tab.state && tab.state.longBodyComposer) {
+                        if (typeof restoreLongBodyPreviewTransparentTails === 'function') {
+                            restoreLongBodyPreviewTransparentTails(tab.state);
+                        }
+                        if (typeof restoreNoteBodyStyle === 'function') {
+                            restoreNoteBodyStyle(tab.state);
+                        }
+                    }
+                }
+            }
             if (editorBaseSnapshot && options.restoreSnapshot !== false) {
                 applySkinSnapshot(editorBaseSnapshot, { preserveNonTextureSettings: true });
             }

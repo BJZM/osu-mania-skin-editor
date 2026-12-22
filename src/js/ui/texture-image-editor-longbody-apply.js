@@ -620,14 +620,10 @@
                 : (draft ? draft.presetHeight : 0);
             composer.preserveImportedOutput = !!(session && session.preserveImportedOutput);
             composer.previousNoteBodyStyle = null;
-            state.savedLongBodyComposer = session
-                ? captureLongBodyComposerState(composer)
-                : null;
+            state.savedLongBodyComposer = session ? captureLongBodyComposerState(composer) : null;
             state.previewBaseViewport = null;
             state.previewViewport = null;
-            if (options.installPreview !== false) {
-                setNoteBodyStyleOne(false, false);
-            }
+            if (options.installPreview !== false) setNoteBodyStyleOne(false, false, { syncSharedColumns: true });
             regenerateLongBodyComposite({ installPreview: options.installPreview });
             updateLongBodyComposerUI();
             renderTabs();
@@ -661,6 +657,7 @@
                 resetTransformInputs();
             }
             setLongBodyEditorSourceReference(restoreSourceName);
+            restoreLongBodyPreviewTransparentTails();
             restoreNoteBodyStyle();
             state.previewFrames = buildPreviewFrames().map((frame) =>
                 applyRgbAdjustmentToCanvas(cloneFrame(frame), state.rgbAdjustment)
